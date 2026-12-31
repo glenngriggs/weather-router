@@ -1,0 +1,42 @@
+[project]
+name = "weather-router-wind"
+version = "0.1.0"
+description = "Downloads model wind and writes it in the weather router's wind file format"
+license = "GPL-2.0-only"
+requires-python = ">=3.12"
+dependencies = [
+    "eccodes>=2.51.0",
+    # The C library. eccodes needs it, but its entry on PyPI does not say so.
+    "eccodeslib>=2.50.2.38",
+    "numpy>=2.6.0",
+]
+
+[project.scripts]
+weather-router-wind = "weather_router_wind.command_line:main"
+
+[build-system]
+requires = ["uv_build>=0.9.26,<0.10.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "mypy>=2.5.0",
+    "pytest>=9.2.0",
+    "ruff>=0.17.8",
+]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "N", "UP", "B", "ANN", "SIM", "RUF"]
+
+[tool.mypy]
+strict = true
+files = ["src", "tests"]
+
+# ecCodes ships no type hints.
+[[tool.mypy.overrides]]
+module = "eccodes"
+follow_imports = "skip"
+ignore_missing_imports = true

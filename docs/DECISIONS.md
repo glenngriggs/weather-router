@@ -20,7 +20,7 @@ Each choice, with one line on why.
 - HRRR wind from Open-Meteo is still turned to its own map grid and is rotated here. RRFS from Open-Meteo is already true north and is left alone.
 - The backup for ECMWF wind is ECMWF's own open data from the Google copy. The plan named the 0.1 degree files. We use 0.25 degree, because it arrives 2 hours sooner and is about a fifth of the size. The Amazon copy refused most requests when tested.
 - ECMWF runs from 06 and 18 UTC stop at 144 hours, so longer crossings use the 00 and 12 UTC runs.
-- Open-Meteo sometimes uploads a finished run again. Cached pieces are tied to the version tag of the file (its ETag), so two versions are never mixed.
+- Open-Meteo sometimes uploads a finished run again. Every piece we read is checked against the version tag of the file (its ETag), so two versions are never mixed.
 - RRFS has only about 4.6 months of old forecasts, so it cannot get a yearly correction yet.
 - The ensemble comes from dynamical.org, read in the browser only when asked for, because an ocean crossing can cost about 190 MB.
 - Measured wind comes from NDBC through a scheduled job, since NDBC does not let other websites read it.
@@ -40,3 +40,12 @@ Each choice, with one line on why.
 - TypeScript stays at 6.0.3. The ESLint TypeScript rules do not support version 7 yet.
 - Node 26 is used, the current long term release. Node 20 stopped getting fixes in April 2026.
 - Weather files are compressed with gzip, because every current browser can unpack it without extra code. Chrome cannot do that with brotli or zstd.
+
+## Libraries
+
+- Rust `flate2` unpacks the wind files, `serde` and `serde_json` read their headers, and `thiserror` writes the error messages without repeated code.
+- Python `eccodes` and `eccodeslib` decode the weather files. The first is the Python side and the second is the C library it needs. `numpy` holds the grids.
+- The Python downloads use the standard library, since range requests are all they need.
+- The browser uses three names of the same weather bucket at once and skips its own cache. A browser opens at most 6 connections per name, and a forecast takes hundreds of small reads. This cut 48 hours of HRRR for Lake Michigan from 9.6 to 3.6 seconds.
+- The site reads only the exact bytes it needs. Whole rows are faster on a very fast line but use 12 times more data.
+- `@openmeteo/file-reader` unpacks the weather files in the browser. Vitest runs the tests, and ESLint and Prettier check the code.

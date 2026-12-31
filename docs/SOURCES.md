@@ -10,7 +10,7 @@ Requests with a date in them stop working when that run is deleted, so change th
 | Source | Working request | Size | Delay | Page | Kept |
 | --- | --- | --- | --- | --- | --- |
 | ECMWF IFS, 9 km, from Open-Meteo | `https://openmeteo.s3.amazonaws.com/data_run/ecmwf_ifs/2026/12/30/1200Z/meta.json`, then range reads of `wind_u_component_10m.om`, `wind_v_component_10m.om` and `wind_gusts_10m.om` beside it | 4.2 MB for Lake Michigan, 4 days | 7.0 h | yes | 90 days |
-| HRRR, 3 km, from Open-Meteo | `https://openmeteo.s3.amazonaws.com/data_run/ncep_hrrr_conus/2026/12/30/1800Z/meta.json`, same file names | 13.2 MB for Lake Michigan, 48 h | 1.7 h | yes | 90 days |
+| HRRR, 3 km, from Open-Meteo | `https://openmeteo.s3.amazonaws.com/data_run/ncep_hrrr_conus/2026/12/30/1800Z/meta.json`, same file names | 2.5 MB for Lake Michigan, 48 h | 1.7 h | yes | 90 days |
 | HRRR, newest hourly run, from Open-Meteo | `https://openmeteo.s3.amazonaws.com/data_spatial/ncep_hrrr_conus/latest.json` | one file per hour | first hour at 1.0 h | yes | 7 days |
 | RRFS, 3 km, mainland US, from Open-Meteo | `https://openmeteo.s3.amazonaws.com/data_run/ncep_rrfs_conus/2026/12/30/1200Z/meta.json`, then `wind_speed_10m.om`, `wind_direction_10m.om` and `wind_gusts_10m.om` | 2.7 MB for one variable, Lake Michigan, 84 h | 9.0 h | yes | 90 days |
 | RRFS, 13 km, North America and most of the Caribbean, from Open-Meteo | `https://openmeteo.s3.amazonaws.com/data_run/ncep_rrfs_north_america/2026/12/30/1200Z/meta.json`, same file names | whole speed file 38 MB | 8.8 h | yes | 90 days |

@@ -1,0 +1,12 @@
+[package]
+name = "weather-router"
+version = "0.1.0"
+edition = "2024"
+license = "GPL-2.0-only"
+publish = false
+
+[dependencies]
+weather-router-engine = { path = "../engine" }
+
+[lints]
+workspace = true
