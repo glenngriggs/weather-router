@@ -5,4 +5,8 @@ dist/
 __pycache__/
 .env
 *.wind
+boats/races/weather/
 .*_cache/
+web/public/map/
+web/src/engine/pkg/
+tests/weather/

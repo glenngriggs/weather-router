@@ -20,6 +20,10 @@ class DownloadError(Exception):
     """A file could not be read. The message says which one and why."""
 
 
+class MissingFileError(DownloadError):
+    """The server says that there is no such file."""
+
+
 @dataclass(frozen=True)
 class ByteRange:
     """Bytes of one field in a larger file. No last byte means up to the end of the file."""
@@ -60,7 +64,8 @@ def _get(url: str, headers: Mapping[str, str]) -> tuple[int, bytes]:
             with urllib.request.urlopen(request, timeout=TIMEOUT_S) as response:
                 return response.status, response.read()
         except urllib.error.HTTPError as error:
-            problem = DownloadError(f"{url} answered {error.code} {error.reason}.")
+            kind = MissingFileError if error.code == HTTPStatus.NOT_FOUND else DownloadError
+            problem = kind(f"{url} answered {error.code} {error.reason}.")
             if error.code < FIRST_SERVER_ERROR:
                 raise problem from error
         except (OSError, http.client.HTTPException) as error:

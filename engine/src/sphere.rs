@@ -11,7 +11,8 @@ pub struct Position {
 
 /// Brings a longitude into the range from -180 up to but not including 180.
 pub fn normalize_lon_deg(lon_deg: f64) -> f64 {
-    (lon_deg + 180.0).rem_euclid(360.0) - 180.0
+    // Nearly every call is already in range, and the division is slow.
+    if (-180.0..180.0).contains(&lon_deg) { lon_deg } else { (lon_deg + 180.0).rem_euclid(360.0) - 180.0 }
 }
 
 /// Brings a compass direction into the range from 0 up to but not including 360.
@@ -37,4 +38,60 @@ pub fn initial_bearing_deg(from: Position, to: Position) -> f64 {
     let east = lon_change.sin() * to_lat.cos();
     let north = from_lat.cos() * to_lat.sin() - from_lat.sin() * to_lat.cos() * lon_change.cos();
     normalize_direction_deg(east.atan2(north).to_degrees())
+}
+
+/// The place a few miles east and north of another one. Meant for single steps
+/// of a route, where the bend of the earth inside the step does not matter.
+pub fn offset(from: Position, east_nm: f64, north_nm: f64) -> Position {
+    let lat_change_deg = north_nm / NM_PER_DEGREE;
+    let middle_lat = (from.lat_deg + lat_change_deg / 2.0).to_radians();
+    Position {
+        lat_deg: from.lat_deg + lat_change_deg,
+        lon_deg: normalize_lon_deg(from.lon_deg + east_nm / (NM_PER_DEGREE * middle_lat.cos())),
+    }
+}
+
+/// The sea around one point, taken as flat. The slow math is done once here, so that
+/// the search can try many steps from the same point cheaply.
+#[derive(Clone, Copy)]
+pub(crate) struct FlatSea {
+    pub middle: Position,
+    lat_sin: f64,
+    lat_cos: f64,
+    lon_sin: f64,
+    lon_cos: f64,
+}
+
+impl FlatSea {
+    pub fn around(middle: Position) -> Self {
+        let (lat_sin, lat_cos) = middle.lat_deg.to_radians().sin_cos();
+        let (lon_sin, lon_cos) = middle.lon_deg.to_radians().sin_cos();
+        Self { middle, lat_sin, lat_cos, lon_sin, lon_cos }
+    }
+
+    /// Miles east and north to another point, along the great circle.
+    pub fn way_to(&self, to: &FlatSea) -> [f64; 2] {
+        let (x, y, z) = (to.lat_cos * to.lon_cos, to.lat_cos * to.lon_sin, to.lat_sin);
+        let outward = x * self.lon_cos + y * self.lon_sin;
+        let east = y * self.lon_cos - x * self.lon_sin;
+        let north = z * self.lat_cos - outward * self.lat_sin;
+        let up = z * self.lat_sin + outward * self.lat_cos;
+        let across = east.hypot(north);
+        if across == 0.0 {
+            return [0.0, 0.0];
+        }
+        let distance_nm = across.atan2(up).to_degrees() * NM_PER_DEGREE;
+        [east / across * distance_nm, north / across * distance_nm]
+    }
+
+    /// The same as the function `offset`, with the cosine taken from its series.
+    pub fn offset(&self, east_nm: f64, north_nm: f64) -> Position {
+        let lat_change_deg = north_nm / NM_PER_DEGREE;
+        let half = lat_change_deg.to_radians() / 2.0;
+        let middle_cos = self.lat_cos * (1.0 - half * half / 2.0) - self.lat_sin * half;
+        Position {
+            lat_deg: self.middle.lat_deg + lat_change_deg,
+            lon_deg: normalize_lon_deg(self.middle.lon_deg + east_nm / (NM_PER_DEGREE * middle_cos)),
+        }
+    }
 }

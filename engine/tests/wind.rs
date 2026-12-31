@@ -316,7 +316,7 @@ fn bad_files_are_refused_with_a_reason() {
     assert!(WindModel::from_bytes(&good).is_ok());
     let reason = |bytes: &[u8]| WindModel::from_bytes(bytes).err().unwrap().to_string();
 
-    assert!(reason(b"GRIB").contains("not a wind file"));
+    assert!(reason(b"GRIB").contains("not a weather file"));
     let mut newer = good.clone();
     newer[4] = 2;
     assert!(reason(&newer).contains("version 2"));

@@ -1,11 +1,12 @@
 //! The wind of one model run, ready to be asked about any place and time.
 
 use crate::grid::{Grid, WeightedNode};
+use crate::interpolation::surrounding_times;
 use crate::sphere::Position;
 use crate::wind::{CALM_KN, Wind, from_direction_deg};
 use crate::wind_file::{WindAxes, WindFile, WindFileError};
 
-const KN_PER_MS: f64 = 3600.0 / 1852.0;
+pub(crate) const KN_PER_MS: f64 = 3600.0 / 1852.0;
 
 pub struct WindModel {
     name: String,
@@ -57,9 +58,14 @@ impl WindModel {
         self.model_last_time_unix_s
     }
 
+    /// The last hour in this file.
+    pub fn last_time_unix_s(&self) -> f64 {
+        self.valid_times_unix_s.last().map_or(f64::NEG_INFINITY, |&time| time as f64)
+    }
+
     /// The wind at a place and time, or nothing outside the forecast.
     pub fn sample(&self, position: Position, time_unix_s: f64) -> Option<Wind> {
-        let (earlier, later_share) = self.surrounding_times(time_unix_s)?;
+        let (earlier, later_share) = surrounding_times(&self.valid_times_unix_s, time_unix_s)?;
         let nodes = self.grid.surrounding_nodes(position)?;
         let (mut speed_kn, mut east_kn, mut north_kn) = (0.0, 0.0, 0.0);
         let mut strongest = (0.0, 0.0, 0.0);
@@ -104,21 +110,6 @@ impl WindModel {
                 .sum()
         });
         self.grid.distance_inside_edge_nm(position).min(to_missing_nm)
-    }
-
-    /// The step before a time, and how far the time is on the way to the next step.
-    fn surrounding_times(&self, time_unix_s: f64) -> Option<(usize, f64)> {
-        let times = &self.valid_times_unix_s;
-        let later = times.partition_point(|&time| time as f64 <= time_unix_s);
-        if later == 0 {
-            return None;
-        }
-        if later == times.len() {
-            let at_the_end = times[later - 1] as f64 == time_unix_s;
-            return at_the_end.then_some((later - 1, 0.0));
-        }
-        let (start, end) = (times[later - 1] as f64, times[later] as f64);
-        Some((later - 1, (time_unix_s - start) / (end - start)))
     }
 
     /// The larger gust of the two steps around a time. Some models give the peak

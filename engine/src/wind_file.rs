@@ -18,13 +18,13 @@ const MAX_WIND_MS: f64 = 150.0;
 
 #[derive(Debug, Error)]
 pub enum WindFileError {
-    #[error("this is not a wind file")]
+    #[error("this is not a weather file")]
     NotAWindFile,
-    #[error("this wind file is version {0}, but only version {VERSION} can be read")]
+    #[error("this weather file is version {0}, but only version {VERSION} can be read")]
     UnknownVersion(u8),
-    #[error("the wind file is damaged: {0}")]
+    #[error("the weather file is damaged: {0}")]
     Damaged(String),
-    #[error("the wind file has no {0}")]
+    #[error("the weather file has no {0}")]
     MissingVariable(&'static str),
     #[error("{name} is in {units}, but only m/s can be read")]
     UnknownUnits { name: String, units: String },
@@ -40,13 +40,13 @@ pub enum WindAxes {
 }
 
 #[derive(Debug, Deserialize)]
-struct Header {
+pub(crate) struct Header {
     model: String,
     run_time_unix_s: i64,
     model_last_time_unix_s: i64,
-    valid_times_unix_s: Vec<i64>,
-    wind_axes: WindAxes,
-    grid: Grid,
+    pub(crate) valid_times_unix_s: Vec<i64>,
+    pub(crate) wind_axes: WindAxes,
+    pub(crate) grid: Grid,
     variables: Vec<Variable>,
 }
 
@@ -75,6 +75,35 @@ pub struct WindFile {
 
 impl WindFile {
     pub fn from_bytes(bytes: &[u8]) -> Result<Self, WindFileError> {
+        let file = Unpacked::from_bytes(bytes)?;
+        let wind_u_ms = file.required("wind_u")?;
+        let wind_v_ms = file.required("wind_v")?;
+        check_missing_points(&wind_u_ms, &wind_v_ms, file.header.grid.node_count())?;
+        let gust_ms = file.variable("gust").transpose()?;
+        let header = file.header;
+        Ok(Self {
+            wind_u_ms,
+            wind_v_ms,
+            gust_ms,
+            model: header.model,
+            run_time_unix_s: header.run_time_unix_s,
+            model_last_time_unix_s: header.model_last_time_unix_s,
+            valid_times_unix_s: header.valid_times_unix_s,
+            wind_axes: header.wind_axes,
+            grid: header.grid,
+        })
+    }
+}
+
+/// The parts that files with wind and files with current share.
+pub(crate) struct Unpacked {
+    pub(crate) header: Header,
+    values: Vec<u8>,
+    bytes_per_variable: usize,
+}
+
+impl Unpacked {
+    pub(crate) fn from_bytes(bytes: &[u8]) -> Result<Self, WindFileError> {
         let rest = bytes.strip_prefix(START).ok_or(WindFileError::NotAWindFile)?;
         let (&version, packed) = rest.split_first().ok_or(WindFileError::NotAWindFile)?;
         if version != VERSION {
@@ -83,28 +112,19 @@ impl WindFile {
         let mut stream = GzDecoder::new(packed);
         let header = read_header(&mut stream)?;
         check_header(&header)?;
-
         let bytes_per_variable = bytes_per_variable(&header)?;
         let values = read_values(stream, bytes_per_variable, header.variables.len())?;
-        let variable = |name: &str| {
-            let index = header.variables.iter().position(|variable| variable.name == name)?;
-            let bytes = &values[index * bytes_per_variable..][..bytes_per_variable];
-            Some(real_values(bytes, &header.variables[index]))
-        };
-        let wind_u_ms = variable("wind_u").ok_or(WindFileError::MissingVariable("wind_u"))??;
-        let wind_v_ms = variable("wind_v").ok_or(WindFileError::MissingVariable("wind_v"))??;
-        check_missing_points(&wind_u_ms, &wind_v_ms, header.grid.node_count())?;
-        Ok(Self {
-            wind_u_ms,
-            wind_v_ms,
-            gust_ms: variable("gust").transpose()?,
-            model: header.model,
-            run_time_unix_s: header.run_time_unix_s,
-            model_last_time_unix_s: header.model_last_time_unix_s,
-            valid_times_unix_s: header.valid_times_unix_s,
-            wind_axes: header.wind_axes,
-            grid: header.grid,
-        })
+        Ok(Self { header, values, bytes_per_variable })
+    }
+
+    fn variable(&self, name: &str) -> Option<Result<Vec<f32>, WindFileError>> {
+        let index = self.header.variables.iter().position(|variable| variable.name == name)?;
+        let bytes = &self.values[index * self.bytes_per_variable..][..self.bytes_per_variable];
+        Some(real_values(bytes, &self.header.variables[index]))
+    }
+
+    pub(crate) fn required(&self, name: &'static str) -> Result<Vec<f32>, WindFileError> {
+        self.variable(name).ok_or(WindFileError::MissingVariable(name))?
     }
 }
 

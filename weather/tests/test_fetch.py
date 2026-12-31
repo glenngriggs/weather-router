@@ -7,10 +7,8 @@ from fakes import (
     GLOBE_COLUMNS,
     GLOBE_KEYS,
     GLOBE_ROWS,
-    LAMBERT_COLUMNS,
-    LAMBERT_KEYS,
-    LAMBERT_ROWS,
     FakeBucket,
+    add_hrrr_hour,
     grib_message,
 )
 
@@ -65,28 +63,11 @@ def test_ecmwf_across_the_date_line_with_a_false_gust_at_hour_0(
     np.testing.assert_allclose(forecast.gust_m_per_s[1, 0], columns + 5.3, atol=0.001)
 
 
-def add_hrrr_hour(bucket: FakeBucket, hour: int, names: list[str]) -> None:
-    index_names = {
-        "10u": "UGRD:10 m above ground",
-        "10v": "VGRD:10 m above ground",
-        "gust": "GUST:surface",
-    }
-    speeds = {"10u": 1.0, "10v": 2.0, "gust": 3.0}
-    forecast_time = "anl" if hour == 0 else f"{hour} hour fcst"
-    content, index = b"", []
-    for number, name in enumerate(names, start=1):
-        values = np.full((LAMBERT_ROWS, LAMBERT_COLUMNS), speeds[name] + hour)
-        index.append(f"{number}:{len(content)}:d=2026123012:{index_names[name]}:{forecast_time}:")
-        content += grib_message(name, RUN_TIME, hour, LAMBERT_KEYS, values)
-    bucket.files[HRRR.data_file(RUN_TIME, hour)] = content
-    bucket.files[HRRR.index_file(RUN_TIME, hour)] = "\n".join(index).encode()
-
-
 def test_hrrr_wind_stays_on_the_model_grid(monkeypatch: pytest.MonkeyPatch) -> None:
     bucket = FakeBucket(HRRR.bucket_url)
     monkeypatch.setattr(download, "_get", bucket.get)
-    add_hrrr_hour(bucket, 0, ["gust", "10u", "10v"])
-    add_hrrr_hour(bucket, 1, ["10v", "gust", "10u"])
+    add_hrrr_hour(bucket, RUN_TIME, 0, ["gust", "10u", "10v"])
+    add_hrrr_hour(bucket, RUN_TIME, 1, ["10v", "gust", "10u"])
 
     forecast = fetch_wind(HRRR, RUN_TIME, 1, Box(42.2, -87.7, 42.3, -87.6))
 

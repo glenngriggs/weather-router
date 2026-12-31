@@ -21,6 +21,7 @@ Requests with a date in them stop working when that run is deleted, so change th
 | ECMWF AIFS, from Open-Meteo | `https://openmeteo.s3.amazonaws.com/data_run/ecmwf_aifs025_single/2026/12/30/1200Z/meta.json` | 5.6 MB for one variable over the North Atlantic | 5.7 h | yes | 90 days |
 | ECMWF ensemble, 51 members, from dynamical.org | `https://dynamical-ecmwf-ifs-ens.s3.us-west-2.amazonaws.com/`, opened by name with the `dynamical-catalog` package: `ecmwf-ifs-ens-forecast-15-day-0-25-degree` | 23 MB for Lake Michigan, 188 MB for the Canaries to Antigua | 8.4 to 8.7 h, 00 UTC run only | yes | since October 2020 |
 | HRRR archive from dynamical.org | same package: `noaa-hrrr-forecast-48-hour` and `noaa-hrrr-analysis` | 39 to 46 MB for one Great Lakes run | 1.8 h | yes | forecasts since July 2018, analyses since October 2014 |
+| Past ECMWF IFS, 9 km, hourly, from Open-Meteo, for races outside HRRR | `https://openmeteo.s3.amazonaws.com/data/ecmwf_ifs/wind_u_component_10m/year_2022.om`, and `chunk_934.om` for 21 days after 2022, read in parts | 1 MB for a race | not needed | no | since 2017 |
 
 HRRR and NOAA's own RRFS files give wind along their map grid, so it has to be turned to true north. RRFS from Open-Meteo is already true.
 
@@ -60,7 +61,10 @@ GLWU keeps about two days and we found no archive, so lake waves can only be bac
 | NOAA coastal and Great Lakes models (OFS), files on a plain grid | `https://noaa-nos-ofs-pds.s3.amazonaws.com/cbofs/netcdf/2026/12/30/cbofs.t12z.20261230.regulargrid.f001.nc`, read in parts | 2.1 MB for one hour, Chicago to Mackinac | 1.1 to 4.4 h | yes |
 | Global current from Copernicus, through Open-Meteo | `https://openmeteo.s3.amazonaws.com/data_run/meteofrance_currents/2026/12/30/0000Z/ocean_u_current.om` and `ocean_v_current.om` beside it | 4.4 MB for Newport to Bermuda, 10 days | 12 h, one run a day | yes |
 | Past current, open ocean (HYCOM) | `https://ncss.hycom.org/thredds/ncss/GLBy0.08/expt_93.0?var=water_u&var=water_v&north=42&south=32&west=288&east=297&time=2022-06-17T18:00:00Z&vertCoord=0&accept=netcdf4` | 0.1 MB for one time, Newport to Bermuda | not needed | no |
+| Past current, Salish Sea (SSCOFS) | `https://noaa-nos-ofs-pds.s3.amazonaws.com/sscofs/netcdf/2025/05/24/sscofs.t15z.20250524.fields.n003.nc`, read in parts. The archive starts on 31 December 2024 | 13 MB for one hour of the surface | not needed | no |
 | Past current, coasts and lakes (NCEI) | `https://www.ncei.noaa.gov/thredds/catalog/model/model.html` | up to 181 MB a file | 8 days | yes, but too slow for the site |
+
+SalishSeaCast (`https://salishsea.eos.ubc.ca/erddap`) has older currents, but its robots file closes all data addresses to programs, so it is not used.
 
 No NOAA coastal model covers Long Island Sound, Block Island, Narragansett Bay, the Atlantic coast between the Chesapeake and Florida, the Florida Straits, the Bahamas, Puerto Rico or Hawaii. The global current is used there. It is too coarse for bays and matched current meters poorly at Miami and Port Everglades, so the site warns about it near shore. We found no past current for the Great Lakes or bays before 2016.
 

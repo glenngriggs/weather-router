@@ -1,0 +1,26 @@
+{
+  "name": "Newport to Bermuda",
+  "boat": "made-up-trimaran",
+  "start": {
+    "lat_deg": 41.45,
+    "lon_deg": -71.36
+  },
+  "finish": {
+    "lat_deg": 32.39,
+    "lon_deg": -64.6
+  },
+  "departure_unix_s": 1781892000,
+  "wind": [
+    {
+      "model": "ecmwf",
+      "run": "2026-06-19T12",
+      "hours": 240,
+      "box": [
+        29,
+        -75,
+        45,
+        -60
+      ]
+    }
+  ]
+}

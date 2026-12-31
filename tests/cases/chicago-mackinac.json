@@ -1,0 +1,37 @@
+{
+  "name": "Chicago to Mackinac",
+  "boat": "made-up-trimaran",
+  "start": {
+    "lat_deg": 41.89,
+    "lon_deg": -87.585
+  },
+  "finish": {
+    "lat_deg": 45.843,
+    "lon_deg": -84.61
+  },
+  "departure_unix_s": 1784390400,
+  "wind": [
+    {
+      "model": "hrrr",
+      "run": "2026-07-18T12",
+      "hours": 48,
+      "box": [
+        40.4,
+        -89.3,
+        47.3,
+        -82.8
+      ]
+    },
+    {
+      "model": "ecmwf",
+      "run": "2026-07-18T12",
+      "hours": 120,
+      "box": [
+        40.4,
+        -89.3,
+        47.3,
+        -82.8
+      ]
+    }
+  ]
+}

@@ -41,6 +41,7 @@ A real value is `integer * scale + offset`. The integer -32768 means the value i
 
 - `model` is one of `HRRR`, `RRFS`, `RRFS 13 km`, `ECMWF`, `GFS` or `AIFS`.
 - `model_last_time_unix_s` is the last hour of the whole model run, even if the file stops earlier. The engine fades to the next model near the end of the run, not near the end of the file.
+- A file of past wind, made with `weather-router-wind past`, takes hour 0 of a new HRRR run for every hour. Its run time is its first hour, and the last hour of the model is its last hour.
 - `valid_times_unix_s` must rise. All variables share it. If a variable has no value for a time, such as a gust at hour 0, its values are missing there.
 - `wind_axes` is `grid` when u and v follow the model's own map grid, and `true_north` when u points east and v points north.
 - `wind_u` and `wind_v` are required and say where the wind goes. A point without wind must be without it at every time and in both variables. `gust` may be left out.
@@ -87,6 +88,10 @@ The crop has `first_row`, `first_column`, `rows` and `columns`, counted from 0 o
 { "kind": "reduced_gaussian", "n": 1280, "first_row": 620,
   "row_crops": [ { "first_point": 1880, "points": 27 }, { "first_point": 1883, "points": 27 } ] }
 ```
+
+## Current
+
+A file with current has the same form. It has the variables `current_u` and `current_v`, going east and north, instead of wind, and `wind_axes` is always `true_north`. A point on land has no value. Between a point on land and one on the water only the one on the water counts. The engine refuses a current above 15 m/s and an hour without any current.
 
 ## Checks
 

@@ -1,0 +1,226 @@
+//! How fast a boat sails for each wind speed and wind angle.
+
+use thiserror::Error;
+
+use crate::interpolation::SmoothCurve;
+
+/// Below this wind the speed goes down to zero in a straight line.
+const LIGHT_WIND_KN: f64 = 4.0;
+/// How far above its best upwind angle a boat points before it stops. No table
+/// covers this. It only has to be steep, so that pinching never looks good.
+const PINCH_RANGE_DEG: f64 = 15.0;
+const WIND_STEP_KN: f64 = 0.5;
+/// The search for the best angles uses steps this fine.
+const FINE_ANGLE_STEP_DEG: f64 = 0.1;
+
+pub struct Boat {
+    pub speeds: BoatSpeeds,
+    pub tack_cost_s: f64,
+    pub gybe_cost_s: f64,
+}
+
+/// One line of a boat speed table: speeds in knots by true wind angle.
+#[derive(Clone, Debug)]
+pub struct WindRow {
+    pub wind_kn: f64,
+    pub speeds: Vec<(f64, f64)>,
+}
+
+#[derive(Debug, Error, PartialEq)]
+pub enum BoatSpeedError {
+    #[error("a boat speed table needs at least 2 wind speeds, in rising order")]
+    WindSpeeds,
+    #[error(
+        "the boat speeds for {0} kn of wind need at least 3 rising angles from 0 to 180 and speeds above 0"
+    )]
+    Row(f64),
+    #[error("the boat speeds for {0} kn of wind have no best angle both upwind and downwind")]
+    NoBestAngle(f64),
+}
+
+/// A boat speed table with the gaps between its points filled in.
+///
+/// Speeds are kept by how far the angle is between the best upwind and the best
+/// downwind angle. Those two angles move with the wind, and this way the corner in
+/// the curve at the best upwind angle stays sharp between two wind speeds.
+pub struct BoatSpeeds {
+    winds: Vec<FilledWind>,
+    fastest_kn: f64,
+}
+
+/// Speeds at evenly spread angles, from the best upwind to the best downwind
+/// angle and from there to dead downwind.
+struct FilledWind {
+    best_upwind_deg: f64,
+    best_downwind_deg: f64,
+    between: Vec<f64>,
+    below: Vec<f64>,
+}
+
+/// The boat's speeds at every angle for one wind speed.
+#[derive(Clone, Copy)]
+pub struct SpeedsInWind<'a> {
+    lower: &'a FilledWind,
+    upper: &'a FilledWind,
+    share: f64,
+    pub best_upwind_deg: f64,
+    pub best_downwind_deg: f64,
+}
+
+const POINTS_BETWEEN: usize = 91;
+const POINTS_BELOW: usize = 31;
+
+/// The curves for one line of the table.
+struct RowCurve {
+    wind_kn: f64,
+    best_upwind_deg: f64,
+    best_downwind_deg: f64,
+    speeds: SmoothCurve,
+}
+
+impl BoatSpeeds {
+    pub fn new(rows: Vec<WindRow>) -> Result<Self, BoatSpeedError> {
+        if rows.len() < 2 || !rows.is_sorted_by(|a, b| a.wind_kn < b.wind_kn) || rows[0].wind_kn <= 0.0 {
+            return Err(BoatSpeedError::WindSpeeds);
+        }
+        let curves = rows.iter().map(RowCurve::new).collect::<Result<Vec<_>, _>>()?;
+        let across_winds = |value: &dyn Fn(&RowCurve) -> f64| {
+            SmoothCurve::new(&curves.iter().map(|row| (row.wind_kn, value(row))).collect::<Vec<_>>())
+        };
+        let best_upwind = across_winds(&|row| row.best_upwind_deg);
+        let best_downwind = across_winds(&|row| row.best_downwind_deg);
+        let between: Vec<SmoothCurve> = (0..POINTS_BETWEEN)
+            .map(|i| across_winds(&|row| row.speed_between(share(i, POINTS_BETWEEN))))
+            .collect();
+        let below: Vec<SmoothCurve> =
+            (0..POINTS_BELOW).map(|i| across_winds(&|row| row.speed_below(share(i, POINTS_BELOW)))).collect();
+
+        // Above the last line of the table the speed stays the same, so nothing is
+        // stored there. Below the first line, or 4 knots, it shrinks to zero.
+        let first_kn = rows[0].wind_kn.max(LIGHT_WIND_KN);
+        let last_kn = rows[rows.len() - 1].wind_kn;
+        let steps = (last_kn / WIND_STEP_KN).ceil() as usize;
+        let winds: Vec<FilledWind> = (0..=steps)
+            .map(|step| {
+                let wind_kn = step as f64 * WIND_STEP_KN;
+                let light_share = (wind_kn / first_kn).min(1.0);
+                let read = |curves: &[SmoothCurve]| {
+                    curves.iter().map(|curve| curve.at(wind_kn.max(first_kn)) * light_share).collect()
+                };
+                FilledWind {
+                    best_upwind_deg: best_upwind.at(wind_kn),
+                    best_downwind_deg: best_downwind.at(wind_kn),
+                    between: read(&between),
+                    below: read(&below),
+                }
+            })
+            .collect();
+        let speeds = winds.iter().flat_map(|wind| wind.between.iter().chain(&wind.below));
+        let fastest_kn = speeds.copied().fold(0.0, f64::max);
+        Ok(Self { winds, fastest_kn })
+    }
+
+    /// The speeds for one wind speed.
+    pub fn in_wind(&self, wind_kn: f64) -> SpeedsInWind<'_> {
+        let last = (self.winds.len() - 1) as f64;
+        let place = (wind_kn / WIND_STEP_KN).clamp(0.0, last);
+        let below = (place as usize).min(self.winds.len() - 2);
+        let (lower, upper, share) = (&self.winds[below], &self.winds[below + 1], place - below as f64);
+        SpeedsInWind {
+            lower,
+            upper,
+            share,
+            best_upwind_deg: mix(lower.best_upwind_deg, upper.best_upwind_deg, share),
+            best_downwind_deg: mix(lower.best_downwind_deg, upper.best_downwind_deg, share),
+        }
+    }
+
+    /// The highest speed anywhere in the table.
+    pub fn fastest_kn(&self) -> f64 {
+        self.fastest_kn
+    }
+}
+
+impl SpeedsInWind<'_> {
+    /// Speed through the water. The angle is from 0, head to wind, to 180.
+    pub fn speed_kn(&self, angle_deg: f64) -> f64 {
+        let (upwind_deg, downwind_deg) = (self.best_upwind_deg, self.best_downwind_deg);
+        if angle_deg < upwind_deg {
+            let pinching = (upwind_deg - angle_deg) / PINCH_RANGE_DEG;
+            self.read(|wind| &wind.between, 0.0) * (1.0 - pinching).max(0.0)
+        } else if angle_deg <= downwind_deg {
+            self.read(|wind| &wind.between, (angle_deg - upwind_deg) / (downwind_deg - upwind_deg))
+        } else {
+            self.read(|wind| &wind.below, (angle_deg - downwind_deg) / (180.0 - downwind_deg))
+        }
+    }
+
+    /// How fast the boat gets away in some direction if it may tack or gybe on the way.
+    pub fn made_good_kn(&self, angle_deg: f64) -> f64 {
+        let sailed_deg = angle_deg.clamp(self.best_upwind_deg, self.best_downwind_deg);
+        let speed_kn = self.speed_kn(sailed_deg);
+        if sailed_deg == angle_deg {
+            speed_kn
+        } else {
+            speed_kn * sailed_deg.to_radians().cos() / angle_deg.to_radians().cos()
+        }
+    }
+
+    fn read(&self, speeds: impl Fn(&FilledWind) -> &[f64], place: f64) -> f64 {
+        mix(read_evenly(speeds(self.lower), place), read_evenly(speeds(self.upper), place), self.share)
+    }
+}
+
+impl RowCurve {
+    fn new(row: &WindRow) -> Result<Self, BoatSpeedError> {
+        let points = &row.speeds;
+        let angles_fit = points.len() >= 3
+            && points.is_sorted_by(|a, b| a.0 < b.0)
+            && points[0].0 >= 0.0
+            && points[points.len() - 1].0 <= 180.0;
+        if !angles_fit || !points.iter().all(|(_, speed_kn)| *speed_kn > 0.0) {
+            return Err(BoatSpeedError::Row(row.wind_kn));
+        }
+        let speeds = SmoothCurve::new(points);
+        let (first_deg, last_deg) = (points[0].0, points[points.len() - 1].0);
+        let upwind_vmg_kn = |angle_deg: f64| speeds.at(angle_deg) * angle_deg.to_radians().cos();
+        let best_upwind_deg = best_angle(first_deg, 90.0, &upwind_vmg_kn);
+        let best_downwind_deg = best_angle(90.0, last_deg, &|angle_deg| -upwind_vmg_kn(angle_deg));
+        if best_upwind_deg >= 90.0 || best_downwind_deg <= 90.0 {
+            return Err(BoatSpeedError::NoBestAngle(row.wind_kn));
+        }
+        Ok(Self { wind_kn: row.wind_kn, best_upwind_deg, best_downwind_deg, speeds })
+    }
+
+    fn speed_between(&self, share: f64) -> f64 {
+        self.speeds.at(mix(self.best_upwind_deg, self.best_downwind_deg, share))
+    }
+
+    /// Sailing deeper must never get the boat downwind faster than the best angle.
+    fn speed_below(&self, share: f64) -> f64 {
+        let angle_deg = mix(self.best_downwind_deg, 180.0, share);
+        let vmg_kn = self.speeds.at(self.best_downwind_deg) * self.best_downwind_deg.to_radians().cos();
+        self.speeds.at(angle_deg).min(vmg_kn / angle_deg.to_radians().cos())
+    }
+}
+
+fn best_angle(from_deg: f64, to_deg: f64, vmg_kn: &dyn Fn(f64) -> f64) -> f64 {
+    let steps = ((to_deg - from_deg) / FINE_ANGLE_STEP_DEG).round().max(0.0) as usize;
+    let angles = (0..=steps).map(|step| from_deg + step as f64 * FINE_ANGLE_STEP_DEG);
+    angles.max_by(|a, b| vmg_kn(*a).total_cmp(&vmg_kn(*b))).unwrap_or(from_deg)
+}
+
+fn mix(a: f64, b: f64, share_of_b: f64) -> f64 {
+    a + (b - a) * share_of_b
+}
+
+fn share(index: usize, points: usize) -> f64 {
+    index as f64 / (points - 1) as f64
+}
+
+/// Reads between evenly spread values. The place runs from 0 to 1.
+fn read_evenly(values: &[f64], place: f64) -> f64 {
+    let place = place.clamp(0.0, 1.0) * (values.len() - 1) as f64;
+    let below = (place as usize).min(values.len() - 2);
+    mix(values[below], values[below + 1], place - below as f64)
+}

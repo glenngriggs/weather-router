@@ -9,6 +9,8 @@ from weather_router_wind.model import Model, WindRanges
 # The name changes with the period of the maximum: 10fg3 from hour 93 to 144, 10fg elsewhere.
 # Up to hour 90 the gust covers only the last hour of each 3 hour step.
 GUST_NAMES = frozenset({"10fg", "10fg3"})
+# What ecCodes calls the same gust inside some older files. The index still says 10fg.
+OLDER_GUST_NAME = "max_i10fg"
 
 
 def find_wind(index_text: str, forecast_hour: int) -> WindRanges:
@@ -50,5 +52,5 @@ ECMWF_0_25_DEG = Model(
     index_name=_FILE + ".index",
     forecast_hours=_forecast_hours,
     find_wind=find_wind,
-    gust_names=GUST_NAMES,
+    gust_names=GUST_NAMES | {OLDER_GUST_NAME},
 )

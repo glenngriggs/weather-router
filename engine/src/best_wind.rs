@@ -20,7 +20,16 @@ impl BestWind {
         Self { models }
     }
 
+    /// The last moment for which any of the files has wind.
+    pub fn last_time_unix_s(&self) -> f64 {
+        self.models.iter().map(WindModel::last_time_unix_s).fold(f64::NEG_INFINITY, f64::max)
+    }
+
     pub fn sample(&self, position: Position, time_unix_s: f64) -> Option<Wind> {
+        // With one model there is nothing to fade into.
+        if let [model] = self.models.as_slice() {
+            return model.sample(position, time_unix_s);
+        }
         let mut parts: Vec<(Wind, f64)> = Vec::with_capacity(self.models.len());
         let mut share_left = 1.0;
         for model in &self.models {

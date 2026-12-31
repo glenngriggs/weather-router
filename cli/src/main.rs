@@ -10,9 +10,20 @@ use weather_router_engine::best_wind::BestWind;
 use weather_router_engine::sphere::Position;
 use weather_router_engine::wind_model::WindModel;
 
+mod case;
+mod course;
+
 const USAGE: &str = "usage: weather-router sample-wind FILE...\n\
     Reads lines of lat,lon,unix_s and writes speed_kn,from_deg,gust_kn.\n\
-    Give the best model first. A line stays empty where there is no wind.";
+    Give the best model first. A line stays empty where there is no wind.\n\
+    \n\
+    usage: weather-router route CASE [FINER]\n\
+    Routes one of the cases in tests/cases, from the root of the repo.\n\
+    FINER makes the steps and cells that many times smaller.\n\
+    \n\
+    usage: weather-router sail-courses\n\
+    Reads one race per line as JSON with boat, wind, start_unix_s and course.\n\
+    Writes the hours each one takes.";
 
 fn main() -> ExitCode {
     match run() {
@@ -28,6 +39,9 @@ fn run() -> Result<(), Box<dyn Error>> {
     let arguments: Vec<String> = env::args().skip(1).collect();
     match arguments.split_first() {
         Some((command, files)) if command == "sample-wind" && !files.is_empty() => sample_wind(files),
+        Some((command, [case])) if command == "route" => case::route(case, 1.0),
+        Some((command, [case, finer])) if command == "route" => case::route(case, finer.parse()?),
+        Some((command, [])) if command == "sail-courses" => course::sail_courses(),
         _ => Err(USAGE.into()),
     }
 }
@@ -49,7 +63,7 @@ fn sample_wind(files: &[String]) -> Result<(), Box<dyn Error>> {
     Ok(())
 }
 
-fn read_model(file: &str) -> Result<WindModel, Box<dyn Error>> {
+pub(crate) fn read_model(file: &str) -> Result<WindModel, Box<dyn Error>> {
     let bytes = fs::read(file).map_err(|error| format!("cannot open {file}: {error}"))?;
     WindModel::from_bytes(&bytes).map_err(|error| format!("{file}: {error}").into())
 }

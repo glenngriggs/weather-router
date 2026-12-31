@@ -41,9 +41,19 @@ Each choice, with one line on why.
 - Node 26 is used, the current long term release. Node 20 stopped getting fixes in April 2026.
 - Weather files are compressed with gzip, because every current browser can unpack it without extra code. Chrome cannot do that with brotli or zstd.
 
+## Routing
+
+- Offshore steps go up to 1 hour. The plan said 30 minutes. Four passages on real weather came out within 0.4 percent of the same search with steps and cells half that size, and the longest ones took a third of the time.
+- There are two passes, not three. On 134 made up winds, two passes with smaller cells were closer to a second solver than three passes, and took 20 percent less time.
+- Steps get short at both ends and in the narrows on the way, not along every coast. Short steps along all of Lake Michigan took 6 times as long, and the route was no better.
+- Points in one cell are compared by time sailed plus a guess of the time to go, not by distance. ROUTING.md explains why.
+- Taking the guess from the heading the boat sailed was tried and dropped. It put 15 of the 134 winds more than 1 percent off instead of 4.
+- Learning that guess from the backward pass was tried and dropped. It was a little better on one passage and worse on three.
+
 ## Libraries
 
 - Rust `flate2` unpacks the wind files, `serde` and `serde_json` read their headers, and `thiserror` writes the error messages without repeated code.
+- Rust `rstar` finds the coastline near a leg, and `rustc-hash` makes the lookups of cells several times faster than the standard hash.
 - Python `eccodes` and `eccodeslib` decode the weather files. The first is the Python side and the second is the C library it needs. `numpy` holds the grids.
 - The Python downloads use the standard library, since range requests are all they need.
 - The browser uses three names of the same weather bucket at once and skips its own cache. A browser opens at most 6 connections per name, and a forecast takes hundreds of small reads. This cut 48 hours of HRRR for Lake Michigan from 9.6 to 3.6 seconds.

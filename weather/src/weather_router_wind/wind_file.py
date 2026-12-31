@@ -91,32 +91,61 @@ class WindForecast:
     gust_m_per_s: FloatArray
 
 
+@dataclass(frozen=True)
+class CurrentForecast:
+    """The current near the surface. Arrays are time, row, column in m/s, with NaN on land."""
+
+    model: str
+    source: str
+    run_time_unix_s: int
+    model_last_time_unix_s: int
+    valid_times_unix_s: list[int]
+    grid: Grid
+    crop: Crop
+    east_m_per_s: FloatArray
+    north_m_per_s: FloatArray
+
+
 def encode_wind_file(forecast: WindForecast) -> bytes:
     """Return the bytes of the wind file. The same forecast always gives the same bytes."""
-    _check_times(forecast.valid_times_unix_s)
-    _check_crop(forecast.grid, forecast.crop)
     _check_missing_points(forecast)
     variables = {
         "wind_u": forecast.wind_u_m_per_s,
         "wind_v": forecast.wind_v_m_per_s,
         "gust": forecast.gust_m_per_s,
     }
+    return _encode(forecast, forecast.wind_axes, variables)
+
+
+def encode_current_file(forecast: CurrentForecast) -> bytes:
+    """Return the bytes of a current file, which has the same form as a wind file."""
+    variables = {"current_u": forecast.east_m_per_s, "current_v": forecast.north_m_per_s}
+    return _encode(forecast, "true_north", variables)
+
+
+def _encode(
+    forecast: WindForecast | CurrentForecast, axes: WindAxes, variables: dict[str, FloatArray]
+) -> bytes:
+    _check_times(forecast.valid_times_unix_s)
+    _check_crop(forecast.grid, forecast.crop)
     shape = (len(forecast.valid_times_unix_s), forecast.crop.rows, forecast.crop.columns)
     values = b"".join(_encode_values(name, array, shape) for name, array in variables.items())
-    header = json.dumps(_header(forecast, list(variables)), allow_nan=False).encode()
+    header = json.dumps(_header(forecast, axes, list(variables)), allow_nan=False).encode()
     content = struct.pack("<I", len(header)) + header + values
     # gzip normally stores the current time, which would make every file different.
     return MAGIC + bytes([FORMAT_VERSION]) + gzip.compress(content, mtime=0)
 
 
-def _header(forecast: WindForecast, variable_names: list[str]) -> dict[str, object]:
+def _header(
+    forecast: WindForecast | CurrentForecast, axes: WindAxes, variable_names: list[str]
+) -> dict[str, object]:
     return {
         "model": forecast.model,
         "source": forecast.source,
         "run_time_unix_s": forecast.run_time_unix_s,
         "model_last_time_unix_s": forecast.model_last_time_unix_s,
         "valid_times_unix_s": forecast.valid_times_unix_s,
-        "wind_axes": forecast.wind_axes,
+        "wind_axes": axes,
         "grid": {**asdict(forecast.grid), "crop": asdict(forecast.crop)},
         "variables": [
             {"name": name, "units": "m/s", "scale": SCALE_M_PER_S, "offset": 0}

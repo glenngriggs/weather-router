@@ -1,0 +1,26 @@
+{
+  "name": "Canary Islands to Antigua",
+  "boat": "made-up-trimaran",
+  "start": {
+    "lat_deg": 28.1,
+    "lon_deg": -15.38
+  },
+  "finish": {
+    "lat_deg": 16.98,
+    "lon_deg": -61.77
+  },
+  "departure_unix_s": 1795352400,
+  "wind": [
+    {
+      "model": "ecmwf",
+      "run": "2026-11-22T12",
+      "hours": 360,
+      "box": [
+        5,
+        -68,
+        36,
+        -9
+      ]
+    }
+  ]
+}

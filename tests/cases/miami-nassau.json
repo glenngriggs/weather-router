@@ -1,0 +1,37 @@
+{
+  "name": "Miami to Nassau",
+  "boat": "made-up-trimaran",
+  "start": {
+    "lat_deg": 25.76,
+    "lon_deg": -80.1
+  },
+  "finish": {
+    "lat_deg": 25.095,
+    "lon_deg": -77.35
+  },
+  "departure_unix_s": 1770314400,
+  "wind": [
+    {
+      "model": "hrrr",
+      "run": "2026-02-05T12",
+      "hours": 48,
+      "box": [
+        23.5,
+        -81.5,
+        27,
+        -76
+      ]
+    },
+    {
+      "model": "ecmwf",
+      "run": "2026-02-05T12",
+      "hours": 120,
+      "box": [
+        23.5,
+        -81.5,
+        27,
+        -76
+      ]
+    }
+  ]
+}

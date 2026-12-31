@@ -8,6 +8,9 @@ import eccodes
 import numpy as np
 from numpy.typing import ArrayLike
 
+from weather_router_wind.download import MissingFileError
+from weather_router_wind.noaa_grib import HRRR
+
 # A coarse globe laid out like ECMWF's files: from 90 N going south, from 180 E going east.
 GLOBE_ROWS, GLOBE_COLUMNS = 19, 36
 GLOBE_KEYS: dict[str, object] = {
@@ -78,6 +81,8 @@ class FakeBucket:
         name = url.removeprefix(f"{self.bucket_url}/")
         if name.startswith("?prefix="):
             return 200, self._listing(name.removeprefix("?prefix=").replace("%2F", "/"))
+        if name not in self.files:
+            raise MissingFileError(f"{url} answered 404 Not Found.")
         content = self.files[name]
         if "Range" not in headers:
             return 200, content
@@ -96,3 +101,23 @@ class FakeBucket:
             '<ListBucketResult xmlns="http://s3.amazonaws.com/doc/2006-03-01/">'
             f"<IsTruncated>false</IsTruncated>{keys}</ListBucketResult>"
         ).encode()
+
+
+def add_hrrr_hour(bucket: FakeBucket, run_time: datetime, hour: int, names: list[str]) -> None:
+    """Add a file with wind u of 1 m/s, v of 2 and gust of 3, plus 1 for each forecast hour."""
+    index_names = {
+        "10u": "UGRD:10 m above ground",
+        "10v": "VGRD:10 m above ground",
+        "gust": "GUST:surface",
+    }
+    speeds = {"10u": 1.0, "10v": 2.0, "gust": 3.0}
+    forecast_time = "anl" if hour == 0 else f"{hour} hour fcst"
+    content, index = b"", []
+    for number, name in enumerate(names, start=1):
+        values = np.full((LAMBERT_ROWS, LAMBERT_COLUMNS), speeds[name] + hour)
+        index.append(
+            f"{number}:{len(content)}:d={run_time:%Y%m%d%H}:{index_names[name]}:{forecast_time}:"
+        )
+        content += grib_message(name, run_time, hour, LAMBERT_KEYS, values)
+    bucket.files[HRRR.data_file(run_time, hour)] = content
+    bucket.files[HRRR.index_file(run_time, hour)] = "\n".join(index).encode()

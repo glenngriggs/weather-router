@@ -1,0 +1,26 @@
+{
+  "name": "Los Angeles to Honolulu",
+  "boat": "made-up-trimaran",
+  "start": {
+    "lat_deg": 33.7,
+    "lon_deg": -118.3
+  },
+  "finish": {
+    "lat_deg": 21.24,
+    "lon_deg": -157.81
+  },
+  "departure_unix_s": 1783188000,
+  "wind": [
+    {
+      "model": "ecmwf",
+      "run": "2026-07-04T12",
+      "hours": 360,
+      "box": [
+        10,
+        -168,
+        44,
+        -110
+      ]
+    }
+  ]
+}
