@@ -1,0 +1,1183 @@
+[
+  {
+    "name": "NOAA Tampa Bay",
+    "folder": "tbofs",
+    "isLake": false,
+    "runHoursUtc": [0, 6, 12, 18],
+    "firstHour": 1,
+    "lastHour": 48,
+    "everyHours": 1,
+    "fileBytes": 30206710,
+    "timeOffset": 22927278,
+    "timeZeroUnixS": 1230768000,
+    "grid": {
+      "kind": "lat_lon",
+      "first_lat_deg": 27.06,
+      "lat_step_deg": 0.0025,
+      "first_lon_deg": -83.19,
+      "lon_step_deg": 0.0025,
+      "model_rows": 393,
+      "model_columns": 329,
+      "wraps": false
+    },
+    "chunkColumns": 165,
+    "chunks": [
+      {
+        "firstRow": 0,
+        "firstColumn": 0,
+        "firstWaterRow": 21,
+        "lastWaterRow": 196,
+        "uOffset": 4973550,
+        "vOffset": 9657926
+      },
+      {
+        "firstRow": 0,
+        "firstColumn": 165,
+        "firstWaterRow": 7,
+        "lastWaterRow": 196,
+        "uOffset": 4193430,
+        "vOffset": 8877806
+      },
+      {
+        "firstRow": 197,
+        "firstColumn": 0,
+        "firstWaterRow": 197,
+        "lastWaterRow": 370,
+        "uOffset": 5753670,
+        "vOffset": 10438046
+      },
+      {
+        "firstRow": 197,
+        "firstColumn": 165,
+        "firstWaterRow": 197,
+        "lastWaterRow": 388,
+        "uOffset": 6533790,
+        "vOffset": 11218166
+      }
+    ]
+  },
+  {
+    "name": "NOAA San Francisco Bay",
+    "folder": "sfbofs",
+    "isLake": false,
+    "runHoursUtc": [3, 9, 15, 21],
+    "firstHour": 0,
+    "lastHour": 48,
+    "everyHours": 1,
+    "fileBytes": 71702783,
+    "timeOffset": 54155005,
+    "timeZeroUnixS": 1356998400,
+    "grid": {
+      "kind": "lat_lon",
+      "first_lat_deg": 37.41,
+      "lat_step_deg": 0.0025,
+      "first_lon_deg": -123.04,
+      "lon_step_deg": 0.0025,
+      "model_rows": 329,
+      "model_columns": 553,
+      "wraps": false
+    },
+    "chunkColumns": 277,
+    "chunks": [
+      {
+        "firstRow": 0,
+        "firstColumn": 0,
+        "firstWaterRow": 73,
+        "lastWaterRow": 164,
+        "uOffset": 7890577,
+        "vOffset": 19960353
+      },
+      {
+        "firstRow": 0,
+        "firstColumn": 277,
+        "firstWaterRow": 9,
+        "lastWaterRow": 164,
+        "uOffset": 5879557,
+        "vOffset": 17949333
+      },
+      {
+        "firstRow": 165,
+        "firstColumn": 0,
+        "firstWaterRow": 165,
+        "lastWaterRow": 319,
+        "uOffset": 9901597,
+        "vOffset": 21971373
+      },
+      {
+        "firstRow": 165,
+        "firstColumn": 277,
+        "firstWaterRow": 165,
+        "lastWaterRow": 320,
+        "uOffset": 11912617,
+        "vOffset": 23982393
+      }
+    ]
+  },
+  {
+    "name": "NOAA Chesapeake Bay",
+    "folder": "cbofs",
+    "isLake": false,
+    "runHoursUtc": [0, 6, 12, 18],
+    "firstHour": 1,
+    "lastHour": 48,
+    "everyHours": 1,
+    "fileBytes": 104790166,
+    "timeOffset": 79312014,
+    "timeZeroUnixS": 1451606400,
+    "grid": {
+      "kind": "lat_lon",
+      "first_lat_deg": 36.17,
+      "lat_step_deg": 0.005,
+      "first_lon_deg": -77.34,
+      "lon_step_deg": 0.005,
+      "model_rows": 693,
+      "model_columns": 509,
+      "wraps": false
+    },
+    "chunkColumns": 255,
+    "chunks": [
+      {
+        "firstRow": 0,
+        "firstColumn": 0,
+        "firstWaterRow": 140,
+        "lastWaterRow": 346,
+        "uOffset": 14176086,
+        "vOffset": 31168862
+      },
+      {
+        "firstRow": 0,
+        "firstColumn": 255,
+        "firstWaterRow": 5,
+        "lastWaterRow": 346,
+        "uOffset": 11344566,
+        "vOffset": 28337342
+      },
+      {
+        "firstRow": 347,
+        "firstColumn": 0,
+        "firstWaterRow": 347,
+        "lastWaterRow": 688,
+        "uOffset": 17007606,
+        "vOffset": 34000382
+      },
+      {
+        "firstRow": 347,
+        "firstColumn": 255,
+        "firstWaterRow": 347,
+        "lastWaterRow": 683,
+        "uOffset": 19839126,
+        "vOffset": 36831902
+      }
+    ]
+  },
+  {
+    "name": "NOAA Delaware Bay",
+    "folder": "dbofs",
+    "isLake": false,
+    "runHoursUtc": [0, 6, 12, 18],
+    "firstHour": 1,
+    "lastHour": 48,
+    "everyHours": 1,
+    "fileBytes": 101417270,
+    "timeOffset": 76591870,
+    "timeZeroUnixS": 1451606400,
+    "grid": {
+      "kind": "lat_lon",
+      "first_lat_deg": 37.79,
+      "lat_step_deg": 0.005,
+      "first_lon_deg": -75.89,
+      "lon_step_deg": 0.005,
+      "model_rows": 487,
+      "model_columns": 529,
+      "wraps": false
+    },
+    "chunkColumns": 265,
+    "chunks": [
+      {
+        "firstRow": 0,
+        "firstColumn": 0,
+        "firstWaterRow": 5,
+        "lastWaterRow": 243,
+        "uOffset": 11144982,
+        "vOffset": 28218878
+      },
+      {
+        "firstRow": 0,
+        "firstColumn": 265,
+        "firstWaterRow": 5,
+        "lastWaterRow": 243,
+        "uOffset": 8299942,
+        "vOffset": 25373838
+      },
+      {
+        "firstRow": 244,
+        "firstColumn": 0,
+        "firstWaterRow": 244,
+        "lastWaterRow": 483,
+        "uOffset": 13990022,
+        "vOffset": 31063918
+      },
+      {
+        "firstRow": 244,
+        "firstColumn": 265,
+        "firstWaterRow": 244,
+        "lastWaterRow": 313,
+        "uOffset": 16835062,
+        "vOffset": 33908958
+      }
+    ]
+  },
+  {
+    "name": "NOAA Salish Sea",
+    "folder": "sscofs",
+    "isLake": false,
+    "runHoursUtc": [3, 9, 15, 21],
+    "firstHour": 0,
+    "lastHour": 72,
+    "everyHours": 1,
+    "fileBytes": 1682855367,
+    "timeOffset": 1408665101,
+    "timeZeroUnixS": 1514764800,
+    "grid": {
+      "kind": "lat_lon",
+      "first_lat_deg": 44.37,
+      "lat_step_deg": 0.005,
+      "first_lon_deg": -129.53,
+      "lon_step_deg": 0.005,
+      "model_rows": 1553,
+      "model_columns": 1519,
+      "wraps": false
+    },
+    "chunkColumns": 304,
+    "chunks": [
+      {
+        "firstRow": 0,
+        "firstColumn": 912,
+        "firstWaterRow": 5,
+        "lastWaterRow": 310,
+        "uOffset": 119408277,
+        "vOffset": 450326901
+      },
+      {
+        "firstRow": 0,
+        "firstColumn": 1216,
+        "firstWaterRow": 200,
+        "lastWaterRow": 310,
+        "uOffset": 84994261,
+        "vOffset": 415912885
+      },
+      {
+        "firstRow": 311,
+        "firstColumn": 608,
+        "firstWaterRow": 530,
+        "lastWaterRow": 621,
+        "uOffset": 129997205,
+        "vOffset": 460915829
+      },
+      {
+        "firstRow": 311,
+        "firstColumn": 912,
+        "firstWaterRow": 311,
+        "lastWaterRow": 621,
+        "uOffset": 132644437,
+        "vOffset": 463563061
+      },
+      {
+        "firstRow": 311,
+        "firstColumn": 1216,
+        "firstWaterRow": 311,
+        "lastWaterRow": 621,
+        "uOffset": 137938901,
+        "vOffset": 468857525
+      },
+      {
+        "firstRow": 622,
+        "firstColumn": 304,
+        "firstWaterRow": 859,
+        "lastWaterRow": 932,
+        "uOffset": 140586133,
+        "vOffset": 471504757
+      },
+      {
+        "firstRow": 622,
+        "firstColumn": 608,
+        "firstWaterRow": 622,
+        "lastWaterRow": 932,
+        "uOffset": 143233365,
+        "vOffset": 474151989
+      },
+      {
+        "firstRow": 622,
+        "firstColumn": 912,
+        "firstWaterRow": 622,
+        "lastWaterRow": 932,
+        "uOffset": 145880597,
+        "vOffset": 476799221
+      },
+      {
+        "firstRow": 622,
+        "firstColumn": 1216,
+        "firstWaterRow": 622,
+        "lastWaterRow": 932,
+        "uOffset": 90288725,
+        "vOffset": 421207349
+      },
+      {
+        "firstRow": 933,
+        "firstColumn": 0,
+        "firstWaterRow": 1069,
+        "lastWaterRow": 1243,
+        "uOffset": 148527829,
+        "vOffset": 479446453
+      },
+      {
+        "firstRow": 933,
+        "firstColumn": 304,
+        "firstWaterRow": 933,
+        "lastWaterRow": 1243,
+        "uOffset": 151175061,
+        "vOffset": 482093685
+      },
+      {
+        "firstRow": 933,
+        "firstColumn": 608,
+        "firstWaterRow": 933,
+        "lastWaterRow": 1243,
+        "uOffset": 153822293,
+        "vOffset": 484740917
+      },
+      {
+        "firstRow": 933,
+        "firstColumn": 912,
+        "firstWaterRow": 933,
+        "lastWaterRow": 1243,
+        "uOffset": 156469525,
+        "vOffset": 487388149
+      },
+      {
+        "firstRow": 933,
+        "firstColumn": 1216,
+        "firstWaterRow": 933,
+        "lastWaterRow": 1042,
+        "uOffset": 370902629,
+        "vOffset": 701821253
+      },
+      {
+        "firstRow": 1244,
+        "firstColumn": 0,
+        "firstWaterRow": 1244,
+        "lastWaterRow": 1496,
+        "uOffset": 95583189,
+        "vOffset": 426501813
+      },
+      {
+        "firstRow": 1244,
+        "firstColumn": 304,
+        "firstWaterRow": 1244,
+        "lastWaterRow": 1548,
+        "uOffset": 98230421,
+        "vOffset": 429149045
+      },
+      {
+        "firstRow": 1244,
+        "firstColumn": 608,
+        "firstWaterRow": 1244,
+        "lastWaterRow": 1343,
+        "uOffset": 100877653,
+        "vOffset": 431796277
+      },
+      {
+        "firstRow": 1244,
+        "firstColumn": 912,
+        "firstWaterRow": 1244,
+        "lastWaterRow": 1310,
+        "uOffset": 103524885,
+        "vOffset": 434443509
+      }
+    ]
+  },
+  {
+    "name": "NOAA Cook Inlet",
+    "folder": "ciofs",
+    "isLake": false,
+    "runHoursUtc": [0, 6, 12, 18],
+    "firstHour": 1,
+    "lastHour": 48,
+    "everyHours": 1,
+    "fileBytes": 697083782,
+    "timeOffset": 431330486,
+    "timeZeroUnixS": 1451606400,
+    "grid": {
+      "kind": "lat_lon",
+      "first_lat_deg": 56.68,
+      "lat_step_deg": 0.005,
+      "first_lon_deg": -156.22,
+      "lon_step_deg": 0.005,
+      "model_rows": 973,
+      "model_columns": 1461,
+      "wraps": false
+    },
+    "chunkColumns": 366,
+    "chunks": [
+      {
+        "firstRow": 0,
+        "firstColumn": 0,
+        "firstWaterRow": 19,
+        "lastWaterRow": 243,
+        "uOffset": 51241694,
+        "vOffset": 146264806
+      },
+      {
+        "firstRow": 0,
+        "firstColumn": 366,
+        "firstWaterRow": 5,
+        "lastWaterRow": 243,
+        "uOffset": 53742206,
+        "vOffset": 148765318
+      },
+      {
+        "firstRow": 0,
+        "firstColumn": 732,
+        "firstWaterRow": 22,
+        "lastWaterRow": 243,
+        "uOffset": 56242718,
+        "vOffset": 151265830
+      },
+      {
+        "firstRow": 0,
+        "firstColumn": 1098,
+        "firstWaterRow": 178,
+        "lastWaterRow": 243,
+        "uOffset": 118755518,
+        "vOffset": 213778630
+      },
+      {
+        "firstRow": 244,
+        "firstColumn": 0,
+        "firstWaterRow": 244,
+        "lastWaterRow": 297,
+        "uOffset": 58743230,
+        "vOffset": 153766342
+      },
+      {
+        "firstRow": 244,
+        "firstColumn": 366,
+        "firstWaterRow": 244,
+        "lastWaterRow": 487,
+        "uOffset": 61243742,
+        "vOffset": 156266854
+      },
+      {
+        "firstRow": 244,
+        "firstColumn": 732,
+        "firstWaterRow": 244,
+        "lastWaterRow": 487,
+        "uOffset": 63744254,
+        "vOffset": 158767366
+      },
+      {
+        "firstRow": 244,
+        "firstColumn": 1098,
+        "firstWaterRow": 244,
+        "lastWaterRow": 485,
+        "uOffset": 121256030,
+        "vOffset": 216279142
+      },
+      {
+        "firstRow": 488,
+        "firstColumn": 366,
+        "firstWaterRow": 488,
+        "lastWaterRow": 716,
+        "uOffset": 68745278,
+        "vOffset": 163768390
+      },
+      {
+        "firstRow": 488,
+        "firstColumn": 732,
+        "firstWaterRow": 488,
+        "lastWaterRow": 731,
+        "uOffset": 71245790,
+        "vOffset": 166268902
+      },
+      {
+        "firstRow": 732,
+        "firstColumn": 732,
+        "firstWaterRow": 732,
+        "lastWaterRow": 913,
+        "uOffset": 131258078,
+        "vOffset": 226281190
+      },
+      {
+        "firstRow": 732,
+        "firstColumn": 1098,
+        "firstWaterRow": 826,
+        "lastWaterRow": 964,
+        "uOffset": 133758590,
+        "vOffset": 228781702
+      }
+    ]
+  },
+  {
+    "name": "NOAA Lake Erie",
+    "folder": "leofs",
+    "isLake": true,
+    "runHoursUtc": [0, 6, 12, 18],
+    "firstHour": 0,
+    "lastHour": 120,
+    "everyHours": 1,
+    "fileBytes": 75094752,
+    "timeOffset": 56917494,
+    "timeZeroUnixS": 1420070400,
+    "grid": {
+      "kind": "lat_lon",
+      "first_lat_deg": 41.36,
+      "lat_step_deg": 0.005,
+      "first_lon_deg": -83.5,
+      "lon_step_deg": 0.005,
+      "model_rows": 313,
+      "model_columns": 933,
+      "wraps": false
+    },
+    "chunkColumns": 467,
+    "chunks": [
+      {
+        "firstRow": 0,
+        "firstColumn": 0,
+        "firstWaterRow": 5,
+        "lastWaterRow": 156,
+        "uOffset": 12038954,
+        "vOffset": 27879514
+      },
+      {
+        "firstRow": 0,
+        "firstColumn": 467,
+        "firstWaterRow": 88,
+        "lastWaterRow": 156,
+        "uOffset": 9399470,
+        "vOffset": 25240030
+      },
+      {
+        "firstRow": 157,
+        "firstColumn": 0,
+        "firstWaterRow": 157,
+        "lastWaterRow": 260,
+        "uOffset": 14678438,
+        "vOffset": 30518998
+      },
+      {
+        "firstRow": 157,
+        "firstColumn": 467,
+        "firstWaterRow": 157,
+        "lastWaterRow": 309,
+        "uOffset": 17317922,
+        "vOffset": 33158482
+      }
+    ]
+  },
+  {
+    "name": "NOAA Lake Ontario",
+    "folder": "loofs",
+    "isLake": true,
+    "runHoursUtc": [0, 6, 12, 18],
+    "firstHour": 0,
+    "lastHour": 120,
+    "everyHours": 1,
+    "fileBytes": 54227079,
+    "timeOffset": 41011237,
+    "timeZeroUnixS": 1514764800,
+    "grid": {
+      "kind": "lat_lon",
+      "first_lat_deg": 43.16,
+      "lat_step_deg": 0.005,
+      "first_lon_deg": -79.82,
+      "lon_step_deg": 0.005,
+      "model_rows": 217,
+      "model_columns": 757,
+      "wraps": false
+    },
+    "chunkColumns": 379,
+    "chunks": [
+      {
+        "firstRow": 0,
+        "firstColumn": 0,
+        "firstWaterRow": 5,
+        "lastWaterRow": 108,
+        "uOffset": 7294149,
+        "vOffset": 19195373
+      },
+      {
+        "firstRow": 0,
+        "firstColumn": 379,
+        "firstWaterRow": 16,
+        "lastWaterRow": 108,
+        "uOffset": 5311221,
+        "vOffset": 17212445
+      },
+      {
+        "firstRow": 109,
+        "firstColumn": 0,
+        "firstWaterRow": 109,
+        "lastWaterRow": 163,
+        "uOffset": 9277077,
+        "vOffset": 21178301
+      },
+      {
+        "firstRow": 109,
+        "firstColumn": 379,
+        "firstWaterRow": 109,
+        "lastWaterRow": 213,
+        "uOffset": 11260005,
+        "vOffset": 23161229
+      }
+    ]
+  },
+  {
+    "name": "NOAA Lake Superior",
+    "folder": "lsofs",
+    "isLake": true,
+    "runHoursUtc": [0, 6, 12, 18],
+    "firstHour": 0,
+    "lastHour": 120,
+    "everyHours": 1,
+    "fileBytes": 300842379,
+    "timeOffset": 145439437,
+    "timeZeroUnixS": 1514764800,
+    "grid": {
+      "kind": "lat_lon",
+      "first_lat_deg": 46.39,
+      "lat_step_deg": 0.005,
+      "first_lon_deg": -92.11,
+      "lon_step_deg": 0.005,
+      "model_rows": 529,
+      "model_columns": 1555,
+      "wraps": false
+    },
+    "chunkColumns": 519,
+    "chunks": [
+      {
+        "firstRow": 0,
+        "firstColumn": 0,
+        "firstWaterRow": 35,
+        "lastWaterRow": 176,
+        "uOffset": 29684745,
+        "vOffset": 69373217
+      },
+      {
+        "firstRow": 0,
+        "firstColumn": 519,
+        "firstWaterRow": 15,
+        "lastWaterRow": 176,
+        "uOffset": 52834221,
+        "vOffset": 92522693
+      },
+      {
+        "firstRow": 0,
+        "firstColumn": 1038,
+        "firstWaterRow": 5,
+        "lastWaterRow": 176,
+        "uOffset": 26377677,
+        "vOffset": 66066149
+      },
+      {
+        "firstRow": 177,
+        "firstColumn": 0,
+        "firstWaterRow": 177,
+        "lastWaterRow": 321,
+        "uOffset": 56141289,
+        "vOffset": 95829761
+      },
+      {
+        "firstRow": 177,
+        "firstColumn": 519,
+        "firstWaterRow": 177,
+        "lastWaterRow": 353,
+        "uOffset": 152024319,
+        "vOffset": 201630339
+      },
+      {
+        "firstRow": 177,
+        "firstColumn": 1038,
+        "firstWaterRow": 177,
+        "lastWaterRow": 353,
+        "uOffset": 49527153,
+        "vOffset": 89215625
+      },
+      {
+        "firstRow": 354,
+        "firstColumn": 519,
+        "firstWaterRow": 354,
+        "lastWaterRow": 525,
+        "uOffset": 36298881,
+        "vOffset": 75987353
+      },
+      {
+        "firstRow": 354,
+        "firstColumn": 1038,
+        "firstWaterRow": 354,
+        "lastWaterRow": 482,
+        "uOffset": 39605949,
+        "vOffset": 79294421
+      }
+    ]
+  },
+  {
+    "name": "NOAA Gulf of Maine",
+    "folder": "gomofs",
+    "isLake": false,
+    "runHoursUtc": [0, 6, 12, 18],
+    "firstHour": 3,
+    "lastHour": 72,
+    "everyHours": 3,
+    "fileBytes": 537301698,
+    "timeOffset": 270206866,
+    "timeZeroUnixS": 1451606400,
+    "grid": {
+      "kind": "lat_lon",
+      "first_lat_deg": 38.52,
+      "lat_step_deg": 0.01,
+      "first_lon_deg": -71.89,
+      "lon_step_deg": 0.01,
+      "model_rows": 737,
+      "model_columns": 1066,
+      "wraps": false
+    },
+    "chunkColumns": 267,
+    "chunks": [
+      {
+        "firstRow": 0,
+        "firstColumn": 0,
+        "firstWaterRow": 3,
+        "lastWaterRow": 184,
+        "uOffset": 25196698,
+        "vOffset": 86450154
+      },
+      {
+        "firstRow": 0,
+        "firstColumn": 267,
+        "firstWaterRow": 30,
+        "lastWaterRow": 184,
+        "uOffset": 27172498,
+        "vOffset": 88425954
+      },
+      {
+        "firstRow": 0,
+        "firstColumn": 534,
+        "firstWaterRow": 138,
+        "lastWaterRow": 184,
+        "uOffset": 29148298,
+        "vOffset": 90401754
+      },
+      {
+        "firstRow": 185,
+        "firstColumn": 0,
+        "firstWaterRow": 185,
+        "lastWaterRow": 369,
+        "uOffset": 31124098,
+        "vOffset": 92377554
+      },
+      {
+        "firstRow": 185,
+        "firstColumn": 267,
+        "firstWaterRow": 185,
+        "lastWaterRow": 369,
+        "uOffset": 33099898,
+        "vOffset": 94353354
+      },
+      {
+        "firstRow": 185,
+        "firstColumn": 534,
+        "firstWaterRow": 185,
+        "lastWaterRow": 369,
+        "uOffset": 35075698,
+        "vOffset": 96329154
+      },
+      {
+        "firstRow": 185,
+        "firstColumn": 801,
+        "firstWaterRow": 236,
+        "lastWaterRow": 369,
+        "uOffset": 278471898,
+        "vOffset": 343673298
+      },
+      {
+        "firstRow": 370,
+        "firstColumn": 0,
+        "firstWaterRow": 370,
+        "lastWaterRow": 546,
+        "uOffset": 37051498,
+        "vOffset": 98304954
+      },
+      {
+        "firstRow": 370,
+        "firstColumn": 267,
+        "firstWaterRow": 370,
+        "lastWaterRow": 554,
+        "uOffset": 39027298,
+        "vOffset": 100280754
+      },
+      {
+        "firstRow": 370,
+        "firstColumn": 534,
+        "firstWaterRow": 370,
+        "lastWaterRow": 554,
+        "uOffset": 41003098,
+        "vOffset": 102256554
+      },
+      {
+        "firstRow": 370,
+        "firstColumn": 801,
+        "firstWaterRow": 370,
+        "lastWaterRow": 554,
+        "uOffset": 280447698,
+        "vOffset": 345649098
+      },
+      {
+        "firstRow": 555,
+        "firstColumn": 267,
+        "firstWaterRow": 555,
+        "lastWaterRow": 660,
+        "uOffset": 284399298,
+        "vOffset": 349600698
+      },
+      {
+        "firstRow": 555,
+        "firstColumn": 534,
+        "firstWaterRow": 555,
+        "lastWaterRow": 735,
+        "uOffset": 286375098,
+        "vOffset": 351576498
+      },
+      {
+        "firstRow": 555,
+        "firstColumn": 801,
+        "firstWaterRow": 555,
+        "lastWaterRow": 688,
+        "uOffset": 288350898,
+        "vOffset": 353552298
+      }
+    ]
+  },
+  {
+    "name": "NOAA northern Gulf",
+    "folder": "ngofs2",
+    "isLake": false,
+    "runHoursUtc": [3, 9, 15, 21],
+    "firstHour": 0,
+    "lastHour": 48,
+    "everyHours": 3,
+    "fileBytes": 679345616,
+    "timeOffset": 406937366,
+    "timeZeroUnixS": 1546300800,
+    "grid": {
+      "kind": "lat_lon",
+      "first_lat_deg": 21.77,
+      "lat_step_deg": 0.01,
+      "first_lon_deg": -97.88,
+      "lon_step_deg": 0.01,
+      "model_rows": 904,
+      "model_columns": 1217,
+      "wraps": false
+    },
+    "chunkColumns": 305,
+    "chunks": [
+      {
+        "firstRow": 0,
+        "firstColumn": 0,
+        "firstWaterRow": 2,
+        "lastWaterRow": 225,
+        "uOffset": 39667358,
+        "vOffset": 131485774
+      },
+      {
+        "firstRow": 226,
+        "firstColumn": 0,
+        "firstWaterRow": 226,
+        "lastWaterRow": 451,
+        "uOffset": 47111798,
+        "vOffset": 138930214
+      },
+      {
+        "firstRow": 452,
+        "firstColumn": 0,
+        "firstWaterRow": 452,
+        "lastWaterRow": 677,
+        "uOffset": 54556238,
+        "vOffset": 146374654
+      },
+      {
+        "firstRow": 452,
+        "firstColumn": 305,
+        "firstWaterRow": 599,
+        "lastWaterRow": 677,
+        "uOffset": 57037718,
+        "vOffset": 148856134
+      },
+      {
+        "firstRow": 452,
+        "firstColumn": 610,
+        "firstWaterRow": 615,
+        "lastWaterRow": 677,
+        "uOffset": 59519198,
+        "vOffset": 151337614
+      },
+      {
+        "firstRow": 452,
+        "firstColumn": 915,
+        "firstWaterRow": 675,
+        "lastWaterRow": 677,
+        "uOffset": 416308736,
+        "vOffset": 483308696
+      },
+      {
+        "firstRow": 678,
+        "firstColumn": 0,
+        "firstWaterRow": 678,
+        "lastWaterRow": 801,
+        "uOffset": 62000678,
+        "vOffset": 153819094
+      },
+      {
+        "firstRow": 678,
+        "firstColumn": 305,
+        "firstWaterRow": 678,
+        "lastWaterRow": 846,
+        "uOffset": 64482158,
+        "vOffset": 156300574
+      },
+      {
+        "firstRow": 678,
+        "firstColumn": 610,
+        "firstWaterRow": 678,
+        "lastWaterRow": 873,
+        "uOffset": 66963638,
+        "vOffset": 158782054
+      },
+      {
+        "firstRow": 678,
+        "firstColumn": 915,
+        "firstWaterRow": 678,
+        "lastWaterRow": 899,
+        "uOffset": 418790216,
+        "vOffset": 485790176
+      }
+    ]
+  },
+  {
+    "name": "NOAA Lakes Michigan and Huron",
+    "folder": "lmhofs",
+    "isLake": true,
+    "runHoursUtc": [0, 6, 12, 18],
+    "firstHour": 0,
+    "lastHour": 120,
+    "everyHours": 1,
+    "fileBytes": 146239736,
+    "timeOffset": 41791406,
+    "timeZeroUnixS": 1514764800,
+    "grid": {
+      "kind": "lat_lon",
+      "first_lat_deg": 41.6,
+      "lat_step_deg": 0.01,
+      "first_lon_deg": -88.06,
+      "lon_step_deg": 0.01,
+      "model_rows": 478,
+      "model_columns": 837,
+      "wraps": false
+    },
+    "chunkColumns": 279,
+    "chunks": [
+      {
+        "firstRow": 0,
+        "firstColumn": 0,
+        "firstWaterRow": 3,
+        "lastWaterRow": 159,
+        "uOffset": 17678494,
+        "vOffset": 27324390
+      },
+      {
+        "firstRow": 0,
+        "firstColumn": 279,
+        "firstWaterRow": 152,
+        "lastWaterRow": 159,
+        "uOffset": 19285534,
+        "vOffset": 28931430
+      },
+      {
+        "firstRow": 0,
+        "firstColumn": 558,
+        "firstWaterRow": 141,
+        "lastWaterRow": 159,
+        "uOffset": 20892574,
+        "vOffset": 30538470
+      },
+      {
+        "firstRow": 160,
+        "firstColumn": 0,
+        "firstWaterRow": 160,
+        "lastWaterRow": 319,
+        "uOffset": 44996216,
+        "vOffset": 78744056
+      },
+      {
+        "firstRow": 160,
+        "firstColumn": 279,
+        "firstWaterRow": 160,
+        "lastWaterRow": 319,
+        "uOffset": 46603256,
+        "vOffset": 80351096
+      },
+      {
+        "firstRow": 160,
+        "firstColumn": 558,
+        "firstWaterRow": 160,
+        "lastWaterRow": 319,
+        "uOffset": 48210296,
+        "vOffset": 81958136
+      },
+      {
+        "firstRow": 320,
+        "firstColumn": 0,
+        "firstWaterRow": 320,
+        "lastWaterRow": 450,
+        "uOffset": 12857374,
+        "vOffset": 22503270
+      },
+      {
+        "firstRow": 320,
+        "firstColumn": 279,
+        "firstWaterRow": 320,
+        "lastWaterRow": 474,
+        "uOffset": 14464414,
+        "vOffset": 24110310
+      },
+      {
+        "firstRow": 320,
+        "firstColumn": 558,
+        "firstWaterRow": 320,
+        "lastWaterRow": 459,
+        "uOffset": 16071454,
+        "vOffset": 25717350
+      }
+    ]
+  },
+  {
+    "name": "NOAA West Coast",
+    "folder": "wcofs",
+    "isLake": false,
+    "runHoursUtc": [3],
+    "firstHour": 3,
+    "lastHour": 72,
+    "everyHours": 3,
+    "fileBytes": 582103630,
+    "timeOffset": 309037558,
+    "timeZeroUnixS": 1451606400,
+    "grid": {
+      "kind": "lat_lon",
+      "first_lat_deg": 18.42,
+      "lat_step_deg": 0.04,
+      "first_lon_deg": -145.38,
+      "lon_step_deg": 0.04,
+      "model_rows": 935,
+      "model_columns": 833,
+      "wraps": false
+    },
+    "chunkColumns": 209,
+    "chunks": [
+      {
+        "firstRow": 0,
+        "firstColumn": 209,
+        "firstWaterRow": 218,
+        "lastWaterRow": 233,
+        "uOffset": 27132406,
+        "vOffset": 98147574
+      },
+      {
+        "firstRow": 0,
+        "firstColumn": 418,
+        "firstWaterRow": 1,
+        "lastWaterRow": 233,
+        "uOffset": 29284270,
+        "vOffset": 100299438
+      },
+      {
+        "firstRow": 0,
+        "firstColumn": 627,
+        "firstWaterRow": 42,
+        "lastWaterRow": 233,
+        "uOffset": 83080870,
+        "vOffset": 154096038
+      },
+      {
+        "firstRow": 234,
+        "firstColumn": 209,
+        "firstWaterRow": 234,
+        "lastWaterRow": 467,
+        "uOffset": 33587998,
+        "vOffset": 104603166
+      },
+      {
+        "firstRow": 234,
+        "firstColumn": 418,
+        "firstWaterRow": 234,
+        "lastWaterRow": 467,
+        "uOffset": 35739862,
+        "vOffset": 106755030
+      },
+      {
+        "firstRow": 234,
+        "firstColumn": 627,
+        "firstWaterRow": 234,
+        "lastWaterRow": 401,
+        "uOffset": 85232734,
+        "vOffset": 156247902
+      },
+      {
+        "firstRow": 468,
+        "firstColumn": 0,
+        "firstWaterRow": 556,
+        "lastWaterRow": 701,
+        "uOffset": 37891726,
+        "vOffset": 108906894
+      },
+      {
+        "firstRow": 468,
+        "firstColumn": 209,
+        "firstWaterRow": 468,
+        "lastWaterRow": 701,
+        "uOffset": 40043590,
+        "vOffset": 111058758
+      },
+      {
+        "firstRow": 468,
+        "firstColumn": 418,
+        "firstWaterRow": 468,
+        "lastWaterRow": 701,
+        "uOffset": 42195454,
+        "vOffset": 113210622
+      },
+      {
+        "firstRow": 702,
+        "firstColumn": 0,
+        "firstWaterRow": 702,
+        "lastWaterRow": 916,
+        "uOffset": 89536462,
+        "vOffset": 160551630
+      },
+      {
+        "firstRow": 702,
+        "firstColumn": 209,
+        "firstWaterRow": 702,
+        "lastWaterRow": 934,
+        "uOffset": 91688326,
+        "vOffset": 162703494
+      },
+      {
+        "firstRow": 702,
+        "firstColumn": 418,
+        "firstWaterRow": 702,
+        "lastWaterRow": 851,
+        "uOffset": 93840190,
+        "vOffset": 164855358
+      }
+    ]
+  }
+]

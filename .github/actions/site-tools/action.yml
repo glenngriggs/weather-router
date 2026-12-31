@@ -1,0 +1,30 @@
+name: Site tools
+description: Installs what the site needs and compiles the routing engine for the browser
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v7.2.0
+      with:
+        node-version: 26
+        cache: npm
+        cache-dependency-path: web/package-lock.json
+    - run: rustup toolchain install stable --profile minimal --target wasm32-unknown-unknown
+      shell: bash
+    - name: Install wasm-bindgen
+      shell: bash
+      env:
+        NAME: wasm-bindgen-0.2.130-x86_64-unknown-linux-musl
+        SHA256: 9687f3bb551b9f66f37ed32a40d7913a00f7962db653054e56857bc306c3227f
+      run: |
+        curl -sSfLO https://github.com/wasm-bindgen/wasm-bindgen/releases/download/0.2.130/$NAME.tar.gz
+        echo "$SHA256  $NAME.tar.gz" | sha256sum --check
+        tar xzf $NAME.tar.gz
+        mv $NAME/wasm-bindgen "$HOME/.cargo/bin/"
+        rm -r $NAME $NAME.tar.gz
+    - run: npm ci
+      shell: bash
+      working-directory: web
+    - run: npm run engine
+      shell: bash
+      working-directory: web

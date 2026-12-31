@@ -7,6 +7,7 @@ __pycache__/
 *.wind
 boats/races/weather/
 .*_cache/
+web/public/data/
 web/public/map/
 web/src/engine/pkg/
 tests/weather/

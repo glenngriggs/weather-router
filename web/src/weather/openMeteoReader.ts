@@ -1,14 +1,7 @@
-/** Finds forecast runs in the Open-Meteo bucket and turns one into a wind file. */
+/** Finds forecast runs in the Open-Meteo bucket and turns one into a file for the engine. */
 
 import { OmDataType, OmFileReader } from '@openmeteo/file-reader';
-import {
-  bucketUrl,
-  FileChangedError,
-  findFile,
-  listFolders,
-  readTextFile,
-  type FileVersion,
-} from './bucket';
+import { FileChangedError, openMeteoBucket, type FileVersion } from './bucket';
 import {
   cropGrid,
   listArrayPieces,
@@ -20,11 +13,12 @@ import { expectedHours, type OpenMeteoModel } from './openMeteoModels';
 import { RemoteOmFile } from './remoteOmFile';
 import {
   countCells,
-  fromWindInteger,
+  fileVariable,
+  fromFileInteger,
   packWindFile,
-  toWindInteger,
+  toFileInteger,
   type CroppedGrid,
-  type WindVariable,
+  type FileVariable,
 } from './windFile';
 
 /** A finished run, with the exact version of each file we need from it. */
@@ -50,28 +44,22 @@ export interface HourRange {
   lastHour: number;
 }
 
-/** The run changed while it was read. The caller can look for the last complete run again. */
-export class RunBeingUploadedError extends Error {}
-
-type StoredUnit = 'm/s' | '°';
+type StoredUnit = 'm/s' | '°' | 'm' | 's';
 type Integers = Int16Array<ArrayBuffer>;
 
 const SECONDS_PER_HOUR = 3600;
 const SECONDS_PER_DAY = 24 * SECONDS_PER_HOUR;
 const DAYS_TO_LOOK_BACK = 7;
+/** The slowest model has one run a day, which arrives after 12 hours. */
+const OLD_RUN_HOURS = 40;
 const READS_BEFORE_GIVING_UP = 3;
 /** For each variable. Enough to keep all connections busy without holding a whole ocean. */
 const ROWS_AT_ONCE = 32;
-/**
- * About 1.9 GB of memory while the file is packed, measured in Chromium. All 360 hours of ECMWF
- * from the West Coast to Hawaii take a fifth of this.
- */
-const MOST_VALUES = 300_000_000;
 /** Whole degrees are all the bucket has today. Tenths leave room and still fit in 16 bits. */
 const DIRECTION_STEPS_PER_DEGREE = 10;
 const NO_DIRECTION = -1;
 
-/** The newest complete runs of a model, as many as asked for. */
+/** The newest complete runs of a model, up to this many. At least one, or it throws. */
 export async function findCompleteRuns(
   model: OpenMeteoModel,
   count: number,
@@ -82,12 +70,16 @@ export async function findCompleteRuns(
   const notices: string[] = [];
   for (let daysBack = 0; daysBack <= DAYS_TO_LOOK_BACK; daysBack++) {
     const day = dayFolder(nowUnixS - daysBack * SECONDS_PER_DAY);
-    const folders = await listFolders(`data_run/${model.folder}/${day}/`);
+    const folders = await openMeteoBucket.listFolders(`data_run/${model.folder}/${day}/`);
     for (const folder of folders.sort().reverse()) {
       const run = await findRun(model, folder);
       if (run === null) {
         passedOver.push(runTimeOfFolder(folder));
         continue;
+      }
+      const ageHours = Math.round((nowUnixS - run.timeUnixS) / SECONDS_PER_HOUR);
+      if (runs.length === 0 && ageHours > OLD_RUN_HOURS) {
+        notices.push(`The newest ${model.name} run is ${ageHours} hours old.`);
       }
       runs.push(run);
       for (const time of passedOver.splice(0)) {
@@ -98,37 +90,39 @@ export async function findCompleteRuns(
       if (runs.length === count) return { runs, notices };
     }
   }
+  if (runs.length > 0) return { runs, notices };
   throw new Error(
-    `Found ${runs.length} complete ${model.name} runs in the last ${DAYS_TO_LOOK_BACK} days, but ${count} are needed.`,
+    `There is no complete ${model.name} run from the last ${DAYS_TO_LOOK_BACK} days.`,
   );
 }
 
-/** Reads the wind over an area for a range of forecast hours and packs it into a wind file. */
-export async function readWindFile(
+/**
+ * Reads an area for a range of forecast hours and packs it into a file for the engine.
+ * Null if the model has nothing in this area.
+ */
+export async function readModelFile(
   run: ForecastRun,
   box: LatLonBox,
   hours: HourRange,
-): Promise<Uint8Array<ArrayBuffer>> {
+): Promise<Uint8Array<ArrayBuffer> | null> {
   let current: ForecastRun | null = run;
   for (let read = 1; current && read <= READS_BEFORE_GIVING_UP; read++) {
     try {
-      return await readWindOnce(current, box, hours);
+      return await readFileOnce(current, box, hours);
     } catch (error) {
       if (!(error instanceof FileChangedError)) throw error;
     }
     current = await findRun(run.model, run.folder);
   }
-  throw new RunBeingUploadedError(
-    `${runLabel(run)} is being uploaded again. Try again in a few minutes.`,
-  );
+  throw new Error(`${runLabel(run)} is being uploaded again. Try again in a few minutes.`);
 }
 
 /** The run in this folder, or null if it is not complete. */
 async function findRun(model: OpenMeteoModel, folder: string): Promise<ForecastRun | null> {
   const names = variableNames(model);
   const [meta, ...files] = await Promise.all([
-    readTextFile(`${folder}meta.json`),
-    ...names.map((name) => findFile(`${folder}${name}.om`)),
+    openMeteoBucket.readTextFile(`${folder}meta.json`),
+    ...names.map((name) => openMeteoBucket.findFile(`${folder}${name}.om`)),
   ]);
   // meta.json is written last. A file newer than it belongs to an upload that is still going on.
   if (!meta || !files.every((file) => file && file.modifiedUnixMs <= meta.modifiedUnixMs)) {
@@ -146,9 +140,8 @@ async function findRun(model: OpenMeteoModel, folder: string): Promise<ForecastR
   return { model, folder, timeUnixS, validTimesUnixS, files: versions };
 }
 
-function variableNames({ wind, gust }: OpenMeteoModel): string[] {
-  const windNames = wind.kind === 'u_v' ? [wind.u, wind.v] : [wind.speed, wind.direction];
-  return gust === null ? windNames : [...windNames, gust];
+function variableNames({ variables, gust }: OpenMeteoModel): string[] {
+  return gust === undefined ? variables.names : [...variables.names, gust];
 }
 
 function readValidTimes(metaJson: string, folder: string): number[] {
@@ -160,19 +153,18 @@ function readValidTimes(metaJson: string, folder: string): number[] {
   throw new Error(`The file ${folder}meta.json does not list its forecast hours.`);
 }
 
-async function readWindOnce(
+async function readFileOnce(
   run: ForecastRun,
   box: LatLonBox,
   hours: HourRange,
-): Promise<Uint8Array<ArrayBuffer>> {
+): Promise<Uint8Array<ArrayBuffer> | null> {
   const { model } = run;
   const validTimesUnixS = selectTimes(run, hours);
   const grid = cropGrid(model, box);
-  checkSize(run, grid, validTimesUnixS.length);
 
   return packWindFile({
     model: model.name,
-    source: bucketUrl(run.folder),
+    source: openMeteoBucket.url(run.folder),
     runTimeUnixS: run.timeUnixS,
     modelLastTimeUnixS: lastTime(run),
     validTimesUnixS,
@@ -201,66 +193,100 @@ function selectTimes(run: ForecastRun, { firstHour, lastHour }: HourRange): numb
   return run.validTimesUnixS.slice(start, end + 1);
 }
 
-function checkSize(run: ForecastRun, grid: CroppedGrid, hours: number): void {
-  if (countCells(grid) * hours * variableNames(run.model).length > MOST_VALUES) {
-    throw new Error(
-      `This is too much ${run.model.name} wind for a browser. Choose a smaller area or fewer hours.`,
-    );
-  }
+/** How many numbers this would load. Stored in the bucket, each takes about 0.7 bytes. */
+export function countValues(run: ForecastRun, box: LatLonBox, hours: HourRange): number {
+  const cells = countCells(cropGrid(run.model, box));
+  return cells * selectTimes(run, hours).length * variableNames(run.model).length;
 }
 
 async function readVariables(
   run: ForecastRun,
   grid: CroppedGrid,
   validTimesUnixS: number[],
-): Promise<WindVariable[]> {
-  const { wind, gust } = run.model;
+): Promise<FileVariable[]> {
+  const { variables, gust } = run.model;
   const stop = new AbortController();
   const read = (name: string, unit: StoredUnit) =>
     readVariable(run, name, unit, grid, validTimesUnixS, stop);
-  const windReads =
-    wind.kind === 'u_v'
-      ? ([read(wind.u, 'm/s'), read(wind.v, 'm/s')] as const)
-      : ([read(wind.speed, 'm/s'), read(wind.direction, '°')] as const);
-  const gustReads = gust === null ? [] : [read(gust, 'm/s')];
-  await settle([...windReads, ...gustReads], stop);
-
-  const [windU, windV] = await Promise.all(windReads);
-  if (wind.kind === 'speed_direction') turnIntoUV(windU, windV);
-  const gusts = await Promise.all(gustReads);
-  return [
-    { name: 'wind_u', integers: windU },
-    { name: 'wind_v', integers: windV },
-    ...gusts.map((integers) => ({ name: 'gust' as const, integers })),
-  ];
+  switch (variables.kind) {
+    case 'wind_u_v':
+    case 'wind_speed_direction': {
+      const isTurned = variables.kind === 'wind_speed_direction';
+      const [first, second] = variables.names;
+      const [windU, windV, gusts] = await settle(
+        [
+          read(first, 'm/s'),
+          read(second, isTurned ? '°' : 'm/s'),
+          gust === undefined ? null : read(gust, 'm/s'),
+        ],
+        stop,
+      );
+      if (isTurned) turnIntoUV(windU, windV);
+      return [
+        fileVariable('wind_u', 'm/s', windU),
+        fileVariable('wind_v', 'm/s', windV),
+        ...(gusts ? [fileVariable('gust', 'm/s', gusts)] : []),
+      ];
+    }
+    case 'current': {
+      const [u, v] = variables.names;
+      const [currentU, currentV] = await settle([read(u, 'm/s'), read(v, 'm/s')], stop);
+      return [
+        fileVariable('current_u', 'm/s', currentU),
+        fileVariable('current_v', 'm/s', currentV),
+      ];
+    }
+    case 'waves': {
+      const [height, period, direction] = variables.names;
+      const [heights, periods, directions] = await settle(
+        [read(height, 'm'), read(period, 's'), read(direction, '°')],
+        stop,
+      );
+      const easts = heights.slice();
+      turnIntoUV(easts, directions);
+      return [
+        fileVariable('wave_height', 'm', heights),
+        fileVariable('wave_period', 's', periods),
+        fileVariable('wave_east', 'm', easts),
+        fileVariable('wave_north', 'm', directions),
+      ];
+    }
+  }
 }
 
 /**
  * Waits until all reads have ended. The first one that fails stops the others, and its error
  * is the one that is thrown.
  */
-async function settle(reads: Promise<unknown>[], stop: AbortController): Promise<void> {
+export async function settle<T extends readonly unknown[] | []>(
+  reads: T,
+  stop: AbortController,
+): Promise<{ -readonly [P in keyof T]: Awaited<T[P]> }> {
   const endings = reads.map((read) =>
-    read.catch((error: unknown) => {
+    Promise.resolve(read).catch((error: unknown) => {
       stop.abort(error);
     }),
   );
   await Promise.all(endings);
   stop.signal.throwIfAborted();
+  return Promise.all(reads);
 }
 
-/** Writes u over the speeds and v over the directions, to save memory. */
+/**
+ * Writes u over the speeds and v over the directions, to save memory. Waves work like wind,
+ * with a height instead of a speed.
+ */
 function turnIntoUV(speeds: Integers, directions: Integers): void {
   speeds.forEach((speed, i) => {
     const direction = directions[i] ?? NO_DIRECTION;
     const directionDeg = direction === NO_DIRECTION ? NaN : direction / DIRECTION_STEPS_PER_DEGREE;
-    const [u, v] = toWindUV(fromWindInteger(speed), directionDeg);
-    speeds[i] = toWindInteger(u);
-    directions[i] = toWindInteger(v);
+    const [u, v] = toWindUV(fromFileInteger(speed), directionDeg);
+    speeds[i] = toFileInteger(u);
+    directions[i] = toFileInteger(v);
   });
 }
 
-/** Direction is where the wind comes from. The u and v parts say where it goes. */
+/** Direction is where the wind or the waves come from. The u and v parts say where they go. */
 export function toWindUV(speed: number, directionDeg: number): [u: number, v: number] {
   const directionRad = (directionDeg * Math.PI) / 180;
   return [-speed * Math.sin(directionRad), -speed * Math.cos(directionRad)];
@@ -269,7 +295,7 @@ export function toWindUV(speed: number, directionDeg: number): [u: number, v: nu
 function toDirectionInteger(directionDeg: number): number {
   if (Number.isNaN(directionDeg)) return NO_DIRECTION;
   if (directionDeg < 0 || directionDeg > 360) {
-    throw new Error(`The model has an impossible wind direction of ${directionDeg} degrees.`);
+    throw new Error(`The model has an impossible direction of ${directionDeg} degrees.`);
   }
   return Math.round(directionDeg * DIRECTION_STEPS_PER_DEGREE);
 }
@@ -292,14 +318,15 @@ async function readVariable(
     const storedTimes = await readStoredTimes(reader, name);
     checkShape(run, name, reader, storedTimes.length);
     const steps = matchTimes(run, name, storedTimes, validTimesUnixS);
-    const toInteger = unit === '°' ? toDirectionInteger : toWindInteger;
+    const toInteger = unit === '°' ? toDirectionInteger : toFileInteger;
     const cells = countCells(grid);
     const integers = new Int16Array(cells * validTimesUnixS.length).fill(toInteger(NaN));
+    const everyCells = run.model.thinning?.everyCells ?? 1;
     const pieces = listArrayPieces(grid).values();
     const readPieces = async () => {
       for (const piece of pieces) {
-        const values = await readPiece(reader, piece, steps);
-        copyPiece(values, piece, steps, cells, integers, toInteger);
+        const values = await readPiece(reader, piece, everyCells, steps);
+        copyPiece(values, piece, everyCells, steps, cells, integers, toInteger);
       }
     };
     // The reader must not be disposed while any of these still use it.
@@ -333,7 +360,9 @@ async function readStoredTimes(reader: OmFileReader, name: string): Promise<numb
 
 function checkShape(run: ForecastRun, name: string, reader: OmFileReader, timeCount: number): void {
   const stored = reader.getDimensions();
-  const expected = [...storedShape(run.model.grid), timeCount];
+  const { grid, thinning } = run.model;
+  const shape = thinning ? [thinning.storedRows, thinning.storedColumns] : storedShape(grid);
+  const expected = [...shape, timeCount];
   if (!sameNumbers(stored, expected)) {
     throw new Error(
       `${run.model.name} ${name} has the shape ${stored.join(' x ')} instead of ${expected.join(' x ')}. ` +
@@ -351,7 +380,8 @@ interface TimeStep {
 
 /**
  * Pairs the hours by their time, never by their position. ECMWF gusts have no value for the
- * hour the run starts, so their first value belongs to hour 1. No other hour may be missing.
+ * hour the run starts, so their first value belongs to hour 1. No other hour may be missing,
+ * unless the model is known to stop its gusts early.
  */
 function matchTimes(
   run: ForecastRun,
@@ -362,8 +392,9 @@ function matchTimes(
   return wantedTimesUnixS.flatMap((time, wanted) => {
     const stored = storedTimesUnixS.indexOf(time);
     if (stored >= 0) return [{ stored, wanted }];
-    if (name === run.model.gust && time === run.timeUnixS) return [];
     const hour = (time - run.timeUnixS) / SECONDS_PER_HOUR;
+    const { gust, lastGustHour = Infinity } = run.model;
+    if (name === gust && (hour === 0 || hour > lastGustHour)) return [];
     throw new Error(`${runLabel(run)} has no ${name} for hour ${hour}.`);
   });
 }
@@ -372,6 +403,7 @@ function matchTimes(
 function readPiece(
   reader: OmFileReader,
   { row, firstColumn, columns }: ArrayPiece,
+  everyCells: number,
   steps: TimeStep[],
 ): Promise<Float32Array> {
   const [first, last] = [steps.at(0), steps.at(-1)];
@@ -379,8 +411,11 @@ function readPiece(
   return reader.read({
     type: OmDataType.FloatArray,
     ranges: [
-      { start: row, end: row + 1 },
-      { start: firstColumn, end: firstColumn + columns },
+      { start: row * everyCells, end: row * everyCells + 1 },
+      {
+        start: firstColumn * everyCells,
+        end: (firstColumn + columns - 1) * everyCells + 1,
+      },
       { start: first.stored, end: last.stored + 1 },
     ],
   });
@@ -389,16 +424,17 @@ function readPiece(
 function copyPiece(
   values: Float32Array,
   { firstCell, columns }: ArrayPiece,
+  everyCells: number,
   steps: TimeStep[],
   cellsPerHour: number,
   integers: Integers,
   toInteger: (value: number) => number,
 ): void {
-  const valuesPerPoint = values.length / columns;
+  const valuesPerPoint = values.length / ((columns - 1) * everyCells + 1);
   const firstStored = steps[0]?.stored ?? 0;
   for (const { stored, wanted } of steps) {
     for (let column = 0; column < columns; column++) {
-      const value = values[column * valuesPerPoint + stored - firstStored] ?? NaN;
+      const value = values[column * everyCells * valuesPerPoint + stored - firstStored] ?? NaN;
       integers[wanted * cellsPerHour + firstCell + column] = toInteger(value);
     }
   }

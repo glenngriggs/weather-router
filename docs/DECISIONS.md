@@ -32,6 +32,8 @@ Each choice, with one line on why.
 - RTOFS is not the main ocean current as first planned. Its global surface files cannot be read by a web page, and it showed no tide where another model had almost 2 m/s.
 - The plan asked for optional Copernicus keys. They are left out, because Open-Meteo offers the same surface current without an account.
 - NOAA plans to replace its Chesapeake, Delaware, New York and Gulf of Maine models with one called NECOFS, with no date yet. The global current is the fallback if those files stop.
+- The browser reads NOAA's current with a small table of byte positions instead of an HDF5 library. The files are not compressed, `h5wasm` would add about 1 MB to the site after compression, and `jsfive` needs the whole file, up to 1.7 GB.
+- Waves come from ECMWF alone, also on the Great Lakes until a scheduled job brings NOAA's lake waves. GFS-Wave would only add wind waves and swell apart, which nothing uses yet, and it has no lakes or bays.
 
 ## Code and license
 
@@ -58,4 +60,5 @@ Each choice, with one line on why.
 - The Python downloads use the standard library, since range requests are all they need.
 - The browser uses three names of the same weather bucket at once and skips its own cache. A browser opens at most 6 connections per name, and a forecast takes hundreds of small reads. This cut 48 hours of HRRR for Lake Michigan from 9.6 to 3.6 seconds.
 - The site reads only the exact bytes it needs. Whole rows are faster on a very fast line but use 12 times more data.
+- The ensemble is unpacked with `zstddec` (MIT and BSD-3-Clause, 29 KB). `icechunk-js` needs `flatbuffers`, which is only under Apache-2.0, and the plain JavaScript `fzstd` took 13 times longer.
 - `@openmeteo/file-reader` unpacks the weather files in the browser. Vitest runs the tests, and ESLint and Prettier check the code.

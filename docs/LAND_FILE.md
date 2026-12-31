@@ -25,10 +25,21 @@ Each file is compressed with gzip. Inside:
 A varint holds 7 bits per byte, lowest first, and the top bit says that more bytes
 follow. Signed numbers are zigzag coded first, so 0, -1, 1, -2 become 0, 1, 2, 3.
 
-A piece of coast between two points is in every tile that its bounding box touches,
-and it is never cut at the edge. That way no gap can open between two tiles.
+Coastlines are cut at every whole degree, so also at the edges of a tile. A cut point is
+the last point of one line and the first point of the next, and both hold exactly the
+same numbers, so no gap can open between two tiles. Land that is cut by an edge has no
+coastline along that edge. Only where land really stops there, or where detailed and
+simplified coast meet, is there a line along the edge, and it is in the tiles on both
+sides. A piece of coast that touches the edge of a tile from outside is in that tile too.
+
+Many lines therefore end exactly on an edge. A count of coastlines along the south or west
+edge has to walk a hair inside the tile, where each line has a clear side, and leaves out
+lines that run along the edge itself. The coast never comes closer than about 10 meters to
+the corner of a tile, and the build stops if it does.
+
 Longitudes run from -180 to 180, and no line jumps across the date line.
 
-Lakes are not in the OpenStreetMap coastline, so their shores are added. Where two
+Lakes are not in the OpenStreetMap coastline, so their shores are added, and so are the
+tidal rivers and lagoons that are connected to the sea or to a Great Lake. Where two
 lakes meet, as Michigan and Huron do at Mackinac, they are joined first. Otherwise
 the border between them would count as land.

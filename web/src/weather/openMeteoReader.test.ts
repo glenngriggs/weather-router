@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ECMWF, HRRR, RRFS, expectedHours, type OpenMeteoModel } from './openMeteoModels';
-import { findCompleteRuns, readWindFile, RunBeingUploadedError, toWindUV } from './openMeteoReader';
+import { countValues, findCompleteRuns, readModelFile, toWindUV } from './openMeteoReader';
 import { FakeBucket } from './testFiles/fakeBucket';
 import { unpackWindFile } from './testFiles/unpackWindFile';
 
@@ -14,7 +14,7 @@ const AREA = { southDeg: -10, westDeg: 160, northDeg: 10, eastDeg: -160 };
 const TEST_MODEL: OpenMeteoModel = {
   name: 'RRFS',
   folder: 'test_model',
-  wind: { kind: 'u_v', u: 'u', v: 'v' },
+  variables: { kind: 'wind_u_v', names: ['u', 'v'] },
   gust: 'gust',
   windAxes: 'true_north',
   grid: {
@@ -60,7 +60,7 @@ async function newestRun(model = TEST_MODEL) {
 
 async function readNewest(firstHour = 0, lastHour = LAST_HOUR, model = TEST_MODEL) {
   const { run } = await newestRun(model);
-  return unpackWindFile(await readWindFile(run, AREA, { firstHour, lastHour }));
+  return unpackWindFile(await readModelFile(run, AREA, { firstHour, lastHour }));
 }
 
 /** The value the test files hold, at the points of AREA across the date line. */
@@ -72,7 +72,7 @@ function expectedIntegers(hour: number, extraWind = 0): number[] {
   );
 }
 
-describe('readWindFile', () => {
+describe('readModelFile', () => {
   it('reads the area across the date line and matches gusts by time', async () => {
     uploadRun(NOON, RUN_TIME);
     const { header, integers } = await readNewest(1, 2);
@@ -105,7 +105,7 @@ describe('readWindFile', () => {
       bucket.uploadTestFile(path, 'u_uploaded_again');
       uploadMeta(NOON, RUN_TIME, [0, 1, 2]);
     };
-    const file = unpackWindFile(await readWindFile(run, AREA, { firstHour: 0, lastHour: 0 }));
+    const file = unpackWindFile(await readModelFile(run, AREA, { firstHour: 0, lastHour: 0 }));
     expect(rangesOfU).toBeGreaterThan(2);
     expect(file.integers.slice(0, expectedIntegers(0).length)).toEqual(expectedIntegers(0, 1));
   });
@@ -114,8 +114,8 @@ describe('readWindFile', () => {
     uploadRun(NOON, RUN_TIME);
     const { run } = await newestRun();
     bucket.uploadTestFile(`${NOON}u.om`, 'u_uploaded_again');
-    const reading = readWindFile(run, AREA, { firstHour: 0, lastHour: 0 });
-    await expect(reading).rejects.toThrow(RunBeingUploadedError);
+    const reading = readModelFile(run, AREA, { firstHour: 0, lastHour: 0 });
+    await expect(reading).rejects.toThrow('is being uploaded again');
   });
 
   it('starts over when a file got shorter while it was read', async () => {
@@ -126,7 +126,7 @@ describe('readWindFile', () => {
     const { run } = await newestRun();
     bucket.uploadTestFile(`${NOON}u.om`, 'u');
     uploadMeta(NOON, RUN_TIME, [0, 1, 2]);
-    const file = unpackWindFile(await readWindFile(run, AREA, { firstHour: 0, lastHour: 0 }));
+    const file = unpackWindFile(await readModelFile(run, AREA, { firstHour: 0, lastHour: 0 }));
     expect(file.integers.slice(0, expectedIntegers(0).length)).toEqual(expectedIntegers(0));
   });
 
@@ -142,7 +142,7 @@ describe('readWindFile', () => {
       await wait(20);
       if (path === `${NOON}v.om`) throw new TypeError('Failed to fetch');
     };
-    const reading = readWindFile(run, AREA, { firstHour: 0, lastHour: 2 });
+    const reading = readModelFile(run, AREA, { firstHour: 0, lastHour: 2 });
     await expect(reading).rejects.toThrow('u is in kn');
     await wait(600);
     expect(requests.sort()).toEqual(['gust.om', 'u.om', 'v.om']);
@@ -159,24 +159,18 @@ describe('readWindFile', () => {
     await expect(readNewest(2, 1)).rejects.toThrow('first hour (2) is after the last hour (1)');
   });
 
-  it('refuses more wind than a browser can hold before it reads any', async () => {
-    const world = { southDeg: -90, westDeg: -180, northDeg: 90, eastDeg: 180 };
-    const run = {
-      model: ECMWF,
-      folder: NOON,
-      timeUnixS: RUN_TIME,
-      validTimesUnixS: expectedHours(ECMWF, 12).map((hour) => RUN_TIME + hour * HOUR_S),
-      files: new Map(),
-    };
-    const reading = readWindFile(run, world, { firstHour: 0, lastHour: 360 });
-    await expect(reading).rejects.toThrow('Choose a smaller area or fewer hours.');
+  it('counts the values of an area before it reads any', async () => {
+    uploadRun(NOON, RUN_TIME);
+    const { run } = await newestRun();
+    const [points, hours, variables] = [6 * 7, 2, 3];
+    expect(countValues(run, AREA, { firstHour: 0, lastHour: 1 })).toBe(points * hours * variables);
   });
 
   it('turns stored speeds and directions into u and v', async () => {
     const model: OpenMeteoModel = {
       ...TEST_MODEL,
-      wind: { kind: 'speed_direction', speed: 'speed', direction: 'direction' },
-      gust: null,
+      variables: { kind: 'wind_speed_direction', names: ['speed', 'direction'] },
+      gust: undefined,
     };
     bucket.uploadTestFile(`${NOON}speed.om`, 'u');
     bucket.uploadTestFile(`${NOON}direction.om`, 'direction');
@@ -194,11 +188,84 @@ describe('readWindFile', () => {
     expect(integers.flatMap(isMissing)).toEqual([5 * 7 + 3, cells + 5 * 7 + 3]);
   });
 
+  it('sends waves away from where they come from', async () => {
+    const model: OpenMeteoModel = {
+      ...TEST_MODEL,
+      variables: { kind: 'waves', names: ['height', 'period', 'direction'] },
+      gust: undefined,
+    };
+    for (const name of ['height', 'period', 'direction']) {
+      bucket.uploadTestFile(`${NOON}${name}.om`, name);
+    }
+    uploadMeta(NOON, RUN_TIME, [0, 1, 2]);
+    const { header, integers } = await readNewest(1, 1, model);
+    const cells = expectedIntegers(1).length;
+    const [heights, periods, easts, norths] = [0, 1, 2, 3].map((i) =>
+      integers.slice(i * cells, (i + 1) * cells),
+    );
+    expect(header.variables).toMatchObject([
+      { name: 'wave_height', units: 'm' },
+      { name: 'wave_period', units: 's' },
+      { name: 'wave_east', units: 'm' },
+      { name: 'wave_north', units: 'm' },
+    ]);
+    expect(heights).toEqual(expectedIntegers(1));
+    expect(periods).toEqual(expectedIntegers(1, 5));
+    // At hour 1 the waves come from the east in the first row and from the south in the fourth.
+    const [fromEast, fromSouth] = [0, 3 * 7];
+    expect(easts?.[fromEast]).toBe(0 - (heights?.[fromEast] ?? NaN));
+    expect(norths?.[fromEast]).toBeCloseTo(0);
+    expect(easts?.[fromSouth]).toBeCloseTo(0);
+    expect(norths?.[fromSouth]).toBe(heights?.[fromSouth]);
+    // The last row has one point without a direction, so its waves have no parts either.
+    const missing = 5 * 7 + 3;
+    expect([easts?.[missing], norths?.[missing]]).toEqual([-32768, -32768]);
+  });
+
+  it('reads every second point of a current whose run starts before the run time', async () => {
+    const model: OpenMeteoModel = {
+      ...TEST_MODEL,
+      variables: { kind: 'current', names: ['u', 'v'] },
+      gust: undefined,
+      grid: {
+        kind: 'lat_lon',
+        first_lat_deg: -25,
+        lat_step_deg: 20,
+        first_lon_deg: -180,
+        lon_step_deg: 60,
+        model_rows: 3,
+        model_columns: 6,
+        wraps: true,
+      },
+      thinning: { everyCells: 2, storedRows: 6, storedColumns: 12 },
+      marginCells: 0,
+      firstHour: -1,
+      hourBlocks: () => [{ untilHour: 1, everyHours: 1 }],
+    };
+    const oneOClock = NOON.replace('1200Z', '1300Z');
+    for (const name of ['u', 'v']) bucket.uploadTestFile(`${oneOClock}${name}.om`, name);
+    uploadMeta(oneOClock, RUN_TIME, [0, 1, 2]);
+    const { header, integers } = await readNewest(-1, -1, model);
+    expect(header.valid_times_unix_s).toEqual([RUN_TIME]);
+    // Stored rows 0, 2 and 4, and stored columns 10, 0 and 2.
+    const u = [0, 2, 4].flatMap((row) => [10, 0, 2].map((column) => row * 100 + column));
+    expect(integers).toEqual([...u, ...u.map((value) => 0 - value)]);
+  });
+
   it('refuses a unit it does not know', async () => {
     uploadRun(NOON, RUN_TIME);
     bucket.uploadTestFile(`${NOON}u.om`, 'u_in_knots');
     uploadMeta(NOON, RUN_TIME, [0, 1, 2]);
     await expect(readNewest()).rejects.toThrow('u is in kn, but m/s was expected.');
+  });
+
+  it('leaves gusts out after the hour where a model stops them', async () => {
+    uploadRun(NOON, RUN_TIME);
+    bucket.uploadTestFile(`${NOON}gust.om`, 'v_without_hour_2');
+    uploadMeta(NOON, RUN_TIME, [0, 1, 2]);
+    await expect(readNewest()).rejects.toThrow('has no gust for hour 2');
+    const { integers } = await readNewest(0, 2, { ...TEST_MODEL, lastGustHour: 1 });
+    expect(integers.at(-1)).toBe(-32768);
   });
 
   it('refuses a wind file that lacks an hour, and hours past the end of the run', async () => {
@@ -216,6 +283,12 @@ describe('findCompleteRuns', () => {
     bucket.uploadTestFile(`${NOON}u.om`, 'u');
     const { notices } = await newestRun();
     expect(notices).toEqual(['RRFS run from 12:00 is not complete. Using 12:00 on December 29.']);
+  });
+
+  it('says so when the newest run is days old', async () => {
+    uploadRun('data_run/test_model/2026/12/27/1200Z/', RUN_TIME - 72 * HOUR_S);
+    const { notices } = await newestRun();
+    expect(notices).toEqual(['The newest RRFS run is 81 hours old.']);
   });
 
   const notice = 'RRFS run from 12:00 is not complete. Using 06:00.';
@@ -265,8 +338,14 @@ describe('findCompleteRuns', () => {
     expect(runs.map((run) => run.folder)).toEqual([NOON, MORNING, evening]);
   });
 
-  it('says so when there are not enough runs', async () => {
-    await expect(newestRun()).rejects.toThrow('Found 0 complete RRFS runs');
+  it('gives the runs there are when more are asked for', async () => {
+    uploadRun(NOON, RUN_TIME);
+    const { runs } = await findCompleteRuns(TEST_MODEL, 2, RUN_TIME);
+    expect(runs).toHaveLength(1);
+  });
+
+  it('says so when there is no complete run', async () => {
+    await expect(newestRun()).rejects.toThrow('There is no complete RRFS run');
   });
 });
 

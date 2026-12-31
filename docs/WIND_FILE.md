@@ -39,7 +39,7 @@ A real value is `integer * scale + offset`. The integer -32768 means the value i
 }
 ```
 
-- `model` is one of `HRRR`, `RRFS`, `RRFS 13 km`, `ECMWF`, `GFS` or `AIFS`.
+- `model` is one of `HRRR`, `RRFS`, `RRFS 13 km`, `ECMWF`, `GFS`, `AIFS` or `ECMWF ensemble`. Files with current or waves carry the name of their own model.
 - `model_last_time_unix_s` is the last hour of the whole model run, even if the file stops earlier. The engine fades to the next model near the end of the run, not near the end of the file.
 - A file of past wind, made with `weather-router-wind past`, takes hour 0 of a new HRRR run for every hour. Its run time is its first hour, and the last hour of the model is its last hour.
 - `valid_times_unix_s` must rise. All variables share it. If a variable has no value for a time, such as a gust at hour 0, its values are missing there.
@@ -92,6 +92,31 @@ The crop has `first_row`, `first_column`, `rows` and `columns`, counted from 0 o
 ## Current
 
 A file with current has the same form. It has the variables `current_u` and `current_v`, going east and north, instead of wind, and `wind_axes` is always `true_north`. A point on land has no value. Between a point on land and one on the water only the one on the water counts. The engine refuses a current above 15 m/s and an hour without any current.
+
+The browser makes two kinds. They are handed over with the best one first, and at each place the engine takes the first that has a value.
+
+| Model | Grid | Hours |
+| --- | --- | --- |
+| NOAA coastal and Great Lakes models (OFS) | `lat_lon` without `wraps`, 0.0025 to 0.04 degrees, scale 0.001 | every hour, or every second or third if more would be over 40 MB for the passage. Three of the models have only every third hour. Runs end after 48, 72 or 120 hours |
+| Global current from Copernicus | `lat_lon`, 1/12 degree, or every third point of it for an ocean | every hour, from one day before the run to 239 hours after it |
+
+NOAA's files are HDF5, but nothing in them is compressed and all files of one model have the same layout. `web/src/water/coastalModels.json` lists where the surface current sits in each, so the browser reads those bytes without an HDF5 library. It checks the length of every file and the time written in it first. When NOAA changes a layout, that model is left out with a notice until `make_coastal_models.py` has been run again.
+
+## Waves
+
+A file with waves has four variables, and `wind_axes` is always `true_north`:
+
+| Name | Units | Meaning |
+| --- | --- | --- |
+| `wave_height` | m | significant height, the average of the highest third |
+| `wave_period` | s | peak period, the time between crests of the strongest waves |
+| `wave_east`, `wave_north` | m | the height times the direction the waves travel to |
+
+ECMWF and NOAA both give the direction waves come from, so the writer turns it around. We checked this on December 31, 2026, one day ahead over the North Atlantic: where NOAA had more than 10 m/s of wind, the waves in our file ran within 90 degrees of the way the wind blew at 99 percent of 524 points.
+
+The files come from ECMWF on its 9 km grid, or on its 0.25 degree grid for an ocean. A point on land has no value in any of the four.
+
+ECMWF has waves on all five Great Lakes. We compared them with NOAA's lake model (GLWU) for the runs of December 31, 2026, at 70,600 points and hours. Heights went up and down together (correlation 0.87) and were 0.22 m apart on average. Where NOAA had more than 1 m, ECMWF was 0.39 m lower on average, so the site says that lake waves can be rougher. That was one run in winter.
 
 ## Checks
 

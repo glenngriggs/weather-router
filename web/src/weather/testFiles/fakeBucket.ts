@@ -29,7 +29,10 @@ export class FakeBucket {
   fetch = async (url: string, init: RequestInit = {}): Promise<Response> => {
     const { pathname, searchParams } = new URL(url);
     const prefix = searchParams.get('prefix');
-    if (prefix !== null) return new Response(this.listFolders(prefix));
+    if (prefix !== null) {
+      const isForFolders = searchParams.get('delimiter') === '/';
+      return new Response(isForFolders ? this.listFolders(prefix) : this.listFiles(prefix));
+    }
 
     const path = pathname.slice(1);
     const range = new Headers(init.headers).get('Range');
@@ -46,6 +49,17 @@ export class FakeBucket {
     };
     return new Response(init.method === 'HEAD' ? null : body, { headers });
   };
+
+  private listFiles(prefix: string): string {
+    return [...this.files]
+      .filter(([path]) => path.startsWith(prefix))
+      .map(
+        ([path, { body, eTag, modified }]) =>
+          `<Contents><Key>${path}</Key><LastModified>${new Date(modified).toISOString()}</LastModified>` +
+          `<ETag>${eTag.replaceAll('"', '&quot;')}</ETag><Size>${body.length}</Size></Contents>`,
+      )
+      .join('');
+  }
 
   private listFolders(prefix: string): string {
     const inside = [...this.files.keys()].filter((path) => path.startsWith(prefix));

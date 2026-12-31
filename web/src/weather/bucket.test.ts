@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { findFile, readTextFile } from './bucket';
+import { openMeteoBucket } from './bucket';
 
 const HEADERS = { ETag: '"1"', 'Last-Modified': 'Wed, 30 Dec 2026 12:00:00 GMT' };
 
@@ -36,14 +36,16 @@ function stubFetch(answer: (url: string, signal: AbortSignal) => Response): void
 describe('requests to the bucket', () => {
   it('waits for a slow line as long as bytes keep coming', async () => {
     stubFetch((_, signal) => slowAnswer('slowly', 15, signal));
-    const reading = readTextFile('meta.json');
+    const reading = openMeteoBucket.readTextFile('meta.json');
     await vi.advanceTimersByTimeAsync(6 * 15_000);
     expect((await reading)?.text).toBe('slowly');
   });
 
   it('gives up on a line that went silent', async () => {
     stubFetch((_, signal) => slowAnswer('ab', 25, signal));
-    const reading = expect(readTextFile('meta.json')).rejects.toThrow('Could not reach');
+    const reading = expect(openMeteoBucket.readTextFile('meta.json')).rejects.toThrow(
+      'Could not reach',
+    );
     await vi.advanceTimersByTimeAsync(70_000);
     await reading;
   });
@@ -54,7 +56,7 @@ describe('requests to the bucket', () => {
       hosts.push(new URL(url).host);
       throw new TypeError('Failed to fetch');
     });
-    const finding = expect(findFile('u.om')).rejects.toThrow('Could not reach');
+    const finding = expect(openMeteoBucket.findFile('u.om')).rejects.toThrow('Could not reach');
     await vi.advanceTimersByTimeAsync(5_000);
     await finding;
     expect(new Set(hosts).size).toBe(3);

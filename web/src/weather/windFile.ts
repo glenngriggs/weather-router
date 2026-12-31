@@ -1,17 +1,25 @@
-/** Packs wind into the file format described in docs/WIND_FILE.md. */
+/** Packs wind, current or waves into the file format described in docs/WIND_FILE.md. */
 
 const MAGIC = 'WIND';
 const FORMAT_VERSION = 1;
-const MISSING = -32768;
-/** Finer than any source, and the strongest wind still fits in 16 bits. */
-const METERS_PER_SECOND_PER_STEP = 0.01;
+export const MISSING = -32768;
+/** Finer than anything in the Open-Meteo bucket, and the strongest wind still fits in 16 bits. */
+const COMMON_SCALE = 0.01;
 /** The engine refuses more. The strongest gust ever measured was 113 m/s (WMO, 1996). */
-const STRONGEST_WIND_M_S = 150;
+const LARGEST_VALUE = 150;
 const SECONDS_PER_HOUR = 3600;
 
-export type ModelName = 'HRRR' | 'RRFS' | 'RRFS 13 km' | 'ECMWF' | 'GFS' | 'AIFS';
 export type WindAxes = 'grid' | 'true_north';
-export type VariableName = 'wind_u' | 'wind_v' | 'gust';
+export type VariableName =
+  | 'wind_u'
+  | 'wind_v'
+  | 'gust'
+  | 'current_u'
+  | 'current_v'
+  | 'wave_height'
+  | 'wave_period'
+  | 'wave_east'
+  | 'wave_north';
 
 // The names below use the spelling of the file header, because they are written to it as they are.
 
@@ -23,8 +31,8 @@ export interface LatLonGrid {
   lon_step_deg: number;
   model_rows: number;
   model_columns: number;
-  /** The last column is next to the first. True for every plain grid we read. */
-  wraps: true;
+  /** The last column is next to the first. */
+  wraps: boolean;
 }
 
 export interface RotatedLatLonGrid {
@@ -75,14 +83,17 @@ export type CroppedGrid =
   | (RectangularGrid & { crop: Crop })
   | (ReducedGaussianGrid & { first_row: number; row_crops: RowCrop[] });
 
-export interface WindVariable {
+export interface FileVariable {
   name: VariableName;
-  /** From `toWindInteger`, ordered by time, then row, then column. */
+  units: 'm/s' | 'm' | 's';
+  /** What an integer has to be multiplied by. */
+  scale: number;
+  /** Ordered by time, then row, then column. */
   integers: Int16Array<ArrayBuffer>;
 }
 
 export interface WindDescription {
-  model: ModelName;
+  model: string;
   source: string;
   runTimeUnixS: number;
   /** Last hour of the whole model run, even if the file stops earlier. */
@@ -90,7 +101,7 @@ export interface WindDescription {
   validTimesUnixS: number[];
   windAxes: WindAxes;
   grid: CroppedGrid;
-  variables: WindVariable[];
+  variables: FileVariable[];
 }
 
 export function countCells(grid: CroppedGrid): number {
@@ -100,21 +111,32 @@ export function countCells(grid: CroppedGrid): number {
   return grid.crop.rows * grid.crop.columns;
 }
 
-/** The value as it is stored in a wind file. NaN means missing. */
-export function toWindInteger(metersPerSecond: number): number {
-  if (Number.isNaN(metersPerSecond)) return MISSING;
-  if (Math.abs(metersPerSecond) > STRONGEST_WIND_M_S) {
-    throw new Error(`The model has an impossible wind of ${metersPerSecond} m/s.`);
+/** A variable with values from `toFileInteger`. */
+export function fileVariable(
+  name: VariableName,
+  units: FileVariable['units'],
+  integers: Int16Array<ArrayBuffer>,
+): FileVariable {
+  return { name, units, scale: COMMON_SCALE, integers };
+}
+
+/** The value as it is stored in a file. NaN means missing. */
+export function toFileInteger(value: number): number {
+  if (Number.isNaN(value)) return MISSING;
+  if (Math.abs(value) > LARGEST_VALUE) {
+    throw new Error(`The model has an impossible value of ${value}.`);
   }
-  return Math.round(metersPerSecond / METERS_PER_SECOND_PER_STEP);
+  return Math.round(value / COMMON_SCALE);
 }
 
-export function fromWindInteger(integer: number): number {
-  return integer === MISSING ? NaN : integer * METERS_PER_SECOND_PER_STEP;
+export function fromFileInteger(integer: number): number {
+  return integer === MISSING ? NaN : integer * COMMON_SCALE;
 }
 
-export async function packWindFile(wind: WindDescription): Promise<Uint8Array<ArrayBuffer>> {
-  checkMissingWind(wind);
+/** The values as a file, or null if the model has none in this area. */
+export async function packWindFile(wind: WindDescription): Promise<Uint8Array<ArrayBuffer> | null> {
+  if (!hasValues(wind)) return null;
+  checkMissing(wind);
   const zipped = new Uint8Array(await gzip(listContents(wind)));
 
   const file = new Uint8Array(MAGIC.length + 1 + zipped.length);
@@ -124,10 +146,18 @@ export async function packWindFile(wind: WindDescription): Promise<Uint8Array<Ar
   return file;
 }
 
-/** A point without wind must be without it at every hour, in both parts of the wind. */
-function checkMissingWind({ grid, runTimeUnixS, validTimesUnixS, variables }: WindDescription) {
+/** RRFS 13 km has empty corners, and the ocean models have no lakes. */
+function hasValues({ variables }: WindDescription): boolean {
+  return variables.some(({ integers }) => integers.some((value) => value !== MISSING));
+}
+
+/**
+ * An hour without any value is a lost hour. A point without wind must also be without it at
+ * every hour, in both parts of the wind. Current may come and go where a flat falls dry.
+ */
+function checkMissing({ grid, runTimeUnixS, validTimesUnixS, variables }: WindDescription) {
   const cells = countCells(grid);
-  const firstHour = variables.find(({ name }) => name === 'wind_u')?.integers.subarray(0, cells);
+  const firstWind = variables.find(({ name }) => name === 'wind_u')?.integers.subarray(0, cells);
   for (const { name, integers } of variables.filter((variable) => variable.name !== 'gust')) {
     validTimesUnixS.forEach((time, step) => {
       const hour = (time - runTimeUnixS) / SECONDS_PER_HOUR;
@@ -135,11 +165,15 @@ function checkMissingWind({ grid, runTimeUnixS, validTimesUnixS, variables }: Wi
       if (values.every((value) => value === MISSING)) {
         throw new Error(`The model has no ${name} in this area at hour ${hour}.`);
       }
-      if (values.some((value, i) => (value === MISSING) !== (firstHour?.[i] === MISSING))) {
+      if (firstWind && values.some((value, i) => isMissing(value) !== isMissing(firstWind[i]))) {
         throw new Error(`Some points have ${name} at only part of the hours. See hour ${hour}.`);
       }
     });
   }
+}
+
+function isMissing(integer: number | undefined): boolean {
+  return integer === MISSING;
 }
 
 function listContents(wind: WindDescription): Uint8Array<ArrayBuffer>[] {
@@ -162,12 +196,7 @@ function describeHeader(wind: WindDescription) {
     valid_times_unix_s: wind.validTimesUnixS,
     wind_axes: wind.windAxes,
     grid: wind.grid,
-    variables: wind.variables.map(({ name }) => ({
-      name,
-      units: 'm/s',
-      scale: METERS_PER_SECOND_PER_STEP,
-      offset: 0,
-    })),
+    variables: wind.variables.map(({ name, units, scale }) => ({ name, units, scale, offset: 0 })),
   };
 }
 

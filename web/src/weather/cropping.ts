@@ -9,6 +9,7 @@ import type {
   RotatedLatLonGrid,
   RowCrop,
 } from './windFile';
+import { toRadians } from '../position';
 import type { OpenMeteoModel } from './openMeteoModels';
 
 /** A box that crosses the date line has a west edge larger than its east edge. */
@@ -58,6 +59,24 @@ const POINTS_PER_SIDE = 100;
 const WIDEST_ON_BENT_GRID_DEG = 180;
 /** The cone map has no place for the south pole. Nothing we read is anywhere near it. */
 const SOUTHERNMOST_ON_CONE_DEG = -89;
+
+/** Whether the model has at least part of this area, in a shape that can be cut out. */
+export function canCropGrid({ grid, marginCells }: CroppedModel, box: LatLonBox): boolean {
+  return canFollowEdge(grid, box) && cropAnyGrid(grid, box, marginCells) !== null;
+}
+
+/** Whether no part of the box is past the edge of the model. */
+export function holdsBox({ grid, marginCells }: CroppedModel, box: LatLonBox): boolean {
+  if (grid.kind === 'reduced_gaussian' || (grid.kind === 'lat_lon' && grid.wraps)) return true;
+  const crop = canFollowEdge(grid, box) ? cropRectangle(grid, box, marginCells) : null;
+  return (
+    crop !== null &&
+    crop.first_row > 0 &&
+    crop.first_column > 0 &&
+    crop.first_row + crop.rows < grid.model_rows &&
+    crop.first_column + crop.columns < grid.model_columns
+  );
+}
 
 export function cropGrid({ name, grid, marginCells }: CroppedModel, box: LatLonBox): CroppedGrid {
   checkBox(box);
@@ -206,11 +225,20 @@ function cropCircle(
   return { first: (span.first + columns) % columns, count: span.count };
 }
 
-function cropLatLon(grid: LatLonGrid, box: LatLonBox, marginCells: number): Crop | null {
+export function cropLatLon(grid: LatLonGrid, box: LatLonBox, marginCells: number): Crop | null {
   const rowOf = (latDeg: number) => (latDeg - grid.first_lat_deg) / grid.lat_step_deg;
   const rows = spanAround([rowOf(box.southDeg), rowOf(box.northDeg)], marginCells);
-  const columns = cropCircle(grid.model_columns, grid.first_lon_deg, box, marginCells);
+  const columns = grid.wraps
+    ? cropCircle(grid.model_columns, grid.first_lon_deg, box, marginCells)
+    : limitTo(grid.model_columns, columnsBeside(grid, box, marginCells));
   return joinSpans(limitTo(grid.model_rows, rows), columns);
+}
+
+/** Columns of a regional grid. The box may start on either side of its first column. */
+function columnsBeside(grid: LatLonGrid, box: LatLonBox, marginCells: number): Span {
+  const westColumn = signedDegrees(box.westDeg - grid.first_lon_deg) / grid.lon_step_deg;
+  const eastColumn = westColumn + boxWidthDeg(box) / grid.lon_step_deg;
+  return spanAround([westColumn, eastColumn], marginCells);
 }
 
 function cropBentGrid(
@@ -258,7 +286,6 @@ function pointsAlongEdge(box: LatLonBox): LatLonPoint[] {
   );
 }
 
-const toRadians = (deg: number) => (deg * Math.PI) / 180;
 const toDegrees = (rad: number) => (rad * 180) / Math.PI;
 
 /**

@@ -8,7 +8,8 @@ export interface UnpackedWindFile {
 }
 
 /** Reads a wind file the way docs/WIND_FILE.md describes it, without using the packer. */
-export function unpackWindFile(file: Uint8Array): UnpackedWindFile {
+export function unpackWindFile(file: Uint8Array | null): UnpackedWindFile {
+  if (file === null) throw new Error('The model has no wind here.');
   const unpacked = gunzipSync(file.subarray(5));
   const headerEnd = 4 + unpacked.readUInt32LE(0);
   const integers: number[] = [];

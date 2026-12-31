@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { cropGrid, listArrayPieces, storedShape, type LatLonBox } from './cropping';
-import { AIFS, ECMWF, HRRR, RRFS_13_KM, type OpenMeteoModel } from './openMeteoModels';
+import { cropGrid, holdsBox, listArrayPieces, storedShape, type LatLonBox } from './cropping';
+import { AIFS, ECMWF, HRRR, RRFS, RRFS_13_KM, type OpenMeteoModel } from './openMeteoModels';
 import type { Crop, RowCrop } from './windFile';
 
 const LAKE_MICHIGAN = { southDeg: 41.4, westDeg: -88.3, northDeg: 46.3, eastDeg: -84.4 };
@@ -278,4 +278,12 @@ it('refuses an area that is upside down or empty', () => {
   const upsideDown = { southDeg: 46, westDeg: -88, northDeg: 41, eastDeg: -84 };
   expect(() => cropGrid(AIFS, upsideDown)).toThrow('not a valid area');
   expect(() => cropGrid(AIFS, { ...LAKE_MICHIGAN, eastDeg: -88.3 })).toThrow('not a valid area');
+});
+
+it('knows whether a regional model reaches around the whole area', () => {
+  const newportToBermuda = { southDeg: 31, westDeg: -74, northDeg: 43, eastDeg: -62 };
+  expect(holdsBox(RRFS, LAKE_MICHIGAN)).toBe(true);
+  expect(holdsBox(RRFS, newportToBermuda)).toBe(false);
+  expect(holdsBox(RRFS_13_KM, newportToBermuda)).toBe(true);
+  expect(holdsBox(ECMWF, FIJI)).toBe(true);
 });

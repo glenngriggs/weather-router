@@ -1,4 +1,4 @@
-import type { Grid, ModelName, WindAxes } from './windFile';
+import type { Grid, LatLonGrid, WindAxes } from './windFile';
 
 /** Forecast hours every `everyHours`, from the end of the block before it up to `untilHour`. */
 interface HourBlock {
@@ -6,32 +6,50 @@ interface HourBlock {
   everyHours: number;
 }
 
-export type WindVariables =
-  | { kind: 'u_v'; u: string; v: string }
-  | { kind: 'speed_direction'; speed: string; direction: string };
+/** What a model gives, with the names of its variables in the bucket. */
+export type StoredVariables =
+  | { kind: 'wind_u_v'; names: [u: string, v: string] }
+  | { kind: 'wind_speed_direction'; names: [speed: string, direction: string] }
+  | { kind: 'current'; names: [u: string, v: string] }
+  | { kind: 'waves'; names: [height: string, period: string, direction: string] };
 
 export interface OpenMeteoModel {
-  name: ModelName;
+  name: string;
   /** Folder name in the bucket. */
   folder: string;
-  wind: WindVariables;
-  gust: string | null;
+  variables: StoredVariables;
+  gust?: string;
+  /** Gusts end sooner than the wind in some models. */
+  lastGustHour?: number;
+  /** What the sailor should know when this model is used. */
+  notice?: string;
   windAxes: WindAxes;
   grid: Grid;
+  /** Set if `grid` takes only some rows and columns of what is stored. */
+  thinning?: { everyCells: number; storedRows: number; storedColumns: number };
   /** Points to read beyond the box on each side. */
   marginCells: number;
+  /** Counted from the start of the run. 0 if left out. */
+  firstHour?: number;
   hourBlocks: (runHourUtc: number) => HourBlock[];
 }
 
-const U_V: WindVariables = {
-  kind: 'u_v',
-  u: 'wind_u_component_10m',
-  v: 'wind_v_component_10m',
+const U_V: StoredVariables = {
+  kind: 'wind_u_v',
+  names: ['wind_u_component_10m', 'wind_v_component_10m'],
 };
-const SPEED_DIRECTION: WindVariables = {
-  kind: 'speed_direction',
-  speed: 'wind_speed_10m',
-  direction: 'wind_direction_10m',
+const SPEED_DIRECTION: StoredVariables = {
+  kind: 'wind_speed_direction',
+  names: ['wind_speed_10m', 'wind_direction_10m'],
+};
+const CURRENT: StoredVariables = {
+  kind: 'current',
+  names: ['ocean_u_current', 'ocean_v_current'],
+};
+/** `wave_period` in the bucket is the mean period. We want the period of the highest waves. */
+const WAVES: StoredVariables = {
+  kind: 'waves',
+  names: ['wave_height', 'wave_peak_period', 'wave_direction'],
 };
 const GUST = 'wind_gusts_10m';
 
@@ -102,7 +120,7 @@ const GFS_13_KM: Grid = {
 };
 
 /** Source: the crs_wkt in the bucket. Its rows run from south to north. */
-const AIFS_QUARTER_DEGREE: Grid = {
+const QUARTER_DEGREE: LatLonGrid = {
   kind: 'lat_lon',
   first_lat_deg: -90,
   lat_step_deg: 0.25,
@@ -113,10 +131,37 @@ const AIFS_QUARTER_DEGREE: Grid = {
   wraps: true,
 };
 
+/** Source: the crs_wkt in the bucket. Rows run from south to north. */
+const COPERNICUS_12TH_DEGREE: Grid = {
+  kind: 'lat_lon',
+  first_lat_deg: -80,
+  lat_step_deg: 1 / 12,
+  first_lon_deg: -180,
+  lon_step_deg: 1 / 12,
+  model_rows: 2041,
+  model_columns: 4320,
+  wraps: true,
+};
+
+const ECMWF_HOUR_BLOCKS = (runHourUtc: number): HourBlock[] => [
+  { untilHour: 90, everyHours: 1 },
+  { untilHour: 144, everyHours: 3 },
+  ...longEcmwfRun(runHourUtc),
+];
+const ECMWF_COARSE_HOUR_BLOCKS = (runHourUtc: number): HourBlock[] => [
+  { untilHour: 144, everyHours: 3 },
+  ...longEcmwfRun(runHourUtc),
+];
+
+/** Only the runs from 00 and 12 UTC go on after 6 days. */
+function longEcmwfRun(runHourUtc: number): HourBlock[] {
+  return runHourUtc % 12 === 0 ? [{ untilHour: 360, everyHours: 6 }] : [];
+}
+
 export const HRRR: OpenMeteoModel = {
   name: 'HRRR',
   folder: 'ncep_hrrr_conus',
-  wind: U_V,
+  variables: U_V,
   gust: GUST,
   windAxes: 'grid',
   grid: CONUS_3_KM,
@@ -128,7 +173,7 @@ export const HRRR: OpenMeteoModel = {
 export const RRFS: OpenMeteoModel = {
   name: 'RRFS',
   folder: 'ncep_rrfs_conus',
-  wind: SPEED_DIRECTION,
+  variables: SPEED_DIRECTION,
   gust: GUST,
   windAxes: 'true_north',
   grid: CONUS_3_KM,
@@ -139,7 +184,7 @@ export const RRFS: OpenMeteoModel = {
 export const RRFS_13_KM: OpenMeteoModel = {
   name: 'RRFS 13 km',
   folder: 'ncep_rrfs_north_america',
-  wind: SPEED_DIRECTION,
+  variables: SPEED_DIRECTION,
   gust: GUST,
   windAxes: 'true_north',
   grid: NORTH_AMERICA_13_KM,
@@ -150,23 +195,36 @@ export const RRFS_13_KM: OpenMeteoModel = {
 export const ECMWF: OpenMeteoModel = {
   name: 'ECMWF',
   folder: 'ecmwf_ifs',
-  wind: U_V,
+  variables: U_V,
   gust: GUST,
   windAxes: 'true_north',
   grid: ECMWF_O1280,
   marginCells: ROUNDING_MARGIN_CELLS,
-  hourBlocks: (runHourUtc) => [
-    { untilHour: 90, everyHours: 1 },
-    { untilHour: 144, everyHours: 3 },
-    ...(runHourUtc % 12 === 0 ? [{ untilHour: 360, everyHours: 6 }] : []),
-  ],
+  hourBlocks: ECMWF_HOUR_BLOCKS,
+};
+
+/**
+ * ECMWF every 3 hours on a coarser grid, for oceans. All hours of the fine grid from the West
+ * Coast to Hawaii would be a download of about 100 MB. Its grid is stored like the AIFS one.
+ */
+export const ECMWF_OCEAN: OpenMeteoModel = {
+  name: 'ECMWF',
+  folder: 'ecmwf_ifs025',
+  variables: U_V,
+  gust: GUST,
+  lastGustHour: 90,
+  notice:
+    'This passage is long, so ECMWF wind comes from its coarser grid. It has gusts for the first 90 hours only, and each one covers just the last of 3 hours. Real gusts can be stronger.',
+  windAxes: 'true_north',
+  grid: QUARTER_DEGREE,
+  marginCells: ROUNDING_MARGIN_CELLS,
+  hourBlocks: ECMWF_COARSE_HOUR_BLOCKS,
 };
 
 export const GFS: OpenMeteoModel = {
   name: 'GFS',
   folder: 'ncep_gfs013',
-  wind: U_V,
-  gust: null,
+  variables: U_V,
   windAxes: 'true_north',
   grid: GFS_13_KM,
   marginCells: ROUNDING_MARGIN_CELLS,
@@ -179,18 +237,64 @@ export const GFS: OpenMeteoModel = {
 export const AIFS: OpenMeteoModel = {
   name: 'AIFS',
   folder: 'ecmwf_aifs025_single',
-  wind: U_V,
-  gust: null,
+  variables: U_V,
   windAxes: 'true_north',
-  grid: AIFS_QUARTER_DEGREE,
+  grid: QUARTER_DEGREE,
   marginCells: ROUNDING_MARGIN_CELLS,
   hourBlocks: () => [{ untilHour: 360, everyHours: 6 }],
 };
 
+/**
+ * The surface current with tide and wave drift in it. A run starts with the day before it.
+ * Source: MfWaveDownload.swift in the Open-Meteo code and the files of 2026-12-30.
+ */
+export const GLOBAL_CURRENT: OpenMeteoModel = {
+  name: 'Copernicus current',
+  folder: 'meteofrance_currents',
+  variables: CURRENT,
+  windAxes: 'true_north',
+  grid: COPERNICUS_12TH_DEGREE,
+  marginCells: ROUNDING_MARGIN_CELLS,
+  firstHour: -24,
+  hourBlocks: () => [{ untilHour: 239, everyHours: 1 }],
+};
+
+/**
+ * Every third row and column, for oceans. All rows from California to Hawaii would be a
+ * download of about 120 MB. Ocean currents are wider than the 15 miles between these points.
+ */
+export const GLOBAL_CURRENT_OCEAN: OpenMeteoModel = {
+  ...GLOBAL_CURRENT,
+  notice: 'This passage is long, so only every third point of the global current is used.',
+  grid: { ...QUARTER_DEGREE, first_lat_deg: -80, model_rows: 681 },
+  thinning: { everyCells: 3, storedRows: 2041, storedColumns: 4320 },
+};
+
+export const ECMWF_WAVES: OpenMeteoModel = {
+  name: 'ECMWF waves',
+  folder: 'ecmwf_wam',
+  variables: WAVES,
+  windAxes: 'true_north',
+  grid: ECMWF_O1280,
+  marginCells: ROUNDING_MARGIN_CELLS,
+  hourBlocks: ECMWF_HOUR_BLOCKS,
+};
+
+export const ECMWF_WAVES_OCEAN: OpenMeteoModel = {
+  name: 'ECMWF waves',
+  folder: 'ecmwf_wam025',
+  variables: WAVES,
+  notice: 'This passage is long, so ECMWF waves come from its coarser grid, every 3 hours.',
+  windAxes: 'true_north',
+  grid: QUARTER_DEGREE,
+  marginCells: ROUNDING_MARGIN_CELLS,
+  hourBlocks: ECMWF_COARSE_HOUR_BLOCKS,
+};
+
 /** The forecast hours a finished run has, counted from the run time. */
 export function expectedHours(model: OpenMeteoModel, runHourUtc: number): number[] {
-  const hours = [0];
-  let last = 0;
+  let last = model.firstHour ?? 0;
+  const hours = [last];
   for (const { untilHour, everyHours } of model.hourBlocks(runHourUtc)) {
     while (last < untilHour) hours.push((last += everyHours));
   }

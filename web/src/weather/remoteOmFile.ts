@@ -1,5 +1,5 @@
 import type { OmFileReaderBackend } from '@openmeteo/file-reader';
-import { readRange, type FileVersion } from './bucket';
+import { openMeteoBucket, type FileVersion } from './bucket';
 
 /** Large enough to hold the names, the times and the index of an HRRR file in one read. */
 const BLOCK_BYTES = 65_536;
@@ -29,7 +29,7 @@ export class RemoteOmFile implements OmFileReaderBackend {
 
   collectPrefetchTasks(offset: number, sizeBytes: number): Promise<(() => Promise<void>)[]> {
     const fetchPiece = async () => {
-      const piece = readRange(this.file, offset, sizeBytes, this.stop);
+      const piece = openMeteoBucket.readRange(this.file, offset, sizeBytes, this.stop);
       this.announced.set(pieceKey(offset, sizeBytes), piece);
       await piece;
     };
@@ -77,7 +77,7 @@ export class RemoteOmFile implements OmFileReaderBackend {
     if (block === undefined) {
       const start = this.blockStart(number);
       const end = this.file.sizeBytes - number * BLOCK_BYTES;
-      block = readRange(this.file, start, end - start, this.stop);
+      block = openMeteoBucket.readRange(this.file, start, end - start, this.stop);
       this.blocks.set(number, block);
     }
     return block;

@@ -52,19 +52,22 @@ CO-OPS often answers with an error, so it is never the only source.
 
 GFS-Wave at 1/6 degree covers 15 S to 52.5 N and has no values in the Great Lakes or most US bays. The 0.25 degree set writes 0 where it has no data, so a period of 0 means missing.
 `wave_period` is the mean period in the ECMWF files and the peak period in the GFS files. Compare the GFS one with ECMWF's `wave_peak_period`.
+ECMWF waves have values on all five Great Lakes. On December 31, 2026 they matched GLWU with a correlation of 0.87, but were 0.4 m too low where GLWU had more than 1 m.
 GLWU keeps about two days and we found no archive, so lake waves can only be backtested on runs we save from now on.
 
 ## Current
 
 | Source | Working request | Size | Delay | Page |
 | --- | --- | --- | --- | --- |
-| NOAA coastal and Great Lakes models (OFS), files on a plain grid | `https://noaa-nos-ofs-pds.s3.amazonaws.com/cbofs/netcdf/2026/12/30/cbofs.t12z.20261230.regulargrid.f001.nc`, read in parts | 2.1 MB for one hour, Chicago to Mackinac | 1.1 to 4.4 h | yes |
+| NOAA coastal and Great Lakes models (OFS), files on a plain grid | `https://noaa-nos-ofs-pds.s3.amazonaws.com/cbofs/netcdf/2026/12/30/cbofs.t12z.20261230.regulargrid.f001.nc`, read in parts | 1.7 MB for one hour, Chicago to Mackinac, without the rows that are all land | 1.1 to 4.4 h | yes |
 | Global current from Copernicus, through Open-Meteo | `https://openmeteo.s3.amazonaws.com/data_run/meteofrance_currents/2026/12/30/0000Z/ocean_u_current.om` and `ocean_v_current.om` beside it | 4.4 MB for Newport to Bermuda, 10 days | 12 h, one run a day | yes |
 | Past current, open ocean (HYCOM) | `https://ncss.hycom.org/thredds/ncss/GLBy0.08/expt_93.0?var=water_u&var=water_v&north=42&south=32&west=288&east=297&time=2022-06-17T18:00:00Z&vertCoord=0&accept=netcdf4` | 0.1 MB for one time, Newport to Bermuda | not needed | no |
 | Past current, Salish Sea (SSCOFS) | `https://noaa-nos-ofs-pds.s3.amazonaws.com/sscofs/netcdf/2025/05/24/sscofs.t15z.20250524.fields.n003.nc`, read in parts. The archive starts on 31 December 2024 | 13 MB for one hour of the surface | not needed | no |
 | Past current, coasts and lakes (NCEI) | `https://www.ncei.noaa.gov/thredds/catalog/model/model.html` | up to 181 MB a file | 8 days | yes, but too slow for the site |
 
-SalishSeaCast (`https://salishsea.eos.ubc.ca/erddap`) has older currents, but its robots file closes all data addresses to programs, so it is not used.
+The Gulf of Maine, northern Gulf and West Coast models have a plain grid file only every 3 hours. Runs end after 48 hours (Chesapeake, Delaware, Tampa, San Francisco, northern Gulf, Cook Inlet), 72 hours (Gulf of Maine, Salish Sea, West Coast) or 120 hours (lakes).
+
+SalishSeaCast (`https://salishsea.eos.ubc.ca/erddap`) has older currents, but its robots file closes all data addresses to programs, so it is not used. For races before 2025, the tide is fitted to two years of SSCOFS and predicted back (`boats/races/tools/predict_race_tide.py`). That leaves out what wind and rivers do on the day.
 
 No NOAA coastal model covers Long Island Sound, Block Island, Narragansett Bay, the Atlantic coast between the Chesapeake and Florida, the Florida Straits, the Bahamas, Puerto Rico or Hawaii. The global current is used there. It is too coarse for bays and matched current meters poorly at Miami and Port Everglades, so the site warns about it near shore. We found no past current for the Great Lakes or bays before 2016.
 
