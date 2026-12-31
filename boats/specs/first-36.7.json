@@ -1,0 +1,1510 @@
+{
+  "name": "Beneteau First 36.7",
+  "version": "Deep lead keel of 2.20 m, North American one design sails with genoa, jib and symmetric spinnaker",
+  "version_why": "The designer calls the 2.20 m keel the race keel, and the class keel rules are written for it. A shoal keel of 1.80 m also races in the class. There is no tall rig in any source.",
+  "kind": "monohull",
+  "weight_kg": {
+    "light": {
+      "low": 6300,
+      "middle": 6950,
+      "high": 7090
+    },
+    "loaded": 7100
+  },
+  "board_m2": {
+    "low": 1.5,
+    "middle": 1.6,
+    "high": 1.7
+  },
+  "sail_sets": [
+    {
+      "name": "main and genoa",
+      "main_m2": 39.5,
+      "headsail": "jib",
+      "headsail_m2": 44.2,
+      "max_wind_kn": 17,
+      "why": "Quantum says the genoa is used from 0 to 17 knots true."
+    },
+    {
+      "name": "main and jib",
+      "main_m2": 39.5,
+      "headsail": "jib",
+      "headsail_m2": 29.9,
+      "max_wind_kn": 25,
+      "why": "The top line of the Quantum rig table is 17 to 25 knots true, with no reef mentioned."
+    },
+    {
+      "name": "first reef and jib",
+      "main_m2": 31.2,
+      "headsail": "jib",
+      "headsail_m2": 29.9,
+      "max_wind_kn": 28,
+      "why": "No source gives a limit. The designer's speed prediction stops at 30 knots at the mast top, about 28 at 10 m."
+    },
+    {
+      "name": "main and spinnaker",
+      "main_m2": 39.5,
+      "headsail": "spinnaker",
+      "headsail_m2": 83.3,
+      "max_wind_kn": 28,
+      "why": "The designer's speed prediction still uses the spinnaker at 30 knots at the mast top, about 28 at 10 m. No tuning guide gives a limit, and most crews will stop earlier."
+    }
+  ],
+  "guessed": {
+    "hull_beam_wl_m": {
+      "low": 2.7,
+      "middle": 2.85,
+      "high": 3.0,
+      "why": "No source gives the width at the waterline. These are typical for the beam of the boat."
+    }
+  },
+  "specs": {
+    "loa_m": {
+      "unit": "m",
+      "chosen": 10.68,
+      "why": "Hull length from the builder. The longer figures seem to include fittings at the bow and stern.",
+      "values": [
+        {
+          "value": 10.68,
+          "source": "https://murrayyachtsales.com/wp-content/uploads/2022/09/Beneteau-First-36.7-Brochure.pdf",
+          "read_on": "2026-12-31",
+          "note": "Hull length."
+        },
+        {
+          "value": 10.9,
+          "source": "https://murrayyachtsales.com/wp-content/uploads/2022/09/Beneteau-First-36.7-Brochure.pdf",
+          "read_on": "2026-12-31",
+          "note": "Length overall."
+        },
+        {
+          "value": 10.67,
+          "source": "https://www.farrdesign.com/yacht/446",
+          "read_on": "2026-12-31"
+        },
+        {
+          "value": 10.98,
+          "source": "https://www.beneteaufirst367.net/about-the-class/boat-specifications/",
+          "read_on": "2026-12-31"
+        },
+        {
+          "value": 10.98,
+          "source": "https://www.boat-specs.com/sailing/sailboats/beneteau/first-36-7-deep-draft",
+          "read_on": "2026-12-31",
+          "note": "Length overall. The hull is 10.68."
+        },
+        {
+          "value": 10.9,
+          "source": "https://www.practical-sailor.com/sailboat-reviews/beneteau-first-36-7/",
+          "read_on": "2026-12-31"
+        }
+      ]
+    },
+    "lwl_m": {
+      "unit": "m",
+      "chosen": 9.23,
+      "why": "All agree.",
+      "values": [
+        {
+          "value": 9.23,
+          "source": "https://www.farrdesign.com/yacht/446",
+          "read_on": "2026-12-31"
+        },
+        {
+          "value": 9.23,
+          "source": "https://www.beneteaufirst367.net/about-the-class/boat-specifications/",
+          "read_on": "2026-12-31"
+        },
+        {
+          "value": 9.23,
+          "source": "https://www.boat-specs.com/sailing/sailboats/beneteau/first-36-7-deep-draft",
+          "read_on": "2026-12-31"
+        },
+        {
+          "value": 9.22,
+          "source": "https://www.practical-sailor.com/sailboat-reviews/beneteau-first-36-7/",
+          "read_on": "2026-12-31"
+        }
+      ]
+    },
+    "beam_overall_m": {
+      "unit": "m",
+      "chosen": 3.45,
+      "why": "Builder and designer agree. The class page prints 3.50 next to 11 ft 4 in, which is 3.45.",
+      "values": [
+        {
+          "value": 3.45,
+          "source": "https://murrayyachtsales.com/wp-content/uploads/2022/09/Beneteau-First-36.7-Brochure.pdf",
+          "read_on": "2026-12-31"
+        },
+        {
+          "value": 3.46,
+          "source": "https://www.farrdesign.com/yacht/446",
+          "read_on": "2026-12-31"
+        },
+        {
+          "value": 3.5,
+          "source": "https://www.beneteaufirst367.net/about-the-class/boat-specifications/",
+          "read_on": "2026-12-31"
+        },
+        {
+          "value": 3.45,
+          "source": "https://www.boat-specs.com/sailing/sailboats/beneteau/first-36-7-deep-draft",
+          "read_on": "2026-12-31"
+        }
+      ]
+    },
+    "main_hull_draft_m": {
+      "unit": "m",
+      "chosen": 0.44,
+      "why": "Hull body without the keel, at the drawn waterline. Not printed anywhere. A boat with crew floats deeper by a few centimeters.",
+      "values": [
+        {
+          "value": 0.444,
+          "source": "https://www.farrdesign.com/resources/446/446sailplan.pdf",
+          "read_on": "2026-12-31",
+          "note": "Measured by us on the designer's vector sail plan. Not a printed number. Scale 28.9 points a meter, from the 2.20 m draft, the 13.85 m hoist and the length overall, which agree within 1 percent."
+        }
+      ]
+    },
+    "draft_board_down_m": {
+      "unit": "m",
+      "chosen": 2.2,
+      "why": "All agree.",
+      "values": [
+        {
+          "value": 2.2,
+          "source": "https://murrayyachtsales.com/wp-content/uploads/2022/09/Beneteau-First-36.7-Brochure.pdf",
+          "read_on": "2026-12-31"
+        },
+        {
+          "value": 2.2,
+          "source": "https://www.farrdesign.com/yacht/446",
+          "read_on": "2026-12-31"
+        },
+        {
+          "value": 2.2,
+          "source": "https://www.beneteaufirst367.net/about-the-class/boat-specifications/",
+          "read_on": "2026-12-31"
+        },
+        {
+          "value": 2.2,
+          "source": "https://www.ussailing.org/one-design-profile/beneteau-first-36-7/",
+          "read_on": "2026-12-31",
+          "note": "Given as 7 ft 2 in."
+        }
+      ]
+    },
+    "board_area_m2": {
+      "unit": "m2",
+      "chosen": 1.6,
+      "why": "Side view of the keel below the hull, with the bulb and its tail. Two drawings give nearly the same. No printed area found. Test 1.5 to 1.7.",
+      "values": [
+        {
+          "value": 1.605,
+          "source": "https://www.farrdesign.com/resources/446/446sailplan.pdf",
+          "read_on": "2026-12-31",
+          "note": "Measured by us on the designer's vector sail plan. Not a printed number. Scale 28.9 points a meter, from the 2.20 m draft, the 13.85 m hoist and the length overall, which agree within 1 percent. Horizontal slices of the outline. The keel comes out 1.76 m high, against 1.743 m in the class rules."
+        },
+        {
+          "value": 1.56,
+          "source": "https://s3.amazonaws.com/beneteaufirst367/uploads/2026_first_367_class_rules.pdf",
+          "read_on": "2026-12-31",
+          "note": "Measured by us on the keel drawing in Appendix D, scaled from the printed depth of 68 20/32 in and chord of 33 16/32 in. The drawing is stretched a little, so each direction has its own scale. Not a printed number."
+        }
+      ]
+    },
+    "board_chord_m": {
+      "unit": "m",
+      "chosen": 0.851,
+      "why": "Printed in the class rules, about halfway down. The designer's plan gives the same. Area divided by height is 0.91, because of the bulb tail.",
+      "values": [
+        {
+          "value": 0.851,
+          "source": "https://s3.amazonaws.com/beneteaufirst367/uploads/2026_first_367_class_rules.pdf",
+          "read_on": "2026-12-31",
+          "note": "Given as 33 16/32 in, plus or minus 12/32."
+        },
+        {
+          "value": 0.851,
+          "source": "https://www.farrdesign.com/resources/446/446sailplan.pdf",
+          "read_on": "2026-12-31",
+          "note": "Measured by us on the designer's vector sail plan. Not a printed number. Scale 28.9 points a meter, from the 2.20 m draft, the 13.85 m hoist and the length overall, which agree within 1 percent."
+        }
+      ]
+    },
+    "keel_depth_m": {
+      "unit": "m",
+      "chosen": 1.743,
+      "why": "Printed in the class rules, from hull to keel bottom.",
+      "values": [
+        {
+          "value": 1.743,
+          "source": "https://s3.amazonaws.com/beneteaufirst367/uploads/2026_first_367_class_rules.pdf",
+          "read_on": "2026-12-31",
+          "note": "Given as 68 20/32 in, plus or minus 12/32."
+        },
+        {
+          "value": 1.76,
+          "source": "https://www.farrdesign.com/resources/446/446sailplan.pdf",
+          "read_on": "2026-12-31",
+          "note": "Measured by us on the designer's vector sail plan. Not a printed number. Scale 28.9 points a meter, from the 2.20 m draft, the 13.85 m hoist and the length overall, which agree within 1 percent."
+        }
+      ]
+    },
+    "rudder_area_m2": {
+      "unit": "m2",
+      "chosen": 0.75,
+      "why": "Part below the drawn waterline. No printed size found.",
+      "values": [
+        {
+          "value": 0.748,
+          "source": "https://www.farrdesign.com/resources/446/446sailplan.pdf",
+          "read_on": "2026-12-31",
+          "note": "Measured by us on the designer's vector sail plan. Not a printed number. Scale 28.9 points a meter, from the 2.20 m draft, the 13.85 m hoist and the length overall, which agree within 1 percent. The part below the waterline is 1.68 m deep."
+        }
+      ]
+    },
+    "mast_height_above_deck_m": {
+      "unit": "m",
+      "chosen": 15.74,
+      "why": "Height of the mast top above the edge of the deck next to the mast. The mast stands on the keel, so its own length is not used. Not printed. 17.00 less 1.26 m of hull side at the mast.",
+      "values": [
+        {
+          "value": 15.74,
+          "source": "https://www.farrdesign.com/resources/446/446sailplan.pdf",
+          "read_on": "2026-12-31",
+          "note": "Worked out by us: 17.00 m above water from the class page, less 1.26 m of hull side measured on this plan."
+        },
+        {
+          "value": 15.65,
+          "source": "https://www.farrdesign.com/resources/446/446sailplan.pdf",
+          "read_on": "2026-12-31",
+          "note": "Measured by us on the designer's vector sail plan. Not a printed number. Scale 28.9 points a meter, from the 2.20 m draft, the 13.85 m hoist and the length overall, which agree within 1 percent."
+        }
+      ]
+    },
+    "mast_height_above_water_m": {
+      "unit": "m",
+      "chosen": 17.0,
+      "why": "All agree within 0.1 m.",
+      "values": [
+        {
+          "value": 17.0,
+          "source": "https://www.beneteaufirst367.net/about-the-class/boat-specifications/",
+          "read_on": "2026-12-31"
+        },
+        {
+          "value": 17.0,
+          "source": "https://www.boat-specs.com/sailing/sailboats/beneteau/first-36-7-deep-draft",
+          "read_on": "2026-12-31"
+        },
+        {
+          "value": 16.99,
+          "source": "https://www.practical-sailor.com/sailboat-reviews/beneteau-first-36-7/",
+          "read_on": "2026-12-31"
+        },
+        {
+          "value": 16.89,
+          "source": "https://www.ussailing.org/one-design-profile/beneteau-first-36-7/",
+          "read_on": "2026-12-31",
+          "note": "Given as mast height 55 ft 5 in, without saying from where."
+        },
+        {
+          "value": 16.91,
+          "source": "https://www.farrdesign.com/resources/446/446sailplan.pdf",
+          "read_on": "2026-12-31",
+          "note": "Measured by us on the designer's vector sail plan. Not a printed number. Scale 28.9 points a meter, from the 2.20 m draft, the 13.85 m hoist and the length overall, which agree within 1 percent."
+        }
+      ]
+    },
+    "mast_rotates": {
+      "unit": "0 or 1",
+      "chosen": 0,
+      "why": "Fixed aluminum mast.",
+      "values": [
+        {
+          "value": 0,
+          "source": "https://www.boat-specs.com/sailing/sailboats/beneteau/first-36-7-deep-draft",
+          "read_on": "2026-12-31"
+        },
+        {
+          "value": 0,
+          "source": "https://s3.amazonaws.com/beneteaufirst367/manuals-technical-info/new-page/FIRST_36-C669.pdf",
+          "read_on": "2026-12-31"
+        }
+      ]
+    },
+    "mast_chord_m": {
+      "unit": "m",
+      "chosen": 0.202,
+      "why": "Printed by the maker of the mast on boats built in the United States. Boats built in France may have another section.",
+      "values": [
+        {
+          "value": 0.202,
+          "source": "https://s3.amazonaws.com/beneteaufirst367/manuals-technical-info/new-page/FIRST_36-C669.pdf",
+          "read_on": "2026-12-31",
+          "note": "Section 110 by 202 mm."
+        }
+      ]
+    },
+    "boom_height_m": {
+      "unit": "m",
+      "chosen": 2.78,
+      "why": "Foot of the mainsail at the mast, above the water. Not printed. The boom end is about 0.25 m lower.",
+      "values": [
+        {
+          "value": 2.78,
+          "source": "https://www.farrdesign.com/resources/446/446sailplan.pdf",
+          "read_on": "2026-12-31",
+          "note": "Measured by us on the designer's vector sail plan. Not a printed number. Scale 28.9 points a meter, from the 2.20 m draft, the 13.85 m hoist and the length overall, which agree within 1 percent."
+        },
+        {
+          "value": 2.6,
+          "source": "https://murrayyachtsales.com/wp-content/uploads/2022/09/Beneteau-First-36.7-Brochure.pdf",
+          "read_on": "2026-12-31",
+          "note": "Measured by us on the brochure side view, scaled from the length and the draft. Not a printed number."
+        }
+      ]
+    },
+    "mainsail_area_m2": {
+      "unit": "m2",
+      "chosen": 39.5,
+      "why": "Largest class mainsail. Race sails are cut to the limit, and the builder's rounded figure is only 4 percent less.",
+      "values": [
+        {
+          "value": 39.5,
+          "source": "https://s3.amazonaws.com/beneteaufirst367/uploads/2026_first_367_class_rules.pdf",
+          "read_on": "2026-12-31",
+          "note": "Worked out by us from the largest widths in the class rules with straight lines between them: 4.75 foot, 4.040, 3.087, 1.805, 1.045 and 0.175 at the head, over a 13.85 m hoist."
+        },
+        {
+          "value": 38.0,
+          "source": "https://murrayyachtsales.com/wp-content/uploads/2022/09/Beneteau-First-36.7-Brochure.pdf",
+          "read_on": "2026-12-31"
+        },
+        {
+          "value": 36.84,
+          "source": "https://www.boat-specs.com/sailing/sailboats/beneteau/first-36-7-deep-draft",
+          "read_on": "2026-12-31"
+        },
+        {
+          "value": 32.89,
+          "source": "https://www.practical-sailor.com/sailboat-reviews/beneteau-first-36-7/",
+          "read_on": "2026-12-31",
+          "note": "Bare triangle without roach."
+        },
+        {
+          "value": 33.79,
+          "source": "https://goodoldboat.com/saildata/boat/beneteau-first-367/",
+          "read_on": "2026-12-31",
+          "note": "Marked on the page as worked out by computer from the rig size."
+        }
+      ]
+    },
+    "reefed_main_area_m2": {
+      "unit": "m2",
+      "chosen": 31.2,
+      "why": "First reef. The class rules put it at least 1,830 mm above the tack, so this is the largest reefed sail allowed.",
+      "values": [
+        {
+          "value": 31.2,
+          "source": "https://s3.amazonaws.com/beneteaufirst367/uploads/2026_first_367_class_rules.pdf",
+          "read_on": "2026-12-31",
+          "note": "Worked out by us from the reef height and the class widths. The area is not printed."
+        }
+      ]
+    },
+    "jib_area_m2": {
+      "unit": "m2",
+      "chosen": 29.9,
+      "why": "Largest class jib.",
+      "values": [
+        {
+          "value": 29.9,
+          "source": "https://s3.amazonaws.com/beneteaufirst367/uploads/2026_first_367_class_rules.pdf",
+          "read_on": "2026-12-31",
+          "note": "Worked out by us: luff 14.35 m times luff perpendicular 4.173 m, divided by 2."
+        },
+        {
+          "value": 27.92,
+          "source": "https://goodoldboat.com/saildata/boat/beneteau-first-367/",
+          "read_on": "2026-12-31",
+          "note": "108 percent jib from a sailmaker."
+        }
+      ]
+    },
+    "genoa_area_m2": {
+      "unit": "m2",
+      "chosen": 44.2,
+      "why": "Largest class genoa, 155 percent. Class boats use it in most winds.",
+      "values": [
+        {
+          "value": 44.2,
+          "source": "https://s3.amazonaws.com/beneteaufirst367/uploads/2026_first_367_class_rules.pdf",
+          "read_on": "2026-12-31",
+          "note": "Worked out by us: luff 14.35 m times luff perpendicular 6.161 m, divided by 2."
+        },
+        {
+          "value": 40.5,
+          "source": "https://murrayyachtsales.com/wp-content/uploads/2022/09/Beneteau-First-36.7-Brochure.pdf",
+          "read_on": "2026-12-31",
+          "note": "Called largest genoa."
+        },
+        {
+          "value": 40.54,
+          "source": "https://www.boat-specs.com/sailing/sailboats/beneteau/first-36-7-deep-draft",
+          "read_on": "2026-12-31"
+        },
+        {
+          "value": 41.62,
+          "source": "https://goodoldboat.com/saildata/boat/beneteau-first-367/",
+          "read_on": "2026-12-31",
+          "note": "150 percent. Marked on the page as worked out by computer."
+        }
+      ]
+    },
+    "spinnaker_area_m2": {
+      "unit": "m2",
+      "chosen": 83.3,
+      "why": "Symmetric. Largest class sail, with the area formula from the J/109 class rules so that both boats are counted the same way. The builder's 95 does not say how it was counted. Test 82 to 95.",
+      "values": [
+        {
+          "value": 83.3,
+          "source": "https://s3.amazonaws.com/beneteaufirst367/uploads/2026_first_367_class_rules.pdf",
+          "read_on": "2026-12-31",
+          "note": "Worked out by us: both edges 13.96 m, foot and half width 7.16 m."
+        },
+        {
+          "value": 95.0,
+          "source": "https://murrayyachtsales.com/wp-content/uploads/2022/09/Beneteau-First-36.7-Brochure.pdf",
+          "read_on": "2026-12-31"
+        },
+        {
+          "value": 95.03,
+          "source": "https://www.boat-specs.com/sailing/sailboats/beneteau/first-36-7-deep-draft",
+          "read_on": "2026-12-31"
+        },
+        {
+          "value": 84.91,
+          "source": "https://goodoldboat.com/saildata/boat/beneteau-first-367/",
+          "read_on": "2026-12-31",
+          "note": "Marked on the page as worked out by computer."
+        }
+      ]
+    },
+    "p_m": {
+      "unit": "m",
+      "chosen": 13.85,
+      "why": "All agree. Mainsail hoist.",
+      "values": [
+        {
+          "value": 13.85,
+          "source": "https://murrayyachtsales.com/wp-content/uploads/2022/09/Beneteau-First-36.7-Brochure.pdf",
+          "read_on": "2026-12-31"
+        },
+        {
+          "value": 13.85,
+          "source": "https://www.farrdesign.com/yacht/446",
+          "read_on": "2026-12-31"
+        },
+        {
+          "value": 13.85,
+          "source": "https://www.beneteaufirst367.net/about-the-class/boat-specifications/",
+          "read_on": "2026-12-31"
+        },
+        {
+          "value": 13.85,
+          "source": "https://www.boat-specs.com/sailing/sailboats/beneteau/first-36-7-deep-draft",
+          "read_on": "2026-12-31"
+        }
+      ]
+    },
+    "e_m": {
+      "unit": "m",
+      "chosen": 4.75,
+      "why": "Mainsail foot. The builder, the class and others agree. The designer's page prints 4.88.",
+      "values": [
+        {
+          "value": 4.75,
+          "source": "https://murrayyachtsales.com/wp-content/uploads/2022/09/Beneteau-First-36.7-Brochure.pdf",
+          "read_on": "2026-12-31"
+        },
+        {
+          "value": 4.88,
+          "source": "https://www.farrdesign.com/yacht/446",
+          "read_on": "2026-12-31"
+        },
+        {
+          "value": 4.75,
+          "source": "https://www.beneteaufirst367.net/about-the-class/boat-specifications/",
+          "read_on": "2026-12-31"
+        },
+        {
+          "value": 4.75,
+          "source": "https://www.boat-specs.com/sailing/sailboats/beneteau/first-36-7-deep-draft",
+          "read_on": "2026-12-31"
+        }
+      ]
+    },
+    "i_m": {
+      "unit": "m",
+      "chosen": 14.15,
+      "why": "All agree. Foretriangle height.",
+      "values": [
+        {
+          "value": 14.15,
+          "source": "https://murrayyachtsales.com/wp-content/uploads/2022/09/Beneteau-First-36.7-Brochure.pdf",
+          "read_on": "2026-12-31"
+        },
+        {
+          "value": 14.15,
+          "source": "https://www.farrdesign.com/yacht/446",
+          "read_on": "2026-12-31"
+        },
+        {
+          "value": 14.15,
+          "source": "https://www.beneteaufirst367.net/about-the-class/boat-specifications/",
+          "read_on": "2026-12-31"
+        },
+        {
+          "value": 14.15,
+          "source": "https://www.boat-specs.com/sailing/sailboats/beneteau/first-36-7-deep-draft",
+          "read_on": "2026-12-31"
+        }
+      ]
+    },
+    "j_m": {
+      "unit": "m",
+      "chosen": 3.97,
+      "why": "Foretriangle base. The spread is 1 cm.",
+      "values": [
+        {
+          "value": 3.97,
+          "source": "https://murrayyachtsales.com/wp-content/uploads/2022/09/Beneteau-First-36.7-Brochure.pdf",
+          "read_on": "2026-12-31"
+        },
+        {
+          "value": 3.98,
+          "source": "https://www.farrdesign.com/yacht/446",
+          "read_on": "2026-12-31"
+        },
+        {
+          "value": 3.98,
+          "source": "https://www.beneteaufirst367.net/about-the-class/boat-specifications/",
+          "read_on": "2026-12-31"
+        },
+        {
+          "value": 3.97,
+          "source": "https://www.boat-specs.com/sailing/sailboats/beneteau/first-36-7-deep-draft",
+          "read_on": "2026-12-31"
+        }
+      ]
+    },
+    "isp_m": {
+      "unit": "m",
+      "chosen": 14.15,
+      "why": "Spinnaker hoist height, the same as I.",
+      "values": [
+        {
+          "value": 14.15,
+          "source": "https://www.farrdesign.com/yacht/446",
+          "read_on": "2026-12-31"
+        }
+      ]
+    },
+    "ballast_kg": {
+      "unit": "kg",
+      "chosen": 1745,
+      "why": "Deep lead keel, from the builder. The class page says 1,610. Test both.",
+      "values": [
+        {
+          "value": 1745,
+          "source": "https://murrayyachtsales.com/wp-content/uploads/2022/09/Beneteau-First-36.7-Brochure.pdf",
+          "read_on": "2026-12-31"
+        },
+        {
+          "value": 1610,
+          "source": "https://www.beneteaufirst367.net/about-the-class/boat-specifications/",
+          "read_on": "2026-12-31",
+          "note": "For the deep keel. The shoal keel is 1,811."
+        },
+        {
+          "value": 1747,
+          "source": "https://www.boat-specs.com/sailing/sailboats/beneteau/first-36-7-deep-draft",
+          "read_on": "2026-12-31"
+        },
+        {
+          "value": 1745,
+          "source": "https://www.practical-sailor.com/sailboat-reviews/beneteau-first-36-7/",
+          "read_on": "2026-12-31"
+        },
+        {
+          "value": 1100,
+          "source": "https://murrayyachtsales.com/wp-content/uploads/2022/09/Beneteau-First-36.7-Brochure.pdf",
+          "read_on": "2026-12-31",
+          "note": "Printed below the shoal keel line. It does not fit any other source."
+        }
+      ]
+    },
+    "weight_brochure_kg": {
+      "unit": "kg",
+      "chosen": 5870,
+      "why": "Light weight from the builder, and most sources repeat it. The designer lists 5,260 and says the first boat met its design weight. A magazine also prints 5,240. The 610 kg between them is not explained.",
+      "values": [
+        {
+          "value": 5870,
+          "source": "https://murrayyachtsales.com/wp-content/uploads/2022/09/Beneteau-First-36.7-Brochure.pdf",
+          "read_on": "2026-12-31"
+        },
+        {
+          "value": 5260,
+          "source": "https://www.farrdesign.com/yacht/446",
+          "read_on": "2026-12-31"
+        },
+        {
+          "value": 5869,
+          "source": "https://www.beneteaufirst367.net/about-the-class/boat-specifications/",
+          "read_on": "2026-12-31"
+        },
+        {
+          "value": 5870,
+          "source": "https://www.ussailing.org/one-design-profile/beneteau-first-36-7/",
+          "read_on": "2026-12-31",
+          "note": "Weight of rigged boat without sails, 12,941 lb."
+        },
+        {
+          "value": 5870,
+          "source": "https://www.boat-specs.com/sailing/sailboats/beneteau/first-36-7-deep-draft",
+          "read_on": "2026-12-31"
+        },
+        {
+          "value": 5240,
+          "source": "https://www.sailingworld.com/sailboats/beneteau-first-36-7-2002-boty-best-value/",
+          "read_on": "2026-12-31",
+          "note": "Given as 11,552 pounds."
+        }
+      ]
+    },
+    "crew_racing_kg": {
+      "unit": "kg",
+      "chosen": 703,
+      "why": "The class limit. The driver counts for half if they own the boat, so the real total can be about 40 kg more. About eight people.",
+      "values": [
+        {
+          "value": 703.1,
+          "source": "https://s3.amazonaws.com/beneteaufirst367/uploads/2026_first_367_class_rules.pdf",
+          "read_on": "2026-12-31",
+          "note": "Given as 1,550 lbs."
+        },
+        {
+          "value": 680.4,
+          "source": "https://www.ussailing.org/one-design-profile/beneteau-first-36-7/",
+          "read_on": "2026-12-31",
+          "note": "Given as 1,500 as the class limit."
+        }
+      ]
+    },
+    "weight_sailing_kg": {
+      "unit": "kg",
+      "chosen": 6950,
+      "why": "No weighed boat with crew was found. Empty boat 5,870, crew 703, personal and safety gear 190, life raft 60 and sails about 45 as for the J/109, and a quarter of the 345 liters of water and fuel. That is 6,955. If the designer's 5,260 kg is the true empty weight, a race boat is near 6,350, so test down to 6,300.",
+      "values": [
+        {
+          "value": 6955,
+          "source": "https://murrayyachtsales.com/wp-content/uploads/2022/09/Beneteau-First-36.7-Brochure.pdf",
+          "read_on": "2026-12-31",
+          "note": "Worked out by us as described above. The builder prints the light weight and the tank sizes. The gear weights are from the J/109 manual, not from this boat."
+        },
+        {
+          "value": 7110,
+          "source": "https://murrayyachtsales.com/wp-content/uploads/2022/09/Beneteau-First-36.7-Brochure.pdf",
+          "read_on": "2026-12-31",
+          "note": "Loaded for a passage, worked out by us: 5,870 plus eight people at 75 kg, 190 gear, 60 raft, 45 sails and full tanks at 345."
+        }
+      ]
+    },
+    "first_reef_true_wind_kn": {
+      "unit": "kn",
+      "chosen": 19,
+      "why": "The designer's speed prediction for the race version sails upwind with full sail area at 16 knots and with less at 20, at the mast top. 20 there is about 19 at 10 m. It assumes the genoa, so a crew that changes to the jib reefs later. No tuning guide names a reef wind.",
+      "values": [
+        {
+          "value": 19,
+          "source": "https://www.farrdesign.com/resources/446/446_RACEVPP_MH.pdf",
+          "read_on": "2026-12-31",
+          "note": "Printed as 20 knots at the mast top. The upwind area factor is 1.00 at 16 knots, 0.90 at 20, 0.76 at 25 and 0.66 at 30. We brought the wind down to 10 m with the 0.1 power that the model uses."
+        },
+        {
+          "value": 25,
+          "source": "https://www.ussailing.org/wp-content/uploads/2022/03/first367_quantum_tuning_guide.pdf",
+          "read_on": "2026-12-31",
+          "note": "Not a reef wind. It is the top of the rig table, with no reef mentioned."
+        }
+      ]
+    },
+    "jib_change_true_wind_kn": {
+      "unit": "kn",
+      "chosen": 17,
+      "why": "From genoa to jib.",
+      "values": [
+        {
+          "value": 17,
+          "source": "https://www.ussailing.org/wp-content/uploads/2022/03/first367_quantum_tuning_guide.pdf",
+          "read_on": "2026-12-31"
+        },
+        {
+          "value": 20,
+          "source": "https://www.beneteaufirst367.net/about-the-class/tuning-guides/quantum-uk/",
+          "read_on": "2026-12-31",
+          "note": "The jib is up at 20 and more."
+        }
+      ]
+    }
+  },
+  "published_speeds": [
+    {
+      "kind": "measured",
+      "wind_kn": 15,
+      "wind_at": "not stated",
+      "angle_deg": null,
+      "angle": "close hauled",
+      "sails": "main and 105 percent genoa",
+      "speed_kn": 6.0,
+      "quote": "In 15 knots of wind, we sailed closed hauled at six knots.",
+      "source": "https://www.practical-sailor.com/sailboat-reviews/beneteau-first-36-7/",
+      "date": "2015-10-21",
+      "read_on": "2026-12-31",
+      "note": "Two people on board. The wind was read from the instrument, and it is not said if it is true or apparent."
+    },
+    {
+      "kind": "measured",
+      "wind_kn": 15,
+      "wind_at": "not stated",
+      "angle_deg": 90,
+      "angle": "beam reach",
+      "sails": "main and 105 percent genoa",
+      "speed_kn": [
+        7.2,
+        8.0
+      ],
+      "quote": "Footing off to a beam reach, speed held steady at 7.2 to 8.0 knots.",
+      "source": "https://www.practical-sailor.com/sailboat-reviews/beneteau-first-36-7/",
+      "date": "2015-10-21",
+      "read_on": "2026-12-31"
+    },
+    {
+      "kind": "measured",
+      "wind_kn": 15,
+      "wind_at": "not stated",
+      "angle_deg": null,
+      "angle": "below a broad reach",
+      "sails": "main and 105 percent genoa",
+      "speed_kn": 5.0,
+      "quote": "As we sailed down below a broad reach, speed dropped to 5 knots.",
+      "source": "https://www.practical-sailor.com/sailboat-reviews/beneteau-first-36-7/",
+      "date": "2015-10-21",
+      "read_on": "2026-12-31"
+    },
+    {
+      "kind": "designer prediction",
+      "wind_at": "mast top, about 17 m",
+      "wind_kn": 4,
+      "angle_deg": 46.8,
+      "angle": "best upwind angle",
+      "speed_kn": 3.44,
+      "source": "https://www.farrdesign.com/resources/446/446_RACEVPP_MH.pdf",
+      "date": "2001-06-25",
+      "read_on": "2026-12-31"
+    },
+    {
+      "kind": "designer prediction",
+      "wind_at": "mast top, about 17 m",
+      "wind_kn": 6,
+      "angle_deg": 45.0,
+      "angle": "best upwind angle",
+      "speed_kn": 4.74,
+      "source": "https://www.farrdesign.com/resources/446/446_RACEVPP_MH.pdf",
+      "date": "2001-06-25",
+      "read_on": "2026-12-31"
+    },
+    {
+      "kind": "designer prediction",
+      "wind_at": "mast top, about 17 m",
+      "wind_kn": 8,
+      "angle_deg": 43.1,
+      "angle": "best upwind angle",
+      "speed_kn": 5.57,
+      "source": "https://www.farrdesign.com/resources/446/446_RACEVPP_MH.pdf",
+      "date": "2001-06-25",
+      "read_on": "2026-12-31"
+    },
+    {
+      "kind": "designer prediction",
+      "wind_at": "mast top, about 17 m",
+      "wind_kn": 10,
+      "angle_deg": 41.8,
+      "angle": "best upwind angle",
+      "speed_kn": 6.05,
+      "source": "https://www.farrdesign.com/resources/446/446_RACEVPP_MH.pdf",
+      "date": "2001-06-25",
+      "read_on": "2026-12-31"
+    },
+    {
+      "kind": "designer prediction",
+      "wind_at": "mast top, about 17 m",
+      "wind_kn": 12,
+      "angle_deg": 40.8,
+      "angle": "best upwind angle",
+      "speed_kn": 6.27,
+      "source": "https://www.farrdesign.com/resources/446/446_RACEVPP_MH.pdf",
+      "date": "2001-06-25",
+      "read_on": "2026-12-31"
+    },
+    {
+      "kind": "designer prediction",
+      "wind_at": "mast top, about 17 m",
+      "wind_kn": 14,
+      "angle_deg": 40.0,
+      "angle": "best upwind angle",
+      "speed_kn": 6.37,
+      "source": "https://www.farrdesign.com/resources/446/446_RACEVPP_MH.pdf",
+      "date": "2001-06-25",
+      "read_on": "2026-12-31"
+    },
+    {
+      "kind": "designer prediction",
+      "wind_at": "mast top, about 17 m",
+      "wind_kn": 16,
+      "angle_deg": 39.6,
+      "angle": "best upwind angle",
+      "speed_kn": 6.42,
+      "source": "https://www.farrdesign.com/resources/446/446_RACEVPP_MH.pdf",
+      "date": "2001-06-25",
+      "read_on": "2026-12-31"
+    },
+    {
+      "kind": "designer prediction",
+      "wind_at": "mast top, about 17 m",
+      "wind_kn": 20,
+      "angle_deg": 40.4,
+      "angle": "best upwind angle",
+      "speed_kn": 6.49,
+      "source": "https://www.farrdesign.com/resources/446/446_RACEVPP_MH.pdf",
+      "date": "2001-06-25",
+      "read_on": "2026-12-31"
+    },
+    {
+      "kind": "designer prediction",
+      "wind_at": "mast top, about 17 m",
+      "wind_kn": 25,
+      "angle_deg": 42.5,
+      "angle": "best upwind angle",
+      "speed_kn": 6.53,
+      "source": "https://www.farrdesign.com/resources/446/446_RACEVPP_MH.pdf",
+      "date": "2001-06-25",
+      "read_on": "2026-12-31"
+    },
+    {
+      "kind": "designer prediction",
+      "wind_at": "mast top, about 17 m",
+      "wind_kn": 30,
+      "angle_deg": 45.6,
+      "angle": "best upwind angle",
+      "speed_kn": 6.55,
+      "source": "https://www.farrdesign.com/resources/446/446_RACEVPP_MH.pdf",
+      "date": "2001-06-25",
+      "read_on": "2026-12-31"
+    },
+    {
+      "kind": "designer prediction",
+      "wind_at": "mast top, about 17 m",
+      "wind_kn": 4,
+      "angle_deg": 141.3,
+      "angle": "best downwind angle",
+      "speed_kn": 3.17,
+      "source": "https://www.farrdesign.com/resources/446/446_RACEVPP_MH.pdf",
+      "date": "2001-06-25",
+      "read_on": "2026-12-31"
+    },
+    {
+      "kind": "designer prediction",
+      "wind_at": "mast top, about 17 m",
+      "wind_kn": 6,
+      "angle_deg": 143.9,
+      "angle": "best downwind angle",
+      "speed_kn": 4.52,
+      "source": "https://www.farrdesign.com/resources/446/446_RACEVPP_MH.pdf",
+      "date": "2001-06-25",
+      "read_on": "2026-12-31"
+    },
+    {
+      "kind": "designer prediction",
+      "wind_at": "mast top, about 17 m",
+      "wind_kn": 8,
+      "angle_deg": 147.3,
+      "angle": "best downwind angle",
+      "speed_kn": 5.54,
+      "source": "https://www.farrdesign.com/resources/446/446_RACEVPP_MH.pdf",
+      "date": "2001-06-25",
+      "read_on": "2026-12-31"
+    },
+    {
+      "kind": "designer prediction",
+      "wind_at": "mast top, about 17 m",
+      "wind_kn": 10,
+      "angle_deg": 150.9,
+      "angle": "best downwind angle",
+      "speed_kn": 6.27,
+      "source": "https://www.farrdesign.com/resources/446/446_RACEVPP_MH.pdf",
+      "date": "2001-06-25",
+      "read_on": "2026-12-31"
+    },
+    {
+      "kind": "designer prediction",
+      "wind_at": "mast top, about 17 m",
+      "wind_kn": 12,
+      "angle_deg": 158.7,
+      "angle": "best downwind angle",
+      "speed_kn": 6.57,
+      "source": "https://www.farrdesign.com/resources/446/446_RACEVPP_MH.pdf",
+      "date": "2001-06-25",
+      "read_on": "2026-12-31"
+    },
+    {
+      "kind": "designer prediction",
+      "wind_at": "mast top, about 17 m",
+      "wind_kn": 14,
+      "angle_deg": 166.8,
+      "angle": "best downwind angle",
+      "speed_kn": 6.87,
+      "source": "https://www.farrdesign.com/resources/446/446_RACEVPP_MH.pdf",
+      "date": "2001-06-25",
+      "read_on": "2026-12-31"
+    },
+    {
+      "kind": "designer prediction",
+      "wind_at": "mast top, about 17 m",
+      "wind_kn": 16,
+      "angle_deg": 169.3,
+      "angle": "best downwind angle",
+      "speed_kn": 7.27,
+      "source": "https://www.farrdesign.com/resources/446/446_RACEVPP_MH.pdf",
+      "date": "2001-06-25",
+      "read_on": "2026-12-31"
+    },
+    {
+      "kind": "designer prediction",
+      "wind_at": "mast top, about 17 m",
+      "wind_kn": 20,
+      "angle_deg": 171.0,
+      "angle": "best downwind angle",
+      "speed_kn": 8.0,
+      "source": "https://www.farrdesign.com/resources/446/446_RACEVPP_MH.pdf",
+      "date": "2001-06-25",
+      "read_on": "2026-12-31"
+    },
+    {
+      "kind": "designer prediction",
+      "wind_at": "mast top, about 17 m",
+      "wind_kn": 25,
+      "angle_deg": 168.8,
+      "angle": "best downwind angle",
+      "speed_kn": 9.01,
+      "source": "https://www.farrdesign.com/resources/446/446_RACEVPP_MH.pdf",
+      "date": "2001-06-25",
+      "read_on": "2026-12-31"
+    },
+    {
+      "kind": "designer prediction",
+      "wind_at": "mast top, about 17 m",
+      "wind_kn": 30,
+      "angle_deg": 158.5,
+      "angle": "best downwind angle",
+      "speed_kn": 10.97,
+      "source": "https://www.farrdesign.com/resources/446/446_RACEVPP_MH.pdf",
+      "date": "2001-06-25",
+      "read_on": "2026-12-31"
+    },
+    {
+      "kind": "designer prediction",
+      "wind_at": "mast top, about 17 m",
+      "wind_kn": 6,
+      "angle_deg": 60,
+      "speed_kn": 5.64,
+      "source": "https://www.farrdesign.com/resources/446/446_RACEVPP_MH.pdf",
+      "date": "2001-06-25",
+      "read_on": "2026-12-31"
+    },
+    {
+      "kind": "designer prediction",
+      "wind_at": "mast top, about 17 m",
+      "wind_kn": 8,
+      "angle_deg": 60,
+      "speed_kn": 6.56,
+      "source": "https://www.farrdesign.com/resources/446/446_RACEVPP_MH.pdf",
+      "date": "2001-06-25",
+      "read_on": "2026-12-31"
+    },
+    {
+      "kind": "designer prediction",
+      "wind_at": "mast top, about 17 m",
+      "wind_kn": 10,
+      "angle_deg": 60,
+      "speed_kn": 7.05,
+      "source": "https://www.farrdesign.com/resources/446/446_RACEVPP_MH.pdf",
+      "date": "2001-06-25",
+      "read_on": "2026-12-31"
+    },
+    {
+      "kind": "designer prediction",
+      "wind_at": "mast top, about 17 m",
+      "wind_kn": 12,
+      "angle_deg": 60,
+      "speed_kn": 7.3,
+      "source": "https://www.farrdesign.com/resources/446/446_RACEVPP_MH.pdf",
+      "date": "2001-06-25",
+      "read_on": "2026-12-31"
+    },
+    {
+      "kind": "designer prediction",
+      "wind_at": "mast top, about 17 m",
+      "wind_kn": 14,
+      "angle_deg": 60,
+      "speed_kn": 7.42,
+      "source": "https://www.farrdesign.com/resources/446/446_RACEVPP_MH.pdf",
+      "date": "2001-06-25",
+      "read_on": "2026-12-31"
+    },
+    {
+      "kind": "designer prediction",
+      "wind_at": "mast top, about 17 m",
+      "wind_kn": 16,
+      "angle_deg": 60,
+      "speed_kn": 7.52,
+      "source": "https://www.farrdesign.com/resources/446/446_RACEVPP_MH.pdf",
+      "date": "2001-06-25",
+      "read_on": "2026-12-31"
+    },
+    {
+      "kind": "designer prediction",
+      "wind_at": "mast top, about 17 m",
+      "wind_kn": 20,
+      "angle_deg": 60,
+      "speed_kn": 7.64,
+      "source": "https://www.farrdesign.com/resources/446/446_RACEVPP_MH.pdf",
+      "date": "2001-06-25",
+      "read_on": "2026-12-31"
+    },
+    {
+      "kind": "designer prediction",
+      "wind_at": "mast top, about 17 m",
+      "wind_kn": 25,
+      "angle_deg": 60,
+      "speed_kn": 7.7,
+      "source": "https://www.farrdesign.com/resources/446/446_RACEVPP_MH.pdf",
+      "date": "2001-06-25",
+      "read_on": "2026-12-31"
+    },
+    {
+      "kind": "designer prediction",
+      "wind_at": "mast top, about 17 m",
+      "wind_kn": 6,
+      "angle_deg": 90,
+      "speed_kn": 6.04,
+      "source": "https://www.farrdesign.com/resources/446/446_RACEVPP_MH.pdf",
+      "date": "2001-06-25",
+      "read_on": "2026-12-31"
+    },
+    {
+      "kind": "designer prediction",
+      "wind_at": "mast top, about 17 m",
+      "wind_kn": 8,
+      "angle_deg": 90,
+      "speed_kn": 6.86,
+      "source": "https://www.farrdesign.com/resources/446/446_RACEVPP_MH.pdf",
+      "date": "2001-06-25",
+      "read_on": "2026-12-31"
+    },
+    {
+      "kind": "designer prediction",
+      "wind_at": "mast top, about 17 m",
+      "wind_kn": 10,
+      "angle_deg": 90,
+      "speed_kn": 7.42,
+      "source": "https://www.farrdesign.com/resources/446/446_RACEVPP_MH.pdf",
+      "date": "2001-06-25",
+      "read_on": "2026-12-31"
+    },
+    {
+      "kind": "designer prediction",
+      "wind_at": "mast top, about 17 m",
+      "wind_kn": 12,
+      "angle_deg": 90,
+      "speed_kn": 7.74,
+      "source": "https://www.farrdesign.com/resources/446/446_RACEVPP_MH.pdf",
+      "date": "2001-06-25",
+      "read_on": "2026-12-31"
+    },
+    {
+      "kind": "designer prediction",
+      "wind_at": "mast top, about 17 m",
+      "wind_kn": 14,
+      "angle_deg": 90,
+      "speed_kn": 8.08,
+      "source": "https://www.farrdesign.com/resources/446/446_RACEVPP_MH.pdf",
+      "date": "2001-06-25",
+      "read_on": "2026-12-31"
+    },
+    {
+      "kind": "designer prediction",
+      "wind_at": "mast top, about 17 m",
+      "wind_kn": 16,
+      "angle_deg": 90,
+      "speed_kn": 8.35,
+      "source": "https://www.farrdesign.com/resources/446/446_RACEVPP_MH.pdf",
+      "date": "2001-06-25",
+      "read_on": "2026-12-31"
+    },
+    {
+      "kind": "designer prediction",
+      "wind_at": "mast top, about 17 m",
+      "wind_kn": 20,
+      "angle_deg": 90,
+      "speed_kn": 8.67,
+      "source": "https://www.farrdesign.com/resources/446/446_RACEVPP_MH.pdf",
+      "date": "2001-06-25",
+      "read_on": "2026-12-31"
+    },
+    {
+      "kind": "designer prediction",
+      "wind_at": "mast top, about 17 m",
+      "wind_kn": 25,
+      "angle_deg": 90,
+      "speed_kn": 8.94,
+      "source": "https://www.farrdesign.com/resources/446/446_RACEVPP_MH.pdf",
+      "date": "2001-06-25",
+      "read_on": "2026-12-31"
+    },
+    {
+      "kind": "designer prediction",
+      "wind_at": "mast top, about 17 m",
+      "wind_kn": 6,
+      "angle_deg": 110,
+      "speed_kn": 5.91,
+      "source": "https://www.farrdesign.com/resources/446/446_RACEVPP_MH.pdf",
+      "date": "2001-06-25",
+      "read_on": "2026-12-31"
+    },
+    {
+      "kind": "designer prediction",
+      "wind_at": "mast top, about 17 m",
+      "wind_kn": 8,
+      "angle_deg": 110,
+      "speed_kn": 6.87,
+      "source": "https://www.farrdesign.com/resources/446/446_RACEVPP_MH.pdf",
+      "date": "2001-06-25",
+      "read_on": "2026-12-31"
+    },
+    {
+      "kind": "designer prediction",
+      "wind_at": "mast top, about 17 m",
+      "wind_kn": 10,
+      "angle_deg": 110,
+      "speed_kn": 7.43,
+      "source": "https://www.farrdesign.com/resources/446/446_RACEVPP_MH.pdf",
+      "date": "2001-06-25",
+      "read_on": "2026-12-31"
+    },
+    {
+      "kind": "designer prediction",
+      "wind_at": "mast top, about 17 m",
+      "wind_kn": 12,
+      "angle_deg": 110,
+      "speed_kn": 7.88,
+      "source": "https://www.farrdesign.com/resources/446/446_RACEVPP_MH.pdf",
+      "date": "2001-06-25",
+      "read_on": "2026-12-31"
+    },
+    {
+      "kind": "designer prediction",
+      "wind_at": "mast top, about 17 m",
+      "wind_kn": 14,
+      "angle_deg": 110,
+      "speed_kn": 8.21,
+      "source": "https://www.farrdesign.com/resources/446/446_RACEVPP_MH.pdf",
+      "date": "2001-06-25",
+      "read_on": "2026-12-31"
+    },
+    {
+      "kind": "designer prediction",
+      "wind_at": "mast top, about 17 m",
+      "wind_kn": 16,
+      "angle_deg": 110,
+      "speed_kn": 8.43,
+      "source": "https://www.farrdesign.com/resources/446/446_RACEVPP_MH.pdf",
+      "date": "2001-06-25",
+      "read_on": "2026-12-31"
+    },
+    {
+      "kind": "designer prediction",
+      "wind_at": "mast top, about 17 m",
+      "wind_kn": 20,
+      "angle_deg": 110,
+      "speed_kn": 8.9,
+      "source": "https://www.farrdesign.com/resources/446/446_RACEVPP_MH.pdf",
+      "date": "2001-06-25",
+      "read_on": "2026-12-31"
+    },
+    {
+      "kind": "designer prediction",
+      "wind_at": "mast top, about 17 m",
+      "wind_kn": 25,
+      "angle_deg": 110,
+      "speed_kn": 9.68,
+      "source": "https://www.farrdesign.com/resources/446/446_RACEVPP_MH.pdf",
+      "date": "2001-06-25",
+      "read_on": "2026-12-31"
+    },
+    {
+      "kind": "designer prediction",
+      "wind_at": "mast top, about 17 m",
+      "wind_kn": 6,
+      "angle_deg": 120,
+      "speed_kn": 5.65,
+      "source": "https://www.farrdesign.com/resources/446/446_RACEVPP_MH.pdf",
+      "date": "2001-06-25",
+      "read_on": "2026-12-31"
+    },
+    {
+      "kind": "designer prediction",
+      "wind_at": "mast top, about 17 m",
+      "wind_kn": 8,
+      "angle_deg": 120,
+      "speed_kn": 6.7,
+      "source": "https://www.farrdesign.com/resources/446/446_RACEVPP_MH.pdf",
+      "date": "2001-06-25",
+      "read_on": "2026-12-31"
+    },
+    {
+      "kind": "designer prediction",
+      "wind_at": "mast top, about 17 m",
+      "wind_kn": 10,
+      "angle_deg": 120,
+      "speed_kn": 7.3,
+      "source": "https://www.farrdesign.com/resources/446/446_RACEVPP_MH.pdf",
+      "date": "2001-06-25",
+      "read_on": "2026-12-31"
+    },
+    {
+      "kind": "designer prediction",
+      "wind_at": "mast top, about 17 m",
+      "wind_kn": 12,
+      "angle_deg": 120,
+      "speed_kn": 7.79,
+      "source": "https://www.farrdesign.com/resources/446/446_RACEVPP_MH.pdf",
+      "date": "2001-06-25",
+      "read_on": "2026-12-31"
+    },
+    {
+      "kind": "designer prediction",
+      "wind_at": "mast top, about 17 m",
+      "wind_kn": 14,
+      "angle_deg": 120,
+      "speed_kn": 8.2,
+      "source": "https://www.farrdesign.com/resources/446/446_RACEVPP_MH.pdf",
+      "date": "2001-06-25",
+      "read_on": "2026-12-31"
+    },
+    {
+      "kind": "designer prediction",
+      "wind_at": "mast top, about 17 m",
+      "wind_kn": 16,
+      "angle_deg": 120,
+      "speed_kn": 8.59,
+      "source": "https://www.farrdesign.com/resources/446/446_RACEVPP_MH.pdf",
+      "date": "2001-06-25",
+      "read_on": "2026-12-31"
+    },
+    {
+      "kind": "designer prediction",
+      "wind_at": "mast top, about 17 m",
+      "wind_kn": 20,
+      "angle_deg": 120,
+      "speed_kn": 9.14,
+      "source": "https://www.farrdesign.com/resources/446/446_RACEVPP_MH.pdf",
+      "date": "2001-06-25",
+      "read_on": "2026-12-31"
+    },
+    {
+      "kind": "designer prediction",
+      "wind_at": "mast top, about 17 m",
+      "wind_kn": 25,
+      "angle_deg": 120,
+      "speed_kn": 9.7,
+      "source": "https://www.farrdesign.com/resources/446/446_RACEVPP_MH.pdf",
+      "date": "2001-06-25",
+      "read_on": "2026-12-31"
+    },
+    {
+      "kind": "designer prediction",
+      "wind_at": "mast top, about 17 m",
+      "wind_kn": 6,
+      "angle_deg": 135,
+      "speed_kn": 5.01,
+      "source": "https://www.farrdesign.com/resources/446/446_RACEVPP_MH.pdf",
+      "date": "2001-06-25",
+      "read_on": "2026-12-31"
+    },
+    {
+      "kind": "designer prediction",
+      "wind_at": "mast top, about 17 m",
+      "wind_kn": 8,
+      "angle_deg": 135,
+      "speed_kn": 6.21,
+      "source": "https://www.farrdesign.com/resources/446/446_RACEVPP_MH.pdf",
+      "date": "2001-06-25",
+      "read_on": "2026-12-31"
+    },
+    {
+      "kind": "designer prediction",
+      "wind_at": "mast top, about 17 m",
+      "wind_kn": 10,
+      "angle_deg": 135,
+      "speed_kn": 6.96,
+      "source": "https://www.farrdesign.com/resources/446/446_RACEVPP_MH.pdf",
+      "date": "2001-06-25",
+      "read_on": "2026-12-31"
+    },
+    {
+      "kind": "designer prediction",
+      "wind_at": "mast top, about 17 m",
+      "wind_kn": 12,
+      "angle_deg": 135,
+      "speed_kn": 7.48,
+      "source": "https://www.farrdesign.com/resources/446/446_RACEVPP_MH.pdf",
+      "date": "2001-06-25",
+      "read_on": "2026-12-31"
+    },
+    {
+      "kind": "designer prediction",
+      "wind_at": "mast top, about 17 m",
+      "wind_kn": 14,
+      "angle_deg": 135,
+      "speed_kn": 7.92,
+      "source": "https://www.farrdesign.com/resources/446/446_RACEVPP_MH.pdf",
+      "date": "2001-06-25",
+      "read_on": "2026-12-31"
+    },
+    {
+      "kind": "designer prediction",
+      "wind_at": "mast top, about 17 m",
+      "wind_kn": 16,
+      "angle_deg": 135,
+      "speed_kn": 8.34,
+      "source": "https://www.farrdesign.com/resources/446/446_RACEVPP_MH.pdf",
+      "date": "2001-06-25",
+      "read_on": "2026-12-31"
+    },
+    {
+      "kind": "designer prediction",
+      "wind_at": "mast top, about 17 m",
+      "wind_kn": 20,
+      "angle_deg": 135,
+      "speed_kn": 9.24,
+      "source": "https://www.farrdesign.com/resources/446/446_RACEVPP_MH.pdf",
+      "date": "2001-06-25",
+      "read_on": "2026-12-31"
+    },
+    {
+      "kind": "designer prediction",
+      "wind_at": "mast top, about 17 m",
+      "wind_kn": 25,
+      "angle_deg": 135,
+      "speed_kn": 10.63,
+      "source": "https://www.farrdesign.com/resources/446/446_RACEVPP_MH.pdf",
+      "date": "2001-06-25",
+      "read_on": "2026-12-31"
+    },
+    {
+      "kind": "designer prediction",
+      "wind_at": "mast top, about 17 m",
+      "wind_kn": 6,
+      "angle_deg": 150,
+      "speed_kn": 4.16,
+      "source": "https://www.farrdesign.com/resources/446/446_RACEVPP_MH.pdf",
+      "date": "2001-06-25",
+      "read_on": "2026-12-31"
+    },
+    {
+      "kind": "designer prediction",
+      "wind_at": "mast top, about 17 m",
+      "wind_kn": 8,
+      "angle_deg": 150,
+      "speed_kn": 5.37,
+      "source": "https://www.farrdesign.com/resources/446/446_RACEVPP_MH.pdf",
+      "date": "2001-06-25",
+      "read_on": "2026-12-31"
+    },
+    {
+      "kind": "designer prediction",
+      "wind_at": "mast top, about 17 m",
+      "wind_kn": 10,
+      "angle_deg": 150,
+      "speed_kn": 6.33,
+      "source": "https://www.farrdesign.com/resources/446/446_RACEVPP_MH.pdf",
+      "date": "2001-06-25",
+      "read_on": "2026-12-31"
+    },
+    {
+      "kind": "designer prediction",
+      "wind_at": "mast top, about 17 m",
+      "wind_kn": 12,
+      "angle_deg": 150,
+      "speed_kn": 6.96,
+      "source": "https://www.farrdesign.com/resources/446/446_RACEVPP_MH.pdf",
+      "date": "2001-06-25",
+      "read_on": "2026-12-31"
+    },
+    {
+      "kind": "designer prediction",
+      "wind_at": "mast top, about 17 m",
+      "wind_kn": 14,
+      "angle_deg": 150,
+      "speed_kn": 7.43,
+      "source": "https://www.farrdesign.com/resources/446/446_RACEVPP_MH.pdf",
+      "date": "2001-06-25",
+      "read_on": "2026-12-31"
+    },
+    {
+      "kind": "designer prediction",
+      "wind_at": "mast top, about 17 m",
+      "wind_kn": 16,
+      "angle_deg": 150,
+      "speed_kn": 7.84,
+      "source": "https://www.farrdesign.com/resources/446/446_RACEVPP_MH.pdf",
+      "date": "2001-06-25",
+      "read_on": "2026-12-31"
+    },
+    {
+      "kind": "designer prediction",
+      "wind_at": "mast top, about 17 m",
+      "wind_kn": 20,
+      "angle_deg": 150,
+      "speed_kn": 8.62,
+      "source": "https://www.farrdesign.com/resources/446/446_RACEVPP_MH.pdf",
+      "date": "2001-06-25",
+      "read_on": "2026-12-31"
+    },
+    {
+      "kind": "designer prediction",
+      "wind_at": "mast top, about 17 m",
+      "wind_kn": 25,
+      "angle_deg": 150,
+      "speed_kn": 9.84,
+      "source": "https://www.farrdesign.com/resources/446/446_RACEVPP_MH.pdf",
+      "date": "2001-06-25",
+      "read_on": "2026-12-31"
+    }
+  ],
+  "published_speeds_note": "The designer prediction is for the race version with the deep keel, in rough water, with full race sails. The designer worked it out from the design and gives it away on the design page. It is not a rating. The wind is at the mast top, so 10 knots there is about 9.5 at 10 m. The Quantum tuning guide prints the same targets without saying where the wind is measured. The full table has more angles."
+}

@@ -1,0 +1,569 @@
+{
+    "name": "Corsair 36",
+    "version": "rotating aluminum mast",
+    "kind": "trimaran",
+    "weight_kg": {
+        "light": {
+            "low": 2900,
+            "middle": 3114,
+            "high": 3500
+        },
+        "loaded": 3500
+    },
+    "board_m2": {
+        "low": 0.86,
+        "middle": 0.96,
+        "high": 1.06
+    },
+    "sail_sets": [
+        {
+            "name": "main and jib",
+            "main_m2": 47.94,
+            "headsail": "jib",
+            "headsail_m2": 26.45,
+            "max_wind_kn": 20
+        },
+        {
+            "name": "first reef and jib",
+            "main_m2": 39.6,
+            "headsail": "jib",
+            "headsail_m2": 26.45,
+            "max_wind_kn": 25
+        },
+        {
+            "name": "second reef and jib",
+            "main_m2": 23.5,
+            "headsail": "jib",
+            "headsail_m2": 26.45,
+            "max_wind_kn": 35
+        },
+        {
+            "name": "second reef and storm jib",
+            "main_m2": 23.5,
+            "headsail": "jib",
+            "headsail_m2": 7.29,
+            "max_wind_kn": 50
+        },
+        {
+            "name": "second reef alone",
+            "main_m2": 23.5,
+            "headsail": "none",
+            "headsail_m2": 0,
+            "max_wind_kn": 50
+        },
+        {
+            "name": "main and screacher",
+            "main_m2": 47.94,
+            "headsail": "reacher",
+            "headsail_m2": 51,
+            "max_wind_kn": 12
+        },
+        {
+            "name": "main and spinnaker",
+            "main_m2": 47.94,
+            "headsail": "spinnaker",
+            "headsail_m2": 134,
+            "max_wind_kn": 20,
+            "racing_max_wind_kn": 25
+        },
+        {
+            "name": "spinnaker alone",
+            "main_m2": 0,
+            "headsail": "spinnaker",
+            "headsail_m2": 134,
+            "max_wind_kn": 20,
+            "racing_max_wind_kn": 25
+        }
+    ],
+    "specs": {
+        "loa_m": {
+            "unit": "m",
+            "chosen": 10.973,
+            "why": "Builder's brochure.",
+            "values": [
+                {
+                    "value": 10.973,
+                    "source": "https://web.archive.org/web/20050215000502/http://corsairmarine.com:80/Brochures/36Brochure.pdf",
+                    "read_on": "2026-12-31"
+                },
+                {
+                    "value": 10.97,
+                    "source": "https://web.archive.org/web/20060311161707/http://www.corsairmarine.com/TrimaranPressPDFs/CW36Sept2004.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Image page, Cruising World September 2004"
+                },
+                {
+                    "value": 10.947,
+                    "source": "https://sailboat.guide/corsair/36",
+                    "read_on": "2026-12-31"
+                }
+            ]
+        },
+        "lwl_m": {
+            "unit": "m",
+            "chosen": 10.668,
+            "why": "Builder's brochure, and most magazines agree.",
+            "values": [
+                {
+                    "value": 10.668,
+                    "source": "https://web.archive.org/web/20050215000502/http://corsairmarine.com:80/Brochures/36Brochure.pdf",
+                    "read_on": "2026-12-31"
+                },
+                {
+                    "value": 10.973,
+                    "source": "https://web.archive.org/web/20050127001204/http://www.corsairmarine.com:80/TrimaranPressPDFs/LatAtCorsair36MayJun03.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Latitudes & Attitudes, 2003. Looks like a copying slip, it equals the LOA."
+                }
+            ]
+        },
+        "beam_overall_m": {
+            "unit": "m",
+            "chosen": 7.798,
+            "why": "Builder's brochure. All sources agree.",
+            "values": [
+                {
+                    "value": 7.798,
+                    "source": "https://web.archive.org/web/20050215000502/http://corsairmarine.com:80/Brochures/36Brochure.pdf",
+                    "read_on": "2026-12-31"
+                },
+                {
+                    "value": 7.8,
+                    "source": "https://web.archive.org/web/20060311161707/http://www.corsairmarine.com/TrimaranPressPDFs/CW36Sept2004.pdf",
+                    "read_on": "2026-12-31"
+                }
+            ]
+        },
+        "main_hull_draft_m": {
+            "unit": "m",
+            "chosen": 0.508,
+            "why": "Builder's brochure, and the drawing agrees.",
+            "values": [
+                {
+                    "value": 0.508,
+                    "source": "https://web.archive.org/web/20050215000502/http://corsairmarine.com:80/Brochures/36Brochure.pdf",
+                    "read_on": "2026-12-31"
+                },
+                {
+                    "value": 0.457,
+                    "source": "https://web.archive.org/web/20050127031321/http://www.corsairmarine.com:80/TrimaranPressPDFs/ONavCorsair36MayJune03.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Ocean Navigator 2003"
+                },
+                {
+                    "value": 0.61,
+                    "source": "https://sailboat.guide/corsair/36",
+                    "read_on": "2026-12-31"
+                },
+                {
+                    "value": 0.52,
+                    "source": "https://web.archive.org/web/20040930094115/http://www.corsairmarine.com:80/PDFfiles/Corsair36/Co36%20sailplan%20rev2%20web.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Measured by us from the builder's sail plan, scale set by its own 16.21 m height above the waterline. The mast length checks at 14.46 m against 14.48 m published. Depth of hull below the waterline."
+                }
+            ]
+        },
+        "float_length_m": {
+            "unit": "m",
+            "chosen": 10.0,
+            "why": "Two builder drawings agree within 1 percent. No written figure was found.",
+            "values": [
+                {
+                    "value": 9.96,
+                    "source": "https://web.archive.org/web/20040930094115/http://www.corsairmarine.com:80/PDFfiles/Corsair36/Co36%20sailplan%20rev2%20web.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Measured by us from the builder's sail plan, scale set by its own 16.21 m height above the waterline. The mast length checks at 14.46 m against 14.48 m published."
+                },
+                {
+                    "value": 10.0,
+                    "source": "https://web.archive.org/web/20040930094351/http://www.corsairmarine.com:80/PDFfiles/Corsair36/Co36%20deck%20plan%20for%20website%20(full).pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Measured from the builder's deck plan, scale set by half the 25' 7\" beam."
+                }
+            ]
+        },
+        "float_centerline_spacing_m": {
+            "unit": "m",
+            "chosen": 7.1,
+            "why": "Only value available. Good to about 0.1 m.",
+            "values": [
+                {
+                    "value": 7.1,
+                    "source": "https://web.archive.org/web/20040930094351/http://www.corsairmarine.com:80/PDFfiles/Corsair36/Co36%20deck%20plan%20for%20website%20(full).pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Measured by us: float centerline is 3.55 m from the boat's centerline, scale set by half the 25' 7\" beam. The value is port float to starboard float. The righting arm to one float is half of it."
+                }
+            ]
+        },
+        "draft_board_down_m": {
+            "unit": "m",
+            "chosen": 1.829,
+            "why": "Builder's brochure. The drawing is within 4 cm.",
+            "values": [
+                {
+                    "value": 1.829,
+                    "source": "https://web.archive.org/web/20050215000502/http://corsairmarine.com:80/Brochures/36Brochure.pdf",
+                    "read_on": "2026-12-31"
+                },
+                {
+                    "value": 1.87,
+                    "source": "https://web.archive.org/web/20040930094115/http://www.corsairmarine.com:80/PDFfiles/Corsair36/Co36%20sailplan%20rev2%20web.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Measured by us from the builder's sail plan, scale set by its own 16.21 m height above the waterline. The mast length checks at 14.46 m against 14.48 m published."
+                }
+            ]
+        },
+        "board_area_m2": {
+            "unit": "m2",
+            "chosen": 0.96,
+            "why": "Measured from the builder's drawing. No written figure was found.",
+            "values": [
+                {
+                    "value": 0.96,
+                    "source": "https://web.archive.org/web/20040930094115/http://www.corsairmarine.com:80/PDFfiles/Corsair36/Co36%20sailplan%20rev2%20web.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Measured by us from the builder's sail plan, scale set by its own 16.21 m height above the waterline. The mast length checks at 14.46 m against 14.48 m published. Area below the hull only: 0.71 m fore and aft by 1.34 m deep."
+                }
+            ]
+        },
+        "board_chord_m": {
+            "unit": "m",
+            "chosen": 0.71,
+            "why": "Measured from the builder's drawing.",
+            "values": [
+                {
+                    "value": 0.71,
+                    "source": "https://web.archive.org/web/20040930094115/http://www.corsairmarine.com:80/PDFfiles/Corsair36/Co36%20sailplan%20rev2%20web.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Measured by us from the builder's sail plan, scale set by its own 16.21 m height above the waterline. The mast length checks at 14.46 m against 14.48 m published. Fore and aft width. Square to the swept leading edge it is about 0.69 m."
+                }
+            ]
+        },
+        "rudder_area_m2": {
+            "unit": "m2",
+            "chosen": 0.6,
+            "why": "Measured from the builder's drawing. The 2003 version 1 drawing shows a different rudder.",
+            "values": [
+                {
+                    "value": 0.6,
+                    "source": "https://web.archive.org/web/20040930094115/http://www.corsairmarine.com:80/PDFfiles/Corsair36/Co36%20sailplan%20rev2%20web.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Measured by us from the builder's sail plan, scale set by its own 16.21 m height above the waterline. The mast length checks at 14.46 m against 14.48 m published. Area below the waterline, good to about 0.05."
+                }
+            ]
+        },
+        "weight_brochure_kg": {
+            "unit": "kg",
+            "chosen": 2494.8,
+            "why": "The builder's figure, kept as the brochure weight only. Do not sail the model at this weight.",
+            "values": [
+                {
+                    "value": 2494.8,
+                    "source": "https://web.archive.org/web/20050215000502/http://corsairmarine.com:80/Brochures/36Brochure.pdf",
+                    "read_on": "2026-12-31"
+                },
+                {
+                    "value": 2721.6,
+                    "source": "https://web.archive.org/web/20050127031321/http://www.corsairmarine.com:80/TrimaranPressPDFs/ONavCorsair36MayJune03.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Ocean Navigator May/June 2003, page 48"
+                },
+                {
+                    "value": 2766.9,
+                    "source": "https://web.archive.org/web/20060311161707/http://www.corsairmarine.com/TrimaranPressPDFs/CW36Sept2004.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Cruising World September 2004, page 112"
+                }
+            ]
+        },
+        "weight_sailing_kg": {
+            "unit": "kg",
+            "chosen": 3114,
+            "why": "Weighed 5,660 lb plus the 500 lb of basic gear the same article gives (2,794 kg), plus 320 kg for four crew. The crew figure of 4 at 80 kg is our assumption. Test 2,900 (light, two crew) to 3,900 kg (loaded for a passage).",
+            "values": [
+                {
+                    "value": 2567.3,
+                    "source": "https://web.archive.org/web/20040807024833/http://corsairmarine.com:80/1Corsair36.htm",
+                    "read_on": "2026-12-31",
+                    "note": "A real weighing of hull number 4 on a truck scale said to be good to 20 lb. The base weight, not sailing weight."
+                },
+                {
+                    "value": 2794.1,
+                    "source": "https://web.archive.org/web/20040807024833/http://corsairmarine.com:80/1Corsair36.htm",
+                    "read_on": "2026-12-31",
+                    "note": "5,660 + 500 lb. Equipped, no crew. Fits the 6,000 and 6,100 lb given by two magazines."
+                },
+                {
+                    "value": 3057.2,
+                    "source": "https://web.archive.org/web/20040807024833/http://corsairmarine.com:80/1Corsair36.htm",
+                    "read_on": "2026-12-31",
+                    "note": "9,000 lb less the 2,260 lb trailer. Loaded for cruising, no crew. The author's guess."
+                }
+            ]
+        },
+        "mast_height_above_deck_m": {
+            "unit": "m",
+            "chosen": 14.478,
+            "why": "Mast length. The mast stands on the cabin top.",
+            "values": [
+                {
+                    "value": 14.478,
+                    "source": "https://web.archive.org/web/20050215000502/http://corsairmarine.com:80/Brochures/36Brochure.pdf",
+                    "read_on": "2026-12-31"
+                },
+                {
+                    "value": 14.478,
+                    "source": "https://sailingmagazine.net/article-permalink-437.html",
+                    "read_on": "2026-12-31"
+                }
+            ]
+        },
+        "mast_height_above_water_m": {
+            "unit": "m",
+            "chosen": 16.21,
+            "why": "Written on the builder's sail plan.",
+            "values": [
+                {
+                    "value": 16.21,
+                    "source": "https://web.archive.org/web/20040930094115/http://www.corsairmarine.com:80/PDFfiles/Corsair36/Co36%20sailplan%20rev2%20web.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Dimension line from the waterline to the mast top"
+                },
+                {
+                    "value": 15.24,
+                    "source": "https://sailingmagazine.net/article-permalink-437.html",
+                    "read_on": "2026-12-31",
+                    "note": "A loose figure"
+                }
+            ]
+        },
+        "mast_rotates": {
+            "unit": "0 or 1",
+            "chosen": 1,
+            "why": "All sources agree.",
+            "values": [
+                {
+                    "value": 1,
+                    "source": "https://web.archive.org/web/20050215000502/http://corsairmarine.com:80/Brochures/36Brochure.pdf",
+                    "read_on": "2026-12-31"
+                },
+                {
+                    "value": 1,
+                    "source": "https://www.practical-sailor.com/sailboat-reviews/used_sailboats/corsair-36/",
+                    "read_on": "2026-12-31"
+                }
+            ]
+        },
+        "mast_chord_m": {
+            "unit": "m",
+            "chosen": 0.29,
+            "why": "Measured from the builder's drawing.",
+            "values": [
+                {
+                    "value": 0.29,
+                    "source": "https://web.archive.org/web/20040930094115/http://www.corsairmarine.com:80/PDFfiles/Corsair36/Co36%20sailplan%20rev2%20web.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Measured by us from the builder's sail plan, scale set by its own 16.21 m height above the waterline. The mast length checks at 14.46 m against 14.48 m published. Fore and aft width of the drawn mast, good to about 0.03. It may include the sail track."
+                }
+            ]
+        },
+        "mainsail_area_m2": {
+            "unit": "m2",
+            "chosen": 47.94,
+            "why": "The dated sail plan with full sail dimensions. The brochure agrees within half a percent. Our own area count from the drawing gives 47.7.",
+            "values": [
+                {
+                    "value": 47.94,
+                    "source": "https://web.archive.org/web/20040930094115/http://www.corsairmarine.com:80/PDFfiles/Corsair36/Co36%20sailplan%20rev2%20web.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Luff, leech, foot, area in m and m2, then sq ft"
+                },
+                {
+                    "value": 48.12,
+                    "source": "https://web.archive.org/web/20050215000502/http://corsairmarine.com:80/Brochures/36Brochure.pdf",
+                    "read_on": "2026-12-31"
+                },
+                {
+                    "value": 32.9,
+                    "source": "https://sailboat.guide/corsair/36",
+                    "read_on": "2026-12-31",
+                    "note": "Just P x E / 2, leaves out the roach"
+                }
+            ]
+        },
+        "jib_area_m2": {
+            "unit": "m2",
+            "chosen": 26.45,
+            "why": "The 2004 sail plan is newer than the brochure text and 12.63 x 4.19 / 2 = 26.46 checks. An early boat may carry the 240 sq ft jib (22.3 m2).",
+            "values": [
+                {
+                    "value": 26.45,
+                    "source": "https://web.archive.org/web/20040930094115/http://www.corsairmarine.com:80/PDFfiles/Corsair36/Co36%20sailplan%20rev2%20web.pdf",
+                    "read_on": "2026-12-31"
+                },
+                {
+                    "value": 22.3,
+                    "source": "https://web.archive.org/web/20050215000502/http://corsairmarine.com:80/Brochures/36Brochure.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "The brochure files of 2003 and 2005 are both unchanged from the first version"
+                },
+                {
+                    "value": 29.5,
+                    "source": "https://sailboat.guide/corsair/36",
+                    "read_on": "2026-12-31",
+                    "note": "Just I x J / 2, the triangle and not the sail"
+                }
+            ]
+        },
+        "screecher_area_m2": {
+            "unit": "m2",
+            "chosen": 51,
+            "why": "Builder's sail plan.",
+            "values": [
+                {
+                    "value": 51,
+                    "source": "https://web.archive.org/web/20040930094115/http://www.corsairmarine.com:80/PDFfiles/Corsair36/Co36%20sailplan%20rev2%20web.pdf",
+                    "read_on": "2026-12-31"
+                }
+            ]
+        },
+        "spinnaker_area_m2": {
+            "unit": "m2",
+            "chosen": 134,
+            "why": "Builder's sail plan. Asymmetric, set from the bowsprit.",
+            "values": [
+                {
+                    "value": 134,
+                    "source": "https://web.archive.org/web/20040930094115/http://www.corsairmarine.com:80/PDFfiles/Corsair36/Co36%20sailplan%20rev2%20web.pdf",
+                    "read_on": "2026-12-31"
+                }
+            ]
+        },
+        "storm_jib_area_m2": {
+            "unit": "m2",
+            "chosen": 7.29,
+            "why": "Builder's sail plan.",
+            "values": [
+                {
+                    "value": 7.29,
+                    "source": "https://web.archive.org/web/20040930094115/http://www.corsairmarine.com:80/PDFfiles/Corsair36/Co36%20sailplan%20rev2%20web.pdf",
+                    "read_on": "2026-12-31"
+                }
+            ]
+        },
+        "reefed_main_area_m2": {
+            "unit": "m2",
+            "chosen": 39.6,
+            "why": "First reef. The builder gives the reef height, not the area.",
+            "values": [
+                {
+                    "value": 39.6,
+                    "source": "https://web.archive.org/web/20040930094115/http://www.corsairmarine.com:80/PDFfiles/Corsair36/Co36%20sailplan%20rev2%20web.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Counted by us from the drawing with 1.74 m taken off the foot"
+                }
+            ]
+        },
+        "second_reefed_main_area_m2": {
+            "unit": "m2",
+            "chosen": 23.5,
+            "why": "Second reef. The builder gives the reef height, not the area.",
+            "values": [
+                {
+                    "value": 23.5,
+                    "source": "https://web.archive.org/web/20040930094115/http://www.corsairmarine.com:80/PDFfiles/Corsair36/Co36%20sailplan%20rev2%20web.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Counted by us from the drawing with 5.26 m taken off the foot"
+                }
+            ]
+        },
+        "boom_height_m": {
+            "unit": "m",
+            "chosen": 2.68,
+            "why": "Height above the water, not above the deck.",
+            "values": [
+                {
+                    "value": 2.68,
+                    "source": "https://web.archive.org/web/20040930094115/http://www.corsairmarine.com:80/PDFfiles/Corsair36/Co36%20sailplan%20rev2%20web.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Measured by us from the builder's sail plan, scale set by its own 16.21 m height above the waterline. The mast length checks at 14.46 m against 14.48 m published. Foot of the mainsail above the waterline."
+                }
+            ]
+        },
+        "righting_moment_max_kgm": {
+            "unit": "kg m",
+            "chosen": 12461,
+            "why": "Builder's figure, used to size the rig. With a 3.55 m arm it fits a boat of about 3,510 kg, so at 3,114 kg expect about 11,050 kg m.",
+            "values": [
+                {
+                    "value": 12461,
+                    "source": "https://web.archive.org/web/20040930094115/http://www.corsairmarine.com:80/PDFfiles/Corsair36/Co36%20sailplan%20rev2%20web.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "122,200 N m / 9.80665"
+                }
+            ]
+        },
+        "first_reef_true_wind_kn": {
+            "unit": "kn",
+            "chosen": 20,
+            "why": "The builder's own table. We read it as true wind because it speaks of the wind reaching a speed, but the manual does not say, so test 17 to 25.",
+            "values": [
+                {
+                    "value": 20,
+                    "source": "https://web.archive.org/web/20050214233910/http://corsairmarine.com:80/PDFfiles/SailingManual.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "1997 manual, printed page 19 (PDF page 20). The 1997 manual names the F-24, F-28 and F-31, not the 36, but the builder was serving this same file on its site in February 2005 while it sold the 36. Its title is 'Sailing Manual For All Corsair Models'. The manual does not say true or apparent, and gives one table for every model."
+                },
+                {
+                    "value": 24,
+                    "source": "https://manualshive.com/en/manual/farrier-marine/f-22/3494403?page=52",
+                    "read_on": "2026-12-31",
+                    "note": "NOT this boat. Farrier Marine 2012 manual, page 52, table for the Farrier F-36, a different and separate design. Shown only to help set the high value. It says figures are for consistent winds, 20 percent lower if gusty, offshore or with an inexperienced crew."
+                }
+            ]
+        },
+        "second_reef_kn": {
+            "unit": "kn",
+            "chosen": 25,
+            "why": "The builder's own table.",
+            "values": [
+                {
+                    "value": 25,
+                    "source": "https://web.archive.org/web/20050214233910/http://corsairmarine.com:80/PDFfiles/SailingManual.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "1997 manual, printed page 19 (PDF page 20). The 1997 manual names the F-24, F-28 and F-31, not the 36, but the builder was serving this same file on its site in February 2005 while it sold the 36. Its title is 'Sailing Manual For All Corsair Models'. The manual does not say true or apparent, and gives one table for every model."
+                }
+            ]
+        },
+        "spinnaker_max_wind_kn": {
+            "unit": "kn",
+            "chosen": 20,
+            "why": "Advice for cruisers. No hard limit is given for racing crews.",
+            "values": [
+                {
+                    "value": 20,
+                    "source": "https://web.archive.org/web/20050214233910/http://corsairmarine.com:80/PDFfiles/SailingManual.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "1997 manual, PDF page 32."
+                }
+            ]
+        }
+    },
+    "passage_limits": {
+        "wind_kn": {
+            "chosen": 25,
+            "why": "The wind at which the manual puts in the second reef.",
+            "source": "https://web.archive.org/web/20050214233910/http://corsairmarine.com:80/PDFfiles/SailingManual.pdf"
+        },
+        "gust_kn": {
+            "chosen": 35,
+            "why": "Above this wind the manual asks for storm sails.",
+            "source": "https://web.archive.org/web/20050214233910/http://corsairmarine.com:80/PDFfiles/SailingManual.pdf"
+        },
+        "wave_height_m": {
+            "chosen": null,
+            "why": "The manual gives no wave limit for a passage."
+        }
+    },
+    "sail_sets_why": "The manual tells cruisers not to use the spinnaker over 20 knots and gives racers no limit. For racing it comes down at 25 knots, where the manual asks for the second reef. That number is our guess. The Corsair manual tells crews to drop the mainsail under spinnaker when the bow could dig in."
+}

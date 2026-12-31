@@ -1,0 +1,98 @@
+{
+ "event": "st-clair-solo",
+ "name": "St. Clair Solo",
+ "courses": [
+  {
+   "id": "long",
+   "name": "Long course",
+   "years": [
+    2014,
+    2016,
+    2018
+   ],
+   "wind_archive": "HRRR",
+   "stated_distance_nm": 39.3,
+   "water_path_nm": 39.5,
+   "points": [
+    {
+     "name": "Start, buoy G3",
+     "lat_deg": 42.47167,
+     "lon_deg": -82.855,
+     "leave_to": null,
+     "source": "https://solosailors.org/wp-content/uploads/2018/09/2018-StClairSolo-SI.pdf"
+    },
+    {
+     "name": "Buoy R18",
+     "lat_deg": 42.42903,
+     "lon_deg": -82.80267,
+     "leave_to": "port",
+     "source": "https://solosailors.org/wp-content/uploads/2018/09/2018-StClairSolo-SI.pdf"
+    },
+    {
+     "name": "Thames River Entrance Buoy",
+     "lat_deg": 42.345,
+     "lon_deg": -82.46933,
+     "leave_to": "port",
+     "source": "https://solosailors.org/wp-content/uploads/2018/09/2018-StClairSolo-SI.pdf"
+    },
+    {
+     "name": "Buoy R28",
+     "lat_deg": 42.49452,
+     "lon_deg": -82.71522,
+     "leave_to": "port",
+     "source": "https://solosailors.org/wp-content/uploads/2018/09/2018-StClairSolo-SI.pdf"
+    },
+    {
+     "name": "Finish, buoy G3",
+     "lat_deg": 42.47167,
+     "lon_deg": -82.855,
+     "leave_to": "port",
+     "source": "https://solosailors.org/wp-content/uploads/2018/09/2018-StClairSolo-SI.pdf"
+    }
+   ],
+   "rules": [
+    "https://solosailors.org/wp-content/uploads/2018/09/2018-StClairSolo-SI.pdf"
+   ],
+   "notes": "Marks from the 2018 sailing instructions. The 2014 sheet gives 39.3 nm and the 2016 sheet 39 nm, so the same marks are used."
+  }
+ ],
+ "results": [
+  {
+   "year": 2014,
+   "course": "long",
+   "start_utc": "2014-09-27T13:20:00Z",
+   "boat_type": "First 36.7",
+   "version_known": true,
+   "sail_number": null,
+   "elapsed_s": 51060,
+   "crew": "solo",
+   "source": "https://solosailors.org/public/pdfs/2014STClair.pdf",
+   "notes": "The sail number is not on the sheet."
+  },
+  {
+   "year": 2016,
+   "course": "long",
+   "start_utc": "2016-10-01T13:20:00Z",
+   "boat_type": "J/109",
+   "version_known": true,
+   "sail_number": "251",
+   "elapsed_s": 35595,
+   "crew": "solo",
+   "source": "https://solosailors.org/public/pdfs/2016_SCS_Results.pdf",
+   "notes": ""
+  },
+  {
+   "year": 2018,
+   "course": "long",
+   "start_utc": "2018-09-29T13:20:00Z",
+   "boat_type": "J/109",
+   "version_known": true,
+   "sail_number": "251",
+   "elapsed_s": 47209,
+   "crew": "solo",
+   "source": "https://solosailors.org/wp-content/uploads/2018/10/2018_st_clair_solo_results.pdf",
+   "notes": ""
+  }
+ ],
+ "left_out": []
+}

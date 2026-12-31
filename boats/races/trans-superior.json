@@ -1,0 +1,65 @@
+{
+ "event": "trans-superior",
+ "name": "Trans Superior",
+ "courses": [
+  {
+   "id": "duluth",
+   "name": "Gros Cap to Duluth",
+   "years": [
+    2017
+   ],
+   "wind_archive": "HRRR",
+   "stated_distance_nm": 326,
+   "water_path_nm": 326.3,
+   "points": [
+    {
+     "name": "Start near Gros Cap Reefs Light, 0.3 nm northwest of it",
+     "lat_deg": 46.5152,
+     "lon_deg": -84.6202,
+     "leave_to": null,
+     "source": "https://www.navcen.uscg.gov/sites/default/files/pdf/lightLists/LightList_V7_2024.pdf"
+    },
+    {
+     "name": "Whitefish Bay, east of Whitefish Point",
+     "lat_deg": 46.8,
+     "lon_deg": -84.9,
+     "leave_to": null,
+     "source": "https://www.navcen.uscg.gov/sites/default/files/pdf/lightLists/LightList_V7_2024.pdf"
+    },
+    {
+     "name": "North of Copper Harbor, Keweenaw Peninsula",
+     "lat_deg": 47.5,
+     "lon_deg": -87.86,
+     "leave_to": "port",
+     "source": "https://www.openstreetmap.org/copyright"
+    },
+    {
+     "name": "Finish, middle of the line from the North Pier of the Duluth Ship Canal to a buoy 200 yards off",
+     "lat_deg": 46.7803,
+     "lon_deg": -92.0845,
+     "leave_to": null,
+     "source": "https://www.navcen.uscg.gov/sites/default/files/pdf/lightLists/LightList_V7_2024.pdf"
+    }
+   ],
+   "rules": [
+    "https://web.archive.org/web/20190130015839id_/http://www.yachtscoring.com/event_documents/1517/NoticeofRace-25thTransSuperior%202017%20FINAL.pdf"
+   ],
+   "notes": "Copper Harbor stays to port. The exact start line is not published. The rules read do not say which side to leave the Apostle Islands on."
+  }
+ ],
+ "results": [
+  {
+   "year": 2017,
+   "course": "duluth",
+   "start_utc": "2017-08-05T17:15:00Z",
+   "boat_type": "J/109",
+   "version_known": true,
+   "sail_number": "USA 269",
+   "elapsed_s": 281581,
+   "crew": "full",
+   "source": "https://solosailors.org/public/pdfs/2017-Trans-Superior.pdf",
+   "notes": ""
+  }
+ ],
+ "left_out": []
+}

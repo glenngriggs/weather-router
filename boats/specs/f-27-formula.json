@@ -1,0 +1,795 @@
+{
+    "name": "F-27 Formula",
+    "version": "1996 sail plan with screacher and bowsprit",
+    "kind": "trimaran",
+    "weight_kg": {
+        "light": {
+            "low": 1400,
+            "middle": 1500,
+            "high": 1630
+        },
+        "loaded": 1680
+    },
+    "board_m2": {
+        "low": 0.59,
+        "middle": 0.656,
+        "high": 0.72
+    },
+    "sail_sets": [
+        {
+            "name": "main and jib",
+            "main_m2": 29.45,
+            "headsail": "jib",
+            "headsail_m2": 17.18,
+            "max_wind_kn": 20
+        },
+        {
+            "name": "first reef and jib",
+            "main_m2": 22.3,
+            "headsail": "jib",
+            "headsail_m2": 17.18,
+            "max_wind_kn": 25
+        },
+        {
+            "name": "second reef and jib",
+            "main_m2": 14.2,
+            "headsail": "jib",
+            "headsail_m2": 17.18,
+            "max_wind_kn": 25
+        },
+        {
+            "name": "second reef and storm jib",
+            "main_m2": 14.2,
+            "headsail": "jib",
+            "headsail_m2": 5.48,
+            "max_wind_kn": 50
+        },
+        {
+            "name": "second reef alone",
+            "main_m2": 14.2,
+            "headsail": "none",
+            "headsail_m2": 0,
+            "max_wind_kn": 50
+        },
+        {
+            "name": "main and screacher",
+            "main_m2": 29.45,
+            "headsail": "reacher",
+            "headsail_m2": 31.87,
+            "max_wind_kn": 12
+        },
+        {
+            "name": "main and genoa",
+            "main_m2": 29.45,
+            "headsail": "jib",
+            "headsail_m2": 25.27,
+            "max_wind_kn": 12
+        },
+        {
+            "name": "main and spinnaker",
+            "main_m2": 29.45,
+            "headsail": "spinnaker",
+            "headsail_m2": 71.72,
+            "max_wind_kn": 20,
+            "racing_max_wind_kn": 25
+        },
+        {
+            "name": "spinnaker alone",
+            "main_m2": 0,
+            "headsail": "spinnaker",
+            "headsail_m2": 71.72,
+            "max_wind_kn": 20,
+            "racing_max_wind_kn": 25
+        }
+    ],
+    "specs": {
+        "loa_m": {
+            "unit": "m",
+            "chosen": 8.25,
+            "why": "Builder brochures, class sheet and databases agree.",
+            "values": [
+                {
+                    "value": 8.255,
+                    "source": "https://web.archive.org/web/20060311170310/http://www.corsairmarine.com/ClassAssns/F27Class/F-27%20Specifications.PDF",
+                    "read_on": "2026-12-31"
+                },
+                {
+                    "value": 8.25,
+                    "source": "https://sailrite-saildata.nyc3.digitaloceanspaces.com/media/boat_documents/F-27_Brochure_1.pdf",
+                    "read_on": "2026-12-31"
+                },
+                {
+                    "value": 8.25,
+                    "source": "https://web.archive.org/web/19970107194906/http://www.corsairmarine.com:80/f27specs.htm",
+                    "read_on": "2026-12-31"
+                },
+                {
+                    "value": 8.25,
+                    "source": "https://www.boat-specs.com/sailing/sailboats/corsair-marine/corsair-f27",
+                    "read_on": "2026-12-31"
+                }
+            ]
+        },
+        "lwl_m": {
+            "unit": "m",
+            "chosen": 8.0,
+            "why": "All sources agree. Our measurement on the sail plan gives 8.04.",
+            "values": [
+                {
+                    "value": 8.001,
+                    "source": "https://web.archive.org/web/20060311170310/http://www.corsairmarine.com/ClassAssns/F27Class/F-27%20Specifications.PDF",
+                    "read_on": "2026-12-31"
+                },
+                {
+                    "value": 8.0,
+                    "source": "https://sailrite-saildata.nyc3.digitaloceanspaces.com/media/boat_documents/F-27_Brochure_1.pdf",
+                    "read_on": "2026-12-31"
+                },
+                {
+                    "value": 8.0,
+                    "source": "https://www.boat-specs.com/sailing/sailboats/corsair-marine/corsair-f27",
+                    "read_on": "2026-12-31"
+                }
+            ]
+        },
+        "beam_overall_m": {
+            "unit": "m",
+            "chosen": 5.82,
+            "why": "Three brochures and the class sheet agree. The 19' 3\" on the web page looks like a misprint.",
+            "values": [
+                {
+                    "value": 5.817,
+                    "source": "https://web.archive.org/web/20060311170310/http://www.corsairmarine.com/ClassAssns/F27Class/F-27%20Specifications.PDF",
+                    "read_on": "2026-12-31"
+                },
+                {
+                    "value": 5.82,
+                    "source": "https://sailrite-saildata.nyc3.digitaloceanspaces.com/media/boat_documents/F-27_Brochure_1.pdf",
+                    "read_on": "2026-12-31"
+                },
+                {
+                    "value": 5.82,
+                    "source": "https://sailrite-saildata.nyc3.digitaloceanspaces.com/media/boat_documents/F-27_Brochure_3.pdf",
+                    "read_on": "2026-12-31"
+                },
+                {
+                    "value": 5.82,
+                    "source": "https://web.archive.org/web/19970107194906/http://www.corsairmarine.com:80/f27specs.htm",
+                    "read_on": "2026-12-31",
+                    "note": "The page's feet and metres disagree. 19' 3\" would be 5.867 m. The metric value matches every other source."
+                },
+                {
+                    "value": 5.816,
+                    "source": "https://goodoldboat.com/saildata/boat/farrier-f27/",
+                    "read_on": "2026-12-31"
+                }
+            ]
+        },
+        "main_hull_draft_m": {
+            "unit": "m",
+            "chosen": 0.36,
+            "why": "All sources agree.",
+            "values": [
+                {
+                    "value": 0.356,
+                    "source": "https://web.archive.org/web/20060311170310/http://www.corsairmarine.com/ClassAssns/F27Class/F-27%20Specifications.PDF",
+                    "read_on": "2026-12-31"
+                },
+                {
+                    "value": 0.36,
+                    "source": "https://sailrite-saildata.nyc3.digitaloceanspaces.com/media/boat_documents/F-27_Brochure_1.pdf",
+                    "read_on": "2026-12-31"
+                }
+            ]
+        },
+        "float_length_m": {
+            "unit": "m",
+            "chosen": 7.7,
+            "why": "Two builder drawings give nearly the same length. This is the full length of the float, not its waterline.",
+            "values": [
+                {
+                    "value": 7.69,
+                    "source": "https://web.archive.org/web/20060311170420/http://www.corsairmarine.com/ClassAssns/F27Class/F-27stock%20sail.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Measured by us on the vector drawing, not a printed number. Scaled from the 37 ft mast."
+                },
+                {
+                    "value": 7.75,
+                    "source": "https://sailrite-saildata.nyc3.digitaloceanspaces.com/media/boat_documents/F-27_Brochure_3.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Measured by us on the brochure scan, scaled from the length overall. Not a printed number."
+                }
+            ]
+        },
+        "float_centerline_spacing_m": {
+            "unit": "m",
+            "chosen": 5.24,
+            "why": "Centre of float volume matters for stability, so the middle of the section is used. It is measured, not printed. Test 5.2 to 5.45.",
+            "values": [
+                {
+                    "value": 5.23,
+                    "source": "https://sailrite-saildata.nyc3.digitaloceanspaces.com/media/boat_documents/F-27_Brochure_3.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Tip to tip of the two floats, measured by us on the brochure scan."
+                },
+                {
+                    "value": 5.24,
+                    "source": "https://sailrite-saildata.nyc3.digitaloceanspaces.com/media/boat_documents/F-27_Brochure_3.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Between the middles of the float sections, measured by us."
+                },
+                {
+                    "value": 5.42,
+                    "source": "https://sailrite-saildata.nyc3.digitaloceanspaces.com/media/boat_documents/F-27_Brochure_3.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Between the float keels, measured by us. The floats are canted."
+                }
+            ]
+        },
+        "draft_board_down_m": {
+            "unit": "m",
+            "chosen": 1.5,
+            "why": "All agree.",
+            "values": [
+                {
+                    "value": 1.499,
+                    "source": "https://web.archive.org/web/20060311170310/http://www.corsairmarine.com/ClassAssns/F27Class/F-27%20Specifications.PDF",
+                    "read_on": "2026-12-31"
+                },
+                {
+                    "value": 1.5,
+                    "source": "https://sailrite-saildata.nyc3.digitaloceanspaces.com/media/boat_documents/F-27_Brochure_1.pdf",
+                    "read_on": "2026-12-31"
+                },
+                {
+                    "value": 1.5,
+                    "source": "https://web.archive.org/web/19970107194906/http://www.corsairmarine.com:80/f27specs.htm",
+                    "read_on": "2026-12-31"
+                }
+            ]
+        },
+        "board_area_m2": {
+            "unit": "m2",
+            "chosen": 0.656,
+            "why": "Area below the hull with the board fully down, measured on two Farrier drawings that agree. No printed size found. Test 0.59 to 0.72.",
+            "values": [
+                {
+                    "value": 0.655,
+                    "source": "https://web.archive.org/web/20060311170420/http://www.corsairmarine.com/ClassAssns/F27Class/F-27stock%20sail.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Measured by us on the vector drawing, not a printed number. Horizontal slice of the board times its height below the hull, scaled from the 37 ft mast. The board tip then comes out 1.51 m below the water, against 1.50 m printed, so the scale is good."
+                },
+                {
+                    "value": 0.656,
+                    "source": "https://web.archive.org/web/20060311170446/http://www.corsairmarine.com/ClassAssns/F27Class/Form27.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Measured by us on the vector drawing, not a printed number. Horizontal slice of the board times its height below the hull, scaled from the 37 ft mast. The board tip then comes out 1.51 m below the water, against 1.50 m printed, so the scale is good."
+                }
+            ]
+        },
+        "board_chord_m": {
+            "unit": "m",
+            "chosen": 0.549,
+            "why": "Both drawings agree. Class rules say the board must stay as supplied, so all boats should match.",
+            "values": [
+                {
+                    "value": 0.549,
+                    "source": "https://web.archive.org/web/20060311170420/http://www.corsairmarine.com/ClassAssns/F27Class/F-27stock%20sail.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Measured by us on the vector drawing, not a printed number. Square to the leading edge. The board is almost constant chord, 1.175 m of depth below the hull, and raked about 10 degrees."
+                },
+                {
+                    "value": 0.549,
+                    "source": "https://web.archive.org/web/20060311170446/http://www.corsairmarine.com/ClassAssns/F27Class/Form27.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Measured by us on the vector drawing, not a printed number."
+                }
+            ]
+        },
+        "rudder_area_m2": {
+            "unit": "m2",
+            "chosen": 0.383,
+            "why": "Kick-up rudder from the 1990 drawing. A dagger type rudder is also allowed by the class and its size was not found.",
+            "values": [
+                {
+                    "value": 0.383,
+                    "source": "https://web.archive.org/web/20060311170420/http://www.corsairmarine.com/ClassAssns/F27Class/F-27stock%20sail.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Measured by us on the vector drawing, not a printed number. Only the part below the drawn waterline, about 0.94 m deep."
+                }
+            ]
+        },
+        "weight_brochure_kg": {
+            "unit": "kg",
+            "chosen": 1180,
+            "why": "The builder says 2,600 lb empty in every brochure and in the manual sheet.",
+            "values": [
+                {
+                    "value": 1180,
+                    "source": "https://sailrite-saildata.nyc3.digitaloceanspaces.com/media/boat_documents/F-27_Brochure_1.pdf",
+                    "read_on": "2026-12-31"
+                },
+                {
+                    "value": 1180,
+                    "source": "https://sailrite-saildata.nyc3.digitaloceanspaces.com/media/boat_documents/F-27_Brochure_3.pdf",
+                    "read_on": "2026-12-31"
+                },
+                {
+                    "value": 1179.3,
+                    "source": "https://web.archive.org/web/20060311170310/http://www.corsairmarine.com/ClassAssns/F27Class/F-27%20Specifications.PDF",
+                    "read_on": "2026-12-31"
+                },
+                {
+                    "value": 1180,
+                    "source": "https://web.archive.org/web/19970107194906/http://www.corsairmarine.com:80/f27specs.htm",
+                    "read_on": "2026-12-31"
+                },
+                {
+                    "value": 1180,
+                    "source": "https://www.boat-specs.com/sailing/sailboats/corsair-marine/corsair-f27",
+                    "read_on": "2026-12-31"
+                },
+                {
+                    "value": 1270.1,
+                    "source": "https://goodoldboat.com/saildata/boat/farrier-f27/",
+                    "read_on": "2026-12-31"
+                },
+                {
+                    "value": 1220.2,
+                    "source": "https://en.wikipedia.org/wiki/F-27_Sport_Cruiser",
+                    "read_on": "2026-12-31",
+                    "note": "Given for a variant called Corsair 27. It is the F-28 weight, so probably a mix up."
+                }
+            ]
+        },
+        "weight_sailing_kg": {
+            "unit": "kg",
+            "chosen": 1500,
+            "why": "No weighed sailing weight was found. The boat with gear is 1,315 kg from the towing figures. Adding three crew at 72 kg each, our assumption, gives about 1,530, the same as the builder's righting moment implies. Use 1,450 to 1,530 for racing and 1,680 for passage, and test 1,400 to 1,725.",
+            "values": [
+                {
+                    "value": 1315.4,
+                    "source": "https://web.archive.org/web/20060311170310/http://www.corsairmarine.com/ClassAssns/F27Class/F-27%20Specifications.PDF",
+                    "read_on": "2026-12-31",
+                    "note": "4,100 less 1,200 lb is 2,900 lb: boat with its gear, no crew. Worked out by us."
+                },
+                {
+                    "value": 1530,
+                    "source": "https://sailrite-saildata.nyc3.digitaloceanspaces.com/media/boat_documents/F-27_Brochure_2.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "4009 kgm divided by half the 5.24 m float spacing. This is the total weight that gives the builder's righting moment. Worked out by us, and it assumes the main hull is just leaving the water."
+                },
+                {
+                    "value": 1632.9,
+                    "source": "https://web.archive.org/web/20060311170310/http://www.corsairmarine.com/ClassAssns/F27Class/F-27%20Specifications.PDF",
+                    "read_on": "2026-12-31",
+                    "note": "Empty weight plus full load."
+                },
+                {
+                    "value": 1723.7,
+                    "source": "https://web.archive.org/web/20060311170310/http://www.corsairmarine.com/ClassAssns/F27Class/F-27%20Specifications.PDF",
+                    "read_on": "2026-12-31",
+                    "note": "Empty weight plus full load."
+                },
+                {
+                    "value": 1725,
+                    "source": "https://www.boat-specs.com/sailing/sailboats/corsair-marine/corsair-f27",
+                    "read_on": "2026-12-31",
+                    "note": "Same as 2,600 plus 1,200 lb."
+                }
+            ]
+        },
+        "max_load_kg": {
+            "unit": "kg",
+            "chosen": 544.3,
+            "why": "Newer figure. Early boats are 454. The split by hull number was not found.",
+            "values": [
+                {
+                    "value": 544.3,
+                    "source": "https://web.archive.org/web/20060311170310/http://www.corsairmarine.com/ClassAssns/F27Class/F-27%20Specifications.PDF",
+                    "read_on": "2026-12-31"
+                },
+                {
+                    "value": 453.6,
+                    "source": "https://web.archive.org/web/20060311170310/http://www.corsairmarine.com/ClassAssns/F27Class/F-27%20Specifications.PDF",
+                    "read_on": "2026-12-31"
+                },
+                {
+                    "value": 453.6,
+                    "source": "https://web.archive.org/web/20040807084517/http://corsairmarine.com:80/CTOA/ctoafiles/f27_ans.txt",
+                    "read_on": "2026-12-31",
+                    "note": "Answers to a quiz on the F-27 Sailing Manual, page 1 of the 1989 edition and page 2 of the 2002 edition."
+                }
+            ]
+        },
+        "mast_height_above_deck_m": {
+            "unit": "m",
+            "chosen": 11.28,
+            "why": "Mast length. The mast stands on a step on the cabin top, so its head is about 0.1 m further above the deck.",
+            "values": [
+                {
+                    "value": 11.28,
+                    "source": "https://sailrite-saildata.nyc3.digitaloceanspaces.com/media/boat_documents/F-27_Brochure_1.pdf",
+                    "read_on": "2026-12-31"
+                },
+                {
+                    "value": 11.28,
+                    "source": "https://sailrite-saildata.nyc3.digitaloceanspaces.com/media/boat_documents/F-27_Brochure_2.pdf",
+                    "read_on": "2026-12-31"
+                },
+                {
+                    "value": 11.278,
+                    "source": "https://web.archive.org/web/20060311170430/http://www.corsairmarine.com/ClassAssns/F27Class/F-27%20Class%20Rules%2011-18-03.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Rule 5.7.1 f"
+                },
+                {
+                    "value": 11.28,
+                    "source": "https://web.archive.org/web/19970107194906/http://www.corsairmarine.com:80/f27specs.htm",
+                    "read_on": "2026-12-31"
+                }
+            ]
+        },
+        "mast_height_above_water_m": {
+            "unit": "m",
+            "chosen": 12.65,
+            "why": "Brochure and Sailing Manual sheet agree. The spread is only 0.15 m.",
+            "values": [
+                {
+                    "value": 12.65,
+                    "source": "https://sailrite-saildata.nyc3.digitaloceanspaces.com/media/boat_documents/F-27_Brochure_1.pdf",
+                    "read_on": "2026-12-31"
+                },
+                {
+                    "value": 12.649,
+                    "source": "https://web.archive.org/web/20060311170310/http://www.corsairmarine.com/ClassAssns/F27Class/F-27%20Specifications.PDF",
+                    "read_on": "2026-12-31"
+                },
+                {
+                    "value": 12.5,
+                    "source": "https://web.archive.org/web/19970107194906/http://www.corsairmarine.com:80/f27specs.htm",
+                    "read_on": "2026-12-31"
+                },
+                {
+                    "value": 12.5,
+                    "source": "https://www.boat-specs.com/sailing/sailboats/corsair-marine/corsair-f27",
+                    "read_on": "2026-12-31"
+                },
+                {
+                    "value": 12.55,
+                    "source": "https://web.archive.org/web/20060311170420/http://www.corsairmarine.com/ClassAssns/F27Class/F-27stock%20sail.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Measured by us on the vector drawing, not a printed number."
+                }
+            ]
+        },
+        "mast_rotates": {
+            "unit": "0 or 1",
+            "chosen": 0,
+            "why": "Fixed aluminum mast on every F-27 as built. Some owners later fitted rotating masts, so those boats must be left out of any check.",
+            "values": [
+                {
+                    "value": 0,
+                    "source": "https://web.archive.org/web/20060311170430/http://www.corsairmarine.com/ClassAssns/F27Class/F-27%20Class%20Rules%2011-18-03.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Rule 5.7.1 a"
+                },
+                {
+                    "value": 0,
+                    "source": "https://web.archive.org/web/20060311170454/http://www.corsairmarine.com/ClassAssns/F27Class/Buying%20an%20F-27.pdf",
+                    "read_on": "2026-12-31"
+                }
+            ]
+        },
+        "mast_chord_m": {
+            "unit": "m",
+            "chosen": 0.152,
+            "why": "No printed section size found. The 1990 features sheet only says Isomat section. Test 0.13 to 0.17.",
+            "values": [
+                {
+                    "value": 0.152,
+                    "source": "https://web.archive.org/web/20060311170420/http://www.corsairmarine.com/ClassAssns/F27Class/F-27stock%20sail.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Measured by us on the vector drawing, not a printed number. Fore and aft width of the drawn mast."
+                }
+            ]
+        },
+        "storm_jib_area_m2": {
+            "unit": "m2",
+            "chosen": 5.48,
+            "why": "All agree.",
+            "values": [
+                {
+                    "value": 5.48,
+                    "source": "https://web.archive.org/web/20060311170420/http://www.corsairmarine.com/ClassAssns/F27Class/F-27stock%20sail.pdf",
+                    "read_on": "2026-12-31"
+                },
+                {
+                    "value": 5.48,
+                    "source": "https://web.archive.org/web/19970107194906/http://www.corsairmarine.com:80/f27specs.htm",
+                    "read_on": "2026-12-31"
+                }
+            ]
+        },
+        "boom_height_m": {
+            "unit": "m",
+            "chosen": 2.29,
+            "why": "Above the water. Both drawings agree. No printed value found.",
+            "values": [
+                {
+                    "value": 2.29,
+                    "source": "https://web.archive.org/web/20060311170420/http://www.corsairmarine.com/ClassAssns/F27Class/F-27stock%20sail.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Measured by us on the vector drawing, not a printed number. Foot of the mainsail above the water. It is 1.02 m above the foot of the mast."
+                },
+                {
+                    "value": 2.29,
+                    "source": "https://web.archive.org/web/20060311170446/http://www.corsairmarine.com/ClassAssns/F27Class/Form27.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Measured by us on the vector drawing, not a printed number."
+                }
+            ]
+        },
+        "righting_moment_max_kgm": {
+            "unit": "kgm",
+            "chosen": 4009,
+            "why": "The builder gives one number everywhere. It does not say at what weight. See the weight entry.",
+            "values": [
+                {
+                    "value": 4009,
+                    "source": "https://sailrite-saildata.nyc3.digitaloceanspaces.com/media/boat_documents/F-27_Brochure_2.pdf",
+                    "read_on": "2026-12-31"
+                },
+                {
+                    "value": 4009,
+                    "source": "https://sailrite-saildata.nyc3.digitaloceanspaces.com/media/boat_documents/F-27_Brochure_3.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Converted from 29,000 ft lb"
+                },
+                {
+                    "value": 4009,
+                    "source": "https://web.archive.org/web/20060311170446/http://www.corsairmarine.com/ClassAssns/F27Class/Form27.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Converted"
+                }
+            ]
+        },
+        "mainsail_area_m2": {
+            "unit": "m2",
+            "chosen": 29.45,
+            "why": "Printed on Farrier's 1996 plan and the builder's web page. Use 27.6 as the low case.",
+            "values": [
+                {
+                    "value": 29.45,
+                    "source": "https://web.archive.org/web/20060311170446/http://www.corsairmarine.com/ClassAssns/F27Class/Form27.pdf",
+                    "read_on": "2026-12-31"
+                },
+                {
+                    "value": 29.45,
+                    "source": "https://web.archive.org/web/19970107194906/http://www.corsairmarine.com:80/f27specs.htm",
+                    "read_on": "2026-12-31",
+                    "note": "The page's two units disagree. 317 sq ft is 29.45 sq m, so 24.45 looks like a misprint of 29.45."
+                },
+                {
+                    "value": 24.45,
+                    "source": "https://www.boat-specs.com/sailing/sailboats/corsair-marine/corsair-f27",
+                    "read_on": "2026-12-31",
+                    "note": "Same misprint, turned back into feet."
+                },
+                {
+                    "value": 27.62,
+                    "source": "https://web.archive.org/web/20060311170446/http://www.corsairmarine.com/ClassAssns/F27Class/Form27.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Measured by us on the vector drawing, not a printed number. 297 sq ft as drawn. The drawn sail is 2.95 m wide at half height, narrower than the 10' 3\" (3.12 m) class limit."
+                }
+            ]
+        },
+        "jib_area_m2": {
+            "unit": "m2",
+            "chosen": 17.18,
+            "why": "Both agree.",
+            "values": [
+                {
+                    "value": 17.19,
+                    "source": "https://web.archive.org/web/20060311170446/http://www.corsairmarine.com/ClassAssns/F27Class/Form27.pdf",
+                    "read_on": "2026-12-31"
+                },
+                {
+                    "value": 17.18,
+                    "source": "https://web.archive.org/web/19970107194906/http://www.corsairmarine.com:80/f27specs.htm",
+                    "read_on": "2026-12-31"
+                }
+            ]
+        },
+        "genoa_area_m2": {
+            "unit": "m2",
+            "chosen": 25.27,
+            "why": "Both agree. Later boats usually carried a screacher instead.",
+            "values": [
+                {
+                    "value": 25.27,
+                    "source": "https://web.archive.org/web/20060311170446/http://www.corsairmarine.com/ClassAssns/F27Class/Form27.pdf",
+                    "read_on": "2026-12-31"
+                },
+                {
+                    "value": 25.27,
+                    "source": "https://web.archive.org/web/19970107194906/http://www.corsairmarine.com:80/f27specs.htm",
+                    "read_on": "2026-12-31"
+                },
+                {
+                    "value": 21.46,
+                    "source": "https://web.archive.org/web/20060311170446/http://www.corsairmarine.com/ClassAssns/F27Class/Form27.pdf",
+                    "read_on": "2026-12-31"
+                }
+            ]
+        },
+        "screecher_area_m2": {
+            "unit": "m2",
+            "chosen": 31.87,
+            "why": "Plan and builder's page agree.",
+            "values": [
+                {
+                    "value": 31.87,
+                    "source": "https://web.archive.org/web/20060311170446/http://www.corsairmarine.com/ClassAssns/F27Class/Form27.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Luff is misprinted. It should read 34' 10\"."
+                },
+                {
+                    "value": 31.86,
+                    "source": "https://web.archive.org/web/19970107194906/http://www.corsairmarine.com:80/f27specs.htm",
+                    "read_on": "2026-12-31"
+                },
+                {
+                    "value": 30.48,
+                    "source": "https://goodoldboat.com/saildata/boat/farrier-f27/",
+                    "read_on": "2026-12-31",
+                    "note": "Same sail size, area by computer."
+                }
+            ]
+        },
+        "spinnaker_area_m2": {
+            "unit": "m2",
+            "chosen": 71.72,
+            "why": "Asymmetric spinnaker on the bowsprit. Plan and builder's page agree.",
+            "values": [
+                {
+                    "value": 71.72,
+                    "source": "https://web.archive.org/web/20060311170446/http://www.corsairmarine.com/ClassAssns/F27Class/Form27.pdf",
+                    "read_on": "2026-12-31"
+                },
+                {
+                    "value": 71.71,
+                    "source": "https://web.archive.org/web/19970107194906/http://www.corsairmarine.com:80/f27specs.htm",
+                    "read_on": "2026-12-31"
+                },
+                {
+                    "value": 72,
+                    "source": "https://www.boat-specs.com/sailing/sailboats/corsair-marine/corsair-f27",
+                    "read_on": "2026-12-31"
+                },
+                {
+                    "value": 74.42,
+                    "source": "https://goodoldboat.com/saildata/boat/farrier-f27/",
+                    "read_on": "2026-12-31",
+                    "note": "Area by computer."
+                }
+            ]
+        },
+        "reefed_main_area_m2": {
+            "unit": "m2",
+            "chosen": 22.3,
+            "why": "First reef. The second reef is 14.2.",
+            "values": [
+                {
+                    "value": 22.3,
+                    "source": "https://web.archive.org/web/20060311170446/http://www.corsairmarine.com/ClassAssns/F27Class/Form27.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Reef points are printed on the plan at 5' 10\" and 13' above the boom. First reef leaves 76 percent of the sail, measured by us, times 29.45."
+                },
+                {
+                    "value": 14.2,
+                    "source": "https://web.archive.org/web/20060311170446/http://www.corsairmarine.com/ClassAssns/F27Class/Form27.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Reef points are printed on the plan at 5' 10\" and 13' above the boom. Second reef leaves 48 percent."
+                }
+            ]
+        },
+        "first_reef_true_wind_kn": {
+            "unit": "kn",
+            "chosen": 20,
+            "why": "The F-27 sheet says 20 and every other manual is within a knot. That sheet was not written for the larger Formula mainsail, on a hull with the same righting moment. Use 17 as the low case, from the chart.",
+            "values": [
+                {
+                    "value": 20,
+                    "source": "https://web.archive.org/web/20060311170438/http://www.corsairmarine.com/ClassAssns/F27Class/F-27%20Reefing%20Schedule.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Class association sheet that quotes the F-27 Sailing Manual. It does not say true or apparent wind."
+                },
+                {
+                    "value": 20,
+                    "source": "https://web.archive.org/web/20050214233910/http://corsairmarine.com:80/PDFfiles/SailingManual.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "1997 manual for the F-24, F-28 and F-31, page 19. It does not say true or apparent. The F-27 is not a listed model, but is shown in the photos."
+                },
+                {
+                    "value": 20,
+                    "source": "https://cognac.hisse-et-oh.com/store/medias/sailing/5dd/235/f83/original/5dd235f839819f3668e1e86a.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Designer's 2012 manual for all Farrier designs."
+                },
+                {
+                    "value": 16.6,
+                    "source": "https://web.archive.org/web/20100922181946/http://corsairmarine.com/UserFiles/File/ClassAssns/F27Class/Sail%20Selection.jpg",
+                    "read_on": "2026-12-31",
+                    "note": "Read by us off the picture at 40 degrees true. The reef line rises to 20 knots at 45 degrees, and no reef is shown below 20 knots when bearing away further. Drawn for a Square Top Maxi Mainsail and Mega Maxi blade jib, which are bigger than the factory sails."
+                },
+                {
+                    "value": 21,
+                    "source": "https://web.archive.org/web/20060311170520/http://www.corsairmarine.com/ClassAssns/F27Class/Wind%20Capsize%20Figures%20.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "F-28, not the F-27. The F-27 reefing sheet points readers to this F-28 section. Page 48 of the 1997 manual."
+                }
+            ]
+        },
+        "second_reef_kn": {
+            "unit": "kn",
+            "chosen": 25,
+            "why": "The F-27's own figure.",
+            "values": [
+                {
+                    "value": 25,
+                    "source": "https://web.archive.org/web/20060311170438/http://www.corsairmarine.com/ClassAssns/F27Class/F-27%20Reefing%20Schedule.pdf",
+                    "read_on": "2026-12-31"
+                },
+                {
+                    "value": 25,
+                    "source": "https://web.archive.org/web/20040807084517/http://corsairmarine.com:80/CTOA/ctoafiles/f27_ans.txt",
+                    "read_on": "2026-12-31",
+                    "note": "Page 15 of the 1989 F-27 Sailing Manual and page 14 of the 2002 edition, as given in the source."
+                },
+                {
+                    "value": 28,
+                    "source": "https://web.archive.org/web/20060311170520/http://www.corsairmarine.com/ClassAssns/F27Class/Wind%20Capsize%20Figures%20.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "F-28, not the F-27."
+                }
+            ]
+        },
+        "spinnaker_max_wind_kn": {
+            "unit": "kn",
+            "chosen": 20,
+            "why": "A limit for cruising. For racers the manuals only ask that the sheet be hand held above 20 knots.",
+            "values": [
+                {
+                    "value": 20,
+                    "source": "https://apps.hisse-et-oh.com/store/medias/sailing/5dd/235/f03/original/5dd235f039819f3668e1e829.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Farrier Marine, General Hints For All Farrier Designs, 2001, page 2. The cover lists the F-27."
+                },
+                {
+                    "value": 20,
+                    "source": "https://web.archive.org/web/20050214233910/http://corsairmarine.com:80/PDFfiles/SailingManual.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Page 31"
+                }
+            ]
+        }
+    },
+    "passage_limits": {
+        "wind_kn": {
+            "chosen": 25,
+            "why": "The wind at which the manual puts in the second reef.",
+            "source": "https://web.archive.org/web/20060311170438/http://www.corsairmarine.com/ClassAssns/F27Class/F-27%20Reefing%20Schedule.pdf"
+        },
+        "gust_kn": {
+            "chosen": 35,
+            "why": "Above this wind the manual asks for storm sails.",
+            "source": "https://web.archive.org/web/20060311170438/http://www.corsairmarine.com/ClassAssns/F27Class/F-27%20Reefing%20Schedule.pdf"
+        },
+        "wave_height_m": {
+            "chosen": null,
+            "why": "The manual gives no wave limit for a passage."
+        }
+    },
+    "sail_sets_why": "The manual tells cruisers not to use the spinnaker over 20 knots and gives racers no limit. For racing it comes down at 25 knots, where the manual asks for the second reef. That number is our guess. The F-27 sheet changes to the storm jib at 25 knots, sooner than the later manuals. The Corsair manual tells crews to drop the mainsail under spinnaker when the bow could dig in."
+}

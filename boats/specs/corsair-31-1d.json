@@ -1,0 +1,590 @@
+{
+    "name": "Corsair 31 One Design",
+    "version": "rotating carbon mast",
+    "kind": "trimaran",
+    "weight_kg": {
+        "light": {
+            "low": 1800,
+            "middle": 1867,
+            "high": 2050
+        },
+        "loaded": 2050
+    },
+    "board_m2": {
+        "low": 0.63,
+        "middle": 0.7,
+        "high": 0.77
+    },
+    "sail_sets": [
+        {
+            "name": "main and jib",
+            "main_m2": 40.27,
+            "headsail": "jib",
+            "headsail_m2": 21.3677,
+            "max_wind_kn": 20
+        },
+        {
+            "name": "first reef and jib",
+            "main_m2": 29.9,
+            "headsail": "jib",
+            "headsail_m2": 18.6735,
+            "max_wind_kn": 25
+        },
+        {
+            "name": "second reef and jib",
+            "main_m2": 29.9,
+            "headsail": "jib",
+            "headsail_m2": 18.6735,
+            "max_wind_kn": 35
+        },
+        {
+            "name": "second reef and storm jib",
+            "main_m2": 29.9,
+            "headsail": "jib",
+            "headsail_m2": 7.5,
+            "max_wind_kn": 50
+        },
+        {
+            "name": "second reef alone",
+            "main_m2": 29.9,
+            "headsail": "none",
+            "headsail_m2": 0,
+            "max_wind_kn": 50
+        },
+        {
+            "name": "main and screacher",
+            "main_m2": 40.27,
+            "headsail": "reacher",
+            "headsail_m2": 43.47,
+            "max_wind_kn": 12
+        },
+        {
+            "name": "main and spinnaker",
+            "main_m2": 40.27,
+            "headsail": "spinnaker",
+            "headsail_m2": 97.55,
+            "max_wind_kn": 20,
+            "racing_max_wind_kn": 25
+        },
+        {
+            "name": "spinnaker alone",
+            "main_m2": 0,
+            "headsail": "spinnaker",
+            "headsail_m2": 97.55,
+            "max_wind_kn": 20,
+            "racing_max_wind_kn": 25
+        }
+    ],
+    "specs": {
+        "loa_m": {
+            "unit": "m",
+            "chosen": 9.398,
+            "why": "All builder papers agree.",
+            "values": [
+                {
+                    "value": 9.398,
+                    "source": "https://web.archive.org/web/20031123094706id_/http://www.corsairmarine.com:80/31R.html",
+                    "read_on": "2026-12-31"
+                }
+            ]
+        },
+        "lwl_m": {
+            "unit": "m",
+            "chosen": 9.144,
+            "why": "All builder papers agree.",
+            "values": [
+                {
+                    "value": 9.144,
+                    "source": "https://web.archive.org/web/20031123094706id_/http://www.corsairmarine.com:80/31R.html",
+                    "read_on": "2026-12-31",
+                    "note": "The page has a slip: 30 inches for 30 feet."
+                }
+            ]
+        },
+        "beam_overall_m": {
+            "unit": "m",
+            "chosen": 6.8326,
+            "why": "All builder papers agree. Folded beam is 8' 2 1/2\".",
+            "values": [
+                {
+                    "value": 6.8326,
+                    "source": "https://web.archive.org/web/20031123094706id_/http://www.corsairmarine.com:80/31R.html",
+                    "read_on": "2026-12-31"
+                }
+            ]
+        },
+        "main_hull_draft_m": {
+            "unit": "m",
+            "chosen": 0.4064,
+            "why": "Builder figure. The drawing gives 0.38 m, close enough.",
+            "values": [
+                {
+                    "value": 0.4064,
+                    "source": "https://web.archive.org/web/20031123094706id_/http://www.corsairmarine.com:80/31R.html",
+                    "read_on": "2026-12-31"
+                },
+                {
+                    "value": 0.384,
+                    "source": "https://sailrite-saildata.nyc3.digitaloceanspaces.com/media/boat_documents/Corsair_Manuals.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Worked out by us, not a published figure. Measured on the vector drawing, waterline to keel line, at 1:75."
+                },
+                {
+                    "value": 0.39,
+                    "source": "https://web.archive.org/web/20100920103456id_/http://corsairmarine.com/UserFiles/File/ClassAssns/311Dclass/NACorsair311dRules.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Worked out by us, not a published figure."
+                }
+            ]
+        },
+        "float_length_m": {
+            "unit": "m",
+            "chosen": 8.67,
+            "why": "No printed figure. Two drawings agree.",
+            "values": [
+                {
+                    "value": 8.67,
+                    "source": "https://sailrite-saildata.nyc3.digitaloceanspaces.com/media/boat_documents/Corsair_Manuals.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Worked out by us, not a published figure. Measured on the vector drawing at 1:75. The drawing scale was checked on mast height, draft, sail area and length."
+                },
+                {
+                    "value": 8.68,
+                    "source": "https://sailrite-saildata.nyc3.digitaloceanspaces.com/media/boat_documents/F-31_Sports_Cruise_of_the_90s.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Worked out by us, not a published figure. 824 of 892 pixels of the 9.4 m hull."
+                }
+            ]
+        },
+        "float_centerline_spacing_m": {
+            "unit": "m",
+            "chosen": 6.2,
+            "why": "No printed figure. Two separate ways agree within 1 percent.",
+            "values": [
+                {
+                    "value": 6.2,
+                    "source": "https://sailrite-saildata.nyc3.digitaloceanspaces.com/media/boat_documents/F-31_Sports_Cruise_of_the_90s.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Worked out by us, not a published figure. Float tip to float tip, 586.5 pixels, scaled on hull length (6.18 m) and on beam (6.25 m)."
+                },
+                {
+                    "value": 6.2285,
+                    "source": "https://sailrite-saildata.nyc3.digitaloceanspaces.com/media/boat_documents/F-31_Sports_Cruise_of_the_90s.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Worked out by us, not a published figure. Righting moment divided by weight is half the spacing: 10.22 ft, so 6.23 m."
+                }
+            ]
+        },
+        "draft_board_down_m": {
+            "unit": "m",
+            "chosen": 2.04,
+            "why": "The class drawings show a deeper board than the standard boat, and two drawings agree. The 2004 builder site also says the 1D has a \"modified foil design\".",
+            "values": [
+                {
+                    "value": 2.04,
+                    "source": "https://web.archive.org/web/20100920103456id_/http://corsairmarine.com/UserFiles/File/ClassAssns/311Dclass/NACorsair311dRules.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Worked out by us, not a published figure. Waterline to board tip. 2.03 to 2.06 m depending on which printed length sets the scale. The blade on the separate board drawing is 1.66 m long, which matches the part drawn below the hull."
+                },
+                {
+                    "value": 1.6764,
+                    "source": "https://web.archive.org/web/20031123094706id_/http://www.corsairmarine.com:80/31R.html",
+                    "read_on": "2026-12-31",
+                    "note": "Late 2003 web page, before the 1D foils were drawn. Looks copied from the standard boat."
+                }
+            ]
+        },
+        "board_area_m2": {
+            "unit": "m2",
+            "chosen": 0.7,
+            "why": "Drawn by the builder with dimensions. Smaller but much deeper than the standard 0.87 m2 board.",
+            "values": [
+                {
+                    "value": 0.699,
+                    "source": "https://web.archive.org/web/20100922170441id_/http://corsairmarine.com/UserFiles/File/ClassAssns/311Dclass/Co31-1D%20dbd%20measurement.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Worked out by us, not a published figure. Area of the blade below its top plate, from the vector drawing scaled on the printed 2,272 mm. Blade length 1.66 m."
+                }
+            ]
+        },
+        "board_chord_m": {
+            "unit": "m",
+            "chosen": 0.421,
+            "why": "Area divided by blade length.",
+            "values": [
+                {
+                    "value": 0.421,
+                    "source": "https://web.archive.org/web/20100922170441id_/http://corsairmarine.com/UserFiles/File/ClassAssns/311Dclass/Co31-1D%20dbd%20measurement.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Worked out by us, not a published figure. Mean chord. About 0.61 m at the hull, narrowing toward the tip."
+                }
+            ]
+        },
+        "rudder_area_m2": {
+            "unit": "m2",
+            "chosen": 0.255,
+            "why": "Drawn by the builder with dimensions.",
+            "values": [
+                {
+                    "value": 0.255,
+                    "source": "https://web.archive.org/web/20100922160209id_/http://corsairmarine.com/UserFiles/File/ClassAssns/311Dclass/Co31-1D%20rudder%20measurement.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Worked out by us, not a published figure. Blade below the 0 line, 1.08 m long, from the vector drawing."
+                }
+            ]
+        },
+        "mast_height_above_deck_m": {
+            "unit": "m",
+            "chosen": 12.954,
+            "why": "Same length as the F-31R mast.",
+            "values": [
+                {
+                    "value": 12.954,
+                    "source": "https://web.archive.org/web/20100920103456id_/http://corsairmarine.com/UserFiles/File/ClassAssns/311Dclass/NACorsair311dRules.pdf",
+                    "read_on": "2026-12-31"
+                },
+                {
+                    "value": 12.954,
+                    "source": "https://web.archive.org/web/20100922164322id_/http://corsairmarine.com/UserFiles/File/ClassAssns/311Dclass/corsair31Drig&boom%20Model%20%281%29.pdf",
+                    "read_on": "2026-12-31"
+                }
+            ]
+        },
+        "mast_rotates": {
+            "unit": "0 or 1",
+            "chosen": 1,
+            "why": "Rotating carbon mast.",
+            "values": [
+                {
+                    "value": 1,
+                    "source": "https://web.archive.org/web/20100920103456id_/http://corsairmarine.com/UserFiles/File/ClassAssns/311Dclass/NACorsair311dRules.pdf",
+                    "read_on": "2026-12-31"
+                }
+            ]
+        },
+        "mast_chord_m": {
+            "unit": "m",
+            "chosen": 0.2225,
+            "why": "Class rule 14.2.",
+            "values": [
+                {
+                    "value": 0.2225,
+                    "source": "https://web.archive.org/web/20100920103456id_/http://corsairmarine.com/UserFiles/File/ClassAssns/311Dclass/NACorsair311dRules.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Middle of the range."
+                }
+            ]
+        },
+        "mainsail_area_m2": {
+            "unit": "m2",
+            "chosen": 40.27,
+            "why": "Class maximum.",
+            "values": [
+                {
+                    "value": 40.27,
+                    "source": "https://web.archive.org/web/20100920103456id_/http://corsairmarine.com/UserFiles/File/ClassAssns/311Dclass/NACorsair311dRules.pdf",
+                    "read_on": "2026-12-31"
+                },
+                {
+                    "value": 40.2735,
+                    "source": "https://web.archive.org/web/20100920103456id_/http://corsairmarine.com/UserFiles/File/ClassAssns/311Dclass/NACorsair311dRules.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Drawing 9."
+                },
+                {
+                    "value": 40.227,
+                    "source": "http://sailboat.guide/sv5q9v/",
+                    "read_on": "2026-12-31",
+                    "note": "A 2005 boat for sale, new sail."
+                },
+                {
+                    "value": 39.8554,
+                    "source": "https://web.archive.org/web/20031123094706id_/http://www.corsairmarine.com:80/31R.html",
+                    "read_on": "2026-12-31",
+                    "note": "2003 page, before the rules."
+                }
+            ]
+        },
+        "jib_area_m2": {
+            "unit": "m2",
+            "chosen": 21.3677,
+            "why": "The No.1 jib. Two jibs are carried; use 18.67 m2 for the No.2 in more wind.",
+            "values": [
+                {
+                    "value": 21.3677,
+                    "source": "https://web.archive.org/web/20100920103456id_/http://corsairmarine.com/UserFiles/File/ClassAssns/311Dclass/NACorsair311dRules.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Drawing 9."
+                },
+                {
+                    "value": 21.18,
+                    "source": "https://web.archive.org/web/20100920103456id_/http://corsairmarine.com/UserFiles/File/ClassAssns/311Dclass/NACorsair311dRules.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Rule 21, without roach."
+                },
+                {
+                    "value": 18.6735,
+                    "source": "https://web.archive.org/web/20100920103456id_/http://corsairmarine.com/UserFiles/File/ClassAssns/311Dclass/NACorsair311dRules.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "The small jib."
+                },
+                {
+                    "value": 18.58,
+                    "source": "https://web.archive.org/web/20100920103456id_/http://corsairmarine.com/UserFiles/File/ClassAssns/311Dclass/NACorsair311dRules.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "The small jib, rule 21."
+                },
+                {
+                    "value": 20.2529,
+                    "source": "https://web.archive.org/web/20031123094706id_/http://www.corsairmarine.com:80/31R.html",
+                    "read_on": "2026-12-31",
+                    "note": "2003 page, before the rules."
+                }
+            ]
+        },
+        "screecher_area_m2": {
+            "unit": "m2",
+            "chosen": 43.47,
+            "why": "Class maximum.",
+            "values": [
+                {
+                    "value": 43.47,
+                    "source": "https://web.archive.org/web/20100920103456id_/http://corsairmarine.com/UserFiles/File/ClassAssns/311Dclass/NACorsair311dRules.pdf",
+                    "read_on": "2026-12-31"
+                },
+                {
+                    "value": 43.4786,
+                    "source": "https://web.archive.org/web/20100920103456id_/http://corsairmarine.com/UserFiles/File/ClassAssns/311Dclass/NACorsair311dRules.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Drawing 9; the small print is hard to read."
+                },
+                {
+                    "value": 45.3367,
+                    "source": "http://sailboat.guide/sv5q9v/",
+                    "read_on": "2026-12-31",
+                    "note": "One owner sail, bigger than the rule."
+                },
+                {
+                    "value": 41.7135,
+                    "source": "https://web.archive.org/web/20031123094706id_/http://www.corsairmarine.com:80/31R.html",
+                    "read_on": "2026-12-31",
+                    "note": "2003 page, before the rules."
+                }
+            ]
+        },
+        "spinnaker_area_m2": {
+            "unit": "m2",
+            "chosen": 97.55,
+            "why": "Class maximum for the No.1.",
+            "values": [
+                {
+                    "value": 97.55,
+                    "source": "https://web.archive.org/web/20100920103456id_/http://corsairmarine.com/UserFiles/File/ClassAssns/311Dclass/NACorsair311dRules.pdf",
+                    "read_on": "2026-12-31"
+                },
+                {
+                    "value": 69.21,
+                    "source": "https://web.archive.org/web/20100920103456id_/http://corsairmarine.com/UserFiles/File/ClassAssns/311Dclass/NACorsair311dRules.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "The smaller of the two that must be carried."
+                },
+                {
+                    "value": 97.5482,
+                    "source": "http://sailboat.guide/sv5q9v/",
+                    "read_on": "2026-12-31"
+                },
+                {
+                    "value": 92.5314,
+                    "source": "https://web.archive.org/web/20031123094706id_/http://www.corsairmarine.com:80/31R.html",
+                    "read_on": "2026-12-31",
+                    "note": "2003 page, before the rules."
+                }
+            ]
+        },
+        "reefed_main_area_m2": {
+            "unit": "m2",
+            "chosen": 29.9,
+            "why": "One deep reef only, 74 percent of the sail. There is no second set of reef points; the main can also be rolled on the boom.",
+            "values": [
+                {
+                    "value": 29.9,
+                    "source": "https://web.archive.org/web/20100920103456id_/http://corsairmarine.com/UserFiles/File/ClassAssns/311Dclass/NACorsair311dRules.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Worked out by us, not a published figure. 40.27 less the strip below the reef: 2.48 m times the mean of 4.36 m and 4.03 m (width at the reef on drawing 9)."
+                }
+            ]
+        },
+        "boom_height_m": {
+            "unit": "m",
+            "chosen": 2.1,
+            "why": "From the drawing.",
+            "values": [
+                {
+                    "value": 2.1,
+                    "source": "https://web.archive.org/web/20100920103456id_/http://corsairmarine.com/UserFiles/File/ClassAssns/311Dclass/NACorsair311dRules.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Worked out by us, not a published figure. Top of boom above the waterline."
+                }
+            ]
+        },
+        "first_reef_true_wind_kn": {
+            "unit": "kn",
+            "chosen": 20,
+            "why": "Borrowed from the F-31R row: same mast length, slightly more sail, slightly deeper foils. The 1D rules give no reef wind. The 1D reef is deeper (2.48 m), so crews may hold full sail a bit longer, often by changing to the No.2 jib.",
+            "values": [
+                {
+                    "value": 20,
+                    "source": "https://web.archive.org/web/20100922182730id_/http://corsairmarine.com/UserFiles/File/ClassAssns/F27Class/Wind%20Capsize%20Figures%20.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "For the F-31R and Corsair 31, not the 1D. The manual says only \"wind\" or \"wind speed\", not true or apparent. We read it as true wind."
+                },
+                {
+                    "value": 20,
+                    "source": "https://sailrite-saildata.nyc3.digitaloceanspaces.com/media/boat_documents/Corsair_Manuals.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "For the F-31R and Corsair 31, not the 1D. The manual says only \"wind\" or \"wind speed\", not true or apparent. We read it as true wind."
+                }
+            ]
+        },
+        "righting_moment_max_kgm": {
+            "unit": "kgm",
+            "chosen": 5814.5,
+            "why": "The printed 47,000 ft lb (6,498 kgm) goes with a 4,600 lb boat. The 1D sails lighter, so we scale it by weight.",
+            "values": [
+                {
+                    "value": 6497.9829,
+                    "source": "https://sailrite-saildata.nyc3.digitaloceanspaces.com/media/boat_documents/Corsair_31RF31R_Sail_Plan.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Printed on both the F-31R and the Corsair 31 & 31R plans."
+                },
+                {
+                    "value": 5814.459,
+                    "source": "https://web.archive.org/web/20100920103456id_/http://corsairmarine.com/UserFiles/File/ClassAssns/311Dclass/NACorsair311dRules.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Worked out by us, not a published figure. Sailing weight 1,867 kg times half the float spacing (10.22 ft)."
+                }
+            ]
+        },
+        "weight_brochure_kg": {
+            "unit": "kg",
+            "chosen": 1562.489,
+            "why": "Class minimum weights for the boat with rig, foils, motor, battery and main. Close to the 1,540 kg on the web page.",
+            "values": [
+                {
+                    "value": 1334,
+                    "source": "https://web.archive.org/web/20100920103456id_/http://corsairmarine.com/UserFiles/File/ClassAssns/311Dclass/NACorsair311dRules.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Hull, beams, floats, nets, deck gear and interior only."
+                },
+                {
+                    "value": 1358,
+                    "source": "https://web.archive.org/web/20100920103456id_/http://corsairmarine.com/UserFiles/File/ClassAssns/311Dclass/NACorsair311dRules.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Upper limit."
+                },
+                {
+                    "value": 1562.489,
+                    "source": "https://web.archive.org/web/20100920103456id_/http://corsairmarine.com/UserFiles/File/ClassAssns/311Dclass/NACorsair311dRules.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Worked out by us, not a published figure. Sum of the Appendix 1 minimum weights."
+                },
+                {
+                    "value": 1542.2141,
+                    "source": "https://web.archive.org/web/20031123094706id_/http://www.corsairmarine.com:80/31R.html",
+                    "read_on": "2026-12-31"
+                }
+            ]
+        },
+        "weight_sailing_kg": {
+            "unit": "kg",
+            "chosen": 1867,
+            "why": "Sum of class minimum weights, so it is a floor. Water, clothes, tools and sheets would add some.",
+            "values": [
+                {
+                    "value": 1866.589,
+                    "source": "https://web.archive.org/web/20100920103456id_/http://corsairmarine.com/UserFiles/File/ClassAssns/311Dclass/NACorsair311dRules.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Worked out by us, not a published figure. Crew and gear added: 249.4 kg crew, 18.1 kg two jibs, 12.7 kg screecher, 6.7 kg two spinnakers (cloth only), 8.2 kg fuel tank, 9.1 kg anchor. These are the minimum weights in the Corsair 31-1D class rules. Added to the 1,562 kg above."
+                }
+            ]
+        },
+        "mast_height_above_water_m": {
+            "unit": "m",
+            "chosen": 14.4526,
+            "why": "Page and drawing agree.",
+            "values": [
+                {
+                    "value": 14.4526,
+                    "source": "https://web.archive.org/web/20031123094706id_/http://www.corsairmarine.com:80/31R.html",
+                    "read_on": "2026-12-31"
+                },
+                {
+                    "value": 14.46,
+                    "source": "https://web.archive.org/web/20100920103456id_/http://corsairmarine.com/UserFiles/File/ClassAssns/311Dclass/NACorsair311dRules.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Worked out by us, not a published figure. Check."
+                }
+            ]
+        },
+        "jib2_area_m2": {
+            "unit": "m2",
+            "chosen": 18.6735,
+            "why": "Small jib. The wind for changing to it is not given.",
+            "values": [
+                {
+                    "value": 18.6735,
+                    "source": "https://web.archive.org/web/20100920103456id_/http://corsairmarine.com/UserFiles/File/ClassAssns/311Dclass/NACorsair311dRules.pdf",
+                    "read_on": "2026-12-31"
+                }
+            ]
+        },
+        "spinnaker_max_wind_kn": {
+            "unit": "kn",
+            "chosen": 20,
+            "why": "The only spinnaker limit in the manual. It is for cruisers.",
+            "values": [
+                {
+                    "value": 20,
+                    "source": "https://sailrite-saildata.nyc3.digitaloceanspaces.com/media/boat_documents/Corsair_Manuals.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Page 31. For racers the same page only says the sheet must be hand held above 20 knots."
+                }
+            ]
+        },
+        "wind_capsize_full_main_and_jib_kn": {
+            "unit": "kn",
+            "chosen": 32,
+            "why": "The page 48 table is newer and split by rig. Borrowed from the F-31R row, not printed for the 1D.",
+            "values": [
+                {
+                    "value": 32,
+                    "source": "https://web.archive.org/web/20100922182730id_/http://corsairmarine.com/UserFiles/File/ClassAssns/F27Class/Wind%20Capsize%20Figures%20.pdf",
+                    "read_on": "2026-12-31"
+                },
+                {
+                    "value": 32,
+                    "source": "https://sailrite-saildata.nyc3.digitaloceanspaces.com/media/boat_documents/Corsair_Manuals.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Page 34."
+                }
+            ]
+        }
+    },
+    "passage_limits": {
+        "wind_kn": {
+            "chosen": 20,
+            "why": "The wind at which the manual puts in the first reef.",
+            "source": "https://web.archive.org/web/20100922182730id_/http://corsairmarine.com/UserFiles/File/ClassAssns/F27Class/Wind%20Capsize%20Figures%20.pdf"
+        },
+        "gust_kn": {
+            "chosen": 35,
+            "why": "Above this wind the manual asks for storm sails.",
+            "source": "Corsair Sailing Manual, November 1997, page 19, Safe Sailing Recommendations"
+        },
+        "wave_height_m": {
+            "chosen": null,
+            "why": "The manual gives no wave limit for a passage."
+        }
+    },
+    "sail_sets_why": "The manual tells cruisers not to use the spinnaker over 20 knots and gives racers no limit. For racing it comes down at 25 knots, where the manual asks for the second reef. That number is our guess. The Corsair manual tells crews to drop the mainsail under spinnaker when the bow could dig in."
+}

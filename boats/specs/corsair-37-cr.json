@@ -1,0 +1,612 @@
+{
+    "name": "Corsair 37",
+    "version": "37CR with rotating carbon mast",
+    "kind": "trimaran",
+    "weight_kg": {
+        "light": {
+            "low": 3200,
+            "middle": 3597,
+            "high": 3900
+        },
+        "loaded": 3900
+    },
+    "board_m2": {
+        "low": 0.95,
+        "middle": 1.1,
+        "high": 1.27
+    },
+    "sail_sets": [
+        {
+            "name": "main and jib",
+            "main_m2": 58.26,
+            "headsail": "jib",
+            "headsail_m2": 27,
+            "max_wind_kn": 20
+        },
+        {
+            "name": "first reef and jib",
+            "main_m2": 46.3,
+            "headsail": "jib",
+            "headsail_m2": 27,
+            "max_wind_kn": 25
+        },
+        {
+            "name": "second reef and jib",
+            "main_m2": 27.1,
+            "headsail": "jib",
+            "headsail_m2": 27,
+            "max_wind_kn": 35
+        },
+        {
+            "name": "second reef and storm jib",
+            "main_m2": 27.1,
+            "headsail": "jib",
+            "headsail_m2": 9.4,
+            "max_wind_kn": 50
+        },
+        {
+            "name": "second reef alone",
+            "main_m2": 27.1,
+            "headsail": "none",
+            "headsail_m2": 0,
+            "max_wind_kn": 50
+        },
+        {
+            "name": "main and screacher",
+            "main_m2": 58.26,
+            "headsail": "reacher",
+            "headsail_m2": 55,
+            "max_wind_kn": 12
+        },
+        {
+            "name": "main and spinnaker",
+            "main_m2": 58.26,
+            "headsail": "spinnaker",
+            "headsail_m2": 121,
+            "max_wind_kn": 20,
+            "racing_max_wind_kn": 25
+        },
+        {
+            "name": "spinnaker alone",
+            "main_m2": 0,
+            "headsail": "spinnaker",
+            "headsail_m2": 121,
+            "max_wind_kn": 20,
+            "racing_max_wind_kn": 25
+        }
+    ],
+    "specs": {
+        "loa_m": {
+            "unit": "m",
+            "chosen": 11.27,
+            "why": "Builder's manual. 37' 0\" is 11.278 m, the builder rounds to 11.27.",
+            "values": [
+                {
+                    "value": 11.27,
+                    "source": "https://apps.hisse-et-oh.com/store/medias/sailing/5dd/273/583/original/5dd2735839819f3668e4a926.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "2014 manual, printed page 54 (PDF page 56). (37 CR)."
+                },
+                {
+                    "value": 11.27,
+                    "source": "https://web.archive.org/web/20220519110501/https://corsairmarine.com/corsair-37/specifications/",
+                    "read_on": "2026-12-31"
+                }
+            ]
+        },
+        "lwl_m": {
+            "unit": "m",
+            "chosen": 10.66,
+            "why": "Builder's manual.",
+            "values": [
+                {
+                    "value": 10.66,
+                    "source": "https://apps.hisse-et-oh.com/store/medias/sailing/5dd/273/583/original/5dd2735839819f3668e4a926.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "2014 manual, printed page 54 (PDF page 56). (37 CR)."
+                },
+                {
+                    "value": 10.66,
+                    "source": "https://www.boat-specs.com/sailing/sailboats/corsair-marine/corsair-37-cr",
+                    "read_on": "2026-12-31"
+                }
+            ]
+        },
+        "beam_overall_m": {
+            "unit": "m",
+            "chosen": 7.8,
+            "why": "Builder's manual. The same as the Corsair 36.",
+            "values": [
+                {
+                    "value": 7.8,
+                    "source": "https://apps.hisse-et-oh.com/store/medias/sailing/5dd/273/583/original/5dd2735839819f3668e4a926.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "2014 manual, printed page 54 (PDF page 56). (37 CR)."
+                },
+                {
+                    "value": 7.8,
+                    "source": "https://web.archive.org/web/20220519110501/https://corsairmarine.com/corsair-37/specifications/",
+                    "read_on": "2026-12-31"
+                },
+                {
+                    "value": 3,
+                    "source": "https://www.multihulls-world.com/technical-specifications/corsair-marine/corsair-37",
+                    "read_on": "2026-12-31",
+                    "note": "This is the folded beam"
+                }
+            ]
+        },
+        "main_hull_draft_m": {
+            "unit": "m",
+            "chosen": 0.5,
+            "why": "Builder's manual.",
+            "values": [
+                {
+                    "value": 0.5,
+                    "source": "https://apps.hisse-et-oh.com/store/medias/sailing/5dd/273/583/original/5dd2735839819f3668e4a926.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "2014 manual, printed page 54 (PDF page 56). (37 CR). 1' 8\" is 0.508 m"
+                },
+                {
+                    "value": 0.44,
+                    "source": "https://web.archive.org/web/20111016050231/http://corsairmarine.com/sites/default/files/Corsair%2037%20Sailplan.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Measured by us from the builder's 37CR/37RS sail plan, scale set by the 15.6 m mast. The luff and foot lengths check at that scale. Depth of hull below the waterline."
+                }
+            ]
+        },
+        "float_length_m": {
+            "unit": "m",
+            "chosen": 10.0,
+            "why": "No written figure was found.",
+            "values": [
+                {
+                    "value": 10.0,
+                    "source": "https://apps.hisse-et-oh.com/store/medias/sailing/5dd/273/583/original/5dd2735839819f3668e4a926.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Measured by us from the sail plan on printed page 61 (PDF page 63), good to about 0.1 m. The same as the Corsair 36."
+                }
+            ]
+        },
+        "float_centerline_spacing_m": {
+            "unit": "m",
+            "chosen": 7.1,
+            "why": "Taken from the sister boat.",
+            "values": [
+                {
+                    "value": 7.1,
+                    "source": "https://web.archive.org/web/20040930094351/http://www.corsairmarine.com:80/PDFfiles/Corsair36/Co36%20deck%20plan%20for%20website%20(full).pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Measured from the Corsair 36 deck plan, not the 37. The overall beam and float length are the same, and Multihulls World calls the 37 'a re-styled version of the same boat'. Port float to starboard float; the righting arm to one float is half of it."
+                }
+            ]
+        },
+        "draft_board_down_m": {
+            "unit": "m",
+            "chosen": 2.3,
+            "why": "The builder's manual and site both give it in writing. The sail plan drawing disagrees and may reuse the 36 board, so test both.",
+            "values": [
+                {
+                    "value": 2.3,
+                    "source": "https://apps.hisse-et-oh.com/store/medias/sailing/5dd/273/583/original/5dd2735839819f3668e4a926.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "2014 manual, printed page 54 (PDF page 56). (37 CR). 7' 7\" is 2.311 m"
+                },
+                {
+                    "value": 2.3,
+                    "source": "https://web.archive.org/web/20220519110501/https://corsairmarine.com/corsair-37/specifications/",
+                    "read_on": "2026-12-31"
+                },
+                {
+                    "value": 1.79,
+                    "source": "https://web.archive.org/web/20111016050231/http://corsairmarine.com/sites/default/files/Corsair%2037%20Sailplan.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Measured by us from the builder's 37CR/37RS sail plan, scale set by the 15.6 m mast. The luff and foot lengths check at that scale. The drawing shows a board no deeper than the Corsair 36 one."
+                }
+            ]
+        },
+        "board_area_m2": {
+            "unit": "m2",
+            "chosen": 1.1,
+            "why": "The builder drawing shows 0.95 and the written draft gives 1.27. No source settles it, so the middle is used and both are tested.",
+            "values": [
+                {
+                    "value": 0.95,
+                    "source": "https://web.archive.org/web/20111016050231/http://corsairmarine.com/sites/default/files/Corsair%2037%20Sailplan.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Measured by us from the builder's 37CR/37RS sail plan, scale set by the 15.6 m mast. The luff and foot lengths check at that scale. Area below the hull as drawn: 0.71 m fore and aft by 1.35 m deep."
+                },
+                {
+                    "value": 1.27,
+                    "source": "https://apps.hisse-et-oh.com/store/medias/sailing/5dd/273/583/original/5dd2735839819f3668e4a926.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Worked out by us: drawn width 0.707 m x (2.3 - 0.5) m"
+                }
+            ]
+        },
+        "board_chord_m": {
+            "unit": "m",
+            "chosen": 0.71,
+            "why": "Measured from the builder's drawing.",
+            "values": [
+                {
+                    "value": 0.71,
+                    "source": "https://web.archive.org/web/20111016050231/http://corsairmarine.com/sites/default/files/Corsair%2037%20Sailplan.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Measured by us from the builder's 37CR/37RS sail plan, scale set by the 15.6 m mast. The luff and foot lengths check at that scale. Fore and aft width. Square to the swept leading edge it is about 0.68 m."
+                }
+            ]
+        },
+        "rudder_area_m2": {
+            "unit": "m2",
+            "chosen": 0.42,
+            "why": "No written figure was found.",
+            "values": [
+                {
+                    "value": 0.42,
+                    "source": "https://apps.hisse-et-oh.com/store/medias/sailing/5dd/273/583/original/5dd2735839819f3668e4a926.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Measured by us from the sail plan on printed page 61 (PDF page 63). Area below the waterline, good to about 0.05."
+                }
+            ]
+        },
+        "weight_brochure_kg": {
+            "unit": "kg",
+            "chosen": 3050,
+            "why": "Builder's manual and site agree. It is the unladen weight.",
+            "values": [
+                {
+                    "value": 3050,
+                    "source": "https://apps.hisse-et-oh.com/store/medias/sailing/5dd/273/583/original/5dd2735839819f3668e4a926.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "2014 manual, printed page 54 (PDF page 56). (37 CR)."
+                },
+                {
+                    "value": 3050,
+                    "source": "https://web.archive.org/web/20220519110501/https://corsairmarine.com/corsair-37/specifications/",
+                    "read_on": "2026-12-31"
+                },
+                {
+                    "value": 3050,
+                    "source": "https://www.boat-specs.com/sailing/sailboats/corsair-marine/corsair-37-cr",
+                    "read_on": "2026-12-31"
+                },
+                {
+                    "value": 2500,
+                    "source": "https://www.multihulls-world.com/technical-specifications/corsair-marine/corsair-37",
+                    "read_on": "2026-12-31",
+                    "note": "The same page data is shown for both versions and matches the older Corsair 36 figures"
+                },
+                {
+                    "value": 3050,
+                    "source": "https://sailwiki.com/yacht/corsair-37/",
+                    "read_on": "2026-12-31"
+                },
+                {
+                    "value": 3050,
+                    "source": "https://web.archive.org/web/20110712143817/http://www.corsairmarine.com:80/article/news/c37-reviewed-multihull-world-magazine-australia-july-2011",
+                    "read_on": "2026-12-31"
+                }
+            ]
+        },
+        "weight_sailing_kg": {
+            "unit": "kg",
+            "chosen": 3597,
+            "why": "No weighed Corsair 37 was found. The builder does not say if unladen includes sails and engine. Test 3,200 to 4,300 kg.",
+            "values": [
+                {
+                    "value": 3597,
+                    "source": "https://web.archive.org/web/20220519110501/https://corsairmarine.com/corsair-37/specifications/",
+                    "read_on": "2026-12-31",
+                    "note": "Worked out by us: unladen weight + 227 kg (500 lb) of basic gear + 320 kg for four crew. The 500 lb is from the builder's page on the Corsair 36: 'We assume you'll easily add 500 lbs in basic gear' (https://web.archive.org/web/20040807024833/http://corsairmarine.com:80/1Corsair36.htm). The crew figure of 4 at 80 kg is our assumption."
+                }
+            ]
+        },
+        "mast_height_above_deck_m": {
+            "unit": "m",
+            "chosen": 15.6,
+            "why": "Mast length. The mast stands on the cabin top. 1.1 m longer than the Corsair 36.",
+            "values": [
+                {
+                    "value": 15.6,
+                    "source": "https://apps.hisse-et-oh.com/store/medias/sailing/5dd/273/583/original/5dd2735839819f3668e4a926.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "2014 manual, printed page 54 (PDF page 56). (37 CR)."
+                },
+                {
+                    "value": 15.6,
+                    "source": "https://web.archive.org/web/20220519110501/https://corsairmarine.com/corsair-37/specifications/",
+                    "read_on": "2026-12-31"
+                },
+                {
+                    "value": 14,
+                    "source": "https://www.multihulls-world.com/technical-specifications/corsair-marine/corsair-37",
+                    "read_on": "2026-12-31",
+                    "note": "Older or copied data"
+                }
+            ]
+        },
+        "mast_height_above_water_m": {
+            "unit": "m",
+            "chosen": 17.4,
+            "why": "Builder's drawing. boat-specs.com is within 0.2 m.",
+            "values": [
+                {
+                    "value": 17.4,
+                    "source": "https://web.archive.org/web/20111016050231/http://corsairmarine.com/sites/default/files/Corsair%2037%20Sailplan.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Measured by us from the builder's 37CR/37RS sail plan, scale set by the 15.6 m mast. The luff and foot lengths check at that scale. Mast foot 1.83 m above the waterline."
+                },
+                {
+                    "value": 17.2,
+                    "source": "https://www.boat-specs.com/sailing/sailboats/corsair-marine/corsair-37-cr",
+                    "read_on": "2026-12-31"
+                }
+            ]
+        },
+        "mast_rotates": {
+            "unit": "0 or 1",
+            "chosen": 1,
+            "why": "The 2010 builder's sheet says it rotates. By 2022 the site says fixed aluminum, so a late CR needs its own table or a slower setting. Check the boat.",
+            "values": [
+                {
+                    "value": 1,
+                    "source": "https://web.archive.org/web/20101121073402/http://corsairmarine.com/download/sites/default/files/37CR%20Spec_sheet2010Updated%2014%20Apr%2010_1.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Builder's 2010 spec sheet"
+                },
+                {
+                    "value": 1,
+                    "source": "https://www.boat-specs.com/sailing/sailboats/corsair-marine/corsair-37-cr",
+                    "read_on": "2026-12-31"
+                },
+                {
+                    "value": 0,
+                    "source": "https://web.archive.org/web/20220519110501/https://corsairmarine.com/corsair-37/specifications/",
+                    "read_on": "2026-12-31",
+                    "note": "Builder's site, May 2022. So late cruising boats do not rotate."
+                }
+            ]
+        },
+        "mast_chord_m": {
+            "unit": "m",
+            "chosen": 0.25,
+            "why": "Measured from the builder's drawing.",
+            "values": [
+                {
+                    "value": 0.25,
+                    "source": "https://web.archive.org/web/20111016050231/http://corsairmarine.com/sites/default/files/Corsair%2037%20Sailplan.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Measured by us from the builder's 37CR/37RS sail plan, scale set by the 15.6 m mast. The luff and foot lengths check at that scale. Fore and aft width of the drawn mast, good to about 0.02."
+                }
+            ]
+        },
+        "mainsail_area_m2": {
+            "unit": "m2",
+            "chosen": 58.26,
+            "why": "The newest builder sail plan, drawn for both CR and RS. The older one is within 1 percent. Data sites carry the smaller Corsair 36 main.",
+            "values": [
+                {
+                    "value": 58.26,
+                    "source": "https://apps.hisse-et-oh.com/store/medias/sailing/5dd/273/583/original/5dd2735839819f3668e4a926.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Sail plan, printed page 61 (PDF page 63). Luff, leech and foot in mm."
+                },
+                {
+                    "value": 58.64,
+                    "source": "https://web.archive.org/web/20111016050231/http://corsairmarine.com/sites/default/files/Corsair%2037%20Sailplan.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "The December 2008 and 2011 files show the same table, https://web.archive.org/web/20091007022851/http://www.corsairmarine.com:80/UserFiles/Image/Corsair%2037%20Sailplan(Dec.%2008).pdf"
+                },
+                {
+                    "value": 47.9,
+                    "source": "https://www.boat-specs.com/sailing/sailboats/corsair-marine/corsair-37-cr",
+                    "read_on": "2026-12-31",
+                    "note": "This is the Corsair 36 sail plan, not the 37"
+                },
+                {
+                    "value": 48,
+                    "source": "https://www.multihulls-world.com/technical-specifications/corsair-marine/corsair-37",
+                    "read_on": "2026-12-31",
+                    "note": "Matches the Corsair 36"
+                }
+            ]
+        },
+        "jib_area_m2": {
+            "unit": "m2",
+            "chosen": 27,
+            "why": "The newest builder sail plan.",
+            "values": [
+                {
+                    "value": 27,
+                    "source": "https://apps.hisse-et-oh.com/store/medias/sailing/5dd/273/583/original/5dd2735839819f3668e4a926.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Sail plan, printed page 61 (PDF page 63)"
+                },
+                {
+                    "value": 28.7,
+                    "source": "https://web.archive.org/web/20111016050231/http://corsairmarine.com/sites/default/files/Corsair%2037%20Sailplan.pdf",
+                    "read_on": "2026-12-31"
+                },
+                {
+                    "value": 26.5,
+                    "source": "https://www.boat-specs.com/sailing/sailboats/corsair-marine/corsair-37-cr",
+                    "read_on": "2026-12-31",
+                    "note": "This is the Corsair 36 sail plan, not the 37"
+                }
+            ]
+        },
+        "screecher_area_m2": {
+            "unit": "m2",
+            "chosen": 55,
+            "why": "The newest builder sail plan.",
+            "values": [
+                {
+                    "value": 55,
+                    "source": "https://apps.hisse-et-oh.com/store/medias/sailing/5dd/273/583/original/5dd2735839819f3668e4a926.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Sail plan, printed page 61 (PDF page 63)"
+                },
+                {
+                    "value": 55.04,
+                    "source": "https://web.archive.org/web/20111016050231/http://corsairmarine.com/sites/default/files/Corsair%2037%20Sailplan.pdf",
+                    "read_on": "2026-12-31"
+                },
+                {
+                    "value": 51,
+                    "source": "https://www.boat-specs.com/sailing/sailboats/corsair-marine/corsair-37-cr",
+                    "read_on": "2026-12-31",
+                    "note": "This is the Corsair 36 sail plan, not the 37"
+                }
+            ]
+        },
+        "spinnaker_area_m2": {
+            "unit": "m2",
+            "chosen": 121,
+            "why": "The newest builder sail plan.",
+            "values": [
+                {
+                    "value": 121,
+                    "source": "https://apps.hisse-et-oh.com/store/medias/sailing/5dd/273/583/original/5dd2735839819f3668e4a926.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Sail plan, printed page 61 (PDF page 63)"
+                },
+                {
+                    "value": 120,
+                    "source": "https://web.archive.org/web/20111016050231/http://corsairmarine.com/sites/default/files/Corsair%2037%20Sailplan.pdf",
+                    "read_on": "2026-12-31"
+                },
+                {
+                    "value": 134,
+                    "source": "https://www.boat-specs.com/sailing/sailboats/corsair-marine/corsair-37-cr",
+                    "read_on": "2026-12-31",
+                    "note": "This is the Corsair 36 sail plan, not the 37"
+                },
+                {
+                    "value": 130,
+                    "source": "https://www.multihulls-world.com/technical-specifications/corsair-marine/corsair-37",
+                    "read_on": "2026-12-31"
+                }
+            ]
+        },
+        "reefed_main_area_m2": {
+            "unit": "m2",
+            "chosen": 46.3,
+            "why": "First reef. The builder gives the reef height, not the area.",
+            "values": [
+                {
+                    "value": 46.3,
+                    "source": "https://apps.hisse-et-oh.com/store/medias/sailing/5dd/273/583/original/5dd2735839819f3668e4a926.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Counted by us from the drawing with 2.415 m taken off the foot."
+                }
+            ]
+        },
+        "second_reefed_main_area_m2": {
+            "unit": "m2",
+            "chosen": 27.1,
+            "why": "Second reef. The builder gives the reef height, not the area.",
+            "values": [
+                {
+                    "value": 27.1,
+                    "source": "https://apps.hisse-et-oh.com/store/medias/sailing/5dd/273/583/original/5dd2735839819f3668e4a926.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Counted by us from the drawing with 6.52 m taken off the foot"
+                }
+            ]
+        },
+        "boom_height_m": {
+            "unit": "m",
+            "chosen": 2.6,
+            "why": "Height above the water, not above the deck.",
+            "values": [
+                {
+                    "value": 2.6,
+                    "source": "https://web.archive.org/web/20111016050231/http://corsairmarine.com/sites/default/files/Corsair%2037%20Sailplan.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Measured by us from the builder's 37CR/37RS sail plan, scale set by the 15.6 m mast. The luff and foot lengths check at that scale. Foot of the mainsail at the mast above the waterline."
+                }
+            ]
+        },
+        "righting_moment_max_kgm": {
+            "unit": "kg m",
+            "chosen": 12461,
+            "why": "Builder's figure, one number for CR and RS and the same as the 36. With a 3.55 m arm it fits a boat of about 3,510 kg, so at 3,597 kg expect about 12,770 kg m.",
+            "values": [
+                {
+                    "value": 12461,
+                    "source": "https://apps.hisse-et-oh.com/store/medias/sailing/5dd/273/583/original/5dd2735839819f3668e4a926.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Sail plan, printed page 61 (PDF page 63). 122,200 N m / 9.80665"
+                },
+                {
+                    "value": 12461,
+                    "source": "https://web.archive.org/web/20111016050231/http://corsairmarine.com/sites/default/files/Corsair%2037%20Sailplan.pdf",
+                    "read_on": "2026-12-31"
+                }
+            ]
+        },
+        "first_reef_true_wind_kn": {
+            "unit": "kn",
+            "chosen": 20,
+            "why": "The builder's own table. We read it as true wind because it speaks of the wind reaching a speed, but the manual does not say, so test 17 to 25.",
+            "values": [
+                {
+                    "value": 20,
+                    "source": "https://apps.hisse-et-oh.com/store/medias/sailing/5dd/273/583/original/5dd2735839819f3668e4a926.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "2014 manual, printed page 30 (PDF page 32). The manual covers all Corsair models of its time and has its own C37 CR/RS spec table and sail plan. The manual does not say true or apparent, and gives one table for every model."
+                },
+                {
+                    "value": 24,
+                    "source": "https://manualshive.com/en/manual/farrier-marine/f-22/3494403?page=52",
+                    "read_on": "2026-12-31",
+                    "note": "NOT this boat. Farrier Marine 2012 manual, page 52, table for the Farrier F-36, a different and separate design. Shown only to help set the high value. It says figures are for consistent winds, 20 percent lower if gusty, offshore or with an inexperienced crew."
+                }
+            ]
+        },
+        "second_reef_kn": {
+            "unit": "kn",
+            "chosen": 25,
+            "why": "The builder's own table.",
+            "values": [
+                {
+                    "value": 25,
+                    "source": "https://apps.hisse-et-oh.com/store/medias/sailing/5dd/273/583/original/5dd2735839819f3668e4a926.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "2014 manual, printed page 30 (PDF page 32). The manual covers all Corsair models of its time and has its own C37 CR/RS spec table and sail plan. The manual does not say true or apparent, and gives one table for every model."
+                }
+            ]
+        },
+        "spinnaker_max_wind_kn": {
+            "unit": "kn",
+            "chosen": 20,
+            "why": "Advice for cruisers. No hard limit is given for racing crews.",
+            "values": [
+                {
+                    "value": 20,
+                    "source": "https://apps.hisse-et-oh.com/store/medias/sailing/5dd/273/583/original/5dd2735839819f3668e4a926.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "2014 manual, PDF page 48."
+                }
+            ]
+        }
+    },
+    "passage_limits": {
+        "wind_kn": {
+            "chosen": 25,
+            "why": "The wind at which the manual puts in the second reef.",
+            "source": "https://apps.hisse-et-oh.com/store/medias/sailing/5dd/273/583/original/5dd2735839819f3668e4a926.pdf"
+        },
+        "gust_kn": {
+            "chosen": 35,
+            "why": "Above this wind the manual asks for storm sails.",
+            "source": "https://apps.hisse-et-oh.com/store/medias/sailing/5dd/273/583/original/5dd2735839819f3668e4a926.pdf"
+        },
+        "wave_height_m": {
+            "chosen": null,
+            "why": "The manual gives no wave limit for a passage."
+        }
+    },
+    "sail_sets_why": "The manual tells cruisers not to use the spinnaker over 20 knots and gives racers no limit. For racing it comes down at 25 knots, where the manual asks for the second reef. That number is our guess. The Corsair manual tells crews to drop the mainsail under spinnaker when the bow could dig in."
+}

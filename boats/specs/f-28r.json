@@ -1,0 +1,648 @@
+{
+    "name": "F-28R",
+    "version": "rotating carbon mast",
+    "kind": "trimaran",
+    "weight_kg": {
+        "light": {
+            "low": 1525,
+            "middle": 1640,
+            "high": 1836
+        },
+        "loaded": 1836
+    },
+    "board_m2": {
+        "low": 0.58,
+        "middle": 0.647,
+        "high": 0.71
+    },
+    "sail_sets": [
+        {
+            "name": "main and jib",
+            "main_m2": 29.822,
+            "headsail": "jib",
+            "headsail_m2": 16.258,
+            "max_wind_kn": 20
+        },
+        {
+            "name": "first reef and jib",
+            "main_m2": 23.934,
+            "headsail": "jib",
+            "headsail_m2": 16.258,
+            "max_wind_kn": 25
+        },
+        {
+            "name": "second reef and jib",
+            "main_m2": 17.6,
+            "headsail": "jib",
+            "headsail_m2": 16.258,
+            "max_wind_kn": 35
+        },
+        {
+            "name": "second reef and storm jib",
+            "main_m2": 17.6,
+            "headsail": "jib",
+            "headsail_m2": 5.7,
+            "max_wind_kn": 50
+        },
+        {
+            "name": "second reef alone",
+            "main_m2": 17.6,
+            "headsail": "none",
+            "headsail_m2": 0,
+            "max_wind_kn": 50
+        },
+        {
+            "name": "main and screacher",
+            "main_m2": 29.822,
+            "headsail": "reacher",
+            "headsail_m2": 33.259,
+            "max_wind_kn": 12
+        },
+        {
+            "name": "main and spinnaker",
+            "main_m2": 29.822,
+            "headsail": "spinnaker",
+            "headsail_m2": 72.464,
+            "max_wind_kn": 20,
+            "racing_max_wind_kn": 25
+        },
+        {
+            "name": "spinnaker alone",
+            "main_m2": 0,
+            "headsail": "spinnaker",
+            "headsail_m2": 72.464,
+            "max_wind_kn": 20,
+            "racing_max_wind_kn": 25
+        }
+    ],
+    "specs": {
+        "loa_m": {
+            "unit": "m",
+            "chosen": 8.661,
+            "why": "Builder figure, the same in every manual and brochure. Bowsprit not included.",
+            "values": [
+                {
+                    "value": 8.661,
+                    "source": "https://v5.hisse-et-oh.com/store/medias/sailing/5dd/2b4/363/original/5dd2b43639819f3668e840f5.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "1997 manual page 34. Metric printed as 8.66m."
+                },
+                {
+                    "value": 8.661,
+                    "source": "https://web.archive.org/web/20050214232430/http://corsairmarine.com:80/Brochures/28Brochure2004.pdf",
+                    "read_on": "2026-12-31"
+                }
+            ]
+        },
+        "lwl_m": {
+            "unit": "m",
+            "chosen": 8.001,
+            "why": "Builder figure, all sources agree.",
+            "values": [
+                {
+                    "value": 8.001,
+                    "source": "https://v5.hisse-et-oh.com/store/medias/sailing/5dd/2b4/363/original/5dd2b43639819f3668e840f5.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Metric printed as 8.0m."
+                },
+                {
+                    "value": 8.0,
+                    "source": "https://www.boat-specs.com/sailing/sailboats/corsair-marine/corsair-f28-r",
+                    "read_on": "2026-12-31",
+                    "note": "Page converts 8 m to 26 ft 2 in."
+                }
+            ]
+        },
+        "beam_overall_m": {
+            "unit": "m",
+            "chosen": 6.02,
+            "why": "Builder figure in feet and inches. The 6.1 m values are rounded.",
+            "values": [
+                {
+                    "value": 6.02,
+                    "source": "https://v5.hisse-et-oh.com/store/medias/sailing/5dd/2b4/363/original/5dd2b43639819f3668e840f5.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Printed metric is a rounded 6.1m."
+                },
+                {
+                    "value": 6.02,
+                    "source": "https://web.archive.org/web/20050214232430/http://corsairmarine.com:80/Brochures/28Brochure2004.pdf",
+                    "read_on": "2026-12-31"
+                },
+                {
+                    "value": 6.05,
+                    "source": "https://www.boat-specs.com/sailing/sailboats/corsair-marine/corsair-f28-r",
+                    "read_on": "2026-12-31"
+                }
+            ]
+        },
+        "main_hull_draft_m": {
+            "unit": "m",
+            "chosen": 0.356,
+            "why": "Builder figure.",
+            "values": [
+                {
+                    "value": 0.356,
+                    "source": "https://v5.hisse-et-oh.com/store/medias/sailing/5dd/2b4/363/original/5dd2b43639819f3668e840f5.pdf",
+                    "read_on": "2026-12-31"
+                }
+            ]
+        },
+        "float_length_m": {
+            "unit": "m",
+            "chosen": 7.809,
+            "why": "Only a drawing measurement was found.",
+            "values": [
+                {
+                    "value": 7.809,
+                    "source": "https://v5.hisse-et-oh.com/store/medias/sailing/5dd/2b4/363/original/5dd2b43639819f3668e840f5.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Measured by us from the vector sail plan, 1997 manual page 36 (PDF page 37), scaled so the F-28R mast is 38 ft 4 in. Not a printed number. Float bow to float stern in side view. About plus or minus 0.1 m."
+                }
+            ]
+        },
+        "float_centerline_spacing_m": {
+            "unit": "m",
+            "chosen": 5.61,
+            "why": "Only a drawing measurement was found. Keel to keel is used because that is where the float sits in the water. Test 5.4 and 5.7 m.",
+            "values": [
+                {
+                    "value": 5.61,
+                    "source": "https://web.archive.org/web/20060311155736/http://www.corsairmarine.com/Archives/Old28Brochure.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Read by eye from the scanned page. Measured by us between the float keel lines, as twice the distance from boat center to the left float keel (2.81 m), scaled to 19 ft 9 in beam. About plus or minus 0.08 m. The floats lean, so the middles of the float decks are closer together, about 5.40 m."
+                }
+            ]
+        },
+        "draft_board_down_m": {
+            "unit": "m",
+            "chosen": 1.499,
+            "why": "Builder figure, same in every source.",
+            "values": [
+                {
+                    "value": 1.499,
+                    "source": "https://v5.hisse-et-oh.com/store/medias/sailing/5dd/2b4/363/original/5dd2b43639819f3668e840f5.pdf",
+                    "read_on": "2026-12-31"
+                }
+            ]
+        },
+        "board_area_m2": {
+            "unit": "m2",
+            "chosen": 0.647,
+            "why": "Printed depth times drawn width. This is the area below the hull of one daggerboard. Use 0.60 to 0.70 as the range.",
+            "values": [
+                {
+                    "value": 0.675,
+                    "source": "https://v5.hisse-et-oh.com/store/medias/sailing/5dd/2b4/363/original/5dd2b43639819f3668e840f5.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Measured by us from the vector sail plan, 1997 manual page 36 (PDF page 37), scaled so the F-28R mast is 38 ft 4 in. Not a printed number. Part of the daggerboard below the hull, seen from the side."
+                },
+                {
+                    "value": 0.647,
+                    "source": "https://v5.hisse-et-oh.com/store/medias/sailing/5dd/2b4/363/original/5dd2b43639819f3668e840f5.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Worked out: printed depth below hull (45 in) times the fore and aft width measured on the drawing (0.566 m)."
+                }
+            ]
+        },
+        "board_chord_m": {
+            "unit": "m",
+            "chosen": 0.558,
+            "why": "Only a drawing measurement was found.",
+            "values": [
+                {
+                    "value": 0.558,
+                    "source": "https://v5.hisse-et-oh.com/store/medias/sailing/5dd/2b4/363/original/5dd2b43639819f3668e840f5.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Measured by us from the vector sail plan, 1997 manual page 36 (PDF page 37), scaled so the F-28R mast is 38 ft 4 in. Not a printed number. Square to the leading edge. The board leans about 10 degrees. No taper drawn."
+                }
+            ]
+        },
+        "rudder_area_m2": {
+            "unit": "m2",
+            "chosen": 0.293,
+            "why": "Only a drawing measurement was found.",
+            "values": [
+                {
+                    "value": 0.293,
+                    "source": "https://v5.hisse-et-oh.com/store/medias/sailing/5dd/2b4/363/original/5dd2b43639819f3668e840f5.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Measured by us from the vector sail plan, 1997 manual page 36 (PDF page 37), scaled so the F-28R mast is 38 ft 4 in. Not a printed number. Part of the rudder below the waterline, about 0.85 m deep."
+                }
+            ]
+        },
+        "weight_brochure_kg": {
+            "unit": "kg",
+            "chosen": 1220.163,
+            "why": "Empty weight in the manual and brochures for the US built aft cockpit boat. The later 28RS is listed 210 lb heavier.",
+            "values": [
+                {
+                    "value": 1220.163,
+                    "source": "https://v5.hisse-et-oh.com/store/medias/sailing/5dd/2b4/363/original/5dd2b43639819f3668e840f5.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "1997 manual, printed as 1224kg."
+                },
+                {
+                    "value": 1220.163,
+                    "source": "https://web.archive.org/web/20051230070659/http://www.corsairmarine.com:80/Archives/28Brochure.pdf",
+                    "read_on": "2026-12-31"
+                },
+                {
+                    "value": 1220.163,
+                    "source": "https://web.archive.org/web/20050214232430/http://corsairmarine.com:80/Brochures/28Brochure2004.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Corsair 28 AC and 28R. The printed kg is slightly off."
+                },
+                {
+                    "value": 1315.418,
+                    "source": "https://apps.hisse-et-oh.com/store/medias/sailing/5dd/273/583/original/5dd2735839819f3668e4a926.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Corsair 28 RS, the later Vietnam built aft cockpit boat, 2014 manual page 54."
+                },
+                {
+                    "value": 1224,
+                    "source": "https://www.boat-specs.com/sailing/sailboats/corsair-marine/corsair-f28-r",
+                    "read_on": "2026-12-31"
+                }
+            ]
+        },
+        "weight_sailing_kg": {
+            "unit": "kg",
+            "chosen": 1640,
+            "why": "No weighed boat was found. Boat with some gear plus four crew. Test 1525 (two crew, very light) and 1836 kg (the builder's full load).",
+            "values": [
+                {
+                    "value": 1360.777,
+                    "source": "https://sailingmagazine.net/article-175-f-28.html",
+                    "read_on": "2026-12-31",
+                    "note": "Magazine design review, 1997. A reviewer's round guess of the boat with some cruising gear, without saying crew is included."
+                },
+                {
+                    "value": 1680.8,
+                    "source": "https://sailingmagazine.net/article-175-f-28.html",
+                    "read_on": "2026-12-31",
+                    "note": "Worked out by us: 3,000 lb boat with gear (1361 kg) plus four crew at 80 kg each (our assumption, 320 kg). Not a weighed figure."
+                }
+            ]
+        },
+        "max_load_kg": {
+            "unit": "kg",
+            "chosen": 612.35,
+            "why": "Builder figure. The later manuals do not repeat it.",
+            "values": [
+                {
+                    "value": 612.35,
+                    "source": "https://v5.hisse-et-oh.com/store/medias/sailing/5dd/2b4/363/original/5dd2b43639819f3668e840f5.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "1997 manual page 34, printed as 614kg. Gives a full weight of 4,040 lb (1833 kg) on 2,690 lb."
+                }
+            ]
+        },
+        "mast_height_above_deck_m": {
+            "unit": "m",
+            "chosen": 11.684,
+            "why": "Manual, builder page, sail plan and class rule all give 38 ft 4 in (460 in).",
+            "values": [
+                {
+                    "value": 11.684,
+                    "source": "https://v5.hisse-et-oh.com/store/medias/sailing/5dd/2b4/363/original/5dd2b43639819f3668e840f5.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "The printed metric, 11.22m, is wrong: it repeats the F-28 value."
+                },
+                {
+                    "value": 11.684,
+                    "source": "https://web.archive.org/web/20021019161206/http://www.corsairmarine.com:80/28specs.html",
+                    "read_on": "2026-12-31"
+                },
+                {
+                    "value": 11.684,
+                    "source": "https://web.archive.org/web/20040818190357/http://www.corsairmarine.com:80/PDFfiles/Corsair28/28sailplan.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "The line above it reads 'Corsair 28 Mast (Al.) Height from deck is 36' 10\"'."
+                },
+                {
+                    "value": 11.684,
+                    "source": "https://web.archive.org/web/2004/http://www.corsairmarine.com/ClassAssns/28Class/28rules111802.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Class rule 5.6.1 d, a maximum."
+                },
+                {
+                    "value": 11.582,
+                    "source": "https://web.archive.org/web/20051230070659/http://www.corsairmarine.com:80/Archives/28Brochure.pdf",
+                    "read_on": "2026-12-31"
+                },
+                {
+                    "value": 11.582,
+                    "source": "https://apps.hisse-et-oh.com/store/medias/sailing/5dd/273/583/original/5dd2735839819f3668e4a926.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Corsair 28 RS, 2014."
+                },
+                {
+                    "value": 11.582,
+                    "source": "https://web.archive.org/web/20101121072501/http://corsairmarine.com/download/sites/default/files/Corsair%2028RS%20Price-Specs.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "2010 28RS: base boat had an aluminum mast."
+                }
+            ]
+        },
+        "mast_height_above_water_m": {
+            "unit": "m",
+            "chosen": 13.056,
+            "why": "Manual and 1999 brochure agree.",
+            "values": [
+                {
+                    "value": 13.056,
+                    "source": "https://v5.hisse-et-oh.com/store/medias/sailing/5dd/2b4/363/original/5dd2b43639819f3668e840f5.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "The printed metric, 12.59m, is wrong: it repeats the F-28 value."
+                },
+                {
+                    "value": 13.056,
+                    "source": "https://web.archive.org/web/20060311155736/http://www.corsairmarine.com/Archives/Old28Brochure.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Read by eye from the scanned page."
+                }
+            ]
+        },
+        "mast_rotates": {
+            "unit": "0 or 1",
+            "chosen": 1,
+            "why": "Rotating wing mast, carbon on the R.",
+            "values": [
+                {
+                    "value": 1,
+                    "source": "https://web.archive.org/web/20101121072501/http://corsairmarine.com/download/sites/default/files/Corsair%2028RS%20Price-Specs.pdf",
+                    "read_on": "2026-12-31"
+                },
+                {
+                    "value": 1,
+                    "source": "https://sailingmagazine.net/article-175-f-28.html",
+                    "read_on": "2026-12-31"
+                },
+                {
+                    "value": 1,
+                    "source": "https://www.boat-specs.com/sailing/sailboats/corsair-marine/corsair-f28-r",
+                    "read_on": "2026-12-31"
+                }
+            ]
+        },
+        "mast_chord_m": {
+            "unit": "m",
+            "chosen": 0.204,
+            "why": "Only a drawing measurement was found. Use 0.17 to 0.23 m as the range.",
+            "values": [
+                {
+                    "value": 0.204,
+                    "source": "https://v5.hisse-et-oh.com/store/medias/sailing/5dd/2b4/363/original/5dd2b43639819f3668e840f5.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Measured by us from the vector sail plan, 1997 manual page 36 (PDF page 37), scaled so the F-28R mast is 38 ft 4 in. Not a printed number. Fore and aft width of the mast in side view."
+                }
+            ]
+        },
+        "mainsail_area_m2": {
+            "unit": "m2",
+            "chosen": 29.822,
+            "why": "Builder figure. The mean of real class sails is within 2 percent.",
+            "values": [
+                {
+                    "value": 29.822,
+                    "source": "https://v5.hisse-et-oh.com/store/medias/sailing/5dd/2b4/363/original/5dd2b43639819f3668e840f5.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Sail table, manual page 36: F-28R mainsail, luff 35.8', leech 37', foot 12.1."
+                },
+                {
+                    "value": 29.822,
+                    "source": "https://web.archive.org/web/20050214232430/http://corsairmarine.com:80/Brochures/28Brochure2004.pdf",
+                    "read_on": "2026-12-31"
+                },
+                {
+                    "value": 29.151,
+                    "source": "https://web.archive.org/web/20030808234429/http://www.corsairmarine.com:80/ClassAssociations/files/cert28r.htm",
+                    "read_on": "2026-12-31",
+                    "note": "Mean worked out by us from the class sail measurement list for F-28R boats (rows are by sail number). Main: 18 sails, low 298, mean 313.8, high 319 sq ft."
+                },
+                {
+                    "value": 29.8,
+                    "source": "https://www.boat-specs.com/sailing/sailboats/corsair-marine/corsair-f28-r",
+                    "read_on": "2026-12-31"
+                }
+            ]
+        },
+        "jib_area_m2": {
+            "unit": "m2",
+            "chosen": 16.258,
+            "why": "Builder figure. It counts the leech roach, the class list does not.",
+            "values": [
+                {
+                    "value": 16.258,
+                    "source": "https://v5.hisse-et-oh.com/store/medias/sailing/5dd/2b4/363/original/5dd2b43639819f3668e840f5.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Sail table, manual page 36: luff, leech, foot, area."
+                },
+                {
+                    "value": 16.258,
+                    "source": "https://web.archive.org/web/20051230070659/http://www.corsairmarine.com:80/Archives/28Brochure.pdf",
+                    "read_on": "2026-12-31"
+                },
+                {
+                    "value": 15.192,
+                    "source": "https://web.archive.org/web/20030808234429/http://www.corsairmarine.com:80/ClassAssociations/files/cert28r.htm",
+                    "read_on": "2026-12-31",
+                    "note": "Mean worked out by us from the class sail measurement list for F-28R boats (rows are by sail number). Jib: 19 sails, low 158, mean 163.5, high 167 sq ft. These areas match luff times LP over 2, so they leave out the extra area on the leech, which the wide mid girths show is there."
+                }
+            ]
+        },
+        "screecher_area_m2": {
+            "unit": "m2",
+            "chosen": 33.259,
+            "why": "Builder figure, class sails agree.",
+            "values": [
+                {
+                    "value": 33.259,
+                    "source": "https://web.archive.org/web/20051230070659/http://www.corsairmarine.com:80/Archives/28Brochure.pdf",
+                    "read_on": "2026-12-31"
+                },
+                {
+                    "value": 32.837,
+                    "source": "https://web.archive.org/web/20030808234429/http://www.corsairmarine.com:80/ClassAssociations/files/cert28r.htm",
+                    "read_on": "2026-12-31",
+                    "note": "Mean worked out by us from the class sail measurement list for F-28R boats (rows are by sail number). Scrch: 11 sails, low 331, mean 353.5, high 365 sq ft."
+                }
+            ]
+        },
+        "spinnaker_area_m2": {
+            "unit": "m2",
+            "chosen": 72.464,
+            "why": "Builder figure. The class notes say class sails run from 780 to 830 sq ft.",
+            "values": [
+                {
+                    "value": 72.464,
+                    "source": "https://web.archive.org/web/20051230070659/http://www.corsairmarine.com:80/Archives/28Brochure.pdf",
+                    "read_on": "2026-12-31"
+                },
+                {
+                    "value": 77.11,
+                    "source": "https://web.archive.org/web/2004/http://www.corsairmarine.com/ClassAssns/28Class/28rules111802.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Class rule maximum from December 2002, by the class formula."
+                },
+                {
+                    "value": 71.659,
+                    "source": "https://web.archive.org/web/20030808234429/http://www.corsairmarine.com:80/ClassAssociations/files/cert28r.htm",
+                    "read_on": "2026-12-31",
+                    "note": "Mean worked out by us from the class sail measurement list for F-28R boats (rows are by sail number). Spinnaker Sail Area: 24 sails, low 615, mean 771.3, high 826 sq ft."
+                },
+                {
+                    "value": 78,
+                    "source": "https://www.boat-specs.com/sailing/sailboats/corsair-marine/corsair-f28-r",
+                    "read_on": "2026-12-31",
+                    "note": "No source given on that page. Above the class limit."
+                }
+            ]
+        },
+        "reefed_main_area_m2": {
+            "unit": "m2",
+            "chosen": 23.934,
+            "why": "First reef. Built from the printed reef heights and drawn widths, so good to about 3 percent. Roller furling booms can also reef to any size.",
+            "values": [
+                {
+                    "value": 23.934,
+                    "source": "https://web.archive.org/web/20040818190357/http://www.corsairmarine.com:80/PDFfiles/Corsair28/28sailplan.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "First reef, worked out by us. The sail plan puts the first reef points 65 in above the boom. Area taken away is a strip 12.0 ft wide at the foot and about 11.4 ft wide at the reef (width read off the drawing). About 258 sq ft left."
+                },
+                {
+                    "value": 17.576,
+                    "source": "https://web.archive.org/web/20040818190357/http://www.corsairmarine.com:80/PDFfiles/Corsair28/28sailplan.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Second reef, worked out by us the same way, 140 in above the boom, sail about 10.5 ft wide there. About 189 sq ft left. The plan calls the second set optional."
+                }
+            ]
+        },
+        "boom_height_m": {
+            "unit": "m",
+            "chosen": 1.946,
+            "why": "Above the water, not above deck. Only a drawing measurement was found.",
+            "values": [
+                {
+                    "value": 1.946,
+                    "source": "https://v5.hisse-et-oh.com/store/medias/sailing/5dd/2b4/363/original/5dd2b43639819f3668e840f5.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Top of boom above the water at the mast, measured by us from the 1997 manual page 36, scaled to the 38 ft 4 in mast."
+                }
+            ]
+        },
+        "first_reef_true_wind_kn": {
+            "unit": "kn",
+            "chosen": 20,
+            "why": "The builder table for this model says main and jib up to 20 knots.",
+            "values": [
+                {
+                    "value": 20,
+                    "source": "https://web.archive.org/web/20100922182730id_/http://corsairmarine.com/UserFiles/File/ClassAssns/F27Class/Wind%20Capsize%20Figures%20.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Row for this boat in the builder table of wind limits, sailing manual page 48."
+                },
+                {
+                    "value": 20,
+                    "source": "https://v5.hisse-et-oh.com/store/medias/sailing/5dd/2b4/363/original/5dd2b43639819f3668e840f5.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Full reef list, 'Safe Sailing Recommendations', '1. Reduce sail early as follows', 1997 manual page 19 (PDF page 20). The two columns of the page are mixed in the file text, so the lines were put back in order. The manual says only 'wind', not true or apparent, and covers the F-24, F-28 and F-31 with one list. It adds: 'Experienced and alert racing crews can delay reefing to even well beyond the above limits.'"
+                },
+                {
+                    "value": 20,
+                    "source": "https://apps.hisse-et-oh.com/store/medias/sailing/5dd/273/583/original/5dd2735839819f3668e4a926.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "2014 manual page 30, same list. A later undated edition, page 16, has it too: https://cognac.hisse-et-oh.com/store/medias/sailing/5dd/235/f43/original/5dd235f439819f3668e1e869.pdf"
+                }
+            ]
+        },
+        "second_reef_kn": {
+            "unit": "kn",
+            "chosen": 25,
+            "why": "The builder table for this model says first reef up to 25 knots.",
+            "values": [
+                {
+                    "value": 25,
+                    "source": "https://web.archive.org/web/20100922182730id_/http://corsairmarine.com/UserFiles/File/ClassAssns/F27Class/Wind%20Capsize%20Figures%20.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Row for this boat in the builder table of wind limits, sailing manual page 48."
+                },
+                {
+                    "value": 25,
+                    "source": "https://apps.hisse-et-oh.com/store/medias/sailing/5dd/273/583/original/5dd2735839819f3668e4a926.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "2014 manual page 30. Same words in the 1997 manual, page 19."
+                }
+            ]
+        },
+        "spinnaker_max_wind_kn": {
+            "unit": "kn",
+            "chosen": 20,
+            "why": "Builder advice for cruisers. Racers carry it higher.",
+            "values": [
+                {
+                    "value": 20,
+                    "source": "https://v5.hisse-et-oh.com/store/medias/sailing/5dd/2b4/363/original/5dd2b43639819f3668e840f5.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "1997 manual page 31. Also: 'When under spinnaker in winds of over 20 knots it should always be a matter of policy to never leave the spinnaker sheet unattended.'"
+                }
+            ]
+        },
+        "wind_capsize_full_main_and_jib_kn": {
+            "unit": "kn",
+            "chosen": 31,
+            "why": "The later builder table is used. The 1997 manual says 32.",
+            "values": [
+                {
+                    "value": 31,
+                    "source": "https://web.archive.org/web/20100922182730id_/http://corsairmarine.com/UserFiles/File/ClassAssns/F27Class/Wind%20Capsize%20Figures%20.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Row for this boat in the builder table of wind limits, sailing manual page 48."
+                },
+                {
+                    "value": 32,
+                    "source": "https://v5.hisse-et-oh.com/store/medias/sailing/5dd/2b4/363/original/5dd2b43639819f3668e840f5.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "1997 manual page 34, 'fully loaded with main & jib'. So at 4,040 lb. A lighter boat goes over in less wind. Read from the page picture, as the columns are mixed."
+                }
+            ]
+        },
+        "righting_moment_max_kgm": {
+            "unit": "kgm",
+            "chosen": 4714.579,
+            "why": "Weight times half the spacing, when the main hull just lifts and the leeward float carries all. Crew on the windward side adds more. Goes up and down with the weight used.",
+            "values": [
+                {
+                    "value": 4715,
+                    "source": "https://web.archive.org/web/20060311155736/http://www.corsairmarine.com/Archives/Old28Brochure.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Worked out by us: chosen sailing weight 1681 kg times half the float keel spacing (2.805 m), crew in the middle. No source prints it."
+                },
+                {
+                    "value": 5140,
+                    "source": "https://v5.hisse-et-oh.com/store/medias/sailing/5dd/2b4/363/original/5dd2b43639819f3668e840f5.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Same sum at the builder's full weight, 4,040 lb."
+                }
+            ]
+        }
+    },
+    "passage_limits": {
+        "wind_kn": {
+            "chosen": 25,
+            "why": "The wind at which the manual puts in the second reef.",
+            "source": "https://web.archive.org/web/20100922182730id_/http://corsairmarine.com/UserFiles/File/ClassAssns/F27Class/Wind%20Capsize%20Figures%20.pdf"
+        },
+        "gust_kn": {
+            "chosen": 35,
+            "why": "Above this wind the manual asks for storm sails.",
+            "source": "https://v5.hisse-et-oh.com/store/medias/sailing/5dd/2b4/363/original/5dd2b43639819f3668e840f5.pdf"
+        },
+        "wave_height_m": {
+            "chosen": null,
+            "why": "The manual gives no wave limit for a passage."
+        }
+    },
+    "sail_sets_why": "The manual tells cruisers not to use the spinnaker over 20 knots and gives racers no limit. For racing it comes down at 25 knots, where the manual asks for the second reef. That number is our guess. The Corsair manual tells crews to drop the mainsail under spinnaker when the bow could dig in."
+}

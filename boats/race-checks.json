@@ -1,0 +1,1730 @@
+{
+ "corsair-31-1d": {
+  "grade": null,
+  "error": null,
+  "largest_change_without_source": null,
+  "races": [],
+  "races_without_answer": 0,
+  "performance": {
+   "race": 0.95,
+   "passage": 0.85,
+   "day_sail": 0.8
+  },
+  "performance_is_guessed": true
+ },
+ "corsair-31-rotating-aluminum-mast": {
+  "grade": null,
+  "error": null,
+  "largest_change_without_source": null,
+  "races": [],
+  "races_without_answer": 0,
+  "performance": {
+   "race": 0.95,
+   "passage": 0.85,
+   "day_sail": 0.8
+  },
+  "performance_is_guessed": true
+ },
+ "corsair-36": {
+  "grade": null,
+  "error": null,
+  "largest_change_without_source": null,
+  "races": [],
+  "races_without_answer": 0,
+  "performance": {
+   "race": 0.95,
+   "passage": 0.85,
+   "day_sail": 0.8
+  },
+  "performance_is_guessed": true
+ },
+ "corsair-37-cr": {
+  "grade": null,
+  "error": null,
+  "largest_change_without_source": 0.03704983348020896,
+  "races": [
+   {
+    "event": "chicago-mackinac",
+    "year": 2025,
+    "course": "mackinac",
+    "boats": 1,
+    "real_over_table_time": 1.129
+   }
+  ],
+  "races_without_answer": 0,
+  "performance": {
+   "race": 0.95,
+   "passage": 0.85,
+   "day_sail": 0.8
+  },
+  "performance_is_guessed": true
+ },
+ "corsair-37-rs": {
+  "grade": null,
+  "error": null,
+  "largest_change_without_source": null,
+  "races": [],
+  "races_without_answer": 0,
+  "performance": {
+   "race": 0.95,
+   "passage": 0.85,
+   "day_sail": 0.8
+  },
+  "performance_is_guessed": true
+ },
+ "corsair-970-cruze": {
+  "grade": null,
+  "error": null,
+  "largest_change_without_source": null,
+  "races": [],
+  "races_without_answer": 0,
+  "performance": {
+   "race": 0.95,
+   "passage": 0.85,
+   "day_sail": 0.8
+  },
+  "performance_is_guessed": true
+ },
+ "corsair-970-sport": {
+  "grade": null,
+  "error": null,
+  "largest_change_without_source": null,
+  "races": [],
+  "races_without_answer": 0,
+  "performance": {
+   "race": 0.95,
+   "passage": 0.85,
+   "day_sail": 0.8
+  },
+  "performance_is_guessed": true
+ },
+ "f-27": {
+  "grade": null,
+  "error": 0.14137471844278854,
+  "largest_change_without_source": 0.06378013630017487,
+  "races": [
+   {
+    "event": "bayview-mackinac",
+    "year": 2024,
+    "course": "south-channel",
+    "boats": 1,
+    "real_over_table_time": 0.983
+   },
+   {
+    "event": "lake-ontario-300",
+    "year": 2015,
+    "course": "main-duck-2015",
+    "boats": 1,
+    "real_over_table_time": 1.31
+   },
+   {
+    "event": "queens-cup",
+    "year": 2015,
+    "course": "south-haven",
+    "boats": 1,
+    "real_over_table_time": 0.826
+   },
+   {
+    "event": "round-the-county",
+    "year": 2018,
+    "course": "saturday-clockwise",
+    "boats": 1,
+    "real_over_table_time": 0.998
+   },
+   {
+    "event": "round-the-county",
+    "year": 2018,
+    "course": "sunday-clockwise-to-deer-point",
+    "boats": 1,
+    "real_over_table_time": 0.831
+   },
+   {
+    "event": "round-the-county",
+    "year": 2019,
+    "course": "sunday-counter-clockwise-to-lydia-shoal",
+    "boats": 1,
+    "real_over_table_time": 0.866
+   },
+   {
+    "event": "round-the-county",
+    "year": 2021,
+    "course": "saturday-counter-clockwise",
+    "boats": 2,
+    "real_over_table_time": 0.926
+   },
+   {
+    "event": "round-the-county",
+    "year": 2022,
+    "course": "sunday-clockwise-to-lydia-shoal",
+    "boats": 2,
+    "real_over_table_time": 0.892
+   },
+   {
+    "event": "round-the-county",
+    "year": 2023,
+    "course": "saturday-counter-clockwise",
+    "boats": 2,
+    "real_over_table_time": 1.033
+   },
+   {
+    "event": "round-the-county",
+    "year": 2023,
+    "course": "sunday-counter-clockwise-to-lydia-shoal",
+    "boats": 2,
+    "real_over_table_time": 1.142
+   },
+   {
+    "event": "round-the-county",
+    "year": 2024,
+    "course": "sunday-clockwise-to-lydia-shoal",
+    "boats": 1,
+    "real_over_table_time": 1.226
+   },
+   {
+    "event": "round-the-county",
+    "year": 2025,
+    "course": "sunday-counter-clockwise-to-lydia-shoal",
+    "boats": 1,
+    "real_over_table_time": 0.879
+   },
+   {
+    "event": "round-the-county",
+    "year": 2026,
+    "course": "saturday-clockwise",
+    "boats": 1,
+    "real_over_table_time": 1.192
+   },
+   {
+    "event": "round-the-county",
+    "year": 2026,
+    "course": "sunday-clockwise-to-lydia-shoal",
+    "boats": 1,
+    "real_over_table_time": 1.128
+   },
+   {
+    "event": "swiftsure",
+    "year": 2015,
+    "course": "cape-flattery",
+    "boats": 2,
+    "real_over_table_time": 1.417
+   },
+   {
+    "event": "swiftsure",
+    "year": 2018,
+    "course": "juan-de-fuca-vessel",
+    "boats": 1,
+    "real_over_table_time": 0.875
+   },
+   {
+    "event": "swiftsure",
+    "year": 2022,
+    "course": "juan-de-fuca-waypoint",
+    "boats": 1,
+    "real_over_table_time": 1.018
+   },
+   {
+    "event": "swiftsure",
+    "year": 2024,
+    "course": "juan-de-fuca-buoy",
+    "boats": 1,
+    "real_over_table_time": 1.079
+   }
+  ],
+  "races_without_answer": 0,
+  "performance": {
+   "race": 1.01,
+   "passage": 0.89,
+   "day_sail": 0.84
+  },
+  "performance_is_guessed": false
+ },
+ "f-27-formula": {
+  "grade": null,
+  "error": null,
+  "largest_change_without_source": 0.06964131564439491,
+  "races": [
+   {
+    "event": "chicago-mackinac",
+    "year": 2025,
+    "course": "mackinac",
+    "boats": 1,
+    "real_over_table_time": 1.037
+   }
+  ],
+  "races_without_answer": 0,
+  "performance": {
+   "race": 0.95,
+   "passage": 0.85,
+   "day_sail": 0.8
+  },
+  "performance_is_guessed": true
+ },
+ "f-28": {
+  "grade": null,
+  "error": null,
+  "largest_change_without_source": null,
+  "races": [],
+  "races_without_answer": 0,
+  "performance": {
+   "race": 0.95,
+   "passage": 0.85,
+   "day_sail": 0.8
+  },
+  "performance_is_guessed": true
+ },
+ "f-28r": {
+  "grade": null,
+  "error": 0.16189463494283363,
+  "largest_change_without_source": 0.12379402237222137,
+  "races": [
+   {
+    "event": "bayview-mackinac",
+    "year": 2025,
+    "course": "cove-island-gate",
+    "boats": 1,
+    "real_over_table_time": 1.155
+   },
+   {
+    "event": "chicago-mackinac",
+    "year": 2026,
+    "course": "mackinac",
+    "boats": 1,
+    "real_over_table_time": 1.164
+   },
+   {
+    "event": "lake-ontario-300",
+    "year": 2015,
+    "course": "main-duck-2015",
+    "boats": 1,
+    "real_over_table_time": 1.014
+   },
+   {
+    "event": "lake-ontario-300",
+    "year": 2016,
+    "course": "main-duck-2016",
+    "boats": 1,
+    "real_over_table_time": 1.129
+   },
+   {
+    "event": "round-the-county",
+    "year": 2014,
+    "course": "sunday-clockwise-to-deer-point",
+    "boats": 1,
+    "real_over_table_time": 0.834
+   },
+   {
+    "event": "round-the-county",
+    "year": 2016,
+    "course": "saturday-clockwise",
+    "boats": 1,
+    "real_over_table_time": 2.013
+   },
+   {
+    "event": "round-the-county",
+    "year": 2016,
+    "course": "sunday-clockwise-to-deer-point",
+    "boats": 1,
+    "real_over_table_time": 0.844
+   },
+   {
+    "event": "round-the-county",
+    "year": 2017,
+    "course": "saturday-counter-clockwise",
+    "boats": 1,
+    "real_over_table_time": 0.868
+   },
+   {
+    "event": "round-the-county",
+    "year": 2017,
+    "course": "sunday-counter-clockwise-to-deer-point",
+    "boats": 1,
+    "real_over_table_time": 1.048
+   },
+   {
+    "event": "round-the-county",
+    "year": 2018,
+    "course": "saturday-clockwise",
+    "boats": 1,
+    "real_over_table_time": 0.802
+   },
+   {
+    "event": "round-the-county",
+    "year": 2018,
+    "course": "sunday-clockwise-to-deer-point",
+    "boats": 1,
+    "real_over_table_time": 0.804
+   },
+   {
+    "event": "round-the-county",
+    "year": 2019,
+    "course": "sunday-counter-clockwise-to-lydia-shoal",
+    "boats": 1,
+    "real_over_table_time": 0.72
+   },
+   {
+    "event": "round-the-county",
+    "year": 2021,
+    "course": "saturday-counter-clockwise",
+    "boats": 1,
+    "real_over_table_time": 0.796
+   },
+   {
+    "event": "round-the-county",
+    "year": 2022,
+    "course": "saturday-clockwise",
+    "boats": 1,
+    "real_over_table_time": 0.782
+   },
+   {
+    "event": "round-the-county",
+    "year": 2022,
+    "course": "sunday-clockwise-to-lydia-shoal",
+    "boats": 1,
+    "real_over_table_time": 0.8
+   },
+   {
+    "event": "swiftsure",
+    "year": 2015,
+    "course": "cape-flattery",
+    "boats": 1,
+    "real_over_table_time": 0.949
+   },
+   {
+    "event": "swiftsure",
+    "year": 2016,
+    "course": "cape-flattery",
+    "boats": 1,
+    "real_over_table_time": 0.889
+   },
+   {
+    "event": "swiftsure",
+    "year": 2018,
+    "course": "juan-de-fuca-vessel",
+    "boats": 1,
+    "real_over_table_time": 0.958
+   },
+   {
+    "event": "swiftsure",
+    "year": 2022,
+    "course": "juan-de-fuca-waypoint",
+    "boats": 1,
+    "real_over_table_time": 0.937
+   }
+  ],
+  "races_without_answer": 0,
+  "performance": {
+   "race": 1.14,
+   "passage": 1.02,
+   "day_sail": 0.97
+  },
+  "performance_is_guessed": false
+ },
+ "f-31-fixed-mast": {
+  "grade": null,
+  "error": null,
+  "largest_change_without_source": null,
+  "races": [],
+  "races_without_answer": 0,
+  "performance": {
+   "race": 0.95,
+   "passage": 0.85,
+   "day_sail": 0.8
+  },
+  "performance_is_guessed": true
+ },
+ "f-31r": {
+  "grade": null,
+  "error": 0.1686760383140786,
+  "largest_change_without_source": 0.03316283107510065,
+  "races": [
+   {
+    "event": "bayview-mackinac",
+    "year": 2015,
+    "course": "cove-island",
+    "boats": 1,
+    "real_over_table_time": 0.923
+   },
+   {
+    "event": "bayview-mackinac",
+    "year": 2021,
+    "course": "shore",
+    "boats": 1,
+    "real_over_table_time": 1.416
+   },
+   {
+    "event": "bayview-mackinac",
+    "year": 2022,
+    "course": "cove-island-gate",
+    "boats": 1,
+    "real_over_table_time": 1.026
+   },
+   {
+    "event": "bayview-mackinac",
+    "year": 2023,
+    "course": "cove-island-gate",
+    "boats": 1,
+    "real_over_table_time": 1.3
+   },
+   {
+    "event": "bayview-mackinac",
+    "year": 2024,
+    "course": "south-channel",
+    "boats": 1,
+    "real_over_table_time": 1.242
+   },
+   {
+    "event": "chicago-mackinac",
+    "year": 2024,
+    "course": "mackinac",
+    "boats": 1,
+    "real_over_table_time": 1.39
+   },
+   {
+    "event": "chicago-mackinac",
+    "year": 2026,
+    "course": "mackinac",
+    "boats": 1,
+    "real_over_table_time": 1.175
+   },
+   {
+    "event": "queens-cup",
+    "year": 2015,
+    "course": "south-haven",
+    "boats": 1,
+    "real_over_table_time": 0.952
+   },
+   {
+    "event": "queens-cup",
+    "year": 2016,
+    "course": "st-joseph",
+    "boats": 1,
+    "real_over_table_time": 1.056
+   },
+   {
+    "event": "round-the-county",
+    "year": 2015,
+    "course": "saturday-counter-clockwise",
+    "boats": 1,
+    "real_over_table_time": 1.039
+   },
+   {
+    "event": "round-the-county",
+    "year": 2015,
+    "course": "sunday-counter-clockwise-to-deer-point",
+    "boats": 1,
+    "real_over_table_time": 0.654
+   },
+   {
+    "event": "round-the-county",
+    "year": 2016,
+    "course": "saturday-clockwise",
+    "boats": 1,
+    "real_over_table_time": 2.024
+   },
+   {
+    "event": "round-the-county",
+    "year": 2016,
+    "course": "sunday-clockwise-to-deer-point",
+    "boats": 1,
+    "real_over_table_time": 1.007
+   },
+   {
+    "event": "round-the-county",
+    "year": 2017,
+    "course": "saturday-counter-clockwise",
+    "boats": 2,
+    "real_over_table_time": 0.939
+   },
+   {
+    "event": "round-the-county",
+    "year": 2017,
+    "course": "sunday-counter-clockwise-to-deer-point",
+    "boats": 2,
+    "real_over_table_time": 1.077
+   },
+   {
+    "event": "round-the-county",
+    "year": 2018,
+    "course": "saturday-clockwise",
+    "boats": 2,
+    "real_over_table_time": 0.889
+   },
+   {
+    "event": "round-the-county",
+    "year": 2018,
+    "course": "sunday-clockwise-to-deer-point",
+    "boats": 2,
+    "real_over_table_time": 0.884
+   },
+   {
+    "event": "round-the-county",
+    "year": 2019,
+    "course": "sunday-counter-clockwise-to-lydia-shoal",
+    "boats": 2,
+    "real_over_table_time": 0.793
+   },
+   {
+    "event": "round-the-county",
+    "year": 2022,
+    "course": "sunday-clockwise-to-lydia-shoal",
+    "boats": 1,
+    "real_over_table_time": 0.881
+   },
+   {
+    "event": "round-the-county",
+    "year": 2023,
+    "course": "saturday-counter-clockwise",
+    "boats": 1,
+    "real_over_table_time": 1.268
+   },
+   {
+    "event": "round-the-county",
+    "year": 2024,
+    "course": "sunday-clockwise-to-lydia-shoal",
+    "boats": 2,
+    "real_over_table_time": 1.438
+   },
+   {
+    "event": "round-the-county",
+    "year": 2025,
+    "course": "sunday-counter-clockwise-to-lydia-shoal",
+    "boats": 2,
+    "real_over_table_time": 1.016
+   },
+   {
+    "event": "southern-straits",
+    "year": 2017,
+    "course": "long-2017",
+    "boats": 1,
+    "real_over_table_time": 0.8
+   },
+   {
+    "event": "super-mac",
+    "year": 2015,
+    "course": "port-huron",
+    "boats": 1,
+    "real_over_table_time": 0.99
+   },
+   {
+    "event": "swiftsure",
+    "year": 2015,
+    "course": "cape-flattery",
+    "boats": 1,
+    "real_over_table_time": 0.96
+   },
+   {
+    "event": "swiftsure",
+    "year": 2016,
+    "course": "cape-flattery",
+    "boats": 1,
+    "real_over_table_time": 0.897
+   },
+   {
+    "event": "swiftsure",
+    "year": 2017,
+    "course": "cape-flattery",
+    "boats": 2,
+    "real_over_table_time": 1.118
+   },
+   {
+    "event": "swiftsure",
+    "year": 2018,
+    "course": "juan-de-fuca-vessel",
+    "boats": 1,
+    "real_over_table_time": 1.133
+   },
+   {
+    "event": "swiftsure",
+    "year": 2019,
+    "course": "cape-flattery",
+    "boats": 1,
+    "real_over_table_time": 1.422
+   },
+   {
+    "event": "swiftsure",
+    "year": 2022,
+    "course": "juan-de-fuca-waypoint",
+    "boats": 2,
+    "real_over_table_time": 1.08
+   },
+   {
+    "event": "swiftsure",
+    "year": 2023,
+    "course": "juan-de-fuca-buoy",
+    "boats": 1,
+    "real_over_table_time": 1.182
+   }
+  ],
+  "races_without_answer": 0,
+  "performance": {
+   "race": 0.98,
+   "passage": 0.86,
+   "day_sail": 0.81
+  },
+  "performance_is_guessed": false
+ },
+ "first-36.7": {
+  "grade": null,
+  "error": 0.1415688540943675,
+  "largest_change_without_source": 0.015781613486889223,
+  "races": [
+   {
+    "event": "bayview-mackinac",
+    "year": 2015,
+    "course": "cove-island",
+    "boats": 12,
+    "real_over_table_time": 1.009
+   },
+   {
+    "event": "bayview-mackinac",
+    "year": 2016,
+    "course": "cove-island",
+    "boats": 13,
+    "real_over_table_time": 1.025
+   },
+   {
+    "event": "bayview-mackinac",
+    "year": 2017,
+    "course": "cove-island",
+    "boats": 12,
+    "real_over_table_time": 0.94
+   },
+   {
+    "event": "bayview-mackinac",
+    "year": 2018,
+    "course": "cove-island",
+    "boats": 8,
+    "real_over_table_time": 1.041
+   },
+   {
+    "event": "bayview-mackinac",
+    "year": 2019,
+    "course": "cove-island",
+    "boats": 7,
+    "real_over_table_time": 1.02
+   },
+   {
+    "event": "bayview-mackinac",
+    "year": 2020,
+    "course": "shore",
+    "boats": 3,
+    "real_over_table_time": 1.151
+   },
+   {
+    "event": "bayview-mackinac",
+    "year": 2021,
+    "course": "shore",
+    "boats": 6,
+    "real_over_table_time": 0.932
+   },
+   {
+    "event": "bayview-mackinac",
+    "year": 2022,
+    "course": "cove-island-gate",
+    "boats": 7,
+    "real_over_table_time": 1.032
+   },
+   {
+    "event": "bayview-mackinac",
+    "year": 2023,
+    "course": "cove-island-gate",
+    "boats": 7,
+    "real_over_table_time": 1.108
+   },
+   {
+    "event": "bayview-mackinac",
+    "year": 2024,
+    "course": "south-channel",
+    "boats": 12,
+    "real_over_table_time": 0.951
+   },
+   {
+    "event": "bayview-mackinac",
+    "year": 2025,
+    "course": "cove-island-gate",
+    "boats": 4,
+    "real_over_table_time": 1.091
+   },
+   {
+    "event": "bayview-mackinac",
+    "year": 2026,
+    "course": "cove-island-gate",
+    "boats": 3,
+    "real_over_table_time": 1.052
+   },
+   {
+    "event": "chicago-mackinac",
+    "year": 2018,
+    "course": "mackinac",
+    "boats": 13,
+    "real_over_table_time": 1.116
+   },
+   {
+    "event": "chicago-mackinac",
+    "year": 2024,
+    "course": "mackinac",
+    "boats": 17,
+    "real_over_table_time": 0.857
+   },
+   {
+    "event": "chicago-mackinac",
+    "year": 2025,
+    "course": "mackinac",
+    "boats": 21,
+    "real_over_table_time": 1.026
+   },
+   {
+    "event": "chicago-mackinac",
+    "year": 2026,
+    "course": "mackinac",
+    "boats": 17,
+    "real_over_table_time": 0.954
+   },
+   {
+    "event": "lake-ontario-300",
+    "year": 2015,
+    "course": "main-duck-2015",
+    "boats": 3,
+    "real_over_table_time": 0.973
+   },
+   {
+    "event": "lake-ontario-300",
+    "year": 2016,
+    "course": "main-duck-2016",
+    "boats": 4,
+    "real_over_table_time": 1.034
+   },
+   {
+    "event": "lake-ontario-300",
+    "year": 2017,
+    "course": "main-duck-2017",
+    "boats": 4,
+    "real_over_table_time": 0.841
+   },
+   {
+    "event": "queens-cup",
+    "year": 2015,
+    "course": "south-haven",
+    "boats": 2,
+    "real_over_table_time": 0.99
+   },
+   {
+    "event": "queens-cup",
+    "year": 2016,
+    "course": "st-joseph",
+    "boats": 5,
+    "real_over_table_time": 1.047
+   },
+   {
+    "event": "queens-cup",
+    "year": 2018,
+    "course": "grand-haven",
+    "boats": 2,
+    "real_over_table_time": 0.888
+   },
+   {
+    "event": "queens-cup",
+    "year": 2019,
+    "course": "st-joseph",
+    "boats": 2,
+    "real_over_table_time": 0.817
+   },
+   {
+    "event": "round-the-county",
+    "year": 2014,
+    "course": "sunday-clockwise-to-deer-point",
+    "boats": 2,
+    "real_over_table_time": 0.749
+   },
+   {
+    "event": "round-the-county",
+    "year": 2015,
+    "course": "saturday-counter-clockwise",
+    "boats": 2,
+    "real_over_table_time": 0.942
+   },
+   {
+    "event": "round-the-county",
+    "year": 2015,
+    "course": "sunday-counter-clockwise-to-deer-point",
+    "boats": 1,
+    "real_over_table_time": 0.666
+   },
+   {
+    "event": "round-the-county",
+    "year": 2016,
+    "course": "saturday-clockwise",
+    "boats": 1,
+    "real_over_table_time": 1.702
+   },
+   {
+    "event": "round-the-county",
+    "year": 2016,
+    "course": "sunday-clockwise-to-deer-point",
+    "boats": 4,
+    "real_over_table_time": 0.862
+   },
+   {
+    "event": "round-the-county",
+    "year": 2017,
+    "course": "saturday-counter-clockwise",
+    "boats": 4,
+    "real_over_table_time": 0.876
+   },
+   {
+    "event": "round-the-county",
+    "year": 2017,
+    "course": "sunday-counter-clockwise-to-deer-point",
+    "boats": 4,
+    "real_over_table_time": 0.835
+   },
+   {
+    "event": "round-the-county",
+    "year": 2018,
+    "course": "saturday-clockwise",
+    "boats": 3,
+    "real_over_table_time": 0.793
+   },
+   {
+    "event": "round-the-county",
+    "year": 2018,
+    "course": "sunday-clockwise-to-deer-point",
+    "boats": 3,
+    "real_over_table_time": 0.891
+   },
+   {
+    "event": "round-the-county",
+    "year": 2019,
+    "course": "sunday-counter-clockwise-to-lydia-shoal",
+    "boats": 2,
+    "real_over_table_time": 0.749
+   },
+   {
+    "event": "round-the-county",
+    "year": 2021,
+    "course": "saturday-counter-clockwise",
+    "boats": 4,
+    "real_over_table_time": 0.81
+   },
+   {
+    "event": "round-the-county",
+    "year": 2021,
+    "course": "sunday-counter-clockwise-to-lydia-shoal",
+    "boats": 1,
+    "real_over_table_time": 0.545
+   },
+   {
+    "event": "round-the-county",
+    "year": 2022,
+    "course": "saturday-clockwise",
+    "boats": 1,
+    "real_over_table_time": 0.804
+   },
+   {
+    "event": "round-the-county",
+    "year": 2022,
+    "course": "sunday-clockwise-to-lydia-shoal",
+    "boats": 2,
+    "real_over_table_time": 0.816
+   },
+   {
+    "event": "round-the-county",
+    "year": 2023,
+    "course": "saturday-counter-clockwise",
+    "boats": 1,
+    "real_over_table_time": 0.962
+   },
+   {
+    "event": "round-the-county",
+    "year": 2023,
+    "course": "sunday-counter-clockwise-to-lydia-shoal",
+    "boats": 1,
+    "real_over_table_time": 1.02
+   },
+   {
+    "event": "round-the-county",
+    "year": 2024,
+    "course": "sunday-clockwise-to-lydia-shoal",
+    "boats": 3,
+    "real_over_table_time": 1.344
+   },
+   {
+    "event": "round-the-county",
+    "year": 2025,
+    "course": "sunday-counter-clockwise-to-lydia-shoal",
+    "boats": 1,
+    "real_over_table_time": 1.022
+   },
+   {
+    "event": "round-the-county",
+    "year": 2026,
+    "course": "saturday-clockwise",
+    "boats": 2,
+    "real_over_table_time": 1.069
+   },
+   {
+    "event": "round-the-county",
+    "year": 2026,
+    "course": "sunday-clockwise-to-lydia-shoal",
+    "boats": 2,
+    "real_over_table_time": 0.88
+   },
+   {
+    "event": "southern-straits",
+    "year": 2015,
+    "course": "medium-sisters",
+    "boats": 1,
+    "real_over_table_time": 1.002
+   },
+   {
+    "event": "southern-straits",
+    "year": 2016,
+    "course": "medium-sisters",
+    "boats": 1,
+    "real_over_table_time": 1.212
+   },
+   {
+    "event": "southern-straits",
+    "year": 2017,
+    "course": "medium-sisters",
+    "boats": 1,
+    "real_over_table_time": 0.82
+   },
+   {
+    "event": "southern-straits",
+    "year": 2018,
+    "course": "long-2018",
+    "boats": 1,
+    "real_over_table_time": 1.0
+   },
+   {
+    "event": "southern-straits",
+    "year": 2018,
+    "course": "medium-2018",
+    "boats": 1,
+    "real_over_table_time": 0.915
+   },
+   {
+    "event": "southern-straits",
+    "year": 2022,
+    "course": "medium-sisters",
+    "boats": 1,
+    "real_over_table_time": 0.958
+   },
+   {
+    "event": "southern-straits",
+    "year": 2023,
+    "course": "medium-2023",
+    "boats": 1,
+    "real_over_table_time": 1.221
+   },
+   {
+    "event": "southern-straits",
+    "year": 2024,
+    "course": "medium-2024",
+    "boats": 2,
+    "real_over_table_time": 1.052
+   },
+   {
+    "event": "swiftsure",
+    "year": 2015,
+    "course": "cape-flattery",
+    "boats": 4,
+    "real_over_table_time": 1.033
+   },
+   {
+    "event": "swiftsure",
+    "year": 2016,
+    "course": "cape-flattery",
+    "boats": 5,
+    "real_over_table_time": 1.001
+   },
+   {
+    "event": "swiftsure",
+    "year": 2017,
+    "course": "cape-flattery",
+    "boats": 2,
+    "real_over_table_time": 1.017
+   },
+   {
+    "event": "swiftsure",
+    "year": 2018,
+    "course": "cape-flattery",
+    "boats": 3,
+    "real_over_table_time": 0.942
+   },
+   {
+    "event": "swiftsure",
+    "year": 2022,
+    "course": "juan-de-fuca-waypoint",
+    "boats": 1,
+    "real_over_table_time": 0.937
+   },
+   {
+    "event": "swiftsure",
+    "year": 2023,
+    "course": "cape-flattery",
+    "boats": 2,
+    "real_over_table_time": 1.381
+   },
+   {
+    "event": "swiftsure",
+    "year": 2025,
+    "course": "cape-flattery",
+    "boats": 1,
+    "real_over_table_time": 1.398
+   },
+   {
+    "event": "swiftsure",
+    "year": 2026,
+    "course": "cape-flattery",
+    "boats": 1,
+    "real_over_table_time": 1.126
+   },
+   {
+    "event": "van-isle-360",
+    "year": 2023,
+    "course": "leg-1",
+    "boats": 1,
+    "real_over_table_time": 1.234
+   },
+   {
+    "event": "van-isle-360",
+    "year": 2023,
+    "course": "leg-4",
+    "boats": 1,
+    "real_over_table_time": 0.815
+   },
+   {
+    "event": "van-isle-360",
+    "year": 2023,
+    "course": "leg-6",
+    "boats": 1,
+    "real_over_table_time": 1.286
+   },
+   {
+    "event": "van-isle-360",
+    "year": 2023,
+    "course": "leg-7",
+    "boats": 1,
+    "real_over_table_time": 1.624
+   },
+   {
+    "event": "van-isle-360",
+    "year": 2023,
+    "course": "leg-8",
+    "boats": 1,
+    "real_over_table_time": 1.156
+   },
+   {
+    "event": "van-isle-360",
+    "year": 2023,
+    "course": "leg-9",
+    "boats": 1,
+    "real_over_table_time": 1.186
+   },
+   {
+    "event": "van-isle-360",
+    "year": 2025,
+    "course": "leg-1",
+    "boats": 1,
+    "real_over_table_time": 1.205
+   },
+   {
+    "event": "van-isle-360",
+    "year": 2025,
+    "course": "leg-2",
+    "boats": 1,
+    "real_over_table_time": 1.028
+   },
+   {
+    "event": "van-isle-360",
+    "year": 2025,
+    "course": "leg-3",
+    "boats": 1,
+    "real_over_table_time": 1.021
+   },
+   {
+    "event": "van-isle-360",
+    "year": 2025,
+    "course": "leg-4",
+    "boats": 1,
+    "real_over_table_time": 0.921
+   },
+   {
+    "event": "van-isle-360",
+    "year": 2025,
+    "course": "leg-5",
+    "boats": 1,
+    "real_over_table_time": 1.165
+   },
+   {
+    "event": "van-isle-360",
+    "year": 2025,
+    "course": "leg-6",
+    "boats": 1,
+    "real_over_table_time": 1.043
+   },
+   {
+    "event": "van-isle-360",
+    "year": 2025,
+    "course": "leg-7",
+    "boats": 1,
+    "real_over_table_time": 1.144
+   },
+   {
+    "event": "van-isle-360",
+    "year": 2025,
+    "course": "leg-8",
+    "boats": 1,
+    "real_over_table_time": 1.158
+   },
+   {
+    "event": "van-isle-360",
+    "year": 2025,
+    "course": "leg-9",
+    "boats": 1,
+    "real_over_table_time": 0.907
+   }
+  ],
+  "races_without_answer": 2,
+  "performance": {
+   "race": 1.0,
+   "passage": 0.89,
+   "day_sail": 0.84
+  },
+  "performance_is_guessed": false
+ },
+ "j-109": {
+  "grade": null,
+  "error": 0.10964698220378033,
+  "largest_change_without_source": 0.00871152336048775,
+  "races": [
+   {
+    "event": "bayview-mackinac",
+    "year": 2015,
+    "course": "cove-island",
+    "boats": 1,
+    "real_over_table_time": 1.061
+   },
+   {
+    "event": "bayview-mackinac",
+    "year": 2016,
+    "course": "cove-island",
+    "boats": 1,
+    "real_over_table_time": 1.049
+   },
+   {
+    "event": "bayview-mackinac",
+    "year": 2017,
+    "course": "cove-island",
+    "boats": 4,
+    "real_over_table_time": 0.97
+   },
+   {
+    "event": "bayview-mackinac",
+    "year": 2018,
+    "course": "cove-island",
+    "boats": 2,
+    "real_over_table_time": 1.066
+   },
+   {
+    "event": "bayview-mackinac",
+    "year": 2019,
+    "course": "cove-island",
+    "boats": 4,
+    "real_over_table_time": 1.02
+   },
+   {
+    "event": "bayview-mackinac",
+    "year": 2020,
+    "course": "shore",
+    "boats": 2,
+    "real_over_table_time": 1.121
+   },
+   {
+    "event": "bayview-mackinac",
+    "year": 2021,
+    "course": "shore",
+    "boats": 2,
+    "real_over_table_time": 0.98
+   },
+   {
+    "event": "bayview-mackinac",
+    "year": 2022,
+    "course": "cove-island-gate",
+    "boats": 5,
+    "real_over_table_time": 1.062
+   },
+   {
+    "event": "bayview-mackinac",
+    "year": 2023,
+    "course": "cove-island-gate",
+    "boats": 3,
+    "real_over_table_time": 1.086
+   },
+   {
+    "event": "bayview-mackinac",
+    "year": 2024,
+    "course": "south-channel",
+    "boats": 5,
+    "real_over_table_time": 0.961
+   },
+   {
+    "event": "bayview-mackinac",
+    "year": 2025,
+    "course": "cove-island-gate",
+    "boats": 3,
+    "real_over_table_time": 1.052
+   },
+   {
+    "event": "bayview-mackinac",
+    "year": 2026,
+    "course": "cove-island-gate",
+    "boats": 3,
+    "real_over_table_time": 1.038
+   },
+   {
+    "event": "chicago-mackinac",
+    "year": 2018,
+    "course": "mackinac",
+    "boats": 10,
+    "real_over_table_time": 1.1
+   },
+   {
+    "event": "chicago-mackinac",
+    "year": 2024,
+    "course": "mackinac",
+    "boats": 7,
+    "real_over_table_time": 0.871
+   },
+   {
+    "event": "chicago-mackinac",
+    "year": 2025,
+    "course": "mackinac",
+    "boats": 8,
+    "real_over_table_time": 1.016
+   },
+   {
+    "event": "chicago-mackinac",
+    "year": 2026,
+    "course": "mackinac",
+    "boats": 8,
+    "real_over_table_time": 0.978
+   },
+   {
+    "event": "lake-ontario-300",
+    "year": 2015,
+    "course": "main-duck-2015",
+    "boats": 1,
+    "real_over_table_time": 0.967
+   },
+   {
+    "event": "lake-ontario-300",
+    "year": 2016,
+    "course": "main-duck-2016",
+    "boats": 1,
+    "real_over_table_time": 1.043
+   },
+   {
+    "event": "lake-ontario-300",
+    "year": 2017,
+    "course": "main-duck-2017",
+    "boats": 1,
+    "real_over_table_time": 0.951
+   },
+   {
+    "event": "queens-cup",
+    "year": 2015,
+    "course": "south-haven",
+    "boats": 2,
+    "real_over_table_time": 0.957
+   },
+   {
+    "event": "queens-cup",
+    "year": 2018,
+    "course": "grand-haven",
+    "boats": 1,
+    "real_over_table_time": 0.874
+   },
+   {
+    "event": "round-the-county",
+    "year": 2014,
+    "course": "sunday-clockwise-to-deer-point",
+    "boats": 1,
+    "real_over_table_time": 0.813
+   },
+   {
+    "event": "round-the-county",
+    "year": 2015,
+    "course": "saturday-counter-clockwise",
+    "boats": 2,
+    "real_over_table_time": 1.026
+   },
+   {
+    "event": "round-the-county",
+    "year": 2016,
+    "course": "saturday-clockwise",
+    "boats": 1,
+    "real_over_table_time": 1.701
+   },
+   {
+    "event": "round-the-county",
+    "year": 2016,
+    "course": "sunday-clockwise-to-deer-point",
+    "boats": 5,
+    "real_over_table_time": 0.85
+   },
+   {
+    "event": "round-the-county",
+    "year": 2017,
+    "course": "saturday-counter-clockwise",
+    "boats": 4,
+    "real_over_table_time": 0.9
+   },
+   {
+    "event": "round-the-county",
+    "year": 2017,
+    "course": "sunday-counter-clockwise-to-deer-point",
+    "boats": 4,
+    "real_over_table_time": 0.885
+   },
+   {
+    "event": "round-the-county",
+    "year": 2018,
+    "course": "saturday-clockwise",
+    "boats": 6,
+    "real_over_table_time": 0.818
+   },
+   {
+    "event": "round-the-county",
+    "year": 2018,
+    "course": "sunday-clockwise-to-deer-point",
+    "boats": 6,
+    "real_over_table_time": 0.938
+   },
+   {
+    "event": "round-the-county",
+    "year": 2019,
+    "course": "sunday-counter-clockwise-to-lydia-shoal",
+    "boats": 7,
+    "real_over_table_time": 0.978
+   },
+   {
+    "event": "round-the-county",
+    "year": 2021,
+    "course": "saturday-counter-clockwise",
+    "boats": 3,
+    "real_over_table_time": 0.816
+   },
+   {
+    "event": "round-the-county",
+    "year": 2022,
+    "course": "saturday-clockwise",
+    "boats": 3,
+    "real_over_table_time": 0.812
+   },
+   {
+    "event": "round-the-county",
+    "year": 2022,
+    "course": "sunday-clockwise-to-lydia-shoal",
+    "boats": 5,
+    "real_over_table_time": 0.843
+   },
+   {
+    "event": "round-the-county",
+    "year": 2023,
+    "course": "saturday-counter-clockwise",
+    "boats": 4,
+    "real_over_table_time": 0.958
+   },
+   {
+    "event": "round-the-county",
+    "year": 2023,
+    "course": "sunday-counter-clockwise-to-lydia-shoal",
+    "boats": 4,
+    "real_over_table_time": 1.089
+   },
+   {
+    "event": "round-the-county",
+    "year": 2024,
+    "course": "sunday-clockwise-to-lydia-shoal",
+    "boats": 4,
+    "real_over_table_time": 1.205
+   },
+   {
+    "event": "round-the-county",
+    "year": 2025,
+    "course": "sunday-counter-clockwise-to-lydia-shoal",
+    "boats": 4,
+    "real_over_table_time": 0.997
+   },
+   {
+    "event": "round-the-county",
+    "year": 2026,
+    "course": "saturday-clockwise",
+    "boats": 2,
+    "real_over_table_time": 1.055
+   },
+   {
+    "event": "round-the-county",
+    "year": 2026,
+    "course": "sunday-clockwise-to-lydia-shoal",
+    "boats": 2,
+    "real_over_table_time": 0.884
+   },
+   {
+    "event": "southern-straits",
+    "year": 2015,
+    "course": "medium-sisters",
+    "boats": 1,
+    "real_over_table_time": 0.892
+   },
+   {
+    "event": "southern-straits",
+    "year": 2016,
+    "course": "medium-sisters",
+    "boats": 3,
+    "real_over_table_time": 1.121
+   },
+   {
+    "event": "southern-straits",
+    "year": 2017,
+    "course": "medium-sisters",
+    "boats": 4,
+    "real_over_table_time": 0.822
+   },
+   {
+    "event": "southern-straits",
+    "year": 2018,
+    "course": "medium-2018",
+    "boats": 4,
+    "real_over_table_time": 0.904
+   },
+   {
+    "event": "southern-straits",
+    "year": 2022,
+    "course": "medium-sisters",
+    "boats": 5,
+    "real_over_table_time": 0.935
+   },
+   {
+    "event": "southern-straits",
+    "year": 2023,
+    "course": "medium-2023",
+    "boats": 4,
+    "real_over_table_time": 0.99
+   },
+   {
+    "event": "southern-straits",
+    "year": 2024,
+    "course": "medium-2024",
+    "boats": 4,
+    "real_over_table_time": 1.043
+   },
+   {
+    "event": "swiftsure",
+    "year": 2015,
+    "course": "cape-flattery",
+    "boats": 2,
+    "real_over_table_time": 1.029
+   },
+   {
+    "event": "swiftsure",
+    "year": 2016,
+    "course": "cape-flattery",
+    "boats": 2,
+    "real_over_table_time": 0.915
+   },
+   {
+    "event": "swiftsure",
+    "year": 2016,
+    "course": "juan-de-fuca-vessel",
+    "boats": 1,
+    "real_over_table_time": 0.949
+   },
+   {
+    "event": "swiftsure",
+    "year": 2016,
+    "course": "lightship",
+    "boats": 1,
+    "real_over_table_time": 1.174
+   },
+   {
+    "event": "swiftsure",
+    "year": 2017,
+    "course": "cape-flattery",
+    "boats": 2,
+    "real_over_table_time": 1.112
+   },
+   {
+    "event": "swiftsure",
+    "year": 2018,
+    "course": "cape-flattery",
+    "boats": 4,
+    "real_over_table_time": 0.936
+   },
+   {
+    "event": "swiftsure",
+    "year": 2019,
+    "course": "cape-flattery",
+    "boats": 1,
+    "real_over_table_time": 1.39
+   },
+   {
+    "event": "swiftsure",
+    "year": 2022,
+    "course": "cape-flattery",
+    "boats": 3,
+    "real_over_table_time": 1.071
+   },
+   {
+    "event": "swiftsure",
+    "year": 2023,
+    "course": "cape-flattery",
+    "boats": 1,
+    "real_over_table_time": 0.903
+   },
+   {
+    "event": "swiftsure",
+    "year": 2025,
+    "course": "cape-flattery",
+    "boats": 1,
+    "real_over_table_time": 0.945
+   },
+   {
+    "event": "swiftsure",
+    "year": 2026,
+    "course": "cape-flattery",
+    "boats": 2,
+    "real_over_table_time": 0.962
+   },
+   {
+    "event": "trans-superior",
+    "year": 2017,
+    "course": "duluth",
+    "boats": 1,
+    "real_over_table_time": 1.051
+   },
+   {
+    "event": "van-isle-360",
+    "year": 2023,
+    "course": "leg-1",
+    "boats": 1,
+    "real_over_table_time": 1.129
+   },
+   {
+    "event": "van-isle-360",
+    "year": 2023,
+    "course": "leg-4",
+    "boats": 1,
+    "real_over_table_time": 0.681
+   },
+   {
+    "event": "van-isle-360",
+    "year": 2023,
+    "course": "leg-5",
+    "boats": 1,
+    "real_over_table_time": 0.832
+   },
+   {
+    "event": "van-isle-360",
+    "year": 2023,
+    "course": "leg-6",
+    "boats": 1,
+    "real_over_table_time": 0.99
+   },
+   {
+    "event": "van-isle-360",
+    "year": 2023,
+    "course": "leg-7",
+    "boats": 1,
+    "real_over_table_time": 1.538
+   },
+   {
+    "event": "van-isle-360",
+    "year": 2023,
+    "course": "leg-8",
+    "boats": 1,
+    "real_over_table_time": 1.172
+   },
+   {
+    "event": "van-isle-360",
+    "year": 2023,
+    "course": "leg-9",
+    "boats": 1,
+    "real_over_table_time": 1.305
+   },
+   {
+    "event": "van-isle-360",
+    "year": 2025,
+    "course": "leg-1",
+    "boats": 1,
+    "real_over_table_time": 1.219
+   },
+   {
+    "event": "van-isle-360",
+    "year": 2025,
+    "course": "leg-2",
+    "boats": 1,
+    "real_over_table_time": 0.948
+   },
+   {
+    "event": "van-isle-360",
+    "year": 2025,
+    "course": "leg-3",
+    "boats": 1,
+    "real_over_table_time": 0.941
+   },
+   {
+    "event": "van-isle-360",
+    "year": 2025,
+    "course": "leg-4",
+    "boats": 1,
+    "real_over_table_time": 0.922
+   },
+   {
+    "event": "van-isle-360",
+    "year": 2025,
+    "course": "leg-5",
+    "boats": 1,
+    "real_over_table_time": 1.128
+   },
+   {
+    "event": "van-isle-360",
+    "year": 2025,
+    "course": "leg-6",
+    "boats": 1,
+    "real_over_table_time": 1.032
+   },
+   {
+    "event": "van-isle-360",
+    "year": 2025,
+    "course": "leg-7",
+    "boats": 1,
+    "real_over_table_time": 1.366
+   },
+   {
+    "event": "van-isle-360",
+    "year": 2025,
+    "course": "leg-8",
+    "boats": 1,
+    "real_over_table_time": 1.158
+   },
+   {
+    "event": "van-isle-360",
+    "year": 2025,
+    "course": "leg-9",
+    "boats": 1,
+    "real_over_table_time": 0.925
+   }
+  ],
+  "races_without_answer": 2,
+  "performance": {
+   "race": 1.03,
+   "passage": 0.92,
+   "day_sail": 0.87
+  },
+  "performance_is_guessed": false
+ }
+}

@@ -1,0 +1,749 @@
+{
+ "event": "van-isle-360",
+ "name": "Van Isle 360",
+ "courses": [
+  {
+   "id": "leg-1",
+   "name": "Leg 1, Nanaimo to Chrome Island",
+   "years": [
+    2023,
+    2025
+   ],
+   "wind_archive": "HRRR",
+   "stated_distance_nm": 35.6,
+   "water_path_nm": 35.5,
+   "points": [
+    {
+     "name": "Start, middle of the line",
+     "lat_deg": 49.18833,
+     "lon_deg": -123.90784,
+     "leave_to": null,
+     "source": "https://www.racingrulesofsailing.org/documents/142203"
+    },
+    {
+     "name": "Finish, middle of the line",
+     "lat_deg": 49.46292,
+     "lon_deg": -124.69557,
+     "leave_to": null,
+     "source": "https://www.racingrulesofsailing.org/documents/142203"
+    }
+   ],
+   "rules": [
+    "https://www.racingrulesofsailing.org/documents/146745",
+    "https://www.racingrulesofsailing.org/documents/142203"
+   ],
+   "notes": "The 2023 results print 37.6 nm. The lines are from the 2025 sailing instructions and waypoint file. Those for 2023 were not found."
+  },
+  {
+   "id": "leg-2",
+   "name": "Leg 2, Comox to Campbell River",
+   "years": [
+    2023,
+    2025
+   ],
+   "wind_archive": "ECMWF",
+   "stated_distance_nm": 27.8,
+   "water_path_nm": 27.6,
+   "points": [
+    {
+     "name": "Start, middle of the line",
+     "lat_deg": 49.65538,
+     "lon_deg": -124.85722,
+     "leave_to": null,
+     "source": "https://www.racingrulesofsailing.org/documents/142203"
+    },
+    {
+     "name": "Buoy PJ off Cape Lazo",
+     "lat_deg": 49.69233,
+     "lon_deg": -124.82867,
+     "leave_to": "port",
+     "source": "https://www.racingrulesofsailing.org/documents/142203"
+    },
+    {
+     "name": "Buoy PB off Cape Lazo",
+     "lat_deg": 49.71163,
+     "lon_deg": -124.84137,
+     "leave_to": "port",
+     "source": "https://www.racingrulesofsailing.org/documents/142203"
+    },
+    {
+     "name": "Finish, middle of the line",
+     "lat_deg": 50.0251,
+     "lon_deg": -125.22002,
+     "leave_to": null,
+     "source": "https://www.racingrulesofsailing.org/documents/142203"
+    }
+   ],
+   "rules": [
+    "https://www.racingrulesofsailing.org/documents/146745",
+    "https://www.racingrulesofsailing.org/documents/142203"
+   ],
+   "notes": "The lines are from the 2025 sailing instructions and waypoint file. Those for 2023 were not found. HRRR wind ends near 50 north here, so the wind is from the 9 km ECMWF model, which does not see the narrow channels."
+  },
+  {
+   "id": "leg-3",
+   "name": "Leg 3, Deepwater Bay to Kelsey Bay",
+   "years": [
+    2023,
+    2025
+   ],
+   "wind_archive": "ECMWF",
+   "stated_distance_nm": 30.2,
+   "water_path_nm": 29.9,
+   "points": [
+    {
+     "name": "Start, middle of the line",
+     "lat_deg": 50.1851,
+     "lon_deg": -125.34368,
+     "leave_to": null,
+     "source": "https://www.racingrulesofsailing.org/documents/142203"
+    },
+    {
+     "name": "Finish, middle of the line",
+     "lat_deg": 50.40821,
+     "lon_deg": -125.95182,
+     "leave_to": null,
+     "source": "https://www.racingrulesofsailing.org/documents/142203"
+    }
+   ],
+   "rules": [
+    "https://www.racingrulesofsailing.org/documents/146745",
+    "https://www.racingrulesofsailing.org/documents/142203"
+   ],
+   "notes": "The lines are from the 2025 sailing instructions and waypoint file. Those for 2023 were not found. HRRR wind ends near 50 north here, so the wind is from the 9 km ECMWF model, which does not see the narrow channels."
+  },
+  {
+   "id": "leg-4",
+   "name": "Leg 4, Port Neville to Telegraph Cove",
+   "years": [
+    2023,
+    2025
+   ],
+   "wind_archive": "ECMWF",
+   "stated_distance_nm": 29.4,
+   "water_path_nm": 29.4,
+   "points": [
+    {
+     "name": "Start, middle of the line",
+     "lat_deg": 50.47733,
+     "lon_deg": -126.0825,
+     "leave_to": null,
+     "source": "https://www.racingrulesofsailing.org/documents/142203"
+    },
+    {
+     "name": "Finish, middle of the line",
+     "lat_deg": 50.55082,
+     "lon_deg": -126.84303,
+     "leave_to": null,
+     "source": "https://www.racingrulesofsailing.org/documents/142203"
+    }
+   ],
+   "rules": [
+    "https://www.racingrulesofsailing.org/documents/146745",
+    "https://www.racingrulesofsailing.org/documents/142203"
+   ],
+   "notes": "The lines are from the 2025 sailing instructions and waypoint file. Those for 2023 were not found. HRRR wind ends near 50 north here, so the wind is from the 9 km ECMWF model, which does not see the narrow channels."
+  },
+  {
+   "id": "leg-5",
+   "name": "Leg 5, Telegraph Cove to Port Hardy",
+   "years": [
+    2023,
+    2025
+   ],
+   "wind_archive": "ECMWF",
+   "stated_distance_nm": 28.7,
+   "water_path_nm": 28.6,
+   "points": [
+    {
+     "name": "Start, middle of the line",
+     "lat_deg": 50.55434,
+     "lon_deg": -126.83109,
+     "leave_to": null,
+     "source": "https://www.racingrulesofsailing.org/documents/142203"
+    },
+    {
+     "name": "Finish, middle of the line",
+     "lat_deg": 50.72229,
+     "lon_deg": -127.47975,
+     "leave_to": null,
+     "source": "https://www.racingrulesofsailing.org/documents/142203"
+    }
+   ],
+   "rules": [
+    "https://www.racingrulesofsailing.org/documents/146745",
+    "https://www.racingrulesofsailing.org/documents/142203"
+   ],
+   "notes": "The lines are from the 2025 sailing instructions and waypoint file. Those for 2023 were not found. HRRR wind ends near 50 north here, so the wind is from the 9 km ECMWF model, which does not see the narrow channels."
+  },
+  {
+   "id": "leg-6",
+   "name": "Leg 6, Port Hardy to Winter Harbour",
+   "years": [
+    2023,
+    2025
+   ],
+   "wind_archive": "ECMWF",
+   "stated_distance_nm": 69.8,
+   "water_path_nm": 68.1,
+   "points": [
+    {
+     "name": "Start, middle of the line",
+     "lat_deg": 50.72229,
+     "lon_deg": -127.47975,
+     "leave_to": null,
+     "source": "https://www.racingrulesofsailing.org/documents/142203"
+    },
+    {
+     "name": "Off Cape Scott, near the inner end of the timing line in the waypoint file",
+     "lat_deg": 50.7846,
+     "lon_deg": -128.4412,
+     "leave_to": "port",
+     "source": "https://www.racingrulesofsailing.org/documents/142203"
+    },
+    {
+     "name": "Finish, middle of the line",
+     "lat_deg": 50.43659,
+     "lon_deg": -128.02996,
+     "leave_to": null,
+     "source": "https://www.racingrulesofsailing.org/documents/142203"
+    }
+   ],
+   "rules": [
+    "https://www.racingrulesofsailing.org/documents/146745",
+    "https://www.racingrulesofsailing.org/documents/142203"
+   ],
+   "notes": "The lines are from the 2025 sailing instructions and waypoint file. Those for 2023 were not found. HRRR wind ends near 50 north here, so the wind is from the 9 km ECMWF model, which does not see the narrow channels."
+  },
+  {
+   "id": "leg-7",
+   "name": "Leg 7, Winter Harbour to Ucluelet",
+   "years": [
+    2023,
+    2025
+   ],
+   "wind_archive": "ECMWF",
+   "stated_distance_nm": 138.5,
+   "water_path_nm": 137.2,
+   "points": [
+    {
+     "name": "Start, middle of the line",
+     "lat_deg": 50.43959,
+     "lon_deg": -128.02355,
+     "leave_to": null,
+     "source": "https://www.racingrulesofsailing.org/documents/142203"
+    },
+    {
+     "name": "Finish, middle of the line",
+     "lat_deg": 48.916,
+     "lon_deg": -125.54372,
+     "leave_to": null,
+     "source": "https://www.racingrulesofsailing.org/documents/142203"
+    }
+   ],
+   "rules": [
+    "https://www.racingrulesofsailing.org/documents/146745",
+    "https://www.racingrulesofsailing.org/documents/142203"
+   ],
+   "notes": "Boats stay west of the line from Robson Rocks to South Danger Rocks after the start. The lines are from the 2025 sailing instructions and waypoint file. Those for 2023 were not found. HRRR wind ends near 50 north here, so the wind is from the 9 km ECMWF model, which does not see the narrow channels."
+  },
+  {
+   "id": "leg-8",
+   "name": "Leg 8, Ucluelet to Victoria",
+   "years": [
+    2023,
+    2025
+   ],
+   "wind_archive": "HRRR",
+   "stated_distance_nm": 98.9,
+   "water_path_nm": 97.1,
+   "points": [
+    {
+     "name": "Start, middle of the line",
+     "lat_deg": 48.91815,
+     "lon_deg": -125.54865,
+     "leave_to": null,
+     "source": "https://www.racingrulesofsailing.org/documents/142203"
+    },
+    {
+     "name": "Finish, middle of the line",
+     "lat_deg": 48.41575,
+     "lon_deg": -123.39871,
+     "leave_to": null,
+     "source": "https://www.racingrulesofsailing.org/documents/142203"
+    }
+   ],
+   "rules": [
+    "https://www.racingrulesofsailing.org/documents/146745",
+    "https://www.racingrulesofsailing.org/documents/142203"
+   ],
+   "notes": "The lines are from the 2025 sailing instructions and waypoint file. Those for 2023 were not found."
+  },
+  {
+   "id": "leg-9",
+   "name": "Leg 9, Victoria to Nanaimo",
+   "years": [
+    2023,
+    2025
+   ],
+   "wind_archive": "HRRR",
+   "stated_distance_nm": 59.6,
+   "water_path_nm": 58.2,
+   "points": [
+    {
+     "name": "Start, middle of the line",
+     "lat_deg": 48.3983,
+     "lon_deg": -123.34849,
+     "leave_to": null,
+     "source": "https://www.racingrulesofsailing.org/documents/142203"
+    },
+    {
+     "name": "Finish, middle of the line",
+     "lat_deg": 49.17032,
+     "lon_deg": -123.92999,
+     "leave_to": null,
+     "source": "https://www.racingrulesofsailing.org/documents/142203"
+    }
+   ],
+   "rules": [
+    "https://www.racingrulesofsailing.org/documents/146745",
+    "https://www.racingrulesofsailing.org/documents/142203"
+   ],
+   "notes": "False Narrows is closed to the race. Dodd Narrows and the way outside Gabriola Island are both allowed. The lines are from the 2025 sailing instructions and waypoint file. Those for 2023 were not found."
+  }
+ ],
+ "results": [
+  {
+   "year": 2023,
+   "course": "leg-1",
+   "start_utc": "2023-06-03T17:40:00Z",
+   "boat_type": "First 36.7",
+   "version_known": true,
+   "sail_number": "56100",
+   "elapsed_s": 29337,
+   "crew": "unknown",
+   "source": "https://www.vanisle360.com/_files/ugd/ece997_f4fdcab00882422fa93b9e0761fb8809.pdf",
+   "notes": "Provisional results. Boat type from the sail number in other races. Strong tidal streams."
+  },
+  {
+   "year": 2023,
+   "course": "leg-1",
+   "start_utc": "2023-06-03T17:40:00Z",
+   "boat_type": "J/109",
+   "version_known": true,
+   "sail_number": "256",
+   "elapsed_s": 24863,
+   "crew": "unknown",
+   "source": "https://www.vanisle360.com/_files/ugd/ece997_2451e8223a794cd399bca7a8f49c7c27.pdf",
+   "notes": "Provisional results. Boat type from the sail number in other races. Strong tidal streams."
+  },
+  {
+   "year": 2023,
+   "course": "leg-2",
+   "start_utc": "2023-06-04T16:00:00Z",
+   "boat_type": "First 36.7",
+   "version_known": true,
+   "sail_number": "56100",
+   "elapsed_s": 31523,
+   "crew": "unknown",
+   "source": "https://www.vanisle360.com/_files/ugd/ece997_e75f5095d3574fbf8326ecae07b1bc14.pdf",
+   "notes": "Provisional results. Boat type from the sail number in other races. Strong tidal streams."
+  },
+  {
+   "year": 2023,
+   "course": "leg-2",
+   "start_utc": "2023-06-04T16:00:00Z",
+   "boat_type": "J/109",
+   "version_known": true,
+   "sail_number": "256",
+   "elapsed_s": 25279,
+   "crew": "unknown",
+   "source": "https://www.vanisle360.com/_files/ugd/ece997_d30192dc06514182a6e97b28abb485e5.pdf",
+   "notes": "Provisional results. Boat type from the sail number in other races. Strong tidal streams."
+  },
+  {
+   "year": 2023,
+   "course": "leg-3",
+   "start_utc": "2023-06-05T15:00:00Z",
+   "boat_type": "First 36.7",
+   "version_known": true,
+   "sail_number": "56100",
+   "elapsed_s": 23665,
+   "crew": "unknown",
+   "source": "https://www.vanisle360.com/_files/ugd/ece997_79222c74e2b64c5996e2ed8e54ea92f2.pdf",
+   "notes": "Provisional results. Boat type from the sail number in other races. Strong tidal streams."
+  },
+  {
+   "year": 2023,
+   "course": "leg-3",
+   "start_utc": "2023-06-05T15:00:00Z",
+   "boat_type": "J/109",
+   "version_known": true,
+   "sail_number": "256",
+   "elapsed_s": 16254,
+   "crew": "unknown",
+   "source": "https://www.vanisle360.com/_files/ugd/ece997_128e8a829a0e43f482f9bf802de21e65.pdf",
+   "notes": "Provisional results. Boat type from the sail number in other races. Strong tidal streams."
+  },
+  {
+   "year": 2023,
+   "course": "leg-4",
+   "start_utc": "2023-06-06T16:00:00Z",
+   "boat_type": "First 36.7",
+   "version_known": true,
+   "sail_number": "56100",
+   "elapsed_s": 24243,
+   "crew": "unknown",
+   "source": "https://www.vanisle360.com/_files/ugd/ece997_95cccffaffe741148ae5115bb82bc1c9.pdf",
+   "notes": "Provisional results. Boat type from the sail number in other races. Strong tidal streams."
+  },
+  {
+   "year": 2023,
+   "course": "leg-4",
+   "start_utc": "2023-06-06T16:00:00Z",
+   "boat_type": "J/109",
+   "version_known": true,
+   "sail_number": "256",
+   "elapsed_s": 20293,
+   "crew": "unknown",
+   "source": "https://www.vanisle360.com/_files/ugd/ece997_8e3df27fbc524f5eb9675a61ba1e0168.pdf",
+   "notes": "Provisional results. Boat type from the sail number in other races. Strong tidal streams."
+  },
+  {
+   "year": 2023,
+   "course": "leg-5",
+   "start_utc": "2023-06-07T14:30:00Z",
+   "boat_type": "J/109",
+   "version_known": true,
+   "sail_number": "256",
+   "elapsed_s": 34486,
+   "crew": "unknown",
+   "source": "https://www.vanisle360.com/_files/ugd/ece997_4c046b1a685d4782aa7f60c8522fb59c.pdf",
+   "notes": "Provisional results. Boat type from the sail number in other races. Strong tidal streams."
+  },
+  {
+   "year": 2023,
+   "course": "leg-6",
+   "start_utc": "2023-06-09T16:00:00Z",
+   "boat_type": "First 36.7",
+   "version_known": true,
+   "sail_number": "56100",
+   "elapsed_s": 70366,
+   "crew": "unknown",
+   "source": "https://www.vanisle360.com/_files/ugd/ece997_66293d78b4894c659e2913b2a5362454.pdf",
+   "notes": "Provisional results. Boat type from the sail number in other races. Strong tidal streams."
+  },
+  {
+   "year": 2023,
+   "course": "leg-6",
+   "start_utc": "2023-06-09T16:00:00Z",
+   "boat_type": "J/109",
+   "version_known": true,
+   "sail_number": "256",
+   "elapsed_s": 52496,
+   "crew": "unknown",
+   "source": "https://www.vanisle360.com/_files/ugd/ece997_3253aed2905f48829ce4d6b72b59f09e.pdf",
+   "notes": "Provisional results. Boat type from the sail number in other races. Strong tidal streams."
+  },
+  {
+   "year": 2023,
+   "course": "leg-7",
+   "start_utc": "2023-06-11T16:00:00Z",
+   "boat_type": "First 36.7",
+   "version_known": true,
+   "sail_number": "56100",
+   "elapsed_s": 101498,
+   "crew": "unknown",
+   "source": "https://www.vanisle360.com/_files/ugd/ece997_18afa428aaeb4f6886b34d5fb5b2c1e6.pdf",
+   "notes": "Provisional results. Boat type from the sail number in other races. Strong tidal streams."
+  },
+  {
+   "year": 2023,
+   "course": "leg-7",
+   "start_utc": "2023-06-11T16:00:00Z",
+   "boat_type": "J/109",
+   "version_known": true,
+   "sail_number": "256",
+   "elapsed_s": 89251,
+   "crew": "unknown",
+   "source": "https://www.vanisle360.com/_files/ugd/ece997_cc6a96b1de124f21b2d2cde51671911d.pdf",
+   "notes": "Provisional results. Boat type from the sail number in other races. Strong tidal streams."
+  },
+  {
+   "year": 2023,
+   "course": "leg-8",
+   "start_utc": "2023-06-14T17:00:00Z",
+   "boat_type": "First 36.7",
+   "version_known": true,
+   "sail_number": "56100",
+   "elapsed_s": 76926,
+   "crew": "unknown",
+   "source": "https://www.vanisle360.com/_files/ugd/ece997_d665e62762064f78af6b2e3161cc306f.pdf",
+   "notes": "Provisional results. Boat type from the sail number in other races. Strong tidal streams."
+  },
+  {
+   "year": 2023,
+   "course": "leg-8",
+   "start_utc": "2023-06-14T17:00:00Z",
+   "boat_type": "J/109",
+   "version_known": true,
+   "sail_number": "256",
+   "elapsed_s": 72683,
+   "crew": "unknown",
+   "source": "https://www.vanisle360.com/_files/ugd/ece997_30ec58b1ec0c48d0bbbefa51a22170da.pdf",
+   "notes": "Provisional results. Boat type from the sail number in other races. Strong tidal streams."
+  },
+  {
+   "year": 2023,
+   "course": "leg-9",
+   "start_utc": "2023-06-16T18:00:00Z",
+   "boat_type": "First 36.7",
+   "version_known": true,
+   "sail_number": "56100",
+   "elapsed_s": 51911,
+   "crew": "unknown",
+   "source": "https://www.vanisle360.com/_files/ugd/ece997_cbc6606a51304c359f54d44a52ccd200.pdf",
+   "notes": "Provisional results. Boat type from the sail number in other races. Strong tidal streams."
+  },
+  {
+   "year": 2023,
+   "course": "leg-9",
+   "start_utc": "2023-06-16T18:00:00Z",
+   "boat_type": "J/109",
+   "version_known": true,
+   "sail_number": "256",
+   "elapsed_s": 47456,
+   "crew": "unknown",
+   "source": "https://www.vanisle360.com/_files/ugd/ece997_2783b74fe2684a5580d1379dd530b32a.pdf",
+   "notes": "Provisional results. Boat type from the sail number in other races. Strong tidal streams."
+  },
+  {
+   "year": 2025,
+   "course": "leg-1",
+   "start_utc": "2025-05-31T16:00:00Z",
+   "boat_type": "First 36.7",
+   "version_known": true,
+   "sail_number": "239",
+   "elapsed_s": 28434,
+   "crew": "unknown",
+   "source": "https://bea83bf3-0002-430d-bdbc-a160ec23e4cf.usrfiles.com/ugd/ece997_42b82cd81c97497e86ee57c6ebd93276.pdf",
+   "notes": "Provisional results. Boat type from the sail number in other races. Strong tidal streams."
+  },
+  {
+   "year": 2025,
+   "course": "leg-1",
+   "start_utc": "2025-05-31T16:00:00Z",
+   "boat_type": "J/109",
+   "version_known": true,
+   "sail_number": "171",
+   "elapsed_s": 28584,
+   "crew": "unknown",
+   "source": "https://bea83bf3-0002-430d-bdbc-a160ec23e4cf.usrfiles.com/ugd/ece997_42b82cd81c97497e86ee57c6ebd93276.pdf",
+   "notes": "Provisional results. Boat type from the sail number in other races. Strong tidal streams."
+  },
+  {
+   "year": 2025,
+   "course": "leg-2",
+   "start_utc": "2025-06-01T16:00:00Z",
+   "boat_type": "First 36.7",
+   "version_known": true,
+   "sail_number": "239",
+   "elapsed_s": 19967,
+   "crew": "unknown",
+   "source": "https://bea83bf3-0002-430d-bdbc-a160ec23e4cf.usrfiles.com/ugd/ece997_c0c1e9fd9ae64d559ead5f1b93afb860.pdf",
+   "notes": "Provisional results. Boat type from the sail number in other races. Strong tidal streams."
+  },
+  {
+   "year": 2025,
+   "course": "leg-2",
+   "start_utc": "2025-06-01T16:00:00Z",
+   "boat_type": "J/109",
+   "version_known": true,
+   "sail_number": "171",
+   "elapsed_s": 18357,
+   "crew": "unknown",
+   "source": "https://bea83bf3-0002-430d-bdbc-a160ec23e4cf.usrfiles.com/ugd/ece997_c0c1e9fd9ae64d559ead5f1b93afb860.pdf",
+   "notes": "Provisional results. Boat type from the sail number in other races. Strong tidal streams."
+  },
+  {
+   "year": 2025,
+   "course": "leg-3",
+   "start_utc": "2025-06-02T15:00:00Z",
+   "boat_type": "First 36.7",
+   "version_known": true,
+   "sail_number": "239",
+   "elapsed_s": 21659,
+   "crew": "unknown",
+   "source": "https://bea83bf3-0002-430d-bdbc-a160ec23e4cf.usrfiles.com/ugd/ece997_6a17b15deb29452496aae1900a938634.pdf",
+   "notes": "Provisional results. Boat type from the sail number in other races. Strong tidal streams."
+  },
+  {
+   "year": 2025,
+   "course": "leg-3",
+   "start_utc": "2025-06-02T15:00:00Z",
+   "boat_type": "J/109",
+   "version_known": true,
+   "sail_number": "171",
+   "elapsed_s": 19995,
+   "crew": "unknown",
+   "source": "https://bea83bf3-0002-430d-bdbc-a160ec23e4cf.usrfiles.com/ugd/ece997_6a17b15deb29452496aae1900a938634.pdf",
+   "notes": "Provisional results. Boat type from the sail number in other races. Strong tidal streams."
+  },
+  {
+   "year": 2025,
+   "course": "leg-4",
+   "start_utc": "2025-06-03T16:00:00Z",
+   "boat_type": "First 36.7",
+   "version_known": true,
+   "sail_number": "239",
+   "elapsed_s": 25970,
+   "crew": "unknown",
+   "source": "https://bea83bf3-0002-430d-bdbc-a160ec23e4cf.usrfiles.com/ugd/ece997_f0ed320c15d641919488be37d171c381.pdf",
+   "notes": "Provisional results. Boat type from the sail number in other races. Strong tidal streams."
+  },
+  {
+   "year": 2025,
+   "course": "leg-4",
+   "start_utc": "2025-06-03T16:00:00Z",
+   "boat_type": "J/109",
+   "version_known": true,
+   "sail_number": "171",
+   "elapsed_s": 26184,
+   "crew": "unknown",
+   "source": "https://bea83bf3-0002-430d-bdbc-a160ec23e4cf.usrfiles.com/ugd/ece997_f0ed320c15d641919488be37d171c381.pdf",
+   "notes": "Provisional results. Boat type from the sail number in other races. Strong tidal streams."
+  },
+  {
+   "year": 2025,
+   "course": "leg-5",
+   "start_utc": "2025-06-04T15:00:00Z",
+   "boat_type": "First 36.7",
+   "version_known": true,
+   "sail_number": "239",
+   "elapsed_s": 24907,
+   "crew": "unknown",
+   "source": "https://bea83bf3-0002-430d-bdbc-a160ec23e4cf.usrfiles.com/ugd/ece997_6bec03d764b94118857323e944f76b57.pdf",
+   "notes": "Provisional results. Boat type from the sail number in other races. Strong tidal streams."
+  },
+  {
+   "year": 2025,
+   "course": "leg-5",
+   "start_utc": "2025-06-04T15:00:00Z",
+   "boat_type": "J/109",
+   "version_known": true,
+   "sail_number": "171",
+   "elapsed_s": 23913,
+   "crew": "unknown",
+   "source": "https://bea83bf3-0002-430d-bdbc-a160ec23e4cf.usrfiles.com/ugd/ece997_6bec03d764b94118857323e944f76b57.pdf",
+   "notes": "Provisional results. Boat type from the sail number in other races. Strong tidal streams."
+  },
+  {
+   "year": 2025,
+   "course": "leg-6",
+   "start_utc": "2025-06-06T16:30:00Z",
+   "boat_type": "First 36.7",
+   "version_known": true,
+   "sail_number": "239",
+   "elapsed_s": 43810,
+   "crew": "unknown",
+   "source": "https://bea83bf3-0002-430d-bdbc-a160ec23e4cf.usrfiles.com/ugd/ece997_fb7db314bb484c1487050ff5d1a69056.pdf",
+   "notes": "Provisional results. Boat type from the sail number in other races. Strong tidal streams."
+  },
+  {
+   "year": 2025,
+   "course": "leg-6",
+   "start_utc": "2025-06-06T16:30:00Z",
+   "boat_type": "J/109",
+   "version_known": true,
+   "sail_number": "171",
+   "elapsed_s": 42606,
+   "crew": "unknown",
+   "source": "https://bea83bf3-0002-430d-bdbc-a160ec23e4cf.usrfiles.com/ugd/ece997_fb7db314bb484c1487050ff5d1a69056.pdf",
+   "notes": "Provisional results. Boat type from the sail number in other races. Strong tidal streams."
+  },
+  {
+   "year": 2025,
+   "course": "leg-7",
+   "start_utc": "2025-06-08T16:00:00Z",
+   "boat_type": "First 36.7",
+   "version_known": true,
+   "sail_number": "239",
+   "elapsed_s": 67189,
+   "crew": "unknown",
+   "source": "https://bea83bf3-0002-430d-bdbc-a160ec23e4cf.usrfiles.com/ugd/ece997_8bf10ee40d484055b07093c1edcce322.pdf",
+   "notes": "Provisional results. Boat type from the sail number in other races. Strong tidal streams."
+  },
+  {
+   "year": 2025,
+   "course": "leg-7",
+   "start_utc": "2025-06-08T16:00:00Z",
+   "boat_type": "J/109",
+   "version_known": true,
+   "sail_number": "171",
+   "elapsed_s": 73857,
+   "crew": "unknown",
+   "source": "https://bea83bf3-0002-430d-bdbc-a160ec23e4cf.usrfiles.com/ugd/ece997_8bf10ee40d484055b07093c1edcce322.pdf",
+   "notes": "Provisional results. Boat type from the sail number in other races. Strong tidal streams."
+  },
+  {
+   "year": 2025,
+   "course": "leg-8",
+   "start_utc": "2025-06-11T16:00:00Z",
+   "boat_type": "First 36.7",
+   "version_known": true,
+   "sail_number": "239",
+   "elapsed_s": 64466,
+   "crew": "unknown",
+   "source": "https://bea83bf3-0002-430d-bdbc-a160ec23e4cf.usrfiles.com/ugd/ece997_a4ab09f5c97c437584994f888a9303c0.pdf",
+   "notes": "Provisional results. Boat type from the sail number in other races. Strong tidal streams."
+  },
+  {
+   "year": 2025,
+   "course": "leg-8",
+   "start_utc": "2025-06-11T16:00:00Z",
+   "boat_type": "J/109",
+   "version_known": true,
+   "sail_number": "171",
+   "elapsed_s": 62167,
+   "crew": "unknown",
+   "source": "https://bea83bf3-0002-430d-bdbc-a160ec23e4cf.usrfiles.com/ugd/ece997_a4ab09f5c97c437584994f888a9303c0.pdf",
+   "notes": "Provisional results. Boat type from the sail number in other races. Strong tidal streams."
+  },
+  {
+   "year": 2025,
+   "course": "leg-9",
+   "start_utc": "2025-06-13T18:00:00Z",
+   "boat_type": "First 36.7",
+   "version_known": true,
+   "sail_number": "239",
+   "elapsed_s": 44016,
+   "crew": "unknown",
+   "source": "https://bea83bf3-0002-430d-bdbc-a160ec23e4cf.usrfiles.com/ugd/ece997_f2e0b1cfee1d45839e15970737559679.pdf",
+   "notes": "Provisional results. Boat type from the sail number in other races. Strong tidal streams."
+  },
+  {
+   "year": 2025,
+   "course": "leg-9",
+   "start_utc": "2025-06-13T18:00:00Z",
+   "boat_type": "J/109",
+   "version_known": true,
+   "sail_number": "171",
+   "elapsed_s": 40670,
+   "crew": "unknown",
+   "source": "https://bea83bf3-0002-430d-bdbc-a160ec23e4cf.usrfiles.com/ugd/ece997_f2e0b1cfee1d45839e15970737559679.pdf",
+   "notes": "Provisional results. Boat type from the sail number in other races. Strong tidal streams."
+  }
+ ],
+ "left_out": [
+  {
+   "year": 2023,
+   "course_name": "Leg 5 Telegraph Cove to Port Hardy",
+   "boat_type": "First 36.7",
+   "version_known": true,
+   "sail_number": "56100",
+   "crew": "unknown",
+   "reason": "Did not finish.",
+   "source": "https://www.vanisle360.com/_files/ugd/ece997_1cb12a91dc384f0eaeae360769cfc57f.pdf"
+  }
+ ]
+}

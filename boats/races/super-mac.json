@@ -1,0 +1,87 @@
+{
+ "event": "super-mac",
+ "name": "Super Mac",
+ "courses": [
+  {
+   "id": "port-huron",
+   "name": "Chicago to Port Huron by the Mackinac Bridge",
+   "years": [
+    2015
+   ],
+   "wind_archive": "HRRR",
+   "stated_distance_nm": 500,
+   "water_path_nm": 490.2,
+   "points": [
+    {
+     "name": "Start, about 1.5 nm east of the Monroe Harbor entrance",
+     "lat_deg": 41.87588,
+     "lon_deg": -87.57656,
+     "leave_to": null,
+     "source": "https://web.archive.org/web/20181222173522/http://www.cycracetomackinac.com:80/assets/1/7/2018_CYCRTM_SI_FINAL.pdf"
+    },
+    {
+     "name": "Grays Reef Passage, middle between the light and buoy 7",
+     "lat_deg": 45.76404,
+     "lon_deg": -85.14762,
+     "leave_to": null,
+     "source": "https://www.navcen.uscg.gov/sites/default/files/pdf/lightLists/LightList_V7_2024.pdf"
+    },
+    {
+     "name": "New Shoal Lighted Bell Buoy 3",
+     "lat_deg": 45.8149,
+     "lon_deg": -85.13349,
+     "leave_to": "starboard",
+     "source": "https://www.navcen.uscg.gov/sites/default/files/pdf/lightLists/LightList_V7_2024.pdf"
+    },
+    {
+     "name": "Mackinac Bridge, middle span",
+     "lat_deg": 45.81531,
+     "lon_deg": -84.72803,
+     "leave_to": null,
+     "source": "https://www.navcen.uscg.gov/sites/default/files/pdf/lightLists/LightList_V7_2024.pdf"
+    },
+    {
+     "name": "South Graham Shoal Buoy 2A",
+     "lat_deg": 45.82544,
+     "lon_deg": -84.70564,
+     "leave_to": "port",
+     "source": "https://www.navcen.uscg.gov/sites/default/files/pdf/lightLists/LightList_V7_2024.pdf"
+    },
+    {
+     "name": "Finish line of the Chicago race, crossed on the way",
+     "lat_deg": 45.84166,
+     "lon_deg": -84.61764,
+     "leave_to": null,
+     "source": "https://www.sailingscuttlebutt.com/2015/05/29/last-call-for-supermac-race-entrants/"
+    },
+    {
+     "name": "Finish off Port Huron, taken at the start of the Bayview race",
+     "lat_deg": 43.06667,
+     "lon_deg": -82.4175,
+     "leave_to": null,
+     "source": "https://web.archive.org/web/20161111055732/http://www.bycmack.com/pdf/2016_Sailing_Instructions.pdf"
+    }
+   ],
+   "rules": [
+    "https://www.sailingscuttlebutt.com/2015/05/29/last-call-for-supermac-race-entrants/",
+    "https://www.sailingscuttlebutt.com/2015/07/16/longest-freshwater-race-on-earth/"
+   ],
+   "notes": "Round Island, Bois Blanc Island and Thunder Bay Island stay to starboard. The sailing instructions were not found and the finish position is not published. The published length of 568 statute miles is 494 nm, which is the Chicago race (289) plus the shore course of the Bayview race (204), so the start of that course is used as the finish."
+  }
+ ],
+ "results": [
+  {
+   "year": 2015,
+   "course": "port-huron",
+   "start_utc": "2015-07-11T18:30:00Z",
+   "boat_type": "F-31R",
+   "version_known": true,
+   "sail_number": "USA 142",
+   "elapsed_s": 276759,
+   "crew": "unknown",
+   "source": "https://www.sail-world.com/-136662/",
+   "notes": "Boats sailed the Chicago race first and did not stop. The finish position is a guess."
+  }
+ ],
+ "left_out": []
+}

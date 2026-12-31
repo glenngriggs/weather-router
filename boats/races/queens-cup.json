@@ -1,0 +1,455 @@
+{
+ "event": "queens-cup",
+ "name": "Queens Cup",
+ "courses": [
+  {
+   "id": "south-haven",
+   "name": "Milwaukee to South Haven",
+   "years": [
+    2015
+   ],
+   "wind_archive": "HRRR",
+   "stated_distance_nm": 76.7,
+   "water_path_nm": 76.5,
+   "points": [
+    {
+     "name": "Start mark, 1.6 nm at 094 true from Milwaukee South Entrance Light 1",
+     "lat_deg": 43.00584,
+     "lon_deg": -87.84082,
+     "leave_to": null,
+     "source": "https://web.archive.org/web/20150706074202/http://ssyc.org:80/queens-cup/race-documents/241-sailing-instructions/file"
+    },
+    {
+     "name": "Finish mark, 1 nm at 297 true from South Haven North Pier Light",
+     "lat_deg": 42.40946,
+     "lon_deg": -86.3083,
+     "leave_to": null,
+     "source": "https://web.archive.org/web/20150706074202/http://ssyc.org:80/queens-cup/race-documents/241-sailing-instructions/file"
+    }
+   ],
+   "rules": [
+    "https://web.archive.org/web/20150706074202/http://ssyc.org:80/queens-cup/race-documents/241-sailing-instructions/file"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "st-joseph",
+   "name": "Milwaukee to St. Joseph",
+   "years": [
+    2016,
+    2019
+   ],
+   "wind_archive": "HRRR",
+   "stated_distance_nm": 78.4,
+   "water_path_nm": 78.3,
+   "points": [
+    {
+     "name": "Start mark, 1.8 nm at 098 true from Milwaukee South Entrance Light 1",
+     "lat_deg": 43.00352,
+     "lon_deg": -87.83658,
+     "leave_to": null,
+     "source": "https://web.archive.org/web/20160705132225/http://www.ssyc.org/images/Sail-race/2015/2016/Queens-cup-2016/race-documents/2016-SI-v160627-6.28.16.pdf"
+    },
+    {
+     "name": "Finish mark",
+     "lat_deg": 42.1287,
+     "lon_deg": -86.52142,
+     "leave_to": null,
+     "source": "https://web.archive.org/web/20160705132225/http://www.ssyc.org/images/Sail-race/2015/2016/Queens-cup-2016/race-documents/2016-SI-v160627-6.28.16.pdf"
+    }
+   ],
+   "rules": [
+    "https://web.archive.org/web/20160705132225/http://www.ssyc.org/images/Sail-race/2015/2016/Queens-cup-2016/race-documents/2016-SI-v160627-6.28.16.pdf"
+   ],
+   "notes": "The 2019 instructions were not found. The 2019 sheet gives 78.0 nm. The 2016 positions are used."
+  },
+  {
+   "id": "grand-haven",
+   "name": "Milwaukee to Grand Haven",
+   "years": [
+    2018
+   ],
+   "wind_archive": "HRRR",
+   "stated_distance_nm": 68.5,
+   "water_path_nm": 69.2,
+   "points": [
+    {
+     "name": "Start mark, 1.8 nm at 098 true from Milwaukee South Entrance Light 1",
+     "lat_deg": 43.00352,
+     "lon_deg": -87.83658,
+     "leave_to": null,
+     "source": "https://web.archive.org/web/20160705132225/http://www.ssyc.org/images/Sail-race/2015/2016/Queens-cup-2016/race-documents/2016-SI-v160627-6.28.16.pdf"
+    },
+    {
+     "name": "Finish off Grand Haven, 0.2 nm west of the South Pierhead Entrance Light",
+     "lat_deg": 43.05693,
+     "lon_deg": -86.26082,
+     "leave_to": null,
+     "source": "https://www.navcen.uscg.gov/sites/default/files/pdf/lightLists/LightList_V7_2024.pdf"
+    }
+   ],
+   "rules": [
+    "https://web.archive.org/web/20180430113637/http://www.ssyc.org:80/queens-cup/race-documents/739-qc-2018-notice-of-race/file"
+   ],
+   "notes": "The 2018 instructions were not found. The start is the 2016 one and the finish is a guess near the harbor light."
+  }
+ ],
+ "results": [
+  {
+   "year": 2015,
+   "course": "south-haven",
+   "start_utc": "2015-06-26T23:20:00Z",
+   "boat_type": "First 36.7",
+   "version_known": true,
+   "sail_number": "52188",
+   "elapsed_s": 38272,
+   "crew": "full",
+   "source": "http://web.archive.org/web/20170321074810/http://ssyc.org/images/Sail-race/QC-results-archive/QC-2015-results.pdf",
+   "notes": ""
+  },
+  {
+   "year": 2015,
+   "course": "south-haven",
+   "start_utc": "2015-06-26T23:20:00Z",
+   "boat_type": "First 36.7",
+   "version_known": true,
+   "sail_number": "251",
+   "elapsed_s": 40245,
+   "crew": "full",
+   "source": "http://web.archive.org/web/20170321074810/http://ssyc.org/images/Sail-race/QC-results-archive/QC-2015-results.pdf",
+   "notes": ""
+  },
+  {
+   "year": 2015,
+   "course": "south-haven",
+   "start_utc": "2015-06-26T23:20:00Z",
+   "boat_type": "J/109",
+   "version_known": true,
+   "sail_number": "333",
+   "elapsed_s": 36875,
+   "crew": "full",
+   "source": "http://web.archive.org/web/20170321074810/http://ssyc.org/images/Sail-race/QC-results-archive/QC-2015-results.pdf",
+   "notes": ""
+  },
+  {
+   "year": 2015,
+   "course": "south-haven",
+   "start_utc": "2015-06-26T23:20:00Z",
+   "boat_type": "J/109",
+   "version_known": true,
+   "sail_number": "312",
+   "elapsed_s": 38025,
+   "crew": "full",
+   "source": "http://web.archive.org/web/20170321074810/http://ssyc.org/images/Sail-race/QC-results-archive/QC-2015-results.pdf",
+   "notes": ""
+  },
+  {
+   "year": 2015,
+   "course": "south-haven",
+   "start_utc": "2015-06-26T23:50:00Z",
+   "boat_type": "F-27",
+   "version_known": true,
+   "sail_number": "50336",
+   "elapsed_s": 28023,
+   "crew": "unknown",
+   "source": "http://web.archive.org/web/20170321074810/http://ssyc.org/images/Sail-race/QC-results-archive/QC-2015-results.pdf",
+   "notes": ""
+  },
+  {
+   "year": 2015,
+   "course": "south-haven",
+   "start_utc": "2015-06-26T23:50:00Z",
+   "boat_type": "F-31R",
+   "version_known": true,
+   "sail_number": "25411",
+   "elapsed_s": 26309,
+   "crew": "unknown",
+   "source": "http://web.archive.org/web/20170321074810/http://ssyc.org/images/Sail-race/QC-results-archive/QC-2015-results.pdf",
+   "notes": ""
+  },
+  {
+   "year": 2016,
+   "course": "st-joseph",
+   "start_utc": "2016-07-01T21:15:00Z",
+   "boat_type": "First 36.7",
+   "version_known": true,
+   "sail_number": "52051",
+   "elapsed_s": 80197,
+   "crew": "full",
+   "source": "http://web.archive.org/web/20160706182854/http://www.ssyc.org:80/queens-cup-2016/2016-queens-cup-race-results/263-2016-queen-s-cup-race-results-updated-on-7-4-16/file",
+   "notes": ""
+  },
+  {
+   "year": 2016,
+   "course": "st-joseph",
+   "start_utc": "2016-07-01T21:15:00Z",
+   "boat_type": "First 36.7",
+   "version_known": true,
+   "sail_number": "60310",
+   "elapsed_s": 80771,
+   "crew": "full",
+   "source": "http://web.archive.org/web/20160706182854/http://www.ssyc.org:80/queens-cup-2016/2016-queens-cup-race-results/263-2016-queen-s-cup-race-results-updated-on-7-4-16/file",
+   "notes": ""
+  },
+  {
+   "year": 2016,
+   "course": "st-joseph",
+   "start_utc": "2016-07-01T21:15:00Z",
+   "boat_type": "First 36.7",
+   "version_known": true,
+   "sail_number": "52188",
+   "elapsed_s": 81219,
+   "crew": "full",
+   "source": "http://web.archive.org/web/20160706182854/http://www.ssyc.org:80/queens-cup-2016/2016-queens-cup-race-results/263-2016-queen-s-cup-race-results-updated-on-7-4-16/file",
+   "notes": ""
+  },
+  {
+   "year": 2016,
+   "course": "st-joseph",
+   "start_utc": "2016-07-01T21:15:00Z",
+   "boat_type": "First 36.7",
+   "version_known": true,
+   "sail_number": "52293",
+   "elapsed_s": 81290,
+   "crew": "full",
+   "source": "http://web.archive.org/web/20160706182854/http://www.ssyc.org:80/queens-cup-2016/2016-queens-cup-race-results/263-2016-queen-s-cup-race-results-updated-on-7-4-16/file",
+   "notes": ""
+  },
+  {
+   "year": 2016,
+   "course": "st-joseph",
+   "start_utc": "2016-07-01T21:15:00Z",
+   "boat_type": "First 36.7",
+   "version_known": true,
+   "sail_number": "45367",
+   "elapsed_s": 81645,
+   "crew": "full",
+   "source": "http://web.archive.org/web/20160706182854/http://www.ssyc.org:80/queens-cup-2016/2016-queens-cup-race-results/263-2016-queen-s-cup-race-results-updated-on-7-4-16/file",
+   "notes": ""
+  },
+  {
+   "year": 2016,
+   "course": "st-joseph",
+   "start_utc": "2016-07-01T22:25:00Z",
+   "boat_type": "F-31R",
+   "version_known": true,
+   "sail_number": "25411",
+   "elapsed_s": 75016,
+   "crew": "unknown",
+   "source": "http://web.archive.org/web/20160706182854/http://www.ssyc.org:80/queens-cup-2016/2016-queens-cup-race-results/263-2016-queen-s-cup-race-results-updated-on-7-4-16/file",
+   "notes": ""
+  },
+  {
+   "year": 2018,
+   "course": "grand-haven",
+   "start_utc": "2018-06-22T20:45:00Z",
+   "boat_type": "First 36.7",
+   "version_known": true,
+   "sail_number": "52051",
+   "elapsed_s": 39327,
+   "crew": "full",
+   "source": "http://web.archive.org/web/20180627191300/http://www.ssyc.org:80/queens-cup/2016-queens-cup-race-results/960-phrf-results/file",
+   "notes": "The sheet has no boat type. It is taken from the 2014 to 2016 sheets."
+  },
+  {
+   "year": 2018,
+   "course": "grand-haven",
+   "start_utc": "2018-06-22T20:45:00Z",
+   "boat_type": "First 36.7",
+   "version_known": true,
+   "sail_number": "25476",
+   "elapsed_s": 40607,
+   "crew": "full",
+   "source": "http://web.archive.org/web/20180627191300/http://www.ssyc.org:80/queens-cup/2016-queens-cup-race-results/960-phrf-results/file",
+   "notes": "The sheet has no boat type. It is taken from the 2014 to 2016 sheets."
+  },
+  {
+   "year": 2018,
+   "course": "grand-haven",
+   "start_utc": "2018-06-22T20:55:00Z",
+   "boat_type": "J/109",
+   "version_known": true,
+   "sail_number": "333",
+   "elapsed_s": 39521,
+   "crew": "full",
+   "source": "http://web.archive.org/web/20180627191300/http://www.ssyc.org:80/queens-cup/2016-queens-cup-race-results/960-phrf-results/file",
+   "notes": "The sheet has no boat type. It is taken from the 2014 to 2016 sheets."
+  },
+  {
+   "year": 2019,
+   "course": "st-joseph",
+   "start_utc": "2019-06-28T20:45:00Z",
+   "boat_type": "First 36.7",
+   "version_known": true,
+   "sail_number": "25476",
+   "elapsed_s": 82335,
+   "crew": "full",
+   "source": "http://web.archive.org/web/20190826010217/https://www.ssyc.org/queens-cup/2019-queens-cup-race-results/1740-qc2019-final-queens-cup-phrf-results-updated-on-6-29-19/file",
+   "notes": "The sheet has no boat type. It is taken from the 2014 to 2016 sheets."
+  },
+  {
+   "year": 2019,
+   "course": "st-joseph",
+   "start_utc": "2019-06-28T20:45:00Z",
+   "boat_type": "First 36.7",
+   "version_known": true,
+   "sail_number": "52188",
+   "elapsed_s": 83234,
+   "crew": "full",
+   "source": "http://web.archive.org/web/20190826010217/https://www.ssyc.org/queens-cup/2019-queens-cup-race-results/1740-qc2019-final-queens-cup-phrf-results-updated-on-6-29-19/file",
+   "notes": "The sheet has no boat type. It is taken from the 2014 to 2016 sheets."
+  }
+ ],
+ "left_out": [
+  {
+   "year": 2014,
+   "course_name": "Milwaukee to Muskegon",
+   "boat_type": "F-27",
+   "version_known": true,
+   "sail_number": "50336",
+   "crew": "unknown",
+   "reason": "Before 2014-07-30, when the wind archive starts.",
+   "source": "http://web.archive.org/web/20170321074822/http://ssyc.org/images/Sail-race/QC-results-archive/QC-2014-results.pdf"
+  },
+  {
+   "year": 2014,
+   "course_name": "Milwaukee to Muskegon",
+   "boat_type": "F-28R",
+   "version_known": true,
+   "sail_number": "175",
+   "crew": "unknown",
+   "reason": "Before 2014-07-30, when the wind archive starts.",
+   "source": "http://web.archive.org/web/20170321074822/http://ssyc.org/images/Sail-race/QC-results-archive/QC-2014-results.pdf"
+  },
+  {
+   "year": 2014,
+   "course_name": "Milwaukee to Muskegon",
+   "boat_type": "F-31",
+   "version_known": false,
+   "sail_number": "24",
+   "crew": "unknown",
+   "reason": "Before 2014-07-30, when the wind archive starts.",
+   "source": "http://web.archive.org/web/20170321074822/http://ssyc.org/images/Sail-race/QC-results-archive/QC-2014-results.pdf"
+  },
+  {
+   "year": 2014,
+   "course_name": "Milwaukee to Muskegon",
+   "boat_type": "F-31R",
+   "version_known": true,
+   "sail_number": "25411",
+   "crew": "unknown",
+   "reason": "Before 2014-07-30, when the wind archive starts.",
+   "source": "http://web.archive.org/web/20170321074822/http://ssyc.org/images/Sail-race/QC-results-archive/QC-2014-results.pdf"
+  },
+  {
+   "year": 2014,
+   "course_name": "Milwaukee to Muskegon",
+   "boat_type": "First 36.7",
+   "version_known": true,
+   "sail_number": "52188",
+   "crew": "full",
+   "reason": "Before 2014-07-30, when the wind archive starts.",
+   "source": "http://web.archive.org/web/20170321074822/http://ssyc.org/images/Sail-race/QC-results-archive/QC-2014-results.pdf"
+  },
+  {
+   "year": 2014,
+   "course_name": "Milwaukee to Muskegon",
+   "boat_type": "J/109",
+   "version_known": true,
+   "sail_number": "333",
+   "crew": "full",
+   "reason": "Before 2014-07-30, when the wind archive starts.",
+   "source": "http://web.archive.org/web/20170321074822/http://ssyc.org/images/Sail-race/QC-results-archive/QC-2014-results.pdf"
+  },
+  {
+   "year": 2015,
+   "course_name": "Milwaukee to South Haven",
+   "boat_type": "First 36.7",
+   "version_known": true,
+   "sail_number": "52249",
+   "crew": "full",
+   "reason": "Did not start.",
+   "source": "http://web.archive.org/web/20170321074810/http://ssyc.org/images/Sail-race/QC-results-archive/QC-2015-results.pdf"
+  },
+  {
+   "year": 2016,
+   "course_name": "Milwaukee to St. Joseph",
+   "boat_type": "F-27",
+   "version_known": true,
+   "sail_number": "50336",
+   "crew": "unknown",
+   "reason": "Did not finish.",
+   "source": "http://web.archive.org/web/20160706182854/http://www.ssyc.org:80/queens-cup-2016/2016-queens-cup-race-results/263-2016-queen-s-cup-race-results-updated-on-7-4-16/file"
+  },
+  {
+   "year": 2016,
+   "course_name": "Milwaukee to St. Joseph",
+   "boat_type": "First 36.7",
+   "version_known": true,
+   "sail_number": "25476",
+   "crew": "full",
+   "reason": "Did not start.",
+   "source": "http://web.archive.org/web/20160706182854/http://www.ssyc.org:80/queens-cup-2016/2016-queens-cup-race-results/263-2016-queen-s-cup-race-results-updated-on-7-4-16/file"
+  },
+  {
+   "year": 2016,
+   "course_name": "Milwaukee to St. Joseph",
+   "boat_type": "First 36.7",
+   "version_known": true,
+   "sail_number": "258",
+   "crew": "full",
+   "reason": "Did not start.",
+   "source": "http://web.archive.org/web/20160706182854/http://www.ssyc.org:80/queens-cup-2016/2016-queens-cup-race-results/263-2016-queen-s-cup-race-results-updated-on-7-4-16/file"
+  },
+  {
+   "year": 2016,
+   "course_name": "Milwaukee to St. Joseph",
+   "boat_type": "First 36.7",
+   "version_known": true,
+   "sail_number": "93266",
+   "crew": "full",
+   "reason": "Did not finish.",
+   "source": "http://web.archive.org/web/20160706182854/http://www.ssyc.org:80/queens-cup-2016/2016-queens-cup-race-results/263-2016-queen-s-cup-race-results-updated-on-7-4-16/file"
+  },
+  {
+   "year": 2019,
+   "course_name": "Milwaukee to St. Joseph",
+   "boat_type": "F-27",
+   "version_known": true,
+   "sail_number": "50336",
+   "crew": "unknown",
+   "reason": "Retired.",
+   "source": "http://web.archive.org/web/20190826010217/https://www.ssyc.org/queens-cup/2019-queens-cup-race-results/1740-qc2019-final-queens-cup-phrf-results-updated-on-6-29-19/file"
+  },
+  {
+   "year": 2019,
+   "course_name": "Milwaukee to St. Joseph",
+   "boat_type": "F-31R",
+   "version_known": true,
+   "sail_number": "25411",
+   "crew": "unknown",
+   "reason": "Did not start.",
+   "source": "http://web.archive.org/web/20190826010217/https://www.ssyc.org/queens-cup/2019-queens-cup-race-results/1740-qc2019-final-queens-cup-phrf-results-updated-on-6-29-19/file"
+  },
+  {
+   "year": 2019,
+   "course_name": "Milwaukee to St. Joseph",
+   "boat_type": "First 36.7",
+   "version_known": true,
+   "sail_number": "52051",
+   "crew": "full",
+   "reason": "Did not start.",
+   "source": "http://web.archive.org/web/20190826010217/https://www.ssyc.org/queens-cup/2019-queens-cup-race-results/1740-qc2019-final-queens-cup-phrf-results-updated-on-6-29-19/file"
+  },
+  {
+   "year": 2019,
+   "course_name": "Milwaukee to St. Joseph",
+   "boat_type": "J/109",
+   "version_known": true,
+   "sail_number": "333",
+   "crew": "full",
+   "reason": "Retired.",
+   "source": "http://web.archive.org/web/20190826010217/https://www.ssyc.org/queens-cup/2019-queens-cup-race-results/1740-qc2019-final-queens-cup-phrf-results-updated-on-6-29-19/file"
+  }
+ ]
+}

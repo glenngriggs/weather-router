@@ -1,0 +1,625 @@
+{
+    "name": "F-31",
+    "version": "fixed aluminum mast",
+    "kind": "trimaran",
+    "weight_kg": {
+        "light": {
+            "low": 1900,
+            "middle": 2050,
+            "high": 2300
+        },
+        "loaded": 2300
+    },
+    "board_m2": {
+        "low": 0.79,
+        "middle": 0.88,
+        "high": 0.97
+    },
+    "sail_sets": [
+        {
+            "name": "main and jib",
+            "main_m2": 36.1393,
+            "headsail": "jib",
+            "headsail_m2": 19.5096,
+            "max_wind_kn": 22
+        },
+        {
+            "name": "first reef and jib",
+            "main_m2": 28.8753,
+            "headsail": "jib",
+            "headsail_m2": 19.5096,
+            "max_wind_kn": 28
+        },
+        {
+            "name": "second reef and jib",
+            "main_m2": 20.7801,
+            "headsail": "jib",
+            "headsail_m2": 19.5096,
+            "max_wind_kn": 35
+        },
+        {
+            "name": "second reef and storm jib",
+            "main_m2": 20.7801,
+            "headsail": "jib",
+            "headsail_m2": 6.8,
+            "max_wind_kn": 50
+        },
+        {
+            "name": "second reef alone",
+            "main_m2": 20.7801,
+            "headsail": "none",
+            "headsail_m2": 0,
+            "max_wind_kn": 50
+        },
+        {
+            "name": "main and genoa",
+            "main_m2": 36.1393,
+            "headsail": "jib",
+            "headsail_m2": 25.827,
+            "max_wind_kn": 15
+        },
+        {
+            "name": "main and spinnaker",
+            "main_m2": 36.1393,
+            "headsail": "spinnaker",
+            "headsail_m2": 93.2747,
+            "max_wind_kn": 20,
+            "racing_max_wind_kn": 28
+        },
+        {
+            "name": "spinnaker alone",
+            "main_m2": 0,
+            "headsail": "spinnaker",
+            "headsail_m2": 93.2747,
+            "max_wind_kn": 20,
+            "racing_max_wind_kn": 28
+        }
+    ],
+    "specs": {
+        "loa_m": {
+            "unit": "m",
+            "chosen": 9.398,
+            "why": "All builder papers agree.",
+            "values": [
+                {
+                    "value": 9.398,
+                    "source": "https://sailrite-saildata.nyc3.digitaloceanspaces.com/media/boat_documents/Corsair_Manuals.pdf",
+                    "read_on": "2026-12-31"
+                },
+                {
+                    "value": 9.4,
+                    "source": "https://sailrite-saildata.nyc3.digitaloceanspaces.com/media/boat_documents/F-31_Sports_Cruise_of_the_90s.pdf",
+                    "read_on": "2026-12-31"
+                }
+            ]
+        },
+        "lwl_m": {
+            "unit": "m",
+            "chosen": 9.144,
+            "why": "All builder papers agree.",
+            "values": [
+                {
+                    "value": 9.144,
+                    "source": "https://sailrite-saildata.nyc3.digitaloceanspaces.com/media/boat_documents/Corsair_Manuals.pdf",
+                    "read_on": "2026-12-31"
+                },
+                {
+                    "value": 9.144,
+                    "source": "https://sailrite-saildata.nyc3.digitaloceanspaces.com/media/boat_documents/F-31_Sprots_Cruise_of_the_90s_2.pdf",
+                    "read_on": "2026-12-31"
+                }
+            ]
+        },
+        "beam_overall_m": {
+            "unit": "m",
+            "chosen": 6.8326,
+            "why": "All builder papers agree. Folded beam is 8' 2 1/2\".",
+            "values": [
+                {
+                    "value": 6.8326,
+                    "source": "https://sailrite-saildata.nyc3.digitaloceanspaces.com/media/boat_documents/Corsair_Manuals.pdf",
+                    "read_on": "2026-12-31"
+                },
+                {
+                    "value": 6.8326,
+                    "source": "https://sailrite-saildata.nyc3.digitaloceanspaces.com/media/boat_documents/F-31_Sprots_Cruise_of_the_90s_2.pdf",
+                    "read_on": "2026-12-31"
+                }
+            ]
+        },
+        "main_hull_draft_m": {
+            "unit": "m",
+            "chosen": 0.4064,
+            "why": "Builder figure. The drawing gives 0.38 m, close enough.",
+            "values": [
+                {
+                    "value": 0.4064,
+                    "source": "https://sailrite-saildata.nyc3.digitaloceanspaces.com/media/boat_documents/Corsair_Manuals.pdf",
+                    "read_on": "2026-12-31"
+                },
+                {
+                    "value": 0.384,
+                    "source": "https://sailrite-saildata.nyc3.digitaloceanspaces.com/media/boat_documents/Corsair_Manuals.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Worked out by us, not a published figure. Measured on the vector drawing, waterline to keel line, at 1:75."
+                }
+            ]
+        },
+        "float_length_m": {
+            "unit": "m",
+            "chosen": 8.67,
+            "why": "No printed figure. Two drawings agree.",
+            "values": [
+                {
+                    "value": 8.67,
+                    "source": "https://sailrite-saildata.nyc3.digitaloceanspaces.com/media/boat_documents/Corsair_Manuals.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Worked out by us, not a published figure. Measured on the vector drawing at 1:75. The drawing scale was checked on mast height, draft, sail area and length."
+                },
+                {
+                    "value": 8.68,
+                    "source": "https://sailrite-saildata.nyc3.digitaloceanspaces.com/media/boat_documents/F-31_Sports_Cruise_of_the_90s.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Worked out by us, not a published figure. 824 of 892 pixels of the 9.4 m hull."
+                }
+            ]
+        },
+        "float_centerline_spacing_m": {
+            "unit": "m",
+            "chosen": 6.2,
+            "why": "No printed figure. Two separate ways agree within 1 percent.",
+            "values": [
+                {
+                    "value": 6.2,
+                    "source": "https://sailrite-saildata.nyc3.digitaloceanspaces.com/media/boat_documents/F-31_Sports_Cruise_of_the_90s.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Worked out by us, not a published figure. Float tip to float tip, 586.5 pixels, scaled on hull length (6.18 m) and on beam (6.25 m)."
+                },
+                {
+                    "value": 6.2285,
+                    "source": "https://sailrite-saildata.nyc3.digitaloceanspaces.com/media/boat_documents/F-31_Sports_Cruise_of_the_90s.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Worked out by us, not a published figure. Righting moment divided by weight is half the spacing: 10.22 ft, so 6.23 m."
+                }
+            ]
+        },
+        "draft_board_down_m": {
+            "unit": "m",
+            "chosen": 1.6764,
+            "why": "All agree.",
+            "values": [
+                {
+                    "value": 1.6764,
+                    "source": "https://sailrite-saildata.nyc3.digitaloceanspaces.com/media/boat_documents/Corsair_Manuals.pdf",
+                    "read_on": "2026-12-31"
+                },
+                {
+                    "value": 1.6764,
+                    "source": "https://sailrite-saildata.nyc3.digitaloceanspaces.com/media/boat_documents/F-31_Sprots_Cruise_of_the_90s_2.pdf",
+                    "read_on": "2026-12-31"
+                }
+            ]
+        },
+        "board_area_m2": {
+            "unit": "m2",
+            "chosen": 0.88,
+            "why": "No printed area. The drawing scale was checked: it gives 1.675 m draft against 1.67 printed.",
+            "values": [
+                {
+                    "value": 0.884,
+                    "source": "https://sailrite-saildata.nyc3.digitaloceanspaces.com/media/boat_documents/Corsair_Manuals.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Worked out by us, not a published figure. Part below the hull. Vector drawing at 1:75: span 1.290 m, chord 0.685 m."
+                },
+                {
+                    "value": 0.864,
+                    "source": "https://sailrite-saildata.nyc3.digitaloceanspaces.com/media/boat_documents/Corsair_Manuals.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Worked out by us, not a published figure. Same board drawn for the F-31R."
+                }
+            ]
+        },
+        "board_chord_m": {
+            "unit": "m",
+            "chosen": 0.685,
+            "why": "From the drawing.",
+            "values": [
+                {
+                    "value": 0.685,
+                    "source": "https://sailrite-saildata.nyc3.digitaloceanspaces.com/media/boat_documents/Corsair_Manuals.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Worked out by us, not a published figure. Measured along the water flow; nearly constant from top to tip."
+                }
+            ]
+        },
+        "rudder_area_m2": {
+            "unit": "m2",
+            "chosen": 0.338,
+            "why": "From the drawing.",
+            "values": [
+                {
+                    "value": 0.338,
+                    "source": "https://sailrite-saildata.nyc3.digitaloceanspaces.com/media/boat_documents/Corsair_Manuals.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Worked out by us, not a published figure. Part below the waterline, 0.90 m deep."
+                }
+            ]
+        },
+        "weight_brochure_kg": {
+            "unit": "kg",
+            "chosen": 1746.3306,
+            "why": "The US builder gives 3,850 lb twice. A Practical Sailor review says early boats came out much heavier than the 3,800 lb standard.",
+            "values": [
+                {
+                    "value": 1746.3306,
+                    "source": "https://sailrite-saildata.nyc3.digitaloceanspaces.com/media/boat_documents/Corsair_Manuals.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Page 34."
+                },
+                {
+                    "value": 1746.3306,
+                    "source": "https://sailrite-saildata.nyc3.digitaloceanspaces.com/media/boat_documents/F-31_Sprots_Cruise_of_the_90s_2.pdf",
+                    "read_on": "2026-12-31"
+                },
+                {
+                    "value": 1646.5403,
+                    "source": "https://sailrite-saildata.nyc3.digitaloceanspaces.com/media/boat_documents/F-31_Sports_Cruise_of_the_90s.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Early Australian boats. The 3,630 lb is a trailing weight."
+                },
+                {
+                    "value": 1360.7771,
+                    "source": "https://apps.hisse-et-oh.com/store/medias/sailing/5dd/235/f03/original/5dd235f039819f3668e1e829.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Designer figure shared with the plans-built F-9A."
+                }
+            ]
+        },
+        "weight_sailing_kg": {
+            "unit": "kg",
+            "chosen": 2050,
+            "why": "Our own sum of the empty boat, three crew and gear. The 4,600 lb of another builder is a design figure.",
+            "values": [
+                {
+                    "value": 2086.5249,
+                    "source": "https://sailrite-saildata.nyc3.digitaloceanspaces.com/media/boat_documents/F-31_Sports_Cruise_of_the_90s.pdf",
+                    "read_on": "2026-12-31"
+                },
+                {
+                    "value": 2086.5249,
+                    "source": "https://goodoldboat.com/saildata/boat/f-31-farrier-31/",
+                    "read_on": "2026-12-31"
+                },
+                {
+                    "value": 2050.4306,
+                    "source": "https://sailrite-saildata.nyc3.digitaloceanspaces.com/media/boat_documents/F-31_Sprots_Cruise_of_the_90s_2.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Worked out by us, not a published figure. Crew and gear added: 249.4 kg crew, 18.1 kg two jibs, 12.7 kg screecher, 6.7 kg two spinnakers (cloth only), 8.2 kg fuel tank, 9.1 kg anchor. These are the minimum weights in the Corsair 31-1D class rules."
+                }
+            ]
+        },
+        "max_load_kg": {
+            "unit": "kg",
+            "chosen": 725.7478,
+            "why": "3,850 plus 1,600 is 5,450 lb (2,472 kg). The designer figure adds up to the same total, so the loaded limit is firm.",
+            "values": [
+                {
+                    "value": 725.7478,
+                    "source": "https://sailrite-saildata.nyc3.digitaloceanspaces.com/media/boat_documents/Corsair_Manuals.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "The manual does not agree with itself: 1,600 lb is 726 kg and 680 kg is 1,500 lb."
+                },
+                {
+                    "value": 1111.3013,
+                    "source": "https://apps.hisse-et-oh.com/store/medias/sailing/5dd/235/f03/original/5dd235f039819f3668e1e829.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "On a lighter 3,000 lb boat."
+                }
+            ]
+        },
+        "mast_height_above_deck_m": {
+            "unit": "m",
+            "chosen": 12.192,
+            "why": "Mast length. The mast stands on the cabin top, about 1.46 m above the water on the drawing.",
+            "values": [
+                {
+                    "value": 12.192,
+                    "source": "https://sailrite-saildata.nyc3.digitaloceanspaces.com/media/boat_documents/Corsair_Manuals.pdf",
+                    "read_on": "2026-12-31"
+                },
+                {
+                    "value": 12.2,
+                    "source": "https://sailrite-saildata.nyc3.digitaloceanspaces.com/media/boat_documents/F-31_Sports_Cruise_of_the_90s.pdf",
+                    "read_on": "2026-12-31"
+                },
+                {
+                    "value": 12.8016,
+                    "source": "https://www.practical-sailor.com/sailboat-reviews/corsair-f-31/",
+                    "read_on": "2026-12-31",
+                    "note": "Optional racing rig."
+                }
+            ]
+        },
+        "mast_height_above_water_m": {
+            "unit": "m",
+            "chosen": 13.6906,
+            "why": "Manual figure; the others are within 3 cm.",
+            "values": [
+                {
+                    "value": 13.6906,
+                    "source": "https://sailrite-saildata.nyc3.digitaloceanspaces.com/media/boat_documents/Corsair_Manuals.pdf",
+                    "read_on": "2026-12-31"
+                },
+                {
+                    "value": 13.7033,
+                    "source": "https://sailrite-saildata.nyc3.digitaloceanspaces.com/media/boat_documents/F-31_Sprots_Cruise_of_the_90s_2.pdf",
+                    "read_on": "2026-12-31"
+                },
+                {
+                    "value": 13.6652,
+                    "source": "https://apps.hisse-et-oh.com/store/medias/sailing/5dd/235/f03/original/5dd235f039819f3668e1e829.pdf",
+                    "read_on": "2026-12-31"
+                }
+            ]
+        },
+        "mast_rotates": {
+            "unit": "0 or 1",
+            "chosen": 0,
+            "why": "Fixed aluminum mast.",
+            "values": [
+                {
+                    "value": 0,
+                    "source": "https://sailrite-saildata.nyc3.digitaloceanspaces.com/media/boat_documents/Corsair_Manuals.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Page 7. The page 48 table also says 'F-31 (Pre 1999 fixed mast)'."
+                }
+            ]
+        },
+        "mast_chord_m": {
+            "unit": "m",
+            "chosen": 0.154,
+            "why": "No printed figure.",
+            "values": [
+                {
+                    "value": 0.154,
+                    "source": "https://sailrite-saildata.nyc3.digitaloceanspaces.com/media/boat_documents/Corsair_Manuals.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Worked out by us, not a published figure. Fore and aft size as drawn."
+                }
+            ]
+        },
+        "mainsail_area_m2": {
+            "unit": "m2",
+            "chosen": 36.1393,
+            "why": "All builder papers agree.",
+            "values": [
+                {
+                    "value": 36.1393,
+                    "source": "https://sailrite-saildata.nyc3.digitaloceanspaces.com/media/boat_documents/Corsair_Manuals.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Page 37, luff, leech, foot, area."
+                },
+                {
+                    "value": 36.1393,
+                    "source": "https://sailrite-saildata.nyc3.digitaloceanspaces.com/media/boat_documents/F-31_Sprots_Cruise_of_the_90s_2.pdf",
+                    "read_on": "2026-12-31"
+                },
+                {
+                    "value": 35.6,
+                    "source": "https://sailrite-saildata.nyc3.digitaloceanspaces.com/media/boat_documents/Corsair_Manuals.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Worked out by us, not a published figure. Area of the drawn sail, as a check."
+                }
+            ]
+        },
+        "jib_area_m2": {
+            "unit": "m2",
+            "chosen": 19.5096,
+            "why": "All agree. Main and jib add to the printed 599 sq ft.",
+            "values": [
+                {
+                    "value": 19.5096,
+                    "source": "https://sailrite-saildata.nyc3.digitaloceanspaces.com/media/boat_documents/Corsair_Manuals.pdf",
+                    "read_on": "2026-12-31"
+                },
+                {
+                    "value": 19.5096,
+                    "source": "https://sailrite-saildata.nyc3.digitaloceanspaces.com/media/boat_documents/F-31_Sprots_Cruise_of_the_90s_2.pdf",
+                    "read_on": "2026-12-31"
+                }
+            ]
+        },
+        "genoa_area_m2": {
+            "unit": "m2",
+            "chosen": 25.827,
+            "why": "Newer builder figure.",
+            "values": [
+                {
+                    "value": 25.827,
+                    "source": "https://sailrite-saildata.nyc3.digitaloceanspaces.com/media/boat_documents/Corsair_Manuals.pdf",
+                    "read_on": "2026-12-31"
+                },
+                {
+                    "value": 25.827,
+                    "source": "https://sailrite-saildata.nyc3.digitaloceanspaces.com/media/boat_documents/F-31_Sprots_Cruise_of_the_90s_2.pdf",
+                    "read_on": "2026-12-31"
+                },
+                {
+                    "value": 24.898,
+                    "source": "https://sailrite-saildata.nyc3.digitaloceanspaces.com/media/boat_documents/F-31_Sports_Cruise_of_the_90s.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Early brochure. 26 m2 is 280 sq ft, so 268 looks like a slip."
+                }
+            ]
+        },
+        "spinnaker_area_m2": {
+            "unit": "m2",
+            "chosen": 93.2747,
+            "why": "Manual and the later F-31 brochure.",
+            "values": [
+                {
+                    "value": 93.2747,
+                    "source": "https://sailrite-saildata.nyc3.digitaloceanspaces.com/media/boat_documents/Corsair_Manuals.pdf",
+                    "read_on": "2026-12-31"
+                },
+                {
+                    "value": 93.2747,
+                    "source": "https://sailrite-saildata.nyc3.digitaloceanspaces.com/media/boat_documents/F-31_Sprots_Cruise_of_the_90s_2.pdf",
+                    "read_on": "2026-12-31"
+                },
+                {
+                    "value": 80.2682,
+                    "source": "https://sailrite-saildata.nyc3.digitaloceanspaces.com/media/boat_documents/F-31_Sports_Cruise_of_the_90s.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Early sail, also in the 1996 all-model brochure."
+                },
+                {
+                    "value": 103.3082,
+                    "source": "https://www.practical-sailor.com/sailboat-reviews/corsair-f-31/",
+                    "read_on": "2026-12-31",
+                    "note": "With the optional tall rig."
+                }
+            ]
+        },
+        "reefed_main_area_m2": {
+            "unit": "m2",
+            "chosen": 28.8753,
+            "why": "Estimate. Reef height is not printed for this sail.",
+            "values": [
+                {
+                    "value": 28.8753,
+                    "source": "https://sailrite-saildata.nyc3.digitaloceanspaces.com/media/boat_documents/Corsair_Manuals.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Worked out by us, not a published figure. First reef. The F-31 plan does not give reef heights, so we used the 66 in of the F-31R plan. Leaves 80 percent of the sail."
+                }
+            ]
+        },
+        "second_reefed_main_area_m2": {
+            "unit": "m2",
+            "chosen": 20.7801,
+            "why": "Estimate, as above.",
+            "values": [
+                {
+                    "value": 20.7801,
+                    "source": "https://sailrite-saildata.nyc3.digitaloceanspaces.com/media/boat_documents/Corsair_Manuals.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Worked out by us, not a published figure. Second reef at 142 in, borrowed from the F-31R plan. Leaves 58 percent."
+                }
+            ]
+        },
+        "boom_height_m": {
+            "unit": "m",
+            "chosen": 2.15,
+            "why": "From the drawing.",
+            "values": [
+                {
+                    "value": 2.15,
+                    "source": "https://sailrite-saildata.nyc3.digitaloceanspaces.com/media/boat_documents/Corsair_Manuals.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Worked out by us, not a published figure. Top of boom above the waterline."
+                }
+            ]
+        },
+        "first_reef_true_wind_kn": {
+            "unit": "kn",
+            "chosen": 22,
+            "why": "The table made for this rig. Use 17.6 kn offshore or in gusts, since the page says to cut the ranges by 20 percent.",
+            "values": [
+                {
+                    "value": 22,
+                    "source": "https://web.archive.org/web/20100922182730id_/http://corsairmarine.com/UserFiles/File/ClassAssns/F27Class/Wind%20Capsize%20Figures%20.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Page 48, row F-31 (Pre 1999 fixed mast)."
+                },
+                {
+                    "value": 20,
+                    "source": "https://sailrite-saildata.nyc3.digitaloceanspaces.com/media/boat_documents/Corsair_Manuals.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Page 19, all models. The manual says only \"wind\" or \"wind speed\", not true or apparent. We read it as true wind."
+                }
+            ]
+        },
+        "second_reef_kn": {
+            "unit": "kn",
+            "chosen": 28,
+            "why": "The table made for this rig.",
+            "values": [
+                {
+                    "value": 28,
+                    "source": "https://web.archive.org/web/20100922182730id_/http://corsairmarine.com/UserFiles/File/ClassAssns/F27Class/Wind%20Capsize%20Figures%20.pdf",
+                    "read_on": "2026-12-31"
+                },
+                {
+                    "value": 25,
+                    "source": "https://sailrite-saildata.nyc3.digitaloceanspaces.com/media/boat_documents/Corsair_Manuals.pdf",
+                    "read_on": "2026-12-31"
+                }
+            ]
+        },
+        "righting_moment_max_kgm": {
+            "unit": "kgm",
+            "chosen": 6497.9829,
+            "why": "This equals 4,600 lb times 10.2 ft, so it belongs to the 4,600 lb weight. For other weights use weight times 3.1 m.",
+            "values": [
+                {
+                    "value": 6497.9829,
+                    "source": "https://sailrite-saildata.nyc3.digitaloceanspaces.com/media/boat_documents/F-31_Sports_Cruise_of_the_90s.pdf",
+                    "read_on": "2026-12-31"
+                },
+                {
+                    "value": 6497.9829,
+                    "source": "https://sailrite-saildata.nyc3.digitaloceanspaces.com/media/boat_documents/F-31_Sprots_Cruise_of_the_90s_2.pdf",
+                    "read_on": "2026-12-31"
+                }
+            ]
+        },
+        "spinnaker_max_wind_kn": {
+            "unit": "kn",
+            "chosen": 20,
+            "why": "The only spinnaker limit in the manual. It is for cruisers.",
+            "values": [
+                {
+                    "value": 20,
+                    "source": "https://sailrite-saildata.nyc3.digitaloceanspaces.com/media/boat_documents/Corsair_Manuals.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Page 31. For racers the same page only says the sheet must be hand held above 20 knots."
+                }
+            ]
+        },
+        "wind_capsize_full_main_and_jib_kn": {
+            "unit": "kn",
+            "chosen": 34,
+            "why": "The page 48 table is newer and split by rig.",
+            "values": [
+                {
+                    "value": 34,
+                    "source": "https://web.archive.org/web/20100922182730id_/http://corsairmarine.com/UserFiles/File/ClassAssns/F27Class/Wind%20Capsize%20Figures%20.pdf",
+                    "read_on": "2026-12-31"
+                },
+                {
+                    "value": 36,
+                    "source": "https://sailrite-saildata.nyc3.digitaloceanspaces.com/media/boat_documents/Corsair_Manuals.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Page 34."
+                }
+            ]
+        }
+    },
+    "passage_limits": {
+        "wind_kn": {
+            "chosen": 28,
+            "why": "The wind at which the manual puts in the second reef.",
+            "source": "https://web.archive.org/web/20100922182730id_/http://corsairmarine.com/UserFiles/File/ClassAssns/F27Class/Wind%20Capsize%20Figures%20.pdf"
+        },
+        "gust_kn": {
+            "chosen": 35,
+            "why": "Above this wind the manual asks for storm sails.",
+            "source": "Corsair Sailing Manual, November 1997, page 19, Safe Sailing Recommendations"
+        },
+        "wave_height_m": {
+            "chosen": null,
+            "why": "The manual gives no wave limit for a passage."
+        }
+    },
+    "sail_sets_why": "The manual tells cruisers not to use the spinnaker over 20 knots and gives racers no limit. For racing it comes down at 28 knots, where the manual asks for the second reef. That number is our guess. The Corsair manual tells crews to drop the mainsail under spinnaker when the bow could dig in."
+}

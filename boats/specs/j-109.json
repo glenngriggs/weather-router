@@ -1,0 +1,908 @@
+{
+  "name": "J/109",
+  "version": "Standard 7 ft keel, one design sails with 105 percent jib and asymmetric spinnaker",
+  "version_why": "The class rules only allow this sail set, and the standard keel is the one the builder lists first. A shoal keel of 1.75 to 1.85 m also exists. Some boats race outside the class with a 155 percent genoa and a 120 m2 spinnaker, and those are faster in light wind.",
+  "kind": "monohull",
+  "weight_kg": {
+    "light": {
+      "low": 5600,
+      "middle": 5900,
+      "high": 6150
+    },
+    "loaded": 6250
+  },
+  "board_m2": {
+    "low": 1.85,
+    "middle": 1.98,
+    "high": 2.1
+  },
+  "sail_sets": [
+    {
+      "name": "main and jib",
+      "main_m2": 38.0,
+      "headsail": "jib",
+      "headsail_m2": 29.5,
+      "max_wind_kn": 25,
+      "why": "The heavy jib is listed for 12 to 25 knots true and the tuning guides show no reef in that range."
+    },
+    {
+      "name": "first reef and jib",
+      "main_m2": 29.3,
+      "headsail": "jib",
+      "headsail_m2": 29.5,
+      "max_wind_kn": 33,
+      "why": "No race source gives a limit. 33 is the top of Force 7, the most wind in which the manual still sets a mainsail. The heel limit should decide long before."
+    },
+    {
+      "name": "third reef and storm jib",
+      "main_m2": 13.3,
+      "headsail": "jib",
+      "headsail_m2": 6.0,
+      "max_wind_kn": 33,
+      "why": "The manual gives this set for Force 7."
+    },
+    {
+      "name": "main and spinnaker",
+      "main_m2": 38.0,
+      "headsail": "spinnaker",
+      "headsail_m2": 108,
+      "max_wind_kn": 25,
+      "why": "The all round spinnaker is listed to 20 knots true and the heavy one from 18 to 25. Both may be class size."
+    }
+  ],
+  "guessed": {
+    "hull_beam_wl_m": {
+      "low": 2.5,
+      "middle": 2.6,
+      "high": 2.7,
+      "why": "No source gives the width at the waterline. These are typical for the beam of the boat."
+    }
+  },
+  "specs": {
+    "loa_m": {
+      "unit": "m",
+      "chosen": 10.75,
+      "why": "All agree. Without the bowsprit.",
+      "values": [
+        {
+          "value": 10.75,
+          "source": "https://j109.org/docs/j109_manual_gb-_2007_v01.pdf",
+          "read_on": "2026-12-31"
+        },
+        {
+          "value": 10.75,
+          "source": "https://jboats.com/j109-tech-specs",
+          "read_on": "2026-12-31"
+        },
+        {
+          "value": 10.75,
+          "source": "https://www.boat-specs.com/sailing/sailboats/j-boats/j-109-standard",
+          "read_on": "2026-12-31"
+        },
+        {
+          "value": 10.744,
+          "source": "https://www.practical-sailor.com/sailboat-reviews/sailboats-31-35ft/j-109-used-boat-review/",
+          "read_on": "2026-12-31",
+          "note": "Given as 35.25 ft."
+        }
+      ]
+    },
+    "lwl_m": {
+      "unit": "m",
+      "chosen": 9.3,
+      "why": "All agree. The drawing gives 9.37.",
+      "values": [
+        {
+          "value": 9.3,
+          "source": "https://j109.org/docs/j109_manual_gb-_2007_v01.pdf",
+          "read_on": "2026-12-31"
+        },
+        {
+          "value": 9.3,
+          "source": "https://jboats.com/j109-tech-specs",
+          "read_on": "2026-12-31"
+        },
+        {
+          "value": 9.3,
+          "source": "https://www.boat-specs.com/sailing/sailboats/j-boats/j-109-standard",
+          "read_on": "2026-12-31"
+        },
+        {
+          "value": 9.37,
+          "source": "https://j109.org/docs/j109_manual_gb-_2007_v01.pdf",
+          "read_on": "2026-12-31",
+          "note": "Measured by us on the vector sail plan, page A13 of the manual. Not a printed number. Scale 29.2 points a meter, the middle of what I, J, P, E and the length overall give. These spread by 1.5 percent each way."
+        }
+      ]
+    },
+    "beam_overall_m": {
+      "unit": "m",
+      "chosen": 3.51,
+      "why": "All agree.",
+      "values": [
+        {
+          "value": 3.51,
+          "source": "https://j109.org/docs/j109_manual_gb-_2007_v01.pdf",
+          "read_on": "2026-12-31"
+        },
+        {
+          "value": 3.51,
+          "source": "https://jboats.com/j109-tech-specs",
+          "read_on": "2026-12-31"
+        },
+        {
+          "value": 3.51,
+          "source": "https://www.boat-specs.com/sailing/sailboats/j-boats/j-109-standard",
+          "read_on": "2026-12-31"
+        }
+      ]
+    },
+    "hull_beam_wl_at_mast_m": {
+      "unit": "m",
+      "chosen": 2.26,
+      "why": "Not the widest waterline beam, which was not found. This is the beam at the waterline of the one cross section the builder drew, at the shrouds. The deck is 3.06 m wide there and 3.51 m at its widest, so the widest waterline beam must be larger.",
+      "values": [
+        {
+          "value": 2.26,
+          "source": "https://j109.org/docs/j109_manual_gb-_2007_v01.pdf",
+          "read_on": "2026-12-31",
+          "note": "Measured by us on the vector sail plan, page A13 of the manual. Not a printed number. Scale 29.2 points a meter, the middle of what I, J, P, E and the length overall give. These spread by 1.5 percent each way."
+        }
+      ]
+    },
+    "main_hull_draft_m": {
+      "unit": "m",
+      "chosen": 0.48,
+      "why": "Hull body without the keel, at the drawn waterline. Not printed anywhere. The two views on the plan give 0.46 and 0.49.",
+      "values": [
+        {
+          "value": 0.485,
+          "source": "https://j109.org/docs/j109_manual_gb-_2007_v01.pdf",
+          "read_on": "2026-12-31",
+          "note": "Measured by us on the vector sail plan, page A13 of the manual. Not a printed number. Scale 29.2 points a meter, the middle of what I, J, P, E and the length overall give. These spread by 1.5 percent each way. Side view."
+        },
+        {
+          "value": 0.46,
+          "source": "https://j109.org/docs/j109_manual_gb-_2007_v01.pdf",
+          "read_on": "2026-12-31",
+          "note": "Measured by us on the vector sail plan, page A13 of the manual. Not a printed number. Scale 29.2 points a meter, the middle of what I, J, P, E and the length overall give. These spread by 1.5 percent each way. Cross section at the shrouds."
+        }
+      ]
+    },
+    "draft_board_down_m": {
+      "unit": "m",
+      "chosen": 2.13,
+      "why": "The keel was designed as 7 ft, and the drawing gives 2.16. The builder prints 2.10 in meters next to 7.00 ft, which looks rounded down.",
+      "values": [
+        {
+          "value": 2.134,
+          "source": "https://jboats.com/j109-tech-specs",
+          "read_on": "2026-12-31",
+          "note": "Given as 7.00 ft."
+        },
+        {
+          "value": 2.1,
+          "source": "https://jboats.com/j109-tech-specs",
+          "read_on": "2026-12-31",
+          "note": "The metric column of the same table."
+        },
+        {
+          "value": 2.1,
+          "source": "https://j109.org/docs/j109_manual_gb-_2007_v01.pdf",
+          "read_on": "2026-12-31",
+          "note": "Standard keel. The short one is 1.85."
+        },
+        {
+          "value": 2.1,
+          "source": "https://www.boat-specs.com/sailing/sailboats/j-boats/j-109-standard",
+          "read_on": "2026-12-31"
+        },
+        {
+          "value": 2.13,
+          "source": "https://www.practical-sailor.com/sailboat-reviews/sailboats-31-35ft/j-109-used-boat-review/",
+          "read_on": "2026-12-31"
+        },
+        {
+          "value": 2.16,
+          "source": "https://j109.org/docs/j109_manual_gb-_2007_v01.pdf",
+          "read_on": "2026-12-31",
+          "note": "Measured by us on the vector sail plan, page A13 of the manual. Not a printed number. Scale 29.2 points a meter, the middle of what I, J, P, E and the length overall give. These spread by 1.5 percent each way."
+        }
+      ]
+    },
+    "board_area_m2": {
+      "unit": "m2",
+      "chosen": 1.98,
+      "why": "Side view of the keel below the hull, with the bulb and its tail. No printed size found. Test 1.85 to 2.10.",
+      "values": [
+        {
+          "value": 1.98,
+          "source": "https://j109.org/docs/j109_manual_gb-_2007_v01.pdf",
+          "read_on": "2026-12-31",
+          "note": "Measured by us on the vector sail plan, page A13 of the manual. Not a printed number. Scale 29.2 points a meter, the middle of what I, J, P, E and the length overall give. These spread by 1.5 percent each way. Horizontal slices of the outline, 1.67 m high. The scale spread gives 1.94 to 2.02."
+        }
+      ]
+    },
+    "board_chord_m": {
+      "unit": "m",
+      "chosen": 1.09,
+      "why": "Chord halfway down the fin. The chord is 1.30 at the top and 0.97 just above the bulb. Area divided by height gives 1.18, because of the bulb tail.",
+      "values": [
+        {
+          "value": 1.087,
+          "source": "https://j109.org/docs/j109_manual_gb-_2007_v01.pdf",
+          "read_on": "2026-12-31",
+          "note": "Measured by us on the vector sail plan, page A13 of the manual. Not a printed number. Scale 29.2 points a meter, the middle of what I, J, P, E and the length overall give. These spread by 1.5 percent each way."
+        },
+        {
+          "value": 1.1,
+          "source": "https://jboats.com/images/igallery/original/1001-1100/j109prfimage-1093.png",
+          "read_on": "2026-12-31",
+          "note": "Measured by us on the builder's color side view, scaled from the length overall. Not a printed number."
+        }
+      ]
+    },
+    "rudder_area_m2": {
+      "unit": "m2",
+      "chosen": 0.69,
+      "why": "Part below the drawn waterline. No printed size found.",
+      "values": [
+        {
+          "value": 0.687,
+          "source": "https://j109.org/docs/j109_manual_gb-_2007_v01.pdf",
+          "read_on": "2026-12-31",
+          "note": "Measured by us on the vector sail plan, page A13 of the manual. Not a printed number. Scale 29.2 points a meter, the middle of what I, J, P, E and the length overall give. These spread by 1.5 percent each way. The part below the waterline is 1.55 m deep."
+        }
+      ]
+    },
+    "mast_height_above_deck_m": {
+      "unit": "m",
+      "chosen": 15.1,
+      "why": "Height of the mast top above the edge of the deck next to the mast. The mast stands on the keel, so its own length is not used. Not printed. 16.31 less 1.20 m of hull side at the mast.",
+      "values": [
+        {
+          "value": 15.05,
+          "source": "https://j109.org/docs/j109_manual_gb-_2007_v01.pdf",
+          "read_on": "2026-12-31",
+          "note": "Measured by us on the vector sail plan, page A13 of the manual. Not a printed number. Scale 29.2 points a meter, the middle of what I, J, P, E and the length overall give. These spread by 1.5 percent each way."
+        },
+        {
+          "value": 15.11,
+          "source": "https://www.practical-sailor.com/sailboat-reviews/sailboats-31-35ft/j-109-used-boat-review/",
+          "read_on": "2026-12-31",
+          "note": "Worked out by us: 16.31 m above water from the magazine, less 1.20 m of hull side measured on the manual's plan."
+        }
+      ]
+    },
+    "mast_height_above_water_m": {
+      "unit": "m",
+      "chosen": 16.31,
+      "why": "The manual's own drawing gives 16.24, which fits this better than the printed 16.50. The larger figure may include the gear on the mast top. The spread is 1.5 percent.",
+      "values": [
+        {
+          "value": 16.5,
+          "source": "https://j109.org/docs/j109_manual_gb-_2007_v01.pdf",
+          "read_on": "2026-12-31"
+        },
+        {
+          "value": 16.31,
+          "source": "https://www.practical-sailor.com/sailboat-reviews/sailboats-31-35ft/j-109-used-boat-review/",
+          "read_on": "2026-12-31",
+          "note": "Given as 53.5 ft."
+        },
+        {
+          "value": 16.24,
+          "source": "https://j109.org/docs/j109_manual_gb-_2007_v01.pdf",
+          "read_on": "2026-12-31",
+          "note": "Measured by us on the vector sail plan, page A13 of the manual. Not a printed number. Scale 29.2 points a meter, the middle of what I, J, P, E and the length overall give. These spread by 1.5 percent each way."
+        }
+      ]
+    },
+    "mast_rotates": {
+      "unit": "0 or 1",
+      "chosen": 0,
+      "why": "Fixed aluminum mast.",
+      "values": [
+        {
+          "value": 0,
+          "source": "https://jboats.com/j109-tech-specs",
+          "read_on": "2026-12-31"
+        },
+        {
+          "value": 0,
+          "source": "https://www.boat-specs.com/sailing/sailboats/j-boats/j-109-standard",
+          "read_on": "2026-12-31"
+        }
+      ]
+    },
+    "mast_chord_m": {
+      "unit": "m",
+      "chosen": 0.19,
+      "why": "No printed section size found. Test 0.18 to 0.21.",
+      "values": [
+        {
+          "value": 0.19,
+          "source": "https://j109.org/docs/j109_manual_gb-_2007_v01.pdf",
+          "read_on": "2026-12-31",
+          "note": "Measured by us on the vector sail plan, page A13 of the manual. Not a printed number. Scale 29.2 points a meter, the middle of what I, J, P, E and the length overall give. These spread by 1.5 percent each way. Fore and aft width of the drawn mast at the boom."
+        }
+      ]
+    },
+    "boom_height_m": {
+      "unit": "m",
+      "chosen": 2.71,
+      "why": "Foot of the mainsail at the mast, above the water. Not printed.",
+      "values": [
+        {
+          "value": 2.71,
+          "source": "https://j109.org/docs/j109_manual_gb-_2007_v01.pdf",
+          "read_on": "2026-12-31",
+          "note": "Measured by us on the vector sail plan, page A13 of the manual. Not a printed number. Scale 29.2 points a meter, the middle of what I, J, P, E and the length overall give. These spread by 1.5 percent each way."
+        }
+      ]
+    },
+    "mainsail_area_m2": {
+      "unit": "m2",
+      "chosen": 38.0,
+      "why": "Builder manual. The class limits on luff, foot and widths give nearly the same.",
+      "values": [
+        {
+          "value": 38.0,
+          "source": "https://j109.org/docs/j109_manual_gb-_2007_v01.pdf",
+          "read_on": "2026-12-31"
+        },
+        {
+          "value": 36.9,
+          "source": "https://j109.org/docs/j109_class-_rules_revised_26_may_2025.pdf",
+          "read_on": "2026-12-31",
+          "note": "Worked out by us with straight lines between the largest widths in the class rule: luff 13.18, foot 4.72, half 3.068, three quarter 1.794, top 0.189 m. The rule has no quarter width, so the true area is a little larger, near 37.7."
+        },
+        {
+          "value": 28.0,
+          "source": "https://www.boat-specs.com/sailing/sailboats/j-boats/j-109-standard",
+          "read_on": "2026-12-31",
+          "note": "Less than the bare triangle of 31.1, so it looks wrong."
+        },
+        {
+          "value": 31.99,
+          "source": "https://goodoldboat.com/saildata/boat/j109/",
+          "read_on": "2026-12-31",
+          "note": "Marked on the page as worked out by computer from the rig size. It leaves out the roach."
+        }
+      ]
+    },
+    "reefed_main_area_m2": {
+      "unit": "m2",
+      "chosen": 29.3,
+      "why": "First reef. The manual draws the head of the reefed sail 1.93 m lower.",
+      "values": [
+        {
+          "value": 29.3,
+          "source": "https://j109.org/docs/j109_manual_gb-_2007_v01.pdf",
+          "read_on": "2026-12-31",
+          "note": "Worked out by us from the 38.0 m2 sail and the reef drawn on page A14, using the class widths. The area is not printed."
+        },
+        {
+          "value": 29.7,
+          "source": "https://j109.org/docs/j109_class-_rules_revised_26_may_2025.pdf",
+          "read_on": "2026-12-31",
+          "note": "Worked out by us for the smallest reef the class allows, 1,830 mm above the boom."
+        }
+      ]
+    },
+    "third_reefed_main_area_m2": {
+      "unit": "m2",
+      "chosen": 13.3,
+      "why": "Third reef, 6.0 m up on page A14 of the manual. Few race boats carry one.",
+      "values": [
+        {
+          "value": 13.3,
+          "source": "https://j109.org/docs/j109_manual_gb-_2007_v01.pdf",
+          "read_on": "2026-12-31",
+          "note": "Worked out by us from the drawn reef and the class widths. The area is not printed."
+        }
+      ]
+    },
+    "jib_area_m2": {
+      "unit": "m2",
+      "chosen": 29.5,
+      "why": "Largest class jib, and the builder says nearly the same.",
+      "values": [
+        {
+          "value": 29.5,
+          "source": "https://j109.org/docs/j109_class-_rules_revised_26_may_2025.pdf",
+          "read_on": "2026-12-31",
+          "note": "Worked out by us: luff 13.89 m times luff perpendicular 4.25 m, divided by 2."
+        },
+        {
+          "value": 30.0,
+          "source": "https://j109.org/docs/j109_manual_gb-_2007_v01.pdf",
+          "read_on": "2026-12-31",
+          "note": "Called solent."
+        },
+        {
+          "value": 27.5,
+          "source": "https://goodoldboat.com/saildata/boat/j109/",
+          "read_on": "2026-12-31",
+          "note": "A 115 percent jib. Marked on the page as worked out by computer."
+        }
+      ]
+    },
+    "genoa_area_m2": {
+      "unit": "m2",
+      "chosen": 45.0,
+      "why": "Not allowed in one design racing, so it is not in the sail sets. The 2019 North card lists one for 0 to 14 knots true, for other racing.",
+      "values": [
+        {
+          "value": 45.0,
+          "source": "https://j109.org/docs/j109_manual_gb-_2007_v01.pdf",
+          "read_on": "2026-12-31",
+          "note": "Called medium genoa."
+        },
+        {
+          "value": 33.0,
+          "source": "https://www.boat-specs.com/sailing/sailboats/j-boats/j-109-standard",
+          "read_on": "2026-12-31"
+        },
+        {
+          "value": 42.57,
+          "source": "https://goodoldboat.com/saildata/boat/j109/",
+          "read_on": "2026-12-31",
+          "note": "150 percent. Marked on the page as worked out by computer."
+        }
+      ]
+    },
+    "spinnaker_area_m2": {
+      "unit": "m2",
+      "chosen": 108,
+      "why": "Asymmetric. Largest size in the class rules from 2003 to now. The class adds the area up from luff, leech, foot and half width.",
+      "values": [
+        {
+          "value": 108,
+          "source": "https://j109.org/docs/j109_class-_rules_revised_26_may_2025.pdf",
+          "read_on": "2026-12-31"
+        },
+        {
+          "value": 108,
+          "source": "https://j109.org/docs/j109_class_rules03-31-03.pdf",
+          "read_on": "2026-12-31"
+        },
+        {
+          "value": 120,
+          "source": "https://j109.org/docs/j109_class-_rules_revised_26_may_2025.pdf",
+          "read_on": "2026-12-31",
+          "note": "Allowed since May 2025 only in Great Lakes championships."
+        },
+        {
+          "value": 120,
+          "source": "https://j109.org/docs/j109_manual_gb-_2007_v01.pdf",
+          "read_on": "2026-12-31"
+        },
+        {
+          "value": 90,
+          "source": "https://j109.org/docs/j109_manual_gb-_2007_v01.pdf",
+          "read_on": "2026-12-31",
+          "note": "Medium spinnaker."
+        },
+        {
+          "value": 119.9,
+          "source": "https://www.sailingworld.com/sailboats/j-109-sleeper-from-across-the-pond/",
+          "read_on": "2026-12-31",
+          "note": "Given as 1,291 sq ft."
+        },
+        {
+          "value": 89.9,
+          "source": "https://www.sailingworld.com/sailboats/j-109-sleeper-from-across-the-pond/",
+          "read_on": "2026-12-31",
+          "note": "Given as 968 sq ft, for reaching."
+        },
+        {
+          "value": 110,
+          "source": "https://www.boat-specs.com/sailing/sailboats/j-boats/j-109-standard",
+          "read_on": "2026-12-31"
+        },
+        {
+          "value": 70.26,
+          "source": "https://goodoldboat.com/saildata/boat/j109/",
+          "read_on": "2026-12-31",
+          "note": "Marked on the page as worked out by computer."
+        }
+      ]
+    },
+    "storm_jib_area_m2": {
+      "unit": "m2",
+      "chosen": 6.0,
+      "why": "Only source.",
+      "values": [
+        {
+          "value": 6.0,
+          "source": "https://j109.org/docs/j109_manual_gb-_2007_v01.pdf",
+          "read_on": "2026-12-31"
+        }
+      ]
+    },
+    "p_m": {
+      "unit": "m",
+      "chosen": 13.18,
+      "why": "All agree. Mainsail hoist.",
+      "values": [
+        {
+          "value": 13.18,
+          "source": "https://j109.org/docs/j109_manual_gb-_2007_v01.pdf",
+          "read_on": "2026-12-31"
+        },
+        {
+          "value": 13.18,
+          "source": "https://jboats.com/j109-tech-specs",
+          "read_on": "2026-12-31"
+        },
+        {
+          "value": 13.18,
+          "source": "https://j109.org/docs/j109_class-_rules_revised_26_may_2025.pdf",
+          "read_on": "2026-12-31",
+          "note": "Largest luff length."
+        },
+        {
+          "value": 13.18,
+          "source": "https://www.boat-specs.com/sailing/sailboats/j-boats/j-109-standard",
+          "read_on": "2026-12-31"
+        }
+      ]
+    },
+    "e_m": {
+      "unit": "m",
+      "chosen": 4.72,
+      "why": "All agree. Mainsail foot.",
+      "values": [
+        {
+          "value": 4.72,
+          "source": "https://j109.org/docs/j109_manual_gb-_2007_v01.pdf",
+          "read_on": "2026-12-31"
+        },
+        {
+          "value": 4.72,
+          "source": "https://jboats.com/j109-tech-specs",
+          "read_on": "2026-12-31"
+        },
+        {
+          "value": 4.72,
+          "source": "https://j109.org/docs/j109_class-_rules_revised_26_may_2025.pdf",
+          "read_on": "2026-12-31",
+          "note": "Largest foot length."
+        },
+        {
+          "value": 4.72,
+          "source": "https://www.boat-specs.com/sailing/sailboats/j-boats/j-109-standard",
+          "read_on": "2026-12-31"
+        }
+      ]
+    },
+    "i_m": {
+      "unit": "m",
+      "chosen": 14.17,
+      "why": "All agree. Foretriangle height.",
+      "values": [
+        {
+          "value": 14.17,
+          "source": "https://j109.org/docs/j109_manual_gb-_2007_v01.pdf",
+          "read_on": "2026-12-31"
+        },
+        {
+          "value": 14.17,
+          "source": "https://jboats.com/j109-tech-specs",
+          "read_on": "2026-12-31"
+        },
+        {
+          "value": 14.17,
+          "source": "https://www.boat-specs.com/sailing/sailboats/j-boats/j-109-standard",
+          "read_on": "2026-12-31"
+        }
+      ]
+    },
+    "j_m": {
+      "unit": "m",
+      "chosen": 4.05,
+      "why": "All agree. Foretriangle base.",
+      "values": [
+        {
+          "value": 4.05,
+          "source": "https://j109.org/docs/j109_manual_gb-_2007_v01.pdf",
+          "read_on": "2026-12-31"
+        },
+        {
+          "value": 4.05,
+          "source": "https://jboats.com/j109-tech-specs",
+          "read_on": "2026-12-31"
+        },
+        {
+          "value": 4.05,
+          "source": "https://j109.org/docs/6-ns-quick-tuning-guide_j109_6.25.19-1.pdf",
+          "read_on": "2026-12-31"
+        },
+        {
+          "value": 4.05,
+          "source": "https://www.boat-specs.com/sailing/sailboats/j-boats/j-109-standard",
+          "read_on": "2026-12-31"
+        }
+      ]
+    },
+    "isp_m": {
+      "unit": "m",
+      "chosen": 15.11,
+      "why": "Spinnaker hoist height. The manual prints 5.72, which is a misprint.",
+      "values": [
+        {
+          "value": 15.11,
+          "source": "https://jboats.com/j109-tech-specs",
+          "read_on": "2026-12-31"
+        },
+        {
+          "value": 5.72,
+          "source": "https://j109.org/docs/j109_manual_gb-_2007_v01.pdf",
+          "read_on": "2026-12-31"
+        }
+      ]
+    },
+    "ballast_kg": {
+      "unit": "kg",
+      "chosen": 1760,
+      "why": "Standard keel. The sources are within 9 kg.",
+      "values": [
+        {
+          "value": 1760,
+          "source": "https://j109.org/docs/j109_manual_gb-_2007_v01.pdf",
+          "read_on": "2026-12-31"
+        },
+        {
+          "value": 1769,
+          "source": "https://jboats.com/j109-tech-specs",
+          "read_on": "2026-12-31"
+        },
+        {
+          "value": 1760,
+          "source": "https://www.boat-specs.com/sailing/sailboats/j-boats/j-109-standard",
+          "read_on": "2026-12-31"
+        },
+        {
+          "value": 1769,
+          "source": "https://www.practical-sailor.com/sailboat-reviews/sailboats-31-35ft/j-109-used-boat-review/",
+          "read_on": "2026-12-31"
+        }
+      ]
+    },
+    "weight_brochure_kg": {
+      "unit": "kg",
+      "chosen": 4950,
+      "why": "Builder, without crew or liquids. All agree.",
+      "values": [
+        {
+          "value": 4950,
+          "source": "https://j109.org/docs/j109_manual_gb-_2007_v01.pdf",
+          "read_on": "2026-12-31"
+        },
+        {
+          "value": 4944,
+          "source": "https://jboats.com/j109-tech-specs",
+          "read_on": "2026-12-31"
+        },
+        {
+          "value": 4950,
+          "source": "https://www.boat-specs.com/sailing/sailboats/j-boats/j-109-standard",
+          "read_on": "2026-12-31"
+        },
+        {
+          "value": 4944,
+          "source": "https://www.sailingworld.com/sailboats/j-109-sleeper-from-across-the-pond/",
+          "read_on": "2026-12-31",
+          "note": "Given as 10,900 pounds empty."
+        }
+      ]
+    },
+    "crew_racing_kg": {
+      "unit": "kg",
+      "chosen": 575,
+      "why": "The class allows the driver and six more, plus an eighth person under 60 kg. The 2003 limit of 500 kg did not count the driver, so we add 75 kg for them. The current rules have no weight limit.",
+      "values": [
+        {
+          "value": 500,
+          "source": "https://j109.org/docs/j109_class_rules03-31-03.pdf",
+          "read_on": "2026-12-31",
+          "note": "Limit without the driver."
+        },
+        {
+          "value": 550.2,
+          "source": "https://www.northsails.com/blogs/north-sails-blog/north-sails-j109-speed-guide",
+          "read_on": "2026-12-31",
+          "note": "Limit of 1,213 pounds without the driver at some major events."
+        },
+        {
+          "value": 525,
+          "source": "https://j109.org/docs/j109_class-_rules_revised_26_may_2025.pdf",
+          "read_on": "2026-12-31",
+          "note": "Worked out by us: seven people at the 75 kg a person that the builder manual uses."
+        }
+      ]
+    },
+    "weight_sailing_kg": {
+      "unit": "kg",
+      "chosen": 5900,
+      "why": "No weighed boat with crew was found. Empty boat 4,950, crew 575, personal and safety gear 190 and life raft 60 as in the manual's load table, half of the 200 kg of liquids in that table, and class sails about 45. That is 5,920. Test 5,600 for a day race with little gear to 6,150. The loaded weight of 6,250 is the builder's largest.",
+      "values": [
+        {
+          "value": 6250,
+          "source": "https://j109.org/docs/j109_manual_gb-_2007_v01.pdf",
+          "read_on": "2026-12-31",
+          "note": "Largest weight allowed: 4,950 plus 1,300 kg of load."
+        },
+        {
+          "value": 5920,
+          "source": "https://j109.org/docs/j109_manual_gb-_2007_v01.pdf",
+          "read_on": "2026-12-31",
+          "note": "Worked out by us as described above. The sails are 14.5 kg for the main and 11.25 kg for each of two jibs, the smallest weights in the class rules, and about 4 kg of cloth for each of two spinnakers."
+        }
+      ]
+    },
+    "first_reef_true_wind_kn": {
+      "unit": "kn",
+      "chosen": 17,
+      "why": "The manual is the only source that names a wind for the first reef: full main up to Force 4, first reef in Force 5. It is advice for cruising and includes a margin for gusts. Racing crews hold full sail much longer: the tuning guides show full main and heavy jib to 25 knots. Use 25 for races, as in the sail sets.",
+      "values": [
+        {
+          "value": 17,
+          "source": "https://j109.org/docs/j109_manual_gb-_2007_v01.pdf",
+          "read_on": "2026-12-31",
+          "note": "Start of Force 5. The manual gives Beaufort force, not knots."
+        },
+        {
+          "value": 25,
+          "source": "https://j109.org/docs/6-ns-quick-tuning-guide_j109_6.25.19-1.pdf",
+          "read_on": "2026-12-31",
+          "note": "Not a reef wind. It is the top of the range of the heavy jib, with no reef mentioned."
+        }
+      ]
+    },
+    "second_reef_kn": {
+      "unit": "kn",
+      "chosen": 22,
+      "why": "Same table in the manual, with the same margin for gusts. Force 6 for two reefs, Force 7 for three.",
+      "values": [
+        {
+          "value": 22,
+          "source": "https://j109.org/docs/j109_manual_gb-_2007_v01.pdf",
+          "read_on": "2026-12-31",
+          "note": "Start of Force 6. The manual gives Beaufort force, not knots."
+        }
+      ]
+    },
+    "jib_change_true_wind_kn": {
+      "unit": "kn",
+      "chosen": 14,
+      "why": "From light to heavy jib. Both have the same class size, so this changes shape and not area.",
+      "values": [
+        {
+          "value": 14,
+          "source": "https://j109.org/docs/6-ns-quick-tuning-guide_j109_6.25.19-1.pdf",
+          "read_on": "2026-12-31"
+        },
+        {
+          "value": 14,
+          "source": "https://www.northsails.com/blogs/north-sails-blog/j109-tuning-guide",
+          "read_on": "2026-12-31"
+        },
+        {
+          "value": 15,
+          "source": "https://j109.org/docs/j109_north_sails_quicktunecard_may2014.pdf",
+          "read_on": "2026-12-31"
+        }
+      ]
+    },
+    "spinnaker_max_wind_kn": {
+      "unit": "kn",
+      "chosen": 25,
+      "why": "Top of the range of the heavy spinnaker. The all round one stops at 20.",
+      "values": [
+        {
+          "value": 25,
+          "source": "https://j109.org/docs/6-ns-quick-tuning-guide_j109_6.25.19-1.pdf",
+          "read_on": "2026-12-31"
+        },
+        {
+          "value": 25,
+          "source": "https://www.northsails.com/blogs/north-sails-blog/j109-tuning-guide",
+          "read_on": "2026-12-31"
+        },
+        {
+          "value": 25,
+          "source": "https://j109.org/docs/j109_north_sails_quicktunecard_may2014.pdf",
+          "read_on": "2026-12-31"
+        }
+      ]
+    },
+    "stability_index": {
+      "unit": "1",
+      "chosen": 32.1,
+      "why": "The European stability index, lightly loaded. A single score, not a righting moment. No righting moment was found.",
+      "values": [
+        {
+          "value": 32.08,
+          "source": "https://j109.org/docs/j109_manual_gb-_2007_v01.pdf",
+          "read_on": "2026-12-31",
+          "note": "Smallest working load."
+        },
+        {
+          "value": 32.63,
+          "source": "https://j109.org/docs/j109_manual_gb-_2007_v01.pdf",
+          "read_on": "2026-12-31",
+          "note": "Largest load."
+        }
+      ]
+    }
+  },
+  "published_speeds": [
+    {
+      "kind": "measured",
+      "wind_kn": [
+        10,
+        12
+      ],
+      "wind_at": "not stated",
+      "angle_deg": null,
+      "angle": "close hauled",
+      "sails": "not stated",
+      "speed_kn": 7.25,
+      "quote": "Close-hauled, we recorded 7.25 knots of boatspeed in 10 to 12 knots of breeze.",
+      "source": "https://sailmagazine.com/boats/j109/",
+      "date": "2003-02-04",
+      "read_on": "2026-12-31",
+      "note": "Not said if the wind is true or apparent. High for this wind if it is true."
+    },
+    {
+      "kind": "measured",
+      "wind_kn": [
+        10,
+        12
+      ],
+      "wind_at": "not stated",
+      "angle_deg": null,
+      "angle": "close reach",
+      "sails": "main and asymmetric spinnaker",
+      "speed_kn": [
+        8.0,
+        8.3
+      ],
+      "quote": "Close-reaching with the asymmetric spinnaker, boatspeed edged into the low 8s.",
+      "source": "https://sailmagazine.com/boats/j109/",
+      "date": "2003-02-04",
+      "read_on": "2026-12-31",
+      "note": "Light wind day. The wind is taken from the sentence before. 8.0 to 8.3 is our reading of low 8s."
+    },
+    {
+      "kind": "measured",
+      "wind_kn": 10,
+      "wind_at": "apparent",
+      "angle_deg": null,
+      "angle": "upwind",
+      "sails": "main and 105 percent jib",
+      "speed_kn": 6.0,
+      "quote": "Upwind in about 10 knots apparent we clipped along at 6-plus knots.",
+      "source": "https://sailingmagazine.net/article-469-j_109.html",
+      "date": "2003-07-07",
+      "read_on": "2026-12-31",
+      "note": "6 or a little more."
+    },
+    {
+      "kind": "measured",
+      "wind_kn": null,
+      "wind_at": "not stated",
+      "angle_deg": null,
+      "angle": "reach",
+      "sails": "main and asymmetric spinnaker",
+      "speed_kn": 8.0,
+      "quote": "We punched the speed over 8 knots several times.",
+      "source": "https://sailingmagazine.net/article-469-j_109.html",
+      "date": "2003-07-07",
+      "read_on": "2026-12-31",
+      "note": "Wind up to about 12 knots that day."
+    }
+  ]
+}

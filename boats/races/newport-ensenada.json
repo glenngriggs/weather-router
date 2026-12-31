@@ -1,0 +1,38 @@
+{
+ "event": "newport-ensenada",
+ "name": "Newport to Ensenada Race",
+ "courses": [],
+ "results": [],
+ "left_out": [
+  {
+   "year": 2022,
+   "course_name": "Newport Beach to Ensenada",
+   "boat_type": "First 36.7",
+   "version_known": true,
+   "sail_number": "25652",
+   "crew": "unknown",
+   "reason": "Start time not found.",
+   "source": "https://nosa.org/wp-content/uploads/2022/04/2022-N2E-Race-Results.pdf"
+  },
+  {
+   "year": 2022,
+   "course_name": "Newport Beach to Ensenada",
+   "boat_type": "First 36.7",
+   "version_known": true,
+   "sail_number": "7367",
+   "crew": "unknown",
+   "reason": "Start time not found.",
+   "source": "https://nosa.org/wp-content/uploads/2022/04/2022-N2E-Race-Results.pdf"
+  },
+  {
+   "year": 2022,
+   "course_name": "Newport Beach to Ensenada",
+   "boat_type": "J/109",
+   "version_known": true,
+   "sail_number": "56912",
+   "crew": "unknown",
+   "reason": "Start time not found.",
+   "source": "https://nosa.org/wp-content/uploads/2022/04/2022-N2E-Race-Results.pdf"
+  }
+ ]
+}

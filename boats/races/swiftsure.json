@@ -1,0 +1,1143 @@
+{
+ "event": "swiftsure",
+ "name": "Swiftsure",
+ "courses": [
+  {
+   "id": "cape-flattery",
+   "name": "Cape Flattery",
+   "years": [
+    2015,
+    2016,
+    2017,
+    2018,
+    2019,
+    2022,
+    2023,
+    2024,
+    2025,
+    2026
+   ],
+   "wind_archive": "HRRR",
+   "stated_distance_nm": 101.9,
+   "water_path_nm": 101.5,
+   "points": [
+    {
+     "name": "Start, 0.2 nm southeast of Clover Point, on the starting line",
+     "lat_deg": 48.40042,
+     "lon_deg": -123.34534,
+     "leave_to": null,
+     "source": "https://web.archive.org/web/20150928045957id_/http://www.swiftsure.org/wp-content/uploads/2015/05/Swiftsure-2015-SIs-long-courses-final.pdf"
+    },
+    {
+     "name": "Neah Bay mark",
+     "lat_deg": 48.38067,
+     "lon_deg": -124.58333,
+     "leave_to": "port",
+     "source": "https://web.archive.org/web/20150928045957id_/http://www.swiftsure.org/wp-content/uploads/2015/05/Swiftsure-2015-SIs-long-courses-final.pdf"
+    },
+    {
+     "name": "Finish, middle of the line across the Victoria Harbour entrance",
+     "lat_deg": 48.41575,
+     "lon_deg": -123.39817,
+     "leave_to": null,
+     "source": "https://web.archive.org/web/20150928045957id_/http://www.swiftsure.org/wp-content/uploads/2015/05/Swiftsure-2015-SIs-long-courses-final.pdf"
+    }
+   ],
+   "rules": [
+    "https://web.archive.org/web/20150928045957id_/http://www.swiftsure.org/wp-content/uploads/2015/05/Swiftsure-2015-SIs-long-courses-final.pdf",
+    "https://web.archive.org/web/20170614191307id_/http://www.swiftsure.org/wp-content/uploads/2017/05/Swiftsure-2017-SIs-Long-Courses-Final.pdf",
+    "https://web.archive.org/web/20220812040418id_/https://www.swiftsure.org/wp-content/uploads/2022/05/2022-Swiftsure-SIs-Long-Courses-final-2.pdf",
+    "https://www.swiftsure.org/wp-content/uploads/2023/05/Swiftsure-Long-Course-Sailing-Instructions-Final.pdf",
+    "https://www.swiftsure.org/wp-content/uploads/2024/05/2024-Swiftsure-Sailing-Instructions-Long-Courses-FINAL.pdf"
+   ],
+   "notes": "The 2015, 2017, 2022 and 2023 to 2026 instructions print the same mark. Those for 2016, 2018 and 2019 were not found."
+  },
+  {
+   "id": "juan-de-fuca-vessel",
+   "name": "Juan de Fuca",
+   "years": [
+    2016,
+    2018,
+    2019
+   ],
+   "wind_archive": "HRRR",
+   "stated_distance_nm": 78.7,
+   "water_path_nm": 78.3,
+   "points": [
+    {
+     "name": "Start, 0.2 nm southeast of Clover Point, on the starting line",
+     "lat_deg": 48.40042,
+     "lon_deg": -123.34534,
+     "leave_to": null,
+     "source": "https://web.archive.org/web/20150928045957id_/http://www.swiftsure.org/wp-content/uploads/2015/05/Swiftsure-2015-SIs-long-courses-final.pdf"
+    },
+    {
+     "name": "Clallam Bay mark",
+     "lat_deg": 48.26117,
+     "lon_deg": -124.29383,
+     "leave_to": "port",
+     "source": "https://web.archive.org/web/20150928045957id_/http://www.swiftsure.org/wp-content/uploads/2015/05/Swiftsure-2015-SIs-long-courses-final.pdf"
+    },
+    {
+     "name": "Finish, middle of the line across the Victoria Harbour entrance",
+     "lat_deg": 48.41575,
+     "lon_deg": -123.39817,
+     "leave_to": null,
+     "source": "https://web.archive.org/web/20150928045957id_/http://www.swiftsure.org/wp-content/uploads/2015/05/Swiftsure-2015-SIs-long-courses-final.pdf"
+    }
+   ],
+   "rules": [
+    "https://web.archive.org/web/20150928045957id_/http://www.swiftsure.org/wp-content/uploads/2015/05/Swiftsure-2015-SIs-long-courses-final.pdf",
+    "https://web.archive.org/web/20170614191307id_/http://www.swiftsure.org/wp-content/uploads/2017/05/Swiftsure-2017-SIs-Long-Courses-Final.pdf"
+   ],
+   "notes": "The 2015 and 2017 instructions print this mark. Those for 2016, 2018 and 2019 were not found. The 2016 results print 78.8 nm."
+  },
+  {
+   "id": "juan-de-fuca-waypoint",
+   "name": "Juan de Fuca",
+   "years": [
+    2022
+   ],
+   "wind_archive": "HRRR",
+   "stated_distance_nm": 78.7,
+   "water_path_nm": 77.8,
+   "points": [
+    {
+     "name": "Start, 0.2 nm southeast of Clover Point, on the starting line",
+     "lat_deg": 48.40042,
+     "lon_deg": -123.34534,
+     "leave_to": null,
+     "source": "https://web.archive.org/web/20150928045957id_/http://www.swiftsure.org/wp-content/uploads/2015/05/Swiftsure-2015-SIs-long-courses-final.pdf"
+    },
+    {
+     "name": "Clallam Bay waypoint",
+     "lat_deg": 48.265,
+     "lon_deg": -124.28833,
+     "leave_to": "port",
+     "source": "https://web.archive.org/web/20220812040418id_/https://www.swiftsure.org/wp-content/uploads/2022/05/2022-Swiftsure-SIs-Long-Courses-final-2.pdf"
+    },
+    {
+     "name": "Finish, middle of the line across the Victoria Harbour entrance",
+     "lat_deg": 48.41575,
+     "lon_deg": -123.39817,
+     "leave_to": null,
+     "source": "https://web.archive.org/web/20150928045957id_/http://www.swiftsure.org/wp-content/uploads/2015/05/Swiftsure-2015-SIs-long-courses-final.pdf"
+    }
+   ],
+   "rules": [
+    "https://web.archive.org/web/20220812040418id_/https://www.swiftsure.org/wp-content/uploads/2022/05/2022-Swiftsure-SIs-Long-Courses-final-2.pdf"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "juan-de-fuca-buoy",
+   "name": "Juan de Fuca",
+   "years": [
+    2023,
+    2024,
+    2025,
+    2026
+   ],
+   "wind_archive": "HRRR",
+   "stated_distance_nm": 75.2,
+   "water_path_nm": 75.4,
+   "points": [
+    {
+     "name": "Start, 0.2 nm southeast of Clover Point, on the starting line",
+     "lat_deg": 48.40042,
+     "lon_deg": -123.34534,
+     "leave_to": null,
+     "source": "https://web.archive.org/web/20150928045957id_/http://www.swiftsure.org/wp-content/uploads/2015/05/Swiftsure-2015-SIs-long-courses-final.pdf"
+    },
+    {
+     "name": "Clallam Bay buoy 1",
+     "lat_deg": 48.26833,
+     "lon_deg": -124.25833,
+     "leave_to": "port",
+     "source": "https://www.swiftsure.org/wp-content/uploads/2023/05/Swiftsure-Long-Course-Sailing-Instructions-Final.pdf"
+    },
+    {
+     "name": "Finish, middle of the line across the Victoria Harbour entrance",
+     "lat_deg": 48.41575,
+     "lon_deg": -123.39817,
+     "leave_to": null,
+     "source": "https://web.archive.org/web/20150928045957id_/http://www.swiftsure.org/wp-content/uploads/2015/05/Swiftsure-2015-SIs-long-courses-final.pdf"
+    }
+   ],
+   "rules": [
+    "https://www.swiftsure.org/wp-content/uploads/2023/05/Swiftsure-Long-Course-Sailing-Instructions-Final.pdf",
+    "https://www.swiftsure.org/wp-content/uploads/2024/05/2024-Swiftsure-Sailing-Instructions-Long-Courses-FINAL.pdf"
+   ],
+   "notes": "The 2023 results print 78.7 nm, but the mark is the same as in 2024, so 75.2 is used."
+  },
+  {
+   "id": "lightship",
+   "name": "Swiftsure Lightship Classic",
+   "years": [
+    2016
+   ],
+   "wind_archive": "HRRR",
+   "stated_distance_nm": 138.2,
+   "water_path_nm": 137.8,
+   "points": [
+    {
+     "name": "Start, 0.2 nm southeast of Clover Point, on the starting line",
+     "lat_deg": 48.40042,
+     "lon_deg": -123.34534,
+     "leave_to": null,
+     "source": "https://web.archive.org/web/20150928045957id_/http://www.swiftsure.org/wp-content/uploads/2015/05/Swiftsure-2015-SIs-long-courses-final.pdf"
+    },
+    {
+     "name": "Swiftsure Bank mark",
+     "lat_deg": 48.55,
+     "lon_deg": -125.0,
+     "leave_to": "port",
+     "source": "https://web.archive.org/web/20150928045957id_/http://www.swiftsure.org/wp-content/uploads/2015/05/Swiftsure-2015-SIs-long-courses-final.pdf"
+    },
+    {
+     "name": "Finish, middle of the line across the Victoria Harbour entrance",
+     "lat_deg": 48.41575,
+     "lon_deg": -123.39817,
+     "leave_to": null,
+     "source": "https://web.archive.org/web/20150928045957id_/http://www.swiftsure.org/wp-content/uploads/2015/05/Swiftsure-2015-SIs-long-courses-final.pdf"
+    }
+   ],
+   "rules": [
+    "https://www.swiftsure.org/wp-content/uploads/2014/04/Swiftsure-2014-SIs-long-courses-FINAL-April-27.pdf",
+    "https://web.archive.org/web/20150928045957id_/http://www.swiftsure.org/wp-content/uploads/2015/05/Swiftsure-2015-SIs-long-courses-final.pdf",
+    "https://web.archive.org/web/20170614191307id_/http://www.swiftsure.org/wp-content/uploads/2017/05/Swiftsure-2017-SIs-Long-Courses-Final.pdf"
+   ],
+   "notes": "The 2016 instructions were not found. Those for 2014, 2015 and 2017 print the same mark."
+  }
+ ],
+ "results": [
+  {
+   "year": 2015,
+   "course": "cape-flattery",
+   "start_utc": "2015-05-23T16:10:00Z",
+   "boat_type": "F-27",
+   "version_known": true,
+   "sail_number": "97621",
+   "elapsed_s": 67461,
+   "crew": "unknown",
+   "source": "https://www.swiftsure.org/wp-content/uploads/2014/02/Swiftsure-2015-4-Long-Courses-Final-Results.pdf",
+   "notes": ""
+  },
+  {
+   "year": 2015,
+   "course": "cape-flattery",
+   "start_utc": "2015-05-23T16:10:00Z",
+   "boat_type": "F-27",
+   "version_known": true,
+   "sail_number": "97296",
+   "elapsed_s": 97395,
+   "crew": "unknown",
+   "source": "https://www.swiftsure.org/wp-content/uploads/2014/02/Swiftsure-2015-4-Long-Courses-Final-Results.pdf",
+   "notes": ""
+  },
+  {
+   "year": 2015,
+   "course": "cape-flattery",
+   "start_utc": "2015-05-23T16:10:00Z",
+   "boat_type": "F-28R",
+   "version_known": true,
+   "sail_number": "49",
+   "elapsed_s": 50317,
+   "crew": "unknown",
+   "source": "https://www.swiftsure.org/wp-content/uploads/2014/02/Swiftsure-2015-4-Long-Courses-Final-Results.pdf",
+   "notes": ""
+  },
+  {
+   "year": 2015,
+   "course": "cape-flattery",
+   "start_utc": "2015-05-23T16:10:00Z",
+   "boat_type": "F-31",
+   "version_known": false,
+   "sail_number": "290",
+   "elapsed_s": 46496,
+   "crew": "unknown",
+   "source": "https://www.swiftsure.org/wp-content/uploads/2014/02/Swiftsure-2015-4-Long-Courses-Final-Results.pdf",
+   "notes": "Listed as F31, F31RC, F-9R and F-31R in different years."
+  },
+  {
+   "year": 2015,
+   "course": "cape-flattery",
+   "start_utc": "2015-05-23T16:10:00Z",
+   "boat_type": "F-31R",
+   "version_known": true,
+   "sail_number": "79030",
+   "elapsed_s": 45583,
+   "crew": "unknown",
+   "source": "https://www.swiftsure.org/wp-content/uploads/2014/02/Swiftsure-2015-4-Long-Courses-Final-Results.pdf",
+   "notes": ""
+  },
+  {
+   "year": 2015,
+   "course": "cape-flattery",
+   "start_utc": "2015-05-23T16:20:00Z",
+   "boat_type": "First 36.7",
+   "version_known": true,
+   "sail_number": "239",
+   "elapsed_s": 64434,
+   "crew": "unknown",
+   "source": "https://www.swiftsure.org/wp-content/uploads/2014/02/Swiftsure-2015-4-Long-Courses-Final-Results.pdf",
+   "notes": ""
+  },
+  {
+   "year": 2015,
+   "course": "cape-flattery",
+   "start_utc": "2015-05-23T16:20:00Z",
+   "boat_type": "First 36.7",
+   "version_known": true,
+   "sail_number": "74460",
+   "elapsed_s": 65657,
+   "crew": "unknown",
+   "source": "https://www.swiftsure.org/wp-content/uploads/2014/02/Swiftsure-2015-4-Long-Courses-Final-Results.pdf",
+   "notes": ""
+  },
+  {
+   "year": 2015,
+   "course": "cape-flattery",
+   "start_utc": "2015-05-23T16:20:00Z",
+   "boat_type": "First 36.7",
+   "version_known": true,
+   "sail_number": "268",
+   "elapsed_s": 69854,
+   "crew": "unknown",
+   "source": "https://www.swiftsure.org/wp-content/uploads/2014/02/Swiftsure-2015-4-Long-Courses-Final-Results.pdf",
+   "notes": ""
+  },
+  {
+   "year": 2015,
+   "course": "cape-flattery",
+   "start_utc": "2015-05-23T16:20:00Z",
+   "boat_type": "First 36.7",
+   "version_known": true,
+   "sail_number": "74359",
+   "elapsed_s": 71991,
+   "crew": "unknown",
+   "source": "https://www.swiftsure.org/wp-content/uploads/2014/02/Swiftsure-2015-4-Long-Courses-Final-Results.pdf",
+   "notes": ""
+  },
+  {
+   "year": 2015,
+   "course": "cape-flattery",
+   "start_utc": "2015-05-23T16:20:00Z",
+   "boat_type": "J/109",
+   "version_known": true,
+   "sail_number": "237",
+   "elapsed_s": 58404,
+   "crew": "unknown",
+   "source": "https://www.swiftsure.org/wp-content/uploads/2014/02/Swiftsure-2015-4-Long-Courses-Final-Results.pdf",
+   "notes": ""
+  },
+  {
+   "year": 2015,
+   "course": "cape-flattery",
+   "start_utc": "2015-05-23T16:20:00Z",
+   "boat_type": "J/109",
+   "version_known": true,
+   "sail_number": "36",
+   "elapsed_s": 71308,
+   "crew": "unknown",
+   "source": "https://www.swiftsure.org/wp-content/uploads/2014/02/Swiftsure-2015-4-Long-Courses-Final-Results.pdf",
+   "notes": ""
+  },
+  {
+   "year": 2016,
+   "course": "cape-flattery",
+   "start_utc": "2016-05-28T16:10:00Z",
+   "boat_type": "F-28R",
+   "version_known": true,
+   "sail_number": "49",
+   "elapsed_s": 71157,
+   "crew": "unknown",
+   "source": "https://www.swiftsure.org/wp-content/uploads/2016/06/Swiftsure-2016-Long-Course-Final-Results.pdf",
+   "notes": ""
+  },
+  {
+   "year": 2016,
+   "course": "cape-flattery",
+   "start_utc": "2016-05-28T16:10:00Z",
+   "boat_type": "F-31R",
+   "version_known": true,
+   "sail_number": "253",
+   "elapsed_s": 64362,
+   "crew": "unknown",
+   "source": "https://www.swiftsure.org/wp-content/uploads/2016/06/Swiftsure-2016-Long-Course-Final-Results.pdf",
+   "notes": ""
+  },
+  {
+   "year": 2016,
+   "course": "cape-flattery",
+   "start_utc": "2016-05-28T16:10:00Z",
+   "boat_type": "F-31R",
+   "version_known": false,
+   "sail_number": "290",
+   "elapsed_s": 66680,
+   "crew": "unknown",
+   "source": "https://www.swiftsure.org/wp-content/uploads/2016/06/Swiftsure-2016-Long-Course-Final-Results.pdf",
+   "notes": "Listed as F31, F31RC, F-9R and F-31R in different years."
+  },
+  {
+   "year": 2016,
+   "course": "cape-flattery",
+   "start_utc": "2016-05-28T16:20:00Z",
+   "boat_type": "First 36.7",
+   "version_known": true,
+   "sail_number": "239",
+   "elapsed_s": 79664,
+   "crew": "unknown",
+   "source": "https://www.swiftsure.org/wp-content/uploads/2016/06/Swiftsure-2016-Long-Course-Final-Results.pdf",
+   "notes": ""
+  },
+  {
+   "year": 2016,
+   "course": "cape-flattery",
+   "start_utc": "2016-05-28T16:20:00Z",
+   "boat_type": "First 36.7",
+   "version_known": true,
+   "sail_number": "33",
+   "elapsed_s": 85063,
+   "crew": "unknown",
+   "source": "https://www.swiftsure.org/wp-content/uploads/2016/06/Swiftsure-2016-Long-Course-Final-Results.pdf",
+   "notes": ""
+  },
+  {
+   "year": 2016,
+   "course": "cape-flattery",
+   "start_utc": "2016-05-28T16:20:00Z",
+   "boat_type": "First 36.7",
+   "version_known": true,
+   "sail_number": "74359",
+   "elapsed_s": 85597,
+   "crew": "unknown",
+   "source": "https://www.swiftsure.org/wp-content/uploads/2016/06/Swiftsure-2016-Long-Course-Final-Results.pdf",
+   "notes": ""
+  },
+  {
+   "year": 2016,
+   "course": "cape-flattery",
+   "start_utc": "2016-05-28T16:20:00Z",
+   "boat_type": "First 36.7",
+   "version_known": true,
+   "sail_number": "21",
+   "elapsed_s": 86298,
+   "crew": "unknown",
+   "source": "https://www.swiftsure.org/wp-content/uploads/2016/06/Swiftsure-2016-Long-Course-Final-Results.pdf",
+   "notes": ""
+  },
+  {
+   "year": 2016,
+   "course": "cape-flattery",
+   "start_utc": "2016-05-28T16:20:00Z",
+   "boat_type": "First 36.7",
+   "version_known": true,
+   "sail_number": "74460",
+   "elapsed_s": 86895,
+   "crew": "unknown",
+   "source": "https://www.swiftsure.org/wp-content/uploads/2016/06/Swiftsure-2016-Long-Course-Final-Results.pdf",
+   "notes": ""
+  },
+  {
+   "year": 2016,
+   "course": "cape-flattery",
+   "start_utc": "2016-05-28T16:20:00Z",
+   "boat_type": "J/109",
+   "version_known": true,
+   "sail_number": "258",
+   "elapsed_s": 73108,
+   "crew": "unknown",
+   "source": "https://www.swiftsure.org/wp-content/uploads/2016/06/Swiftsure-2016-Long-Course-Final-Results.pdf",
+   "notes": ""
+  },
+  {
+   "year": 2016,
+   "course": "cape-flattery",
+   "start_utc": "2016-05-28T16:20:00Z",
+   "boat_type": "J/109",
+   "version_known": true,
+   "sail_number": "237",
+   "elapsed_s": 79181,
+   "crew": "unknown",
+   "source": "https://www.swiftsure.org/wp-content/uploads/2016/06/Swiftsure-2016-Long-Course-Final-Results.pdf",
+   "notes": ""
+  },
+  {
+   "year": 2016,
+   "course": "juan-de-fuca-vessel",
+   "start_utc": "2016-05-28T16:30:00Z",
+   "boat_type": "J/109",
+   "version_known": true,
+   "sail_number": "104",
+   "elapsed_s": 54108,
+   "crew": "unknown",
+   "source": "https://www.swiftsure.org/wp-content/uploads/2016/06/Swiftsure-2016-Long-Course-Final-Results.pdf",
+   "notes": ""
+  },
+  {
+   "year": 2016,
+   "course": "lightship",
+   "start_utc": "2016-05-28T16:00:00Z",
+   "boat_type": "J/109",
+   "version_known": true,
+   "sail_number": "36",
+   "elapsed_s": 125317,
+   "crew": "unknown",
+   "source": "https://www.swiftsure.org/wp-content/uploads/2016/06/Swiftsure-2016-Long-Course-Final-Results.pdf",
+   "notes": ""
+  },
+  {
+   "year": 2017,
+   "course": "cape-flattery",
+   "start_utc": "2017-05-27T16:10:00Z",
+   "boat_type": "First 36.7",
+   "version_known": true,
+   "sail_number": "239",
+   "elapsed_s": 84391,
+   "crew": "unknown",
+   "source": "https://www.swiftsure.org/wp-content/uploads/2017/06/Swiftsure-2017-Long-Course-Final-Results.pdf",
+   "notes": ""
+  },
+  {
+   "year": 2017,
+   "course": "cape-flattery",
+   "start_utc": "2017-05-27T16:10:00Z",
+   "boat_type": "First 36.7",
+   "version_known": true,
+   "sail_number": "33",
+   "elapsed_s": 86414,
+   "crew": "unknown",
+   "source": "https://www.swiftsure.org/wp-content/uploads/2017/06/Swiftsure-2017-Long-Course-Final-Results.pdf",
+   "notes": ""
+  },
+  {
+   "year": 2017,
+   "course": "cape-flattery",
+   "start_utc": "2017-05-27T16:10:00Z",
+   "boat_type": "J/109",
+   "version_known": true,
+   "sail_number": "258",
+   "elapsed_s": 86996,
+   "crew": "unknown",
+   "source": "https://www.swiftsure.org/wp-content/uploads/2017/06/Swiftsure-2017-Long-Course-Final-Results.pdf",
+   "notes": ""
+  },
+  {
+   "year": 2017,
+   "course": "cape-flattery",
+   "start_utc": "2017-05-27T16:10:00Z",
+   "boat_type": "J/109",
+   "version_known": true,
+   "sail_number": "248",
+   "elapsed_s": 94947,
+   "crew": "unknown",
+   "source": "https://www.swiftsure.org/wp-content/uploads/2017/06/Swiftsure-2017-Long-Course-Final-Results.pdf",
+   "notes": ""
+  },
+  {
+   "year": 2017,
+   "course": "cape-flattery",
+   "start_utc": "2017-05-27T16:20:00Z",
+   "boat_type": "F-31R",
+   "version_known": false,
+   "sail_number": "290",
+   "elapsed_s": 81755,
+   "crew": "unknown",
+   "source": "https://www.swiftsure.org/wp-content/uploads/2017/06/Swiftsure-2017-Long-Course-Final-Results.pdf",
+   "notes": "Listed as F31, F31RC, F-9R and F-31R in different years."
+  },
+  {
+   "year": 2017,
+   "course": "cape-flattery",
+   "start_utc": "2017-05-27T16:20:00Z",
+   "boat_type": "F-31R",
+   "version_known": true,
+   "sail_number": "253",
+   "elapsed_s": 82154,
+   "crew": "unknown",
+   "source": "https://www.swiftsure.org/wp-content/uploads/2017/06/Swiftsure-2017-Long-Course-Final-Results.pdf",
+   "notes": ""
+  },
+  {
+   "year": 2017,
+   "course": "cape-flattery",
+   "start_utc": "2017-05-27T16:20:00Z",
+   "boat_type": "F-31R",
+   "version_known": true,
+   "sail_number": "27060",
+   "elapsed_s": 87305,
+   "crew": "unknown",
+   "source": "https://www.swiftsure.org/wp-content/uploads/2017/06/Swiftsure-2017-Long-Course-Final-Results.pdf",
+   "notes": ""
+  },
+  {
+   "year": 2018,
+   "course": "cape-flattery",
+   "start_utc": "2018-05-26T16:10:00Z",
+   "boat_type": "First 36.7",
+   "version_known": true,
+   "sail_number": "239",
+   "elapsed_s": 62890,
+   "crew": "unknown",
+   "source": "https://www.swiftsure.org/wp-content/uploads/2018/10/Swiftsure-2018-Long-Course-Final-Results.pdf",
+   "notes": ""
+  },
+  {
+   "year": 2018,
+   "course": "cape-flattery",
+   "start_utc": "2018-05-26T16:10:00Z",
+   "boat_type": "First 36.7",
+   "version_known": true,
+   "sail_number": "33",
+   "elapsed_s": 65016,
+   "crew": "unknown",
+   "source": "https://www.swiftsure.org/wp-content/uploads/2018/10/Swiftsure-2018-Long-Course-Final-Results.pdf",
+   "notes": ""
+  },
+  {
+   "year": 2018,
+   "course": "cape-flattery",
+   "start_utc": "2018-05-26T16:10:00Z",
+   "boat_type": "First 36.7",
+   "version_known": true,
+   "sail_number": "74359",
+   "elapsed_s": 67755,
+   "crew": "unknown",
+   "source": "https://www.swiftsure.org/wp-content/uploads/2018/10/Swiftsure-2018-Long-Course-Final-Results.pdf",
+   "notes": ""
+  },
+  {
+   "year": 2018,
+   "course": "cape-flattery",
+   "start_utc": "2018-05-26T16:10:00Z",
+   "boat_type": "J/109",
+   "version_known": true,
+   "sail_number": "287",
+   "elapsed_s": 61635,
+   "crew": "unknown",
+   "source": "https://www.swiftsure.org/wp-content/uploads/2018/10/Swiftsure-2018-Long-Course-Final-Results.pdf",
+   "notes": ""
+  },
+  {
+   "year": 2018,
+   "course": "cape-flattery",
+   "start_utc": "2018-05-26T16:10:00Z",
+   "boat_type": "J/109",
+   "version_known": true,
+   "sail_number": "258",
+   "elapsed_s": 61886,
+   "crew": "unknown",
+   "source": "https://www.swiftsure.org/wp-content/uploads/2018/10/Swiftsure-2018-Long-Course-Final-Results.pdf",
+   "notes": ""
+  },
+  {
+   "year": 2018,
+   "course": "cape-flattery",
+   "start_utc": "2018-05-26T16:10:00Z",
+   "boat_type": "J/109",
+   "version_known": true,
+   "sail_number": "237",
+   "elapsed_s": 62044,
+   "crew": "unknown",
+   "source": "https://www.swiftsure.org/wp-content/uploads/2018/10/Swiftsure-2018-Long-Course-Final-Results.pdf",
+   "notes": ""
+  },
+  {
+   "year": 2018,
+   "course": "cape-flattery",
+   "start_utc": "2018-05-26T16:10:00Z",
+   "boat_type": "J/109",
+   "version_known": true,
+   "sail_number": "171",
+   "elapsed_s": 68947,
+   "crew": "unknown",
+   "source": "https://www.swiftsure.org/wp-content/uploads/2018/10/Swiftsure-2018-Long-Course-Final-Results.pdf",
+   "notes": ""
+  },
+  {
+   "year": 2018,
+   "course": "juan-de-fuca-vessel",
+   "start_utc": "2018-05-26T16:20:00Z",
+   "boat_type": "F-27",
+   "version_known": true,
+   "sail_number": "97621",
+   "elapsed_s": 37349,
+   "crew": "unknown",
+   "source": "https://www.swiftsure.org/wp-content/uploads/2018/10/Swiftsure-2018-Long-Course-Final-Results.pdf",
+   "notes": ""
+  },
+  {
+   "year": 2018,
+   "course": "juan-de-fuca-vessel",
+   "start_utc": "2018-05-26T16:20:00Z",
+   "boat_type": "F-28",
+   "version_known": false,
+   "sail_number": "79044",
+   "elapsed_s": 45807,
+   "crew": "unknown",
+   "source": "https://www.swiftsure.org/wp-content/uploads/2018/10/Swiftsure-2018-Long-Course-Final-Results.pdf",
+   "notes": ""
+  },
+  {
+   "year": 2018,
+   "course": "juan-de-fuca-vessel",
+   "start_utc": "2018-05-26T16:20:00Z",
+   "boat_type": "F-28R",
+   "version_known": true,
+   "sail_number": "49",
+   "elapsed_s": 37133,
+   "crew": "unknown",
+   "source": "https://www.swiftsure.org/wp-content/uploads/2018/10/Swiftsure-2018-Long-Course-Final-Results.pdf",
+   "notes": ""
+  },
+  {
+   "year": 2018,
+   "course": "juan-de-fuca-vessel",
+   "start_utc": "2018-05-26T16:20:00Z",
+   "boat_type": "F-31",
+   "version_known": false,
+   "sail_number": "290",
+   "elapsed_s": 33134,
+   "crew": "unknown",
+   "source": "https://www.swiftsure.org/wp-content/uploads/2018/10/Swiftsure-2018-Long-Course-Final-Results.pdf",
+   "notes": "Listed as F31, F31RC, F-9R and F-31R in different years."
+  },
+  {
+   "year": 2018,
+   "course": "juan-de-fuca-vessel",
+   "start_utc": "2018-05-26T16:20:00Z",
+   "boat_type": "F-31R",
+   "version_known": true,
+   "sail_number": "79030",
+   "elapsed_s": 39677,
+   "crew": "unknown",
+   "source": "https://www.swiftsure.org/wp-content/uploads/2018/10/Swiftsure-2018-Long-Course-Final-Results.pdf",
+   "notes": ""
+  },
+  {
+   "year": 2019,
+   "course": "cape-flattery",
+   "start_utc": "2019-05-25T16:50:00Z",
+   "boat_type": "J/109",
+   "version_known": true,
+   "sail_number": "256",
+   "elapsed_s": 141790,
+   "crew": "unknown",
+   "source": "https://www.swiftsure.org/wp-content/uploads/2019/05/2019-Swiftsure-International-Yacht-Race-Results.pdf",
+   "notes": "The start was postponed. This is the start time in the results."
+  },
+  {
+   "year": 2019,
+   "course": "cape-flattery",
+   "start_utc": "2019-05-25T17:00:00Z",
+   "boat_type": "F-31R",
+   "version_known": true,
+   "sail_number": "253",
+   "elapsed_s": 136523,
+   "crew": "unknown",
+   "source": "https://www.swiftsure.org/wp-content/uploads/2019/05/2019-Swiftsure-International-Yacht-Race-Results.pdf",
+   "notes": "The start was postponed. This is the start time in the results."
+  },
+  {
+   "year": 2022,
+   "course": "cape-flattery",
+   "start_utc": "2022-05-28T16:20:00Z",
+   "boat_type": "J/109",
+   "version_known": true,
+   "sail_number": "309",
+   "elapsed_s": 70420,
+   "crew": "unknown",
+   "source": "https://www.swiftsure.org/wp-content/uploads/2022/06/2022-Swiftsure-International-Yacht-Race-Results.pdf",
+   "notes": ""
+  },
+  {
+   "year": 2022,
+   "course": "cape-flattery",
+   "start_utc": "2022-05-28T16:20:00Z",
+   "boat_type": "J/109",
+   "version_known": true,
+   "sail_number": "287",
+   "elapsed_s": 71696,
+   "crew": "unknown",
+   "source": "https://www.swiftsure.org/wp-content/uploads/2022/06/2022-Swiftsure-International-Yacht-Race-Results.pdf",
+   "notes": ""
+  },
+  {
+   "year": 2022,
+   "course": "cape-flattery",
+   "start_utc": "2022-05-28T16:20:00Z",
+   "boat_type": "J/109",
+   "version_known": true,
+   "sail_number": "258",
+   "elapsed_s": 71817,
+   "crew": "unknown",
+   "source": "https://www.swiftsure.org/wp-content/uploads/2022/06/2022-Swiftsure-International-Yacht-Race-Results.pdf",
+   "notes": ""
+  },
+  {
+   "year": 2022,
+   "course": "juan-de-fuca-waypoint",
+   "start_utc": "2022-05-28T16:10:00Z",
+   "boat_type": "F-27",
+   "version_known": true,
+   "sail_number": "438",
+   "elapsed_s": 56760,
+   "crew": "unknown",
+   "source": "https://www.swiftsure.org/wp-content/uploads/2022/06/2022-Swiftsure-International-Yacht-Race-Results.pdf",
+   "notes": ""
+  },
+  {
+   "year": 2022,
+   "course": "juan-de-fuca-waypoint",
+   "start_utc": "2022-05-28T16:10:00Z",
+   "boat_type": "F-28R",
+   "version_known": true,
+   "sail_number": "49",
+   "elapsed_s": 52044,
+   "crew": "unknown",
+   "source": "https://www.swiftsure.org/wp-content/uploads/2022/06/2022-Swiftsure-International-Yacht-Race-Results.pdf",
+   "notes": ""
+  },
+  {
+   "year": 2022,
+   "course": "juan-de-fuca-waypoint",
+   "start_utc": "2022-05-28T16:10:00Z",
+   "boat_type": "F-31R",
+   "version_known": true,
+   "sail_number": "27060",
+   "elapsed_s": 52765,
+   "crew": "unknown",
+   "source": "https://www.swiftsure.org/wp-content/uploads/2022/06/2022-Swiftsure-International-Yacht-Race-Results.pdf",
+   "notes": ""
+  },
+  {
+   "year": 2022,
+   "course": "juan-de-fuca-waypoint",
+   "start_utc": "2022-05-28T16:10:00Z",
+   "boat_type": "F-31R",
+   "version_known": true,
+   "sail_number": "79030",
+   "elapsed_s": 57307,
+   "crew": "unknown",
+   "source": "https://www.swiftsure.org/wp-content/uploads/2022/06/2022-Swiftsure-International-Yacht-Race-Results.pdf",
+   "notes": ""
+  },
+  {
+   "year": 2022,
+   "course": "juan-de-fuca-waypoint",
+   "start_utc": "2022-05-28T16:30:00Z",
+   "boat_type": "First 36.7",
+   "version_known": true,
+   "sail_number": "21",
+   "elapsed_s": 56393,
+   "crew": "unknown",
+   "source": "https://www.swiftsure.org/wp-content/uploads/2022/06/2022-Swiftsure-International-Yacht-Race-Results.pdf",
+   "notes": ""
+  },
+  {
+   "year": 2023,
+   "course": "cape-flattery",
+   "start_utc": "2023-05-27T16:20:00Z",
+   "boat_type": "First 36.7",
+   "version_known": true,
+   "sail_number": "56470",
+   "elapsed_s": 79310,
+   "crew": "unknown",
+   "source": "https://www.swiftsure.org/wp-content/uploads/2023/06/2023-Swiftsure-International-Yacht-Race-Results.pdf",
+   "notes": ""
+  },
+  {
+   "year": 2023,
+   "course": "cape-flattery",
+   "start_utc": "2023-05-27T16:20:00Z",
+   "boat_type": "First 36.7",
+   "version_known": true,
+   "sail_number": "227",
+   "elapsed_s": 82776,
+   "crew": "unknown",
+   "source": "https://www.swiftsure.org/wp-content/uploads/2023/06/2023-Swiftsure-International-Yacht-Race-Results.pdf",
+   "notes": ""
+  },
+  {
+   "year": 2023,
+   "course": "cape-flattery",
+   "start_utc": "2023-05-27T16:20:00Z",
+   "boat_type": "J/109",
+   "version_known": true,
+   "sail_number": "287",
+   "elapsed_s": 50901,
+   "crew": "unknown",
+   "source": "https://www.swiftsure.org/wp-content/uploads/2023/06/2023-Swiftsure-International-Yacht-Race-Results.pdf",
+   "notes": ""
+  },
+  {
+   "year": 2023,
+   "course": "juan-de-fuca-buoy",
+   "start_utc": "2023-05-27T16:10:00Z",
+   "boat_type": "F-31R",
+   "version_known": false,
+   "sail_number": "290",
+   "elapsed_s": 33017,
+   "crew": "unknown",
+   "source": "https://www.swiftsure.org/wp-content/uploads/2023/06/2023-Swiftsure-International-Yacht-Race-Results.pdf",
+   "notes": "Listed as F31, F31RC, F-9R and F-31R in different years."
+  },
+  {
+   "year": 2023,
+   "course": "juan-de-fuca-buoy",
+   "start_utc": "2023-05-27T16:10:00Z",
+   "boat_type": "F-31R",
+   "version_known": true,
+   "sail_number": "27060",
+   "elapsed_s": 35662,
+   "crew": "unknown",
+   "source": "https://www.swiftsure.org/wp-content/uploads/2023/06/2023-Swiftsure-International-Yacht-Race-Results.pdf",
+   "notes": ""
+  },
+  {
+   "year": 2024,
+   "course": "juan-de-fuca-buoy",
+   "start_utc": "2024-05-25T17:40:00Z",
+   "boat_type": "F-27",
+   "version_known": true,
+   "sail_number": "438",
+   "elapsed_s": 50311,
+   "crew": "unknown",
+   "source": "https://www.swiftsure.org/wp-content/uploads/2024/05/2024-Swiftsure-International-Yacht-Race-Results.pdf",
+   "notes": "The start was postponed. This is the start time in the results."
+  },
+  {
+   "year": 2025,
+   "course": "cape-flattery",
+   "start_utc": "2025-05-24T16:25:00Z",
+   "boat_type": "First 36.7",
+   "version_known": true,
+   "sail_number": "56470",
+   "elapsed_s": 120022,
+   "crew": "unknown",
+   "source": "https://www.swiftsure.org/results/swiftsure-2025/",
+   "notes": ""
+  },
+  {
+   "year": 2025,
+   "course": "cape-flattery",
+   "start_utc": "2025-05-24T16:25:00Z",
+   "boat_type": "J/109",
+   "version_known": true,
+   "sail_number": "309",
+   "elapsed_s": 77370,
+   "crew": "unknown",
+   "source": "https://www.swiftsure.org/results/swiftsure-2025/",
+   "notes": ""
+  },
+  {
+   "year": 2026,
+   "course": "cape-flattery",
+   "start_utc": "2026-05-23T16:15:00Z",
+   "boat_type": "First 36.7",
+   "version_known": true,
+   "sail_number": "56470",
+   "elapsed_s": 61998,
+   "crew": "unknown",
+   "source": "https://www.swiftsure.org/results/swiftsure-2026/",
+   "notes": ""
+  },
+  {
+   "year": 2026,
+   "course": "cape-flattery",
+   "start_utc": "2026-05-23T16:15:00Z",
+   "boat_type": "J/109",
+   "version_known": true,
+   "sail_number": "287",
+   "elapsed_s": 50792,
+   "crew": "unknown",
+   "source": "https://www.swiftsure.org/results/swiftsure-2026/",
+   "notes": ""
+  },
+  {
+   "year": 2026,
+   "course": "cape-flattery",
+   "start_utc": "2026-05-23T16:15:00Z",
+   "boat_type": "J/109",
+   "version_known": true,
+   "sail_number": "309",
+   "elapsed_s": 52296,
+   "crew": "unknown",
+   "source": "https://www.swiftsure.org/results/swiftsure-2026/",
+   "notes": ""
+  }
+ ],
+ "left_out": [
+  {
+   "year": 2014,
+   "course_name": "Cape Flattery",
+   "boat_type": "F-31R",
+   "version_known": true,
+   "sail_number": "27060",
+   "crew": "unknown",
+   "reason": "Before 2014-07-30, when the wind archive starts.",
+   "source": "https://www.swiftsure.org/wp-content/uploads/2014/06/Swiftsure-Final-2014-3-Long-Course-Results.pdf"
+  },
+  {
+   "year": 2014,
+   "course_name": "Cape Flattery",
+   "boat_type": "F-31R",
+   "version_known": true,
+   "sail_number": "79030",
+   "crew": "unknown",
+   "reason": "Before 2014-07-30, when the wind archive starts.",
+   "source": "https://www.swiftsure.org/wp-content/uploads/2014/06/Swiftsure-Final-2014-3-Long-Course-Results.pdf"
+  },
+  {
+   "year": 2014,
+   "course_name": "Cape Flattery",
+   "boat_type": "First 36.7",
+   "version_known": true,
+   "sail_number": "134",
+   "crew": "unknown",
+   "reason": "Before 2014-07-30, when the wind archive starts.",
+   "source": "https://www.swiftsure.org/wp-content/uploads/2014/06/Swiftsure-Final-2014-3-Long-Course-Results.pdf"
+  },
+  {
+   "year": 2014,
+   "course_name": "Lightship",
+   "boat_type": "First 36.7",
+   "version_known": true,
+   "sail_number": "74359",
+   "crew": "unknown",
+   "reason": "Before 2014-07-30, when the wind archive starts.",
+   "source": "https://www.swiftsure.org/wp-content/uploads/2014/06/Swiftsure-Final-2014-3-Long-Course-Results.pdf"
+  },
+  {
+   "year": 2017,
+   "course_name": "Cape Flattery",
+   "boat_type": "First 36.7",
+   "version_known": true,
+   "sail_number": "74460",
+   "crew": "unknown",
+   "reason": "Did not finish.",
+   "source": "https://www.swiftsure.org/wp-content/uploads/2017/06/Swiftsure-2017-Long-Course-Final-Results.pdf"
+  },
+  {
+   "year": 2018,
+   "course_name": "Inshore Course 10",
+   "boat_type": "J/109",
+   "version_known": true,
+   "sail_number": "161",
+   "crew": "unknown",
+   "reason": "Course marks not found.",
+   "source": "https://www.swiftsure.org/results/2018-inshore-results/"
+  },
+  {
+   "year": 2019,
+   "course_name": "Cape Flattery",
+   "boat_type": "J/109",
+   "version_known": true,
+   "sail_number": "171",
+   "crew": "unknown",
+   "reason": "Did not finish.",
+   "source": "https://www.swiftsure.org/wp-content/uploads/2019/05/2019-Swiftsure-International-Yacht-Race-Results.pdf"
+  },
+  {
+   "year": 2019,
+   "course_name": "Cape Flattery",
+   "boat_type": "J/109",
+   "version_known": true,
+   "sail_number": "258",
+   "crew": "unknown",
+   "reason": "Did not finish.",
+   "source": "https://www.swiftsure.org/wp-content/uploads/2019/05/2019-Swiftsure-International-Yacht-Race-Results.pdf"
+  },
+  {
+   "year": 2019,
+   "course_name": "Juan de Fuca",
+   "boat_type": "F-31R",
+   "version_known": false,
+   "sail_number": "290",
+   "crew": "unknown",
+   "reason": "Finished a shortened course, no time.",
+   "source": "https://www.swiftsure.org/wp-content/uploads/2019/05/2019-Swiftsure-International-Yacht-Race-Results.pdf"
+  },
+  {
+   "year": 2024,
+   "course_name": "Cape Flattery",
+   "boat_type": "First 36.7",
+   "version_known": true,
+   "sail_number": "227",
+   "crew": "unknown",
+   "reason": "Finished a shortened course, no time.",
+   "source": "https://www.swiftsure.org/wp-content/uploads/2024/05/2024-Swiftsure-International-Yacht-Race-Results.pdf"
+  },
+  {
+   "year": 2024,
+   "course_name": "Cape Flattery",
+   "boat_type": "First 36.7",
+   "version_known": true,
+   "sail_number": "56470",
+   "crew": "unknown",
+   "reason": "Did not finish.",
+   "source": "https://www.swiftsure.org/wp-content/uploads/2024/05/2024-Swiftsure-International-Yacht-Race-Results.pdf"
+  },
+  {
+   "year": 2024,
+   "course_name": "Cape Flattery",
+   "boat_type": "J/109",
+   "version_known": true,
+   "sail_number": "171",
+   "crew": "unknown",
+   "reason": "Did not finish.",
+   "source": "https://www.swiftsure.org/wp-content/uploads/2024/05/2024-Swiftsure-International-Yacht-Race-Results.pdf"
+  },
+  {
+   "year": 2024,
+   "course_name": "Cape Flattery",
+   "boat_type": "J/109",
+   "version_known": true,
+   "sail_number": "287",
+   "crew": "unknown",
+   "reason": "Did not finish.",
+   "source": "https://www.swiftsure.org/wp-content/uploads/2024/05/2024-Swiftsure-International-Yacht-Race-Results.pdf"
+  },
+  {
+   "year": 2024,
+   "course_name": "Cape Flattery",
+   "boat_type": "J/109",
+   "version_known": true,
+   "sail_number": "309",
+   "crew": "unknown",
+   "reason": "Did not finish.",
+   "source": "https://www.swiftsure.org/wp-content/uploads/2024/05/2024-Swiftsure-International-Yacht-Race-Results.pdf"
+  },
+  {
+   "year": 2024,
+   "course_name": "Cape Flattery",
+   "boat_type": "J/109",
+   "version_known": true,
+   "sail_number": "36",
+   "crew": "unknown",
+   "reason": "Did not finish.",
+   "source": "https://www.swiftsure.org/wp-content/uploads/2024/05/2024-Swiftsure-International-Yacht-Race-Results.pdf"
+  },
+  {
+   "year": 2025,
+   "course_name": "Cape Flattery",
+   "boat_type": "J/109",
+   "version_known": true,
+   "sail_number": "287",
+   "crew": "unknown",
+   "reason": "Did not finish.",
+   "source": "https://www.swiftsure.org/results/swiftsure-2025/"
+  },
+  {
+   "year": 2025,
+   "course_name": "Cape Flattery",
+   "boat_type": "J/109",
+   "version_known": true,
+   "sail_number": "50",
+   "crew": "unknown",
+   "reason": "Did not finish.",
+   "source": "https://www.swiftsure.org/results/swiftsure-2025/"
+  }
+ ]
+}

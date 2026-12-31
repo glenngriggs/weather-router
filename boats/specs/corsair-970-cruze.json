@@ -1,0 +1,663 @@
+{
+    "name": "Corsair 970 Cruze",
+    "version": "12 m rotating aluminum mast",
+    "kind": "trimaran",
+    "weight_kg": {
+        "light": {
+            "low": 2230,
+            "middle": 2600,
+            "high": 2900
+        },
+        "loaded": 2900
+    },
+    "board_m2": {
+        "low": 0.62,
+        "middle": 0.69,
+        "high": 0.76
+    },
+    "sail_sets": [
+        {
+            "name": "main and jib",
+            "main_m2": 38.8,
+            "headsail": "jib",
+            "headsail_m2": 20.2,
+            "max_wind_kn": 20
+        },
+        {
+            "name": "first reef and jib",
+            "main_m2": 33.1,
+            "headsail": "jib",
+            "headsail_m2": 20.2,
+            "max_wind_kn": 25
+        },
+        {
+            "name": "second reef and jib",
+            "main_m2": 23.9,
+            "headsail": "jib",
+            "headsail_m2": 20.2,
+            "max_wind_kn": 35
+        },
+        {
+            "name": "second reef and storm jib",
+            "main_m2": 23.9,
+            "headsail": "jib",
+            "headsail_m2": 7.1,
+            "max_wind_kn": 50
+        },
+        {
+            "name": "second reef alone",
+            "main_m2": 23.9,
+            "headsail": "none",
+            "headsail_m2": 0,
+            "max_wind_kn": 50
+        },
+        {
+            "name": "main and screacher",
+            "main_m2": 38.8,
+            "headsail": "reacher",
+            "headsail_m2": 41.6,
+            "max_wind_kn": 12
+        },
+        {
+            "name": "main and spinnaker",
+            "main_m2": 38.8,
+            "headsail": "spinnaker",
+            "headsail_m2": 92.2,
+            "max_wind_kn": 20,
+            "racing_max_wind_kn": 25
+        },
+        {
+            "name": "spinnaker alone",
+            "main_m2": 0,
+            "headsail": "spinnaker",
+            "headsail_m2": 92.2,
+            "max_wind_kn": 20,
+            "racing_max_wind_kn": 25
+        }
+    ],
+    "specs": {
+        "loa_m": {
+            "unit": "m",
+            "chosen": 9.7,
+            "why": "All sources agree.",
+            "values": [
+                {
+                    "value": 9.7,
+                    "source": "https://corsairmarine.com/corsair-970/specifications/",
+                    "read_on": "2026-12-31"
+                },
+                {
+                    "value": 9.7,
+                    "source": "http://web.archive.org/web/20141017105156id_/http://corsairmarine.com/download/166/",
+                    "read_on": "2026-12-31",
+                    "note": "Brochure for the 12 m mast Cruze"
+                }
+            ]
+        },
+        "lwl_m": {
+            "unit": "m",
+            "chosen": 9.7,
+            "why": "Builder's brochure and manual. The drawing shows a nearly plumb stem and a waterline running to the transom, so about 9.6 to 9.7 m fits. One review says the transom tip sits just above the water at rest.",
+            "values": [
+                {
+                    "value": 9.7,
+                    "source": "http://web.archive.org/web/20141017105156id_/http://corsairmarine.com/download/166/",
+                    "read_on": "2026-12-31"
+                },
+                {
+                    "value": 9.7,
+                    "source": "https://static1.squarespace.com/static/553d4e19e4b0e21d56a49470/t/58aa47141e5b6ce697e55936/1487554343122/Corsair_Sailing_Manual_2014_V2.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Printed page 51"
+                },
+                {
+                    "value": 9.45,
+                    "source": "https://en.wikipedia.org/wiki/Corsair_Cruze_970",
+                    "read_on": "2026-12-31",
+                    "note": "Quotes a third party data site"
+                },
+                {
+                    "value": 9.45,
+                    "source": "http://sailboat.guide/corsair/cruze-970/",
+                    "read_on": "2026-12-31",
+                    "note": "31 ft is 9.449 m; the page rounds to 9.5"
+                }
+            ]
+        },
+        "beam_overall_m": {
+            "unit": "m",
+            "chosen": 6.88,
+            "why": "Builder figure, all good sources agree.",
+            "values": [
+                {
+                    "value": 6.88,
+                    "source": "https://corsairmarine.com/corsair-970/specifications/",
+                    "read_on": "2026-12-31"
+                },
+                {
+                    "value": 6.88,
+                    "source": "https://static1.squarespace.com/static/553d4e19e4b0e21d56a49470/t/58aa47141e5b6ce697e55936/1487554343122/Corsair_Sailing_Manual_2014_V2.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Printed page 51"
+                },
+                {
+                    "value": 2.55,
+                    "source": "https://www.multihulls-world.com/technical-specifications/corsair-marine/corsair-cruze-970",
+                    "read_on": "2026-12-31",
+                    "note": "This is the folded beam, listed there as beam. Do not use."
+                }
+            ]
+        },
+        "main_hull_draft_m": {
+            "unit": "m",
+            "chosen": 0.45,
+            "why": "Builder figure, and the drawing agrees.",
+            "values": [
+                {
+                    "value": 0.45,
+                    "source": "https://corsairmarine.com/corsair-970/specifications/",
+                    "read_on": "2026-12-31"
+                },
+                {
+                    "value": 0.406,
+                    "source": "https://sailingmagazine.net/article-permalink-1363.html",
+                    "read_on": "2026-12-31"
+                },
+                {
+                    "value": 0.44,
+                    "source": "https://static1.squarespace.com/static/553d4e19e4b0e21d56a49470/t/58aa47141e5b6ce697e55936/1487554343122/Corsair_Sailing_Manual_2014_V2.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Measured by us on the to-scale sail plan drawing, manual printed page 58 (PDF page 60). Scale 87.5 pixels per metre: the 9.7 m hull and the 12 m mast both give that, and the mainsail measured this way is 39.0 m2 against the 38.8 m2 printed. Not a printed number."
+                }
+            ]
+        },
+        "float_length_m": {
+            "unit": "m",
+            "chosen": 9.2,
+            "why": "No printed number. The side drawing is the better scaled of the two.",
+            "values": [
+                {
+                    "value": 9.2,
+                    "source": "https://static1.squarespace.com/static/553d4e19e4b0e21d56a49470/t/58aa47141e5b6ce697e55936/1487554343122/Corsair_Sailing_Manual_2014_V2.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Measured by us on the to-scale sail plan drawing, manual printed page 58 (PDF page 60). Scale 87.5 pixels per metre: the 9.7 m hull and the 12 m mast both give that, and the mainsail measured this way is 39.0 m2 against the 38.8 m2 printed. Not a printed number."
+                },
+                {
+                    "value": 9.52,
+                    "source": "http://web.archive.org/web/20141017105156id_/http://corsairmarine.com/download/166/",
+                    "read_on": "2026-12-31",
+                    "note": "Measured by us on the brochure plan view (PDF page 3), scaled by the printed 6.88 m beam. Not a printed number. The plan picture may be a little stretched along its length."
+                }
+            ]
+        },
+        "float_centerline_spacing_m": {
+            "unit": "m",
+            "chosen": 6.18,
+            "why": "No printed number, but two separate ways give the same answer. Measured at deck level; the float keels may sit at a slightly different spacing.",
+            "values": [
+                {
+                    "value": 6.185,
+                    "source": "https://sailingmagazine.net/article-permalink-1363.html",
+                    "read_on": "2026-12-31",
+                    "note": "Worked out: overall beam 6.88 m less one float beam (9.2 / 13.23)."
+                },
+                {
+                    "value": 6.185,
+                    "source": "http://web.archive.org/web/20141017105156id_/http://corsairmarine.com/download/166/",
+                    "read_on": "2026-12-31",
+                    "note": "Measured by us on the brochure plan view (PDF page 3), scaled by the printed 6.88 m beam. Not a printed number."
+                }
+            ]
+        },
+        "draft_board_down_m": {
+            "unit": "m",
+            "chosen": 2.1,
+            "why": "Builder figure. The drawing gives 2.06 m.",
+            "values": [
+                {
+                    "value": 2.1,
+                    "source": "https://corsairmarine.com/corsair-970/specifications/",
+                    "read_on": "2026-12-31"
+                },
+                {
+                    "value": 2.1,
+                    "source": "https://static1.squarespace.com/static/553d4e19e4b0e21d56a49470/t/58aa47141e5b6ce697e55936/1487554343122/Corsair_Sailing_Manual_2014_V2.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Printed page 51"
+                },
+                {
+                    "value": 1.829,
+                    "source": "https://www.denisonyachtsales.com/yachts-for-sale/lanakila-32-corsair",
+                    "read_on": "2026-12-31",
+                    "note": "For-sale listing of one 2017 boat, looks rounded or wrong"
+                }
+            ]
+        },
+        "board_area_m2": {
+            "unit": "m2",
+            "chosen": 0.69,
+            "why": "No printed area. Measured on the builder's own drawing. Test 0.62 to 0.76.",
+            "values": [
+                {
+                    "value": 0.69,
+                    "source": "https://static1.squarespace.com/static/553d4e19e4b0e21d56a49470/t/58aa47141e5b6ce697e55936/1487554343122/Corsair_Sailing_Manual_2014_V2.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Measured by us on the to-scale sail plan drawing, manual printed page 58 (PDF page 60). Scale 87.5 pixels per metre: the 9.7 m hull and the 12 m mast both give that, and the mainsail measured this way is 39.0 m2 against the 38.8 m2 printed. Not a printed number. Part of the board below the hull, one side: 1.63 m deep, 0.59 m wide at the hull, 0.21 m at the tip."
+                }
+            ]
+        },
+        "board_chord_m": {
+            "unit": "m",
+            "chosen": 0.42,
+            "why": "No printed number. Measured on the drawing.",
+            "values": [
+                {
+                    "value": 0.42,
+                    "source": "https://static1.squarespace.com/static/553d4e19e4b0e21d56a49470/t/58aa47141e5b6ce697e55936/1487554343122/Corsair_Sailing_Manual_2014_V2.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Measured by us on the to-scale sail plan drawing, manual printed page 58 (PDF page 60). Scale 87.5 pixels per metre: the 9.7 m hull and the 12 m mast both give that, and the mainsail measured this way is 39.0 m2 against the 38.8 m2 printed. Not a printed number. Average width; 0.59 m at the hull and 0.21 m at the tip."
+                }
+            ]
+        },
+        "rudder_area_m2": {
+            "unit": "m2",
+            "chosen": 0.26,
+            "why": "No printed number. Measured on the drawing.",
+            "values": [
+                {
+                    "value": 0.26,
+                    "source": "https://static1.squarespace.com/static/553d4e19e4b0e21d56a49470/t/58aa47141e5b6ce697e55936/1487554343122/Corsair_Sailing_Manual_2014_V2.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Measured by us on the to-scale sail plan drawing, manual printed page 58 (PDF page 60). Scale 87.5 pixels per metre: the 9.7 m hull and the 12 m mast both give that, and the mainsail measured this way is 39.0 m2 against the 38.8 m2 printed. Not a printed number. Part below the waterline, one side: 1.09 m deep, 0.31 m wide at the top."
+                }
+            ]
+        },
+        "mast_rotates": {
+            "unit": "0 or 1",
+            "chosen": 1,
+            "why": "All sources agree. The manual says 'The amount of rotation will vary between 35° to 90° degrees.' (printed page 24).",
+            "values": [
+                {
+                    "value": 1,
+                    "source": "https://static1.squarespace.com/static/553d4e19e4b0e21d56a49470/t/58aa47141e5b6ce697e55936/1487554343122/Corsair_Sailing_Manual_2014_V2.pdf",
+                    "read_on": "2026-12-31"
+                },
+                {
+                    "value": 1,
+                    "source": "https://corsairmarine.com/corsair-970/sport-specifications/",
+                    "read_on": "2026-12-31"
+                },
+                {
+                    "value": 1,
+                    "source": "http://web.archive.org/web/20141017105156id_/http://corsairmarine.com/download/166/",
+                    "read_on": "2026-12-31"
+                }
+            ]
+        },
+        "mast_chord_m": {
+            "unit": "m",
+            "chosen": 0.21,
+            "why": "No printed number. Rough, one or two pixels is 1 to 2 cm. The Sport and Carbon masts may use another section.",
+            "values": [
+                {
+                    "value": 0.21,
+                    "source": "https://static1.squarespace.com/static/553d4e19e4b0e21d56a49470/t/58aa47141e5b6ce697e55936/1487554343122/Corsair_Sailing_Manual_2014_V2.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Measured by us on the to-scale sail plan drawing, manual printed page 58 (PDF page 60). Scale 87.5 pixels per metre: the 9.7 m hull and the 12 m mast both give that, and the mainsail measured this way is 39.0 m2 against the 38.8 m2 printed. Not a printed number. Fore and aft width of the 12 m aluminium mast as drawn."
+                }
+            ]
+        },
+        "first_reef_true_wind_kn": {
+            "unit": "kn",
+            "chosen": 20,
+            "why": "Owner's manual. We read it as true wind because it is given as a plain weather figure, but the manual does not say, so test it as apparent too. It is a safety rule: the manual adds that 'Experienced and alert racing crews can delay reefing to even well beyond the above limits.'",
+            "values": [
+                {
+                    "value": 20,
+                    "source": "https://static1.squarespace.com/static/553d4e19e4b0e21d56a49470/t/58aa47141e5b6ce697e55936/1487554343122/Corsair_Sailing_Manual_2014_V2.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Printed page 29 (PDF page 31), Safe Sailing Recommendations. One table for all Corsair models in the manual, not only the 970. It says 'wind' and 'wind speeds' and does not say true or apparent. This is the full reef table."
+                },
+                {
+                    "value": 20,
+                    "source": "https://chesapeakemultihulls.org/wp-content/uploads/2020/11/Corsair-Sailing-Manual2014-1.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Another 2014 edition, PDF page 32, same reef numbers."
+                },
+                {
+                    "value": 25,
+                    "source": "https://trimaranproject.blogspot.com/2013/10/corsair-marine-press-release-cruze-970.html",
+                    "read_on": "2026-12-31",
+                    "note": "Builder's press release of 20 May 2013. Sales text and gusts, not a reef point."
+                },
+                {
+                    "value": 18,
+                    "source": "https://www.bwsailing.com/cc/2016/01/corsair-cruze-970/",
+                    "read_on": "2026-12-31",
+                    "note": "Magazine sail, upwind, full main. Shows full main is fine to 18, not a reef point."
+                }
+            ]
+        },
+        "second_reef_kn": {
+            "unit": "kn",
+            "chosen": 25,
+            "why": "Owner's manual.",
+            "values": [
+                {
+                    "value": 25,
+                    "source": "https://static1.squarespace.com/static/553d4e19e4b0e21d56a49470/t/58aa47141e5b6ce697e55936/1487554343122/Corsair_Sailing_Manual_2014_V2.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Printed page 29 (PDF page 31), Safe Sailing Recommendations. One table for all Corsair models in the manual, not only the 970. It says 'wind' and 'wind speeds' and does not say true or apparent."
+                }
+            ]
+        },
+        "righting_moment_max_kgm": {
+            "unit": "kgm",
+            "chosen": 8034,
+            "why": "No published number. Simple weight times lever. With the low and high sailing weights it runs from about 6900 to 9000.",
+            "values": [
+                {
+                    "value": 8034.0,
+                    "source": "https://static1.squarespace.com/static/553d4e19e4b0e21d56a49470/t/58aa47141e5b6ce697e55936/1487554343122/Corsair_Sailing_Manual_2014_V2.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Worked out by us, not published: chosen sailing weight 2600 kg times half the float spacing (3.09 m), with the main hull just lifting and crew in the middle. Holds only if one float can carry the whole boat."
+                }
+            ]
+        },
+        "weight_brochure_kg": {
+            "unit": "kg",
+            "chosen": 2181,
+            "why": "Builder's current figure. The 2013 and 2014 builder papers say 1814 kg. Later figures are usually nearer the truth for a boat in production, and boats rarely get lighter.",
+            "values": [
+                {
+                    "value": 2181,
+                    "source": "https://corsairmarine.com/corsair-970/specifications/",
+                    "read_on": "2026-12-31",
+                    "note": "Builder's current page, same number on the Sport and Carbon pages and on a 2022 archive copy"
+                },
+                {
+                    "value": 1814,
+                    "source": "http://web.archive.org/web/20141017105156id_/http://corsairmarine.com/download/166/",
+                    "read_on": "2026-12-31",
+                    "note": "Builder brochure, archived October 2014"
+                },
+                {
+                    "value": 1814,
+                    "source": "https://static1.squarespace.com/static/553d4e19e4b0e21d56a49470/t/58aa47141e5b6ce697e55936/1487554343122/Corsair_Sailing_Manual_2014_V2.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "2014 manual, printed page 51"
+                },
+                {
+                    "value": 1814,
+                    "source": "https://www.boat-specs.com/sailing/sailboats/corsair-marine/corsair-cruze-970",
+                    "read_on": "2026-12-31"
+                },
+                {
+                    "value": 1814,
+                    "source": "https://www.tradeaboat.com.au/news-reviews/6583-corsair-cruze-970",
+                    "read_on": "2026-12-31"
+                },
+                {
+                    "value": 1785,
+                    "source": "https://www.cruisingworld.com/sailboats/corsair-cruze-970-specs/",
+                    "read_on": "2026-12-31"
+                },
+                {
+                    "value": 1746.331,
+                    "source": "https://sailingmagazine.net/article-permalink-1363.html",
+                    "read_on": "2026-12-31"
+                },
+                {
+                    "value": 2180,
+                    "source": "https://www.multihulls-world.com/technical-specifications/corsair-marine/corsair-cruze-970",
+                    "read_on": "2026-12-31"
+                },
+                {
+                    "value": 2181,
+                    "source": "https://en.wikipedia.org/wiki/Corsair_Cruze_970",
+                    "read_on": "2026-12-31"
+                }
+            ]
+        },
+        "weight_sailing_kg": {
+            "unit": "kg",
+            "chosen": 2600,
+            "why": "No measured sailing weight was found. We added a normal crew and gear to the builder's current unladen weight. The one heavier real boat figure (2495 kg, one equipped boat) fits this. Test 2230 to 2900.",
+            "values": [
+                {
+                    "value": 2600,
+                    "source": "https://corsairmarine.com/corsair-970/specifications/",
+                    "read_on": "2026-12-31",
+                    "note": "Worked out by us: 2181 kg unladen, plus 4 crew at 80 kg (320 kg), plus about 100 kg of gear, fuel, water and safety kit. The crew and gear part is our assumption, not from a source."
+                },
+                {
+                    "value": 2494.758,
+                    "source": "https://www.denisonyachtsales.com/yachts-for-sale/lanakila-32-corsair",
+                    "read_on": "2026-12-31",
+                    "note": "Broker's listing for one 2017 Cruze with many extra sails, batteries and solar. It does not say weighed, or whether crew or trailer is included."
+                }
+            ]
+        },
+        "mast_height_above_deck_m": {
+            "unit": "m",
+            "chosen": 12.0,
+            "why": "Original Cruze rig, and the rig that all the printed sail areas belong to. Height is above the cabin top at the mast foot.",
+            "values": [
+                {
+                    "value": 12.0,
+                    "source": "https://static1.squarespace.com/static/553d4e19e4b0e21d56a49470/t/58aa47141e5b6ce697e55936/1487554343122/Corsair_Sailing_Manual_2014_V2.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Mast length. The mast stands on the cabin top."
+                },
+                {
+                    "value": 12.0,
+                    "source": "http://web.archive.org/web/20141017105156id_/http://corsairmarine.com/download/166/",
+                    "read_on": "2026-12-31",
+                    "note": "The feet figure is 12.04 m"
+                },
+                {
+                    "value": 12.0,
+                    "source": "https://blog.corsairmarine.com/inside-track-new-corsair-970-sport/",
+                    "read_on": "2026-12-31"
+                },
+                {
+                    "value": 12.0,
+                    "source": "https://www.multihulls-world.com/technical-specifications/corsair-marine/corsair-cruze-970",
+                    "read_on": "2026-12-31"
+                },
+                {
+                    "value": 13.5,
+                    "source": "https://corsairmarine.com/corsair-970/specifications/",
+                    "read_on": "2026-12-31",
+                    "note": "Builder's current page for the plain 970. This is the Sport mast. See notes."
+                }
+            ]
+        },
+        "mast_height_above_water_m": {
+            "unit": "m",
+            "chosen": 13.7,
+            "why": "Builder brochure, and the drawing agrees within 0.15 m.",
+            "values": [
+                {
+                    "value": 13.7,
+                    "source": "http://web.archive.org/web/20141017105156id_/http://corsairmarine.com/download/166/",
+                    "read_on": "2026-12-31"
+                },
+                {
+                    "value": 13.7,
+                    "source": "https://www.boat-specs.com/sailing/sailboats/corsair-marine/corsair-cruze-970",
+                    "read_on": "2026-12-31"
+                },
+                {
+                    "value": 13.7,
+                    "source": "http://sailboat.guide/corsair/cruze-970/",
+                    "read_on": "2026-12-31"
+                },
+                {
+                    "value": 13.56,
+                    "source": "https://static1.squarespace.com/static/553d4e19e4b0e21d56a49470/t/58aa47141e5b6ce697e55936/1487554343122/Corsair_Sailing_Manual_2014_V2.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Measured by us on the to-scale sail plan drawing, manual printed page 58 (PDF page 60). Scale 87.5 pixels per metre: the 9.7 m hull and the 12 m mast both give that, and the mainsail measured this way is 39.0 m2 against the 38.8 m2 printed. Not a printed number."
+                }
+            ]
+        },
+        "mainsail_area_m2": {
+            "unit": "m2",
+            "chosen": 38.8,
+            "why": "Builder's sail plan and brochure agree. Square top, fully battened.",
+            "values": [
+                {
+                    "value": 38.8,
+                    "source": "https://static1.squarespace.com/static/553d4e19e4b0e21d56a49470/t/58aa47141e5b6ce697e55936/1487554343122/Corsair_Sailing_Manual_2014_V2.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Sail plan table, printed page 58: luff, leech, foot in mm, then area. Read from the picture."
+                },
+                {
+                    "value": 38.8,
+                    "source": "http://web.archive.org/web/20141017105156id_/http://corsairmarine.com/download/166/",
+                    "read_on": "2026-12-31"
+                },
+                {
+                    "value": 38.8,
+                    "source": "https://www.boat-specs.com/sailing/sailboats/corsair-marine/corsair-cruze-970",
+                    "read_on": "2026-12-31"
+                },
+                {
+                    "value": 38.8,
+                    "source": "https://www.tradeaboat.com.au/news-reviews/6583-corsair-cruze-970",
+                    "read_on": "2026-12-31"
+                },
+                {
+                    "value": 35.5,
+                    "source": "https://www.multihulls-world.com/technical-specifications/corsair-marine/corsair-cruze-970",
+                    "read_on": "2026-12-31",
+                    "note": "Different from the builder. May be a smaller cruising sail."
+                }
+            ]
+        },
+        "jib_area_m2": {
+            "unit": "m2",
+            "chosen": 20.2,
+            "why": "All sources agree.",
+            "values": [
+                {
+                    "value": 20.2,
+                    "source": "https://static1.squarespace.com/static/553d4e19e4b0e21d56a49470/t/58aa47141e5b6ce697e55936/1487554343122/Corsair_Sailing_Manual_2014_V2.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Sail plan table, printed page 58"
+                },
+                {
+                    "value": 20.2,
+                    "source": "http://web.archive.org/web/20141017105156id_/http://corsairmarine.com/download/166/",
+                    "read_on": "2026-12-31"
+                },
+                {
+                    "value": 20.2,
+                    "source": "https://www.multihulls-world.com/technical-specifications/corsair-marine/corsair-cruze-970",
+                    "read_on": "2026-12-31"
+                }
+            ]
+        },
+        "screecher_area_m2": {
+            "unit": "m2",
+            "chosen": 41.6,
+            "why": "All sources agree. It is an option, not standard.",
+            "values": [
+                {
+                    "value": 41.6,
+                    "source": "https://static1.squarespace.com/static/553d4e19e4b0e21d56a49470/t/58aa47141e5b6ce697e55936/1487554343122/Corsair_Sailing_Manual_2014_V2.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Sail plan table, printed page 58"
+                },
+                {
+                    "value": 41.6,
+                    "source": "http://web.archive.org/web/20141017105156id_/http://corsairmarine.com/download/166/",
+                    "read_on": "2026-12-31"
+                },
+                {
+                    "value": 41.621,
+                    "source": "https://sailingmagazine.net/article-permalink-1363.html",
+                    "read_on": "2026-12-31"
+                }
+            ]
+        },
+        "spinnaker_area_m2": {
+            "unit": "m2",
+            "chosen": 92.2,
+            "why": "Builder's sail plan and brochure. It is an option.",
+            "values": [
+                {
+                    "value": 92.2,
+                    "source": "https://static1.squarespace.com/static/553d4e19e4b0e21d56a49470/t/58aa47141e5b6ce697e55936/1487554343122/Corsair_Sailing_Manual_2014_V2.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Sail plan table, printed page 58"
+                },
+                {
+                    "value": 92.2,
+                    "source": "http://web.archive.org/web/20141017105156id_/http://corsairmarine.com/download/166/",
+                    "read_on": "2026-12-31",
+                    "note": "996 sq ft is really 92.5 m2"
+                },
+                {
+                    "value": 82.962,
+                    "source": "https://sailingmagazine.net/article-permalink-1363.html",
+                    "read_on": "2026-12-31"
+                },
+                {
+                    "value": 81,
+                    "source": "https://www.multihulls-world.com/technical-specifications/corsair-marine/corsair-cruze-970",
+                    "read_on": "2026-12-31"
+                }
+            ]
+        },
+        "reefed_main_area_m2": {
+            "unit": "m2",
+            "chosen": 33.1,
+            "why": "Chosen is the first reef; the second reef is 23.9. Measured on the builder's drawing, scaled to the printed 38.8 m2.",
+            "values": [
+                {
+                    "value": 33.1,
+                    "source": "https://static1.squarespace.com/static/553d4e19e4b0e21d56a49470/t/58aa47141e5b6ce697e55936/1487554343122/Corsair_Sailing_Manual_2014_V2.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Measured by us on the to-scale sail plan drawing, manual printed page 58 (PDF page 60). Scale 87.5 pixels per metre: the 9.7 m hull and the 12 m mast both give that, and the mainsail measured this way is 39.0 m2 against the 38.8 m2 printed. Not a printed number. First reef: takes 1.34 m off the luff and leaves 85 percent of the area."
+                },
+                {
+                    "value": 23.9,
+                    "source": "https://static1.squarespace.com/static/553d4e19e4b0e21d56a49470/t/58aa47141e5b6ce697e55936/1487554343122/Corsair_Sailing_Manual_2014_V2.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Measured by us on the to-scale sail plan drawing, manual printed page 58 (PDF page 60). Scale 87.5 pixels per metre: the 9.7 m hull and the 12 m mast both give that, and the mainsail measured this way is 39.0 m2 against the 38.8 m2 printed. Not a printed number. Second reef: takes 3.59 m off the luff and leaves 62 percent of the area."
+                }
+            ]
+        },
+        "boom_height_m": {
+            "unit": "m",
+            "chosen": 2.12,
+            "why": "Above the waterline. Measured on the drawing, no printed number.",
+            "values": [
+                {
+                    "value": 2.12,
+                    "source": "https://static1.squarespace.com/static/553d4e19e4b0e21d56a49470/t/58aa47141e5b6ce697e55936/1487554343122/Corsair_Sailing_Manual_2014_V2.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Measured by us on the to-scale sail plan drawing, manual printed page 58 (PDF page 60). Scale 87.5 pixels per metre: the 9.7 m hull and the 12 m mast both give that, and the mainsail measured this way is 39.0 m2 against the 38.8 m2 printed. Not a printed number. Top of the boom above the waterline. It is about 0.57 m above the mast foot on the cabin top."
+                }
+            ]
+        }
+    },
+    "passage_limits": {
+        "wind_kn": {
+            "chosen": 25,
+            "why": "The wind at which the manual puts in the second reef.",
+            "source": "https://static1.squarespace.com/static/553d4e19e4b0e21d56a49470/t/58aa47141e5b6ce697e55936/1487554343122/Corsair_Sailing_Manual_2014_V2.pdf"
+        },
+        "gust_kn": {
+            "chosen": 35,
+            "why": "Above this wind the manual asks for storm sails.",
+            "source": "https://static1.squarespace.com/static/553d4e19e4b0e21d56a49470/t/58aa47141e5b6ce697e55936/1487554343122/Corsair_Sailing_Manual_2014_V2.pdf"
+        },
+        "wave_height_m": {
+            "chosen": null,
+            "why": "The manual gives no wave limit for a passage."
+        }
+    },
+    "sail_sets_why": "The manual tells cruisers not to use the spinnaker over 20 knots and gives racers no limit. For racing it comes down at 25 knots, where the manual asks for the second reef. That number is our guess. The Corsair manual tells crews to drop the mainsail under spinnaker when the bow could dig in."
+}

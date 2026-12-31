@@ -1,0 +1,460 @@
+{
+ "event": "silverrudder",
+ "name": "Silverrudder",
+ "courses": [
+  {
+   "id": "counter-clockwise",
+   "name": "Round Funen, counter-clockwise",
+   "years": [
+    2022,
+    2023,
+    2024,
+    2026
+   ],
+   "wind_archive": "ECMWF",
+   "stated_distance_nm": 134,
+   "water_path_nm": 128.2,
+   "points": [
+    {
+     "name": "Start off Christiansminde, Svendborg",
+     "lat_deg": 55.051,
+     "lon_deg": 10.642,
+     "leave_to": null,
+     "source": "https://www.silverrudder.com/?The-Challenge"
+    },
+    {
+     "name": "South of Thuro",
+     "lat_deg": 55.02,
+     "lon_deg": 10.69,
+     "leave_to": "port",
+     "source": "https://www.openstreetmap.org/copyright"
+    },
+    {
+     "name": "Great Belt off Knudshoved",
+     "lat_deg": 55.29,
+     "lon_deg": 10.9,
+     "leave_to": "port",
+     "source": "https://www.openstreetmap.org/copyright"
+    },
+    {
+     "name": "North of Fyns Hoved",
+     "lat_deg": 55.63,
+     "lon_deg": 10.6,
+     "leave_to": "port",
+     "source": "https://www.openstreetmap.org/copyright"
+    },
+    {
+     "name": "North of Aebelo",
+     "lat_deg": 55.652,
+     "lon_deg": 10.177,
+     "leave_to": "port",
+     "source": "https://www.openstreetmap.org/copyright"
+    },
+    {
+     "name": "Little Belt north of Middelfart",
+     "lat_deg": 55.525,
+     "lon_deg": 9.75,
+     "leave_to": "port",
+     "source": "https://www.openstreetmap.org/copyright"
+    },
+    {
+     "name": "Finish off Christiansminde, Svendborg",
+     "lat_deg": 55.051,
+     "lon_deg": 10.642,
+     "leave_to": null,
+     "source": "https://www.silverrudder.com/?The-Challenge"
+    }
+   ],
+   "rules": [
+    "https://www.silverrudder.com/?The-Challenge"
+   ],
+   "notes": "The organisers choose the direction each year. It was read from press reports for these years. Boats may stop for up to 6 hours without telling."
+  }
+ ],
+ "results": [
+  {
+   "year": 2022,
+   "course": "counter-clockwise",
+   "start_utc": "2022-09-16T09:30:00Z",
+   "boat_type": "First 36.7",
+   "version_known": true,
+   "sail_number": "GER 6502",
+   "elapsed_s": 109774,
+   "crew": "solo",
+   "source": "https://www.silverrudder.com/userfiles/downloads/2022/Final_result_2022.pdf",
+   "notes": "Stops of up to 6 hours are allowed and not reported."
+  },
+  {
+   "year": 2022,
+   "course": "counter-clockwise",
+   "start_utc": "2022-09-16T09:30:00Z",
+   "boat_type": "J/109",
+   "version_known": true,
+   "sail_number": "GER 5449",
+   "elapsed_s": 89242,
+   "crew": "solo",
+   "source": "https://www.silverrudder.com/userfiles/downloads/2022/Final_result_2022.pdf",
+   "notes": "Stops of up to 6 hours are allowed and not reported."
+  },
+  {
+   "year": 2022,
+   "course": "counter-clockwise",
+   "start_utc": "2022-09-16T11:00:00Z",
+   "boat_type": "Corsair 31",
+   "version_known": false,
+   "sail_number": "299",
+   "elapsed_s": 91645,
+   "crew": "solo",
+   "source": "https://www.silverrudder.com/userfiles/downloads/2022/Final_result_2022.pdf",
+   "notes": "Stops of up to 6 hours are allowed and not reported. Listed under different version names."
+  },
+  {
+   "year": 2023,
+   "course": "counter-clockwise",
+   "start_utc": "2023-09-15T09:00:00Z",
+   "boat_type": "First 36.7",
+   "version_known": true,
+   "sail_number": "DEN 1",
+   "elapsed_s": 161642,
+   "crew": "solo",
+   "source": "https://www.silverrudder.com/userfiles/downloads/Resultat2023.pdf",
+   "notes": "Stops of up to 6 hours are allowed and not reported. About 12 hours slower than the other First 36.7."
+  },
+  {
+   "year": 2023,
+   "course": "counter-clockwise",
+   "start_utc": "2023-09-15T09:30:00Z",
+   "boat_type": "First 36.7",
+   "version_known": true,
+   "sail_number": "POL 000941",
+   "elapsed_s": 115941,
+   "crew": "solo",
+   "source": "https://www.silverrudder.com/userfiles/downloads/Resultat2023.pdf",
+   "notes": "Stops of up to 6 hours are allowed and not reported."
+  },
+  {
+   "year": 2023,
+   "course": "counter-clockwise",
+   "start_utc": "2023-09-15T11:00:00Z",
+   "boat_type": "F-31R",
+   "version_known": false,
+   "sail_number": "26",
+   "elapsed_s": 80895,
+   "crew": "solo",
+   "source": "https://www.silverrudder.com/userfiles/downloads/Resultat2023.pdf",
+   "notes": "Stops of up to 6 hours are allowed and not reported. Listed as Farrier 31 in some years and 31R in others."
+  },
+  {
+   "year": 2024,
+   "course": "counter-clockwise",
+   "start_utc": "2024-09-20T11:00:00Z",
+   "boat_type": "Corsair 31",
+   "version_known": false,
+   "sail_number": "GER 15",
+   "elapsed_s": 79610,
+   "crew": "solo",
+   "source": "https://www.silverrudder.com/userfiles/downloads/FinalResult_2024_2.pdf",
+   "notes": "Stops of up to 6 hours are allowed and not reported. Listed under different version names."
+  },
+  {
+   "year": 2024,
+   "course": "counter-clockwise",
+   "start_utc": "2024-09-20T11:00:00Z",
+   "boat_type": "F-31",
+   "version_known": false,
+   "sail_number": "20",
+   "elapsed_s": 79823,
+   "crew": "solo",
+   "source": "https://www.silverrudder.com/userfiles/downloads/FinalResult_2024_2.pdf",
+   "notes": "Stops of up to 6 hours are allowed and not reported. Listed as Farrier 31 in some years and 31R in others."
+  },
+  {
+   "year": 2026,
+   "course": "counter-clockwise",
+   "start_utc": "2026-09-18T09:00:00Z",
+   "boat_type": "First 36.7",
+   "version_known": true,
+   "sail_number": "DEN 1",
+   "elapsed_s": 74605,
+   "crew": "solo",
+   "source": "https://www.silverrudder.com/userfiles/downloads/Resultat%20SR2026.pdf",
+   "notes": "Stops of up to 6 hours are allowed and not reported."
+  },
+  {
+   "year": 2026,
+   "course": "counter-clockwise",
+   "start_utc": "2026-09-18T11:00:00Z",
+   "boat_type": "Corsair 31",
+   "version_known": false,
+   "sail_number": "GER 15",
+   "elapsed_s": 51991,
+   "crew": "solo",
+   "source": "https://www.silverrudder.com/userfiles/downloads/Resultat%20SR2026.pdf",
+   "notes": "Stops of up to 6 hours are allowed and not reported. Listed under different version names."
+  },
+  {
+   "year": 2026,
+   "course": "counter-clockwise",
+   "start_utc": "2026-09-18T11:00:00Z",
+   "boat_type": "F-31",
+   "version_known": false,
+   "sail_number": "Den",
+   "elapsed_s": 51663,
+   "crew": "solo",
+   "source": "https://www.silverrudder.com/userfiles/downloads/Resultat%20SR2026.pdf",
+   "notes": "Stops of up to 6 hours are allowed and not reported. Listed as Farrier 31 in some years and 31R in others."
+  }
+ ],
+ "left_out": [
+  {
+   "year": 2015,
+   "course_name": "Round Funen direction unknown",
+   "boat_type": "J/109",
+   "version_known": true,
+   "sail_number": null,
+   "crew": "solo",
+   "reason": "The direction round Funen in this year was not found.",
+   "source": "https://www.silverrudder.com/userfiles/downloads/Resultatliste_2015.pdf"
+  },
+  {
+   "year": 2016,
+   "course_name": "Round Funen",
+   "boat_type": "J/109",
+   "version_known": true,
+   "sail_number": "GER 5449",
+   "crew": "solo",
+   "reason": "The direction round Funen in this year was not found.",
+   "source": "https://www.silverrudder.com/userfiles/downloads/Resultatliste_2016.pdf"
+  },
+  {
+   "year": 2016,
+   "course_name": "Round Funen direction unknown",
+   "boat_type": "First 36.7",
+   "version_known": true,
+   "sail_number": "GER 7272",
+   "crew": "solo",
+   "reason": "The direction round Funen in this year was not found.",
+   "source": "https://www.silverrudder.com/userfiles/downloads/Resultatliste_2016.pdf"
+  },
+  {
+   "year": 2018,
+   "course_name": "Round Funen",
+   "boat_type": "J/109",
+   "version_known": true,
+   "sail_number": "GER 5449",
+   "crew": "solo",
+   "reason": "Did not finish.",
+   "source": "https://www.silverrudder.com/userfiles/downloads/Resultatliste_2018.pdf"
+  },
+  {
+   "year": 2018,
+   "course_name": "Round Funen direction unknown",
+   "boat_type": "J/109",
+   "version_known": true,
+   "sail_number": null,
+   "crew": "solo",
+   "reason": "Did not finish.",
+   "source": "https://www.silverrudder.com/userfiles/downloads/Resultatliste_2018.pdf"
+  },
+  {
+   "year": 2019,
+   "course_name": "Round Funen",
+   "boat_type": "J/109",
+   "version_known": true,
+   "sail_number": "GER 5449",
+   "crew": "solo",
+   "reason": "The direction round Funen in this year was not found.",
+   "source": "https://www.silverrudder.com/userfiles/downloads/Resultatliste_2019.pdf"
+  },
+  {
+   "year": 2019,
+   "course_name": "Round Funen direction unknown",
+   "boat_type": "Corsair 31",
+   "version_known": false,
+   "sail_number": "299",
+   "crew": "solo",
+   "reason": "The direction round Funen in this year was not found.",
+   "source": "https://www.silverrudder.com/userfiles/downloads/Resultatliste_2019.pdf"
+  },
+  {
+   "year": 2019,
+   "course_name": "Round Funen direction unknown",
+   "boat_type": "F-31",
+   "version_known": false,
+   "sail_number": "1",
+   "crew": "solo",
+   "reason": "The direction round Funen in this year was not found.",
+   "source": "https://www.silverrudder.com/userfiles/downloads/Resultatliste_2019.pdf"
+  },
+  {
+   "year": 2019,
+   "course_name": "Round Funen direction unknown",
+   "boat_type": "First 36.7",
+   "version_known": true,
+   "sail_number": "GER 5484",
+   "crew": "solo",
+   "reason": "Did not finish.",
+   "source": "https://www.silverrudder.com/userfiles/downloads/Resultatliste_2019.pdf"
+  },
+  {
+   "year": 2020,
+   "course_name": "Round Funen",
+   "boat_type": "J/109",
+   "version_known": true,
+   "sail_number": "GER 5449",
+   "crew": "solo",
+   "reason": "Did not finish.",
+   "source": "https://www.silverrudder.com/userfiles/downloads/Resultatliste2020_1.pdf"
+  },
+  {
+   "year": 2020,
+   "course_name": "Round Funen counter-clockwise",
+   "boat_type": "Corsair 31",
+   "version_known": false,
+   "sail_number": "299",
+   "crew": "solo",
+   "reason": "Did not finish.",
+   "source": "https://www.silverrudder.com/userfiles/downloads/Resultatliste2020_1.pdf"
+  },
+  {
+   "year": 2020,
+   "course_name": "Round Funen counter-clockwise",
+   "boat_type": "F-31",
+   "version_known": false,
+   "sail_number": "26",
+   "crew": "solo",
+   "reason": "Did not finish.",
+   "source": "https://www.silverrudder.com/userfiles/downloads/Resultatliste2020_1.pdf"
+  },
+  {
+   "year": 2020,
+   "course_name": "Round Funen counter-clockwise",
+   "boat_type": "First 36.7",
+   "version_known": true,
+   "sail_number": "DEN 8",
+   "crew": "solo",
+   "reason": "Did not finish.",
+   "source": "https://www.silverrudder.com/userfiles/downloads/Resultatliste2020_1.pdf"
+  },
+  {
+   "year": 2020,
+   "course_name": "Round Funen counter-clockwise",
+   "boat_type": "First 36.7",
+   "version_known": true,
+   "sail_number": "GER 6502",
+   "crew": "solo",
+   "reason": "Did not finish.",
+   "source": "https://www.silverrudder.com/userfiles/downloads/Resultatliste2020_1.pdf"
+  },
+  {
+   "year": 2021,
+   "course_name": "Round Funen direction unknown",
+   "boat_type": "Corsair 31",
+   "version_known": false,
+   "sail_number": "299",
+   "crew": "solo",
+   "reason": "The direction round Funen in this year was not found.",
+   "source": "https://www.silverrudder.com/userfiles/downloads/Final_result2021_1.pdf"
+  },
+  {
+   "year": 2021,
+   "course_name": "Round Funen direction unknown",
+   "boat_type": "F-31",
+   "version_known": false,
+   "sail_number": "26",
+   "crew": "solo",
+   "reason": "The direction round Funen in this year was not found.",
+   "source": "https://www.silverrudder.com/userfiles/downloads/Final_result2021_1.pdf"
+  },
+  {
+   "year": 2021,
+   "course_name": "Round Funen direction unknown",
+   "boat_type": "First 36.7",
+   "version_known": true,
+   "sail_number": "GER 6502",
+   "crew": "solo",
+   "reason": "The direction round Funen in this year was not found.",
+   "source": "https://www.silverrudder.com/userfiles/downloads/Final_result2021_1.pdf"
+  },
+  {
+   "year": 2021,
+   "course_name": "Round Funen direction unknown",
+   "boat_type": "First 36.7",
+   "version_known": true,
+   "sail_number": "GER 8202",
+   "crew": "solo",
+   "reason": "The direction round Funen in this year was not found.",
+   "source": "https://www.silverrudder.com/userfiles/downloads/Final_result2021_1.pdf"
+  },
+  {
+   "year": 2021,
+   "course_name": "Round Funen direction unknown",
+   "boat_type": "J/109",
+   "version_known": true,
+   "sail_number": "GER 5449",
+   "crew": "solo",
+   "reason": "The direction round Funen in this year was not found.",
+   "source": "https://www.silverrudder.com/userfiles/downloads/Final_result2021_1.pdf"
+  },
+  {
+   "year": 2024,
+   "course_name": "Round Funen direction unknown",
+   "boat_type": "First 36.7",
+   "version_known": true,
+   "sail_number": "GER 6502",
+   "crew": "solo",
+   "reason": "Did not finish.",
+   "source": "https://www.silverrudder.com/userfiles/downloads/FinalResult_2024_2.pdf"
+  },
+  {
+   "year": 2024,
+   "course_name": "Round Funen direction unknown",
+   "boat_type": "First 36.7",
+   "version_known": true,
+   "sail_number": "POL 000941",
+   "crew": "solo",
+   "reason": "Did not finish.",
+   "source": "https://www.silverrudder.com/userfiles/downloads/FinalResult_2024_2.pdf"
+  },
+  {
+   "year": 2025,
+   "course_name": "Round Funen direction unknown",
+   "boat_type": "Corsair 31",
+   "version_known": false,
+   "sail_number": "299",
+   "crew": "solo",
+   "reason": "The direction round Funen in this year was not found.",
+   "source": "https://www.silverrudder.com/userfiles/downloads/Resultat%20SR2025.pdf"
+  },
+  {
+   "year": 2025,
+   "course_name": "Round Funen direction unknown",
+   "boat_type": "Corsair 31",
+   "version_known": false,
+   "sail_number": "GER 15",
+   "crew": "solo",
+   "reason": "The direction round Funen in this year was not found.",
+   "source": "https://www.silverrudder.com/userfiles/downloads/Resultat%20SR2025.pdf"
+  },
+  {
+   "year": 2025,
+   "course_name": "Round Funen direction unknown",
+   "boat_type": "First 36.7",
+   "version_known": true,
+   "sail_number": "DEN 1",
+   "crew": "solo",
+   "reason": "The direction round Funen in this year was not found.",
+   "source": "https://www.silverrudder.com/userfiles/downloads/Resultat%20SR2025.pdf"
+  },
+  {
+   "year": 2025,
+   "course_name": "Round Funen direction unknown",
+   "boat_type": "J/109",
+   "version_known": true,
+   "sail_number": "FRA 1096",
+   "crew": "solo",
+   "reason": "The direction round Funen in this year was not found.",
+   "source": "https://www.silverrudder.com/userfiles/downloads/Resultat%20SR2025.pdf"
+  }
+ ]
+}

@@ -1,0 +1,930 @@
+{
+ "event": "southern-straits",
+ "name": "Southern Straits",
+ "courses": [
+  {
+   "id": "medium-sisters",
+   "name": "Medium, round Sisters Islets",
+   "years": [
+    2015,
+    2016,
+    2017,
+    2022
+   ],
+   "wind_archive": "HRRR",
+   "stated_distance_nm": 98.1,
+   "water_path_nm": 98.0,
+   "points": [
+    {
+     "name": "Start, 0.2 nm south of Dundarave Pier, on the line",
+     "lat_deg": 49.3288,
+     "lon_deg": -123.1825,
+     "leave_to": null,
+     "source": "https://web.archive.org/web/20160327130014id_/http://www.wvyc.ca/files/2016%20Southern%20Straits%20Classic%20SI.pdf"
+    },
+    {
+     "name": "Northwest of Sisters Islets",
+     "lat_deg": 49.4905,
+     "lon_deg": -124.4425,
+     "leave_to": "port",
+     "source": "https://web.archive.org/web/20160327130014id_/http://www.wvyc.ca/files/2016%20Southern%20Straits%20Classic%20SI.pdf"
+    },
+    {
+     "name": "Southwest of Sisters Islets",
+     "lat_deg": 49.483,
+     "lon_deg": -124.4425,
+     "leave_to": "port",
+     "source": "https://web.archive.org/web/20160327130014id_/http://www.wvyc.ca/files/2016%20Southern%20Straits%20Classic%20SI.pdf"
+    },
+    {
+     "name": "Finish, 0.15 nm south of Point Atkinson Lighthouse, on the line",
+     "lat_deg": 49.3278,
+     "lon_deg": -123.26467,
+     "leave_to": null,
+     "source": "https://web.archive.org/web/20160327130014id_/http://www.wvyc.ca/files/2016%20Southern%20Straits%20Classic%20SI.pdf"
+    }
+   ],
+   "rules": [
+    "https://web.archive.org/web/20160430153607id_/http://www.wvyc.ca/files/Straits%20NOR%202015.pdf",
+    "https://web.archive.org/web/20160327130014id_/http://www.wvyc.ca/files/2016%20Southern%20Straits%20Classic%20SI.pdf",
+    "http://www.wvyc.ca/files/2017%20Straits%20Classic%20NOR%20Final.pdf",
+    "https://web.archive.org/web/20221008062348id_/https://www.wvyc.ca/files/2022_Classic_SI_R0.pdf"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "medium-2018",
+   "name": "Medium, Ballenas and Entrance Island",
+   "years": [
+    2018
+   ],
+   "wind_archive": "HRRR",
+   "stated_distance_nm": 108,
+   "water_path_nm": 109.1,
+   "points": [
+    {
+     "name": "Start, 0.2 nm south of Dundarave Pier, on the line",
+     "lat_deg": 49.3288,
+     "lon_deg": -123.1825,
+     "leave_to": null,
+     "source": "https://web.archive.org/web/20221008062348id_/https://www.wvyc.ca/files/2022_Classic_SI_R0.pdf"
+    },
+    {
+     "name": "Northwest of the Ballenas Islands",
+     "lat_deg": 49.3535,
+     "lon_deg": -124.167,
+     "leave_to": "port",
+     "source": "https://web.archive.org/web/20240718235532id_/https://www.wvyc.ca/files/2018%20Straits%20Classic%20NOR%20Final.pdf"
+    },
+    {
+     "name": "Southwest of the Ballenas Islands",
+     "lat_deg": 49.337,
+     "lon_deg": -124.166,
+     "leave_to": "port",
+     "source": "https://web.archive.org/web/20240718235532id_/https://www.wvyc.ca/files/2018%20Straits%20Classic%20NOR%20Final.pdf"
+    },
+    {
+     "name": "Southwest of Entrance Island",
+     "lat_deg": 49.2055,
+     "lon_deg": -123.8125,
+     "leave_to": "port",
+     "source": "https://web.archive.org/web/20240718235532id_/https://www.wvyc.ca/files/2018%20Straits%20Classic%20NOR%20Final.pdf"
+    },
+    {
+     "name": "Southeast of Entrance Island",
+     "lat_deg": 49.2068,
+     "lon_deg": -123.801,
+     "leave_to": "port",
+     "source": "https://web.archive.org/web/20240718235532id_/https://www.wvyc.ca/files/2018%20Straits%20Classic%20NOR%20Final.pdf"
+    },
+    {
+     "name": "North of Entrance Island",
+     "lat_deg": 49.2135,
+     "lon_deg": -123.809,
+     "leave_to": "port",
+     "source": "https://web.archive.org/web/20240718235532id_/https://www.wvyc.ca/files/2018%20Straits%20Classic%20NOR%20Final.pdf"
+    },
+    {
+     "name": "Northwest of the Ballenas Islands",
+     "lat_deg": 49.3535,
+     "lon_deg": -124.167,
+     "leave_to": "port",
+     "source": "https://web.archive.org/web/20240718235532id_/https://www.wvyc.ca/files/2018%20Straits%20Classic%20NOR%20Final.pdf"
+    },
+    {
+     "name": "Southwest of the Ballenas Islands",
+     "lat_deg": 49.337,
+     "lon_deg": -124.166,
+     "leave_to": "port",
+     "source": "https://web.archive.org/web/20240718235532id_/https://www.wvyc.ca/files/2018%20Straits%20Classic%20NOR%20Final.pdf"
+    },
+    {
+     "name": "Finish, 0.15 nm south of Point Atkinson Lighthouse, on the line",
+     "lat_deg": 49.3278,
+     "lon_deg": -123.26467,
+     "leave_to": null,
+     "source": "https://web.archive.org/web/20221008062348id_/https://www.wvyc.ca/files/2022_Classic_SI_R0.pdf"
+    }
+   ],
+   "rules": [
+    "https://web.archive.org/web/20240718235532id_/https://www.wvyc.ca/files/2018%20Straits%20Classic%20NOR%20Final.pdf"
+   ],
+   "notes": "A later amendment to the 2018 notice exists and was not found. Entrance Island counts with the buoys Pe and Po next to it."
+  },
+  {
+   "id": "long-2017",
+   "name": "Long, Sisters Islets, TA and Halibut Bank",
+   "years": [
+    2017
+   ],
+   "wind_archive": "HRRR",
+   "stated_distance_nm": 138,
+   "water_path_nm": 138.3,
+   "points": [
+    {
+     "name": "Start, 0.2 nm south of Dundarave Pier, on the line",
+     "lat_deg": 49.3288,
+     "lon_deg": -123.1825,
+     "leave_to": null,
+     "source": "https://web.archive.org/web/20160327130014id_/http://www.wvyc.ca/files/2016%20Southern%20Straits%20Classic%20SI.pdf"
+    },
+    {
+     "name": "Northwest of Sisters Islets",
+     "lat_deg": 49.4905,
+     "lon_deg": -124.4425,
+     "leave_to": "port",
+     "source": "https://web.archive.org/web/20160327130014id_/http://www.wvyc.ca/files/2016%20Southern%20Straits%20Classic%20SI.pdf"
+    },
+    {
+     "name": "Southwest of Sisters Islets",
+     "lat_deg": 49.483,
+     "lon_deg": -124.4425,
+     "leave_to": "port",
+     "source": "https://web.archive.org/web/20160327130014id_/http://www.wvyc.ca/files/2016%20Southern%20Straits%20Classic%20SI.pdf"
+    },
+    {
+     "name": "Buoy TA",
+     "lat_deg": 49.07367,
+     "lon_deg": -123.38083,
+     "leave_to": "port",
+     "source": "https://web.archive.org/web/20240718235532id_/https://www.wvyc.ca/files/2018%20Straits%20Classic%20NOR%20Final.pdf"
+    },
+    {
+     "name": "Halibut Bank buoy",
+     "lat_deg": 49.33983,
+     "lon_deg": -123.728,
+     "leave_to": "starboard",
+     "source": "https://www.wvyc.ca/files/2023_ClassicwA1_SI.pdf"
+    },
+    {
+     "name": "Finish, 0.15 nm south of Point Atkinson Lighthouse, on the line",
+     "lat_deg": 49.3278,
+     "lon_deg": -123.26467,
+     "leave_to": null,
+     "source": "https://web.archive.org/web/20160327130014id_/http://www.wvyc.ca/files/2016%20Southern%20Straits%20Classic%20SI.pdf"
+    }
+   ],
+   "rules": [
+    "http://www.wvyc.ca/files/2017%20Straits%20Classic%20NOR%20Final.pdf"
+   ],
+   "notes": "The position of buoy TA is from the 2018 notice and the one of Halibut Bank from 2023."
+  },
+  {
+   "id": "long-2018",
+   "name": "Long, Ballenas, TA and Ballenas",
+   "years": [
+    2018
+   ],
+   "wind_archive": "HRRR",
+   "stated_distance_nm": 145,
+   "water_path_nm": 145.5,
+   "points": [
+    {
+     "name": "Start, 0.2 nm south of Dundarave Pier, on the line",
+     "lat_deg": 49.3288,
+     "lon_deg": -123.1825,
+     "leave_to": null,
+     "source": "https://web.archive.org/web/20221008062348id_/https://www.wvyc.ca/files/2022_Classic_SI_R0.pdf"
+    },
+    {
+     "name": "Northwest of the Ballenas Islands",
+     "lat_deg": 49.3535,
+     "lon_deg": -124.167,
+     "leave_to": "port",
+     "source": "https://web.archive.org/web/20240718235532id_/https://www.wvyc.ca/files/2018%20Straits%20Classic%20NOR%20Final.pdf"
+    },
+    {
+     "name": "Southwest of the Ballenas Islands",
+     "lat_deg": 49.337,
+     "lon_deg": -124.166,
+     "leave_to": "port",
+     "source": "https://web.archive.org/web/20240718235532id_/https://www.wvyc.ca/files/2018%20Straits%20Classic%20NOR%20Final.pdf"
+    },
+    {
+     "name": "Buoy TA",
+     "lat_deg": 49.07367,
+     "lon_deg": -123.38083,
+     "leave_to": "port",
+     "source": "https://web.archive.org/web/20240718235532id_/https://www.wvyc.ca/files/2018%20Straits%20Classic%20NOR%20Final.pdf"
+    },
+    {
+     "name": "Northwest of the Ballenas Islands",
+     "lat_deg": 49.3535,
+     "lon_deg": -124.167,
+     "leave_to": "port",
+     "source": "https://web.archive.org/web/20240718235532id_/https://www.wvyc.ca/files/2018%20Straits%20Classic%20NOR%20Final.pdf"
+    },
+    {
+     "name": "Southwest of the Ballenas Islands",
+     "lat_deg": 49.337,
+     "lon_deg": -124.166,
+     "leave_to": "port",
+     "source": "https://web.archive.org/web/20240718235532id_/https://www.wvyc.ca/files/2018%20Straits%20Classic%20NOR%20Final.pdf"
+    },
+    {
+     "name": "Finish, 0.15 nm south of Point Atkinson Lighthouse, on the line",
+     "lat_deg": 49.3278,
+     "lon_deg": -123.26467,
+     "leave_to": null,
+     "source": "https://web.archive.org/web/20221008062348id_/https://www.wvyc.ca/files/2022_Classic_SI_R0.pdf"
+    }
+   ],
+   "rules": [
+    "https://web.archive.org/web/20240718235532id_/https://www.wvyc.ca/files/2018%20Straits%20Classic%20NOR%20Final.pdf"
+   ],
+   "notes": "A later amendment to the 2018 notice exists and was not found."
+  },
+  {
+   "id": "medium-2023",
+   "name": "Medium, Halibut Bank, buoy 46303, Halibut Bank and Entrance Island",
+   "years": [
+    2023
+   ],
+   "wind_archive": "HRRR",
+   "stated_distance_nm": 97.53,
+   "water_path_nm": 98.1,
+   "points": [
+    {
+     "name": "Start, 0.2 nm south of Dundarave Pier, on the line",
+     "lat_deg": 49.3288,
+     "lon_deg": -123.1825,
+     "leave_to": null,
+     "source": "https://www.wvyc.ca/files/2023_ClassicwA1_SI.pdf"
+    },
+    {
+     "name": "Halibut Bank buoy",
+     "lat_deg": 49.33983,
+     "lon_deg": -123.728,
+     "leave_to": "port",
+     "source": "https://www.wvyc.ca/files/2023_ClassicwA1_SI.pdf"
+    },
+    {
+     "name": "Georgia Strait buoy 46303",
+     "lat_deg": 49.02,
+     "lon_deg": -123.43,
+     "leave_to": "port",
+     "source": "https://www.wvyc.ca/files/2023_ClassicwA1_SI.pdf"
+    },
+    {
+     "name": "Halibut Bank buoy",
+     "lat_deg": 49.33983,
+     "lon_deg": -123.728,
+     "leave_to": "port",
+     "source": "https://www.wvyc.ca/files/2023_ClassicwA1_SI.pdf"
+    },
+    {
+     "name": "West of Entrance Island",
+     "lat_deg": 49.2093,
+     "lon_deg": -123.8155,
+     "leave_to": "port",
+     "source": "https://www.wvyc.ca/files/2023_ClassicwA1_SI.pdf"
+    },
+    {
+     "name": "Southwest of Entrance Island",
+     "lat_deg": 49.2055,
+     "lon_deg": -123.8125,
+     "leave_to": "port",
+     "source": "https://www.wvyc.ca/files/2023_ClassicwA1_SI.pdf"
+    },
+    {
+     "name": "Southeast of Entrance Island",
+     "lat_deg": 49.2068,
+     "lon_deg": -123.801,
+     "leave_to": "port",
+     "source": "https://www.wvyc.ca/files/2023_ClassicwA1_SI.pdf"
+    },
+    {
+     "name": "Finish, 0.15 nm south of Point Atkinson Lighthouse, on the line",
+     "lat_deg": 49.3278,
+     "lon_deg": -123.26467,
+     "leave_to": null,
+     "source": "https://www.wvyc.ca/files/2023_ClassicwA1_SI.pdf"
+    }
+   ],
+   "rules": [
+    "https://www.wvyc.ca/files/2023_ClassicwA1_SI.pdf"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "short-2023",
+   "name": "Short, Halibut Bank and buoy 46303",
+   "years": [
+    2023
+   ],
+   "wind_archive": "HRRR",
+   "stated_distance_nm": 64.22,
+   "water_path_nm": 65.2,
+   "points": [
+    {
+     "name": "Start, 0.2 nm south of Dundarave Pier, on the line",
+     "lat_deg": 49.3288,
+     "lon_deg": -123.1825,
+     "leave_to": null,
+     "source": "https://www.wvyc.ca/files/2023_ClassicwA1_SI.pdf"
+    },
+    {
+     "name": "Halibut Bank buoy",
+     "lat_deg": 49.33983,
+     "lon_deg": -123.728,
+     "leave_to": "port",
+     "source": "https://www.wvyc.ca/files/2023_ClassicwA1_SI.pdf"
+    },
+    {
+     "name": "Georgia Strait buoy 46303",
+     "lat_deg": 49.02,
+     "lon_deg": -123.43,
+     "leave_to": "port",
+     "source": "https://www.wvyc.ca/files/2023_ClassicwA1_SI.pdf"
+    },
+    {
+     "name": "English Bay buoy 46304",
+     "lat_deg": 49.3,
+     "lon_deg": -123.36,
+     "leave_to": "starboard",
+     "source": "https://www.wvyc.ca/files/2023_ClassicwA1_SI.pdf"
+    },
+    {
+     "name": "Finish, 0.15 nm south of Point Atkinson Lighthouse, on the line",
+     "lat_deg": 49.3278,
+     "lon_deg": -123.26467,
+     "leave_to": null,
+     "source": "https://www.wvyc.ca/files/2023_ClassicwA1_SI.pdf"
+    }
+   ],
+   "rules": [
+    "https://www.wvyc.ca/files/2023_ClassicwA1_SI.pdf"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "medium-2024",
+   "name": "Medium, Sisters Islets and White Islets",
+   "years": [
+    2024
+   ],
+   "wind_archive": "HRRR",
+   "stated_distance_nm": 99,
+   "water_path_nm": 98.9,
+   "points": [
+    {
+     "name": "Start, 0.2 nm south of Dundarave Pier, on the line",
+     "lat_deg": 49.3288,
+     "lon_deg": -123.1825,
+     "leave_to": null,
+     "source": "https://www.racingrulesofsailing.org/documents/95393"
+    },
+    {
+     "name": "Northwest of Sisters Islets",
+     "lat_deg": 49.4905,
+     "lon_deg": -124.4425,
+     "leave_to": "port",
+     "source": "https://www.racingrulesofsailing.org/documents/95393"
+    },
+    {
+     "name": "Southwest of Sisters Islets",
+     "lat_deg": 49.483,
+     "lon_deg": -124.4425,
+     "leave_to": "port",
+     "source": "https://www.racingrulesofsailing.org/documents/95393"
+    },
+    {
+     "name": "South of Sangster Island",
+     "lat_deg": 49.42,
+     "lon_deg": -124.199,
+     "leave_to": "port",
+     "source": "https://www.racingrulesofsailing.org/documents/95393"
+    },
+    {
+     "name": "West of White Islets",
+     "lat_deg": 49.418,
+     "lon_deg": -123.7175,
+     "leave_to": "starboard",
+     "source": "https://www.racingrulesofsailing.org/documents/95393"
+    },
+    {
+     "name": "North of White Islets",
+     "lat_deg": 49.4215,
+     "lon_deg": -123.712,
+     "leave_to": "starboard",
+     "source": "https://www.racingrulesofsailing.org/documents/95393"
+    },
+    {
+     "name": "Finish, 0.15 nm south of Point Atkinson Lighthouse, on the line",
+     "lat_deg": 49.3278,
+     "lon_deg": -123.26467,
+     "leave_to": null,
+     "source": "https://www.racingrulesofsailing.org/documents/95393"
+    }
+   ],
+   "rules": [
+    "https://www.racingrulesofsailing.org/documents/95393"
+   ],
+   "notes": ""
+  }
+ ],
+ "results": [
+  {
+   "year": 2015,
+   "course": "medium-sisters",
+   "start_utc": "2015-04-03T17:39:00Z",
+   "boat_type": "First 36.7",
+   "version_known": true,
+   "sail_number": "74460",
+   "elapsed_s": 77365,
+   "crew": "unknown",
+   "source": "https://www.wvyc.ca/files/Finalresultdiv-2015.htm",
+   "notes": ""
+  },
+  {
+   "year": 2015,
+   "course": "medium-sisters",
+   "start_utc": "2015-04-03T17:39:00Z",
+   "boat_type": "J/109",
+   "version_known": true,
+   "sail_number": "287",
+   "elapsed_s": 65119,
+   "crew": "unknown",
+   "source": "https://www.wvyc.ca/files/Finalresultdiv-2015.htm",
+   "notes": ""
+  },
+  {
+   "year": 2016,
+   "course": "medium-sisters",
+   "start_utc": "2016-03-25T17:38:00Z",
+   "boat_type": "First 36.7",
+   "version_known": true,
+   "sail_number": "74359",
+   "elapsed_s": 111110,
+   "crew": "unknown",
+   "source": "https://www.wvyc.ca/files/Straits2016Classic.htm",
+   "notes": ""
+  },
+  {
+   "year": 2016,
+   "course": "medium-sisters",
+   "start_utc": "2016-03-25T17:38:00Z",
+   "boat_type": "J/109",
+   "version_known": true,
+   "sail_number": "287",
+   "elapsed_s": 96009,
+   "crew": "unknown",
+   "source": "https://www.wvyc.ca/files/Straits2016Classic.htm",
+   "notes": ""
+  },
+  {
+   "year": 2016,
+   "course": "medium-sisters",
+   "start_utc": "2016-03-25T17:38:00Z",
+   "boat_type": "J/109",
+   "version_known": true,
+   "sail_number": "237",
+   "elapsed_s": 101403,
+   "crew": "unknown",
+   "source": "https://www.wvyc.ca/files/Straits2016Classic.htm",
+   "notes": ""
+  },
+  {
+   "year": 2016,
+   "course": "medium-sisters",
+   "start_utc": "2016-03-25T17:38:00Z",
+   "boat_type": "J/109",
+   "version_known": true,
+   "sail_number": "258",
+   "elapsed_s": 101902,
+   "crew": "unknown",
+   "source": "https://www.wvyc.ca/files/Straits2016Classic.htm",
+   "notes": ""
+  },
+  {
+   "year": 2017,
+   "course": "long-2017",
+   "start_utc": "2017-04-14T17:30:00Z",
+   "boat_type": "F-31R",
+   "version_known": true,
+   "sail_number": "27060",
+   "elapsed_s": 84482,
+   "crew": "unknown",
+   "source": "https://www.wvyc.ca/files/Straits2017Provisionalv1.htm",
+   "notes": "Provisional results. The page only says Corsair. The type is from the sail number in Swiftsure 2017."
+  },
+  {
+   "year": 2017,
+   "course": "medium-sisters",
+   "start_utc": "2017-04-14T17:36:00Z",
+   "boat_type": "First 36.7",
+   "version_known": true,
+   "sail_number": "74460",
+   "elapsed_s": 75355,
+   "crew": "unknown",
+   "source": "https://www.wvyc.ca/files/Straits2017Provisionalv1.htm",
+   "notes": "Provisional results."
+  },
+  {
+   "year": 2017,
+   "course": "medium-sisters",
+   "start_utc": "2017-04-14T17:36:00Z",
+   "boat_type": "J/109",
+   "version_known": true,
+   "sail_number": "287",
+   "elapsed_s": 65800,
+   "crew": "unknown",
+   "source": "https://www.wvyc.ca/files/Straits2017Provisionalv1.htm",
+   "notes": "Provisional results."
+  },
+  {
+   "year": 2017,
+   "course": "medium-sisters",
+   "start_utc": "2017-04-14T17:36:00Z",
+   "boat_type": "J/109",
+   "version_known": true,
+   "sail_number": "237",
+   "elapsed_s": 69264,
+   "crew": "unknown",
+   "source": "https://www.wvyc.ca/files/Straits2017Provisionalv1.htm",
+   "notes": "Provisional results."
+  },
+  {
+   "year": 2017,
+   "course": "medium-sisters",
+   "start_utc": "2017-04-14T17:36:00Z",
+   "boat_type": "J/109",
+   "version_known": true,
+   "sail_number": "258",
+   "elapsed_s": 69749,
+   "crew": "unknown",
+   "source": "https://www.wvyc.ca/files/Straits2017Provisionalv1.htm",
+   "notes": "Provisional results."
+  },
+  {
+   "year": 2017,
+   "course": "medium-sisters",
+   "start_utc": "2017-04-14T17:36:00Z",
+   "boat_type": "J/109",
+   "version_known": true,
+   "sail_number": "288",
+   "elapsed_s": 73861,
+   "crew": "unknown",
+   "source": "https://www.wvyc.ca/files/Straits2017Provisionalv1.htm",
+   "notes": "Provisional results."
+  },
+  {
+   "year": 2018,
+   "course": "long-2018",
+   "start_utc": "2018-03-30T18:24:00Z",
+   "boat_type": "First 36.7",
+   "version_known": true,
+   "sail_number": "74359",
+   "elapsed_s": 124935,
+   "crew": "unknown",
+   "source": "https://www.wvyc.ca/files/2018%20Straits%20Long%20Finish%20Order%20Final.htm",
+   "notes": ""
+  },
+  {
+   "year": 2018,
+   "course": "medium-2018",
+   "start_utc": "2018-03-30T18:32:00Z",
+   "boat_type": "First 36.7",
+   "version_known": true,
+   "sail_number": "239",
+   "elapsed_s": 78973,
+   "crew": "unknown",
+   "source": "https://www.wvyc.ca/files/2018%20Straits%20Medium%20Finish%20Order%20%20Final.htm",
+   "notes": ""
+  },
+  {
+   "year": 2018,
+   "course": "medium-2018",
+   "start_utc": "2018-03-30T18:32:00Z",
+   "boat_type": "J/109",
+   "version_known": true,
+   "sail_number": "258",
+   "elapsed_s": 76141,
+   "crew": "unknown",
+   "source": "https://www.wvyc.ca/files/2018%20Straits%20Medium%20Finish%20Order%20%20Final.htm",
+   "notes": ""
+  },
+  {
+   "year": 2018,
+   "course": "medium-2018",
+   "start_utc": "2018-03-30T18:32:00Z",
+   "boat_type": "J/109",
+   "version_known": true,
+   "sail_number": "237",
+   "elapsed_s": 76316,
+   "crew": "unknown",
+   "source": "https://www.wvyc.ca/files/2018%20Straits%20Medium%20Finish%20Order%20%20Final.htm",
+   "notes": ""
+  },
+  {
+   "year": 2018,
+   "course": "medium-2018",
+   "start_utc": "2018-03-30T18:32:00Z",
+   "boat_type": "J/109",
+   "version_known": true,
+   "sail_number": "288",
+   "elapsed_s": 76578,
+   "crew": "unknown",
+   "source": "https://www.wvyc.ca/files/2018%20Straits%20Medium%20Finish%20Order%20%20Final.htm",
+   "notes": ""
+  },
+  {
+   "year": 2018,
+   "course": "medium-2018",
+   "start_utc": "2018-03-30T18:32:00Z",
+   "boat_type": "J/109",
+   "version_known": true,
+   "sail_number": "171",
+   "elapsed_s": 86825,
+   "crew": "unknown",
+   "source": "https://www.wvyc.ca/files/2018%20Straits%20Medium%20Finish%20Order%20%20Final.htm",
+   "notes": ""
+  },
+  {
+   "year": 2022,
+   "course": "medium-sisters",
+   "start_utc": "2022-04-15T17:40:00Z",
+   "boat_type": "First 36.7",
+   "version_known": true,
+   "sail_number": "239",
+   "elapsed_s": 83154,
+   "crew": "unknown",
+   "source": "https://www.wvyc.ca/files/2022_SouthernStraits-MediumLineHonours.html",
+   "notes": ""
+  },
+  {
+   "year": 2022,
+   "course": "medium-sisters",
+   "start_utc": "2022-04-15T17:40:00Z",
+   "boat_type": "J/109",
+   "version_known": true,
+   "sail_number": "287",
+   "elapsed_s": 66466,
+   "crew": "unknown",
+   "source": "https://www.wvyc.ca/files/2022_SouthernStraits-MediumLineHonours.html",
+   "notes": ""
+  },
+  {
+   "year": 2022,
+   "course": "medium-sisters",
+   "start_utc": "2022-04-15T17:40:00Z",
+   "boat_type": "J/109",
+   "version_known": true,
+   "sail_number": "309",
+   "elapsed_s": 72129,
+   "crew": "unknown",
+   "source": "https://www.wvyc.ca/files/2022_SouthernStraits-MediumLineHonours.html",
+   "notes": ""
+  },
+  {
+   "year": 2022,
+   "course": "medium-sisters",
+   "start_utc": "2022-04-15T17:40:00Z",
+   "boat_type": "J/109",
+   "version_known": true,
+   "sail_number": "258",
+   "elapsed_s": 72562,
+   "crew": "unknown",
+   "source": "https://www.wvyc.ca/files/2022_SouthernStraits-MediumLineHonours.html",
+   "notes": ""
+  },
+  {
+   "year": 2022,
+   "course": "medium-sisters",
+   "start_utc": "2022-04-15T17:40:00Z",
+   "boat_type": "J/109",
+   "version_known": true,
+   "sail_number": "288",
+   "elapsed_s": 79286,
+   "crew": "unknown",
+   "source": "https://www.wvyc.ca/files/2022_SouthernStraits-MediumLineHonours.html",
+   "notes": ""
+  },
+  {
+   "year": 2022,
+   "course": "medium-sisters",
+   "start_utc": "2022-04-15T17:40:00Z",
+   "boat_type": "J/109",
+   "version_known": true,
+   "sail_number": "237",
+   "elapsed_s": 86115,
+   "crew": "unknown",
+   "source": "https://www.wvyc.ca/files/2022_SouthernStraits-MediumLineHonours.html",
+   "notes": ""
+  },
+  {
+   "year": 2023,
+   "course": "medium-2023",
+   "start_utc": "2023-04-07T17:38:00Z",
+   "boat_type": "First 36.7",
+   "version_known": true,
+   "sail_number": "227",
+   "elapsed_s": 79432,
+   "crew": "unknown",
+   "source": "https://www.wvyc.ca/files/2023_Straits_MediumFinishOrder.html",
+   "notes": ""
+  },
+  {
+   "year": 2023,
+   "course": "medium-2023",
+   "start_utc": "2023-04-07T17:38:00Z",
+   "boat_type": "J/109",
+   "version_known": true,
+   "sail_number": "287",
+   "elapsed_s": 61414,
+   "crew": "unknown",
+   "source": "https://www.wvyc.ca/files/2023_Straits_MediumFinishOrder.html",
+   "notes": ""
+  },
+  {
+   "year": 2023,
+   "course": "medium-2023",
+   "start_utc": "2023-04-07T17:38:00Z",
+   "boat_type": "J/109",
+   "version_known": true,
+   "sail_number": "309",
+   "elapsed_s": 61506,
+   "crew": "unknown",
+   "source": "https://www.wvyc.ca/files/2023_Straits_MediumFinishOrder.html",
+   "notes": ""
+  },
+  {
+   "year": 2023,
+   "course": "medium-2023",
+   "start_utc": "2023-04-07T17:38:00Z",
+   "boat_type": "J/109",
+   "version_known": true,
+   "sail_number": "288",
+   "elapsed_s": 61632,
+   "crew": "unknown",
+   "source": "https://www.wvyc.ca/files/2023_Straits_MediumFinishOrder.html",
+   "notes": ""
+  },
+  {
+   "year": 2023,
+   "course": "medium-2023",
+   "start_utc": "2023-04-07T17:38:00Z",
+   "boat_type": "J/109",
+   "version_known": true,
+   "sail_number": "258",
+   "elapsed_s": 65469,
+   "crew": "unknown",
+   "source": "https://www.wvyc.ca/files/2023_Straits_MediumFinishOrder.html",
+   "notes": ""
+  },
+  {
+   "year": 2024,
+   "course": "medium-2024",
+   "start_utc": "2024-03-29T17:37:00Z",
+   "boat_type": "First 36.7",
+   "version_known": true,
+   "sail_number": "74359",
+   "elapsed_s": 94448,
+   "crew": "unknown",
+   "source": "https://www.wvyc.ca/files/2024%20Southern%20Straits%20Medium%20Course%20Finish%20Order.html",
+   "notes": "Provisional results."
+  },
+  {
+   "year": 2024,
+   "course": "medium-2024",
+   "start_utc": "2024-03-29T17:37:00Z",
+   "boat_type": "First 36.7",
+   "version_known": true,
+   "sail_number": "227",
+   "elapsed_s": 103349,
+   "crew": "unknown",
+   "source": "https://www.wvyc.ca/files/2024%20Southern%20Straits%20Medium%20Course%20Finish%20Order.html",
+   "notes": "Provisional results."
+  },
+  {
+   "year": 2024,
+   "course": "medium-2024",
+   "start_utc": "2024-03-29T17:37:00Z",
+   "boat_type": "J/109",
+   "version_known": true,
+   "sail_number": "309",
+   "elapsed_s": 86354,
+   "crew": "unknown",
+   "source": "https://www.wvyc.ca/files/2024%20Southern%20Straits%20Medium%20Course%20Finish%20Order.html",
+   "notes": "Provisional results."
+  },
+  {
+   "year": 2024,
+   "course": "medium-2024",
+   "start_utc": "2024-03-29T17:37:00Z",
+   "boat_type": "J/109",
+   "version_known": true,
+   "sail_number": "288",
+   "elapsed_s": 91941,
+   "crew": "unknown",
+   "source": "https://www.wvyc.ca/files/2024%20Southern%20Straits%20Medium%20Course%20Finish%20Order.html",
+   "notes": "Provisional results."
+  },
+  {
+   "year": 2024,
+   "course": "medium-2024",
+   "start_utc": "2024-03-29T17:37:00Z",
+   "boat_type": "J/109",
+   "version_known": true,
+   "sail_number": "171",
+   "elapsed_s": 92991,
+   "crew": "unknown",
+   "source": "https://www.wvyc.ca/files/2024%20Southern%20Straits%20Medium%20Course%20Finish%20Order.html",
+   "notes": "Provisional results."
+  },
+  {
+   "year": 2024,
+   "course": "medium-2024",
+   "start_utc": "2024-03-29T17:37:00Z",
+   "boat_type": "J/109",
+   "version_known": true,
+   "sail_number": "287",
+   "elapsed_s": 93448,
+   "crew": "unknown",
+   "source": "https://www.wvyc.ca/files/2024%20Southern%20Straits%20Medium%20Course%20Finish%20Order.html",
+   "notes": "Provisional results."
+  }
+ ],
+ "left_out": [
+  {
+   "year": 2014,
+   "course_name": "Long",
+   "boat_type": "First 36.7",
+   "version_known": true,
+   "sail_number": "74359",
+   "crew": "unknown",
+   "reason": "Before 2014-07-30, when the wind archive starts.",
+   "source": "https://www.wvyc.ca/files/SouthernStraits2014ResultsClassicByDivision.htm"
+  },
+  {
+   "year": 2014,
+   "course_name": "Medium",
+   "boat_type": "First 36.7",
+   "version_known": true,
+   "sail_number": "74460",
+   "crew": "unknown",
+   "reason": "Before 2014-07-30, when the wind archive starts.",
+   "source": "https://www.wvyc.ca/files/SouthernStraits2014ResultsClassicByDivision.htm"
+  },
+  {
+   "year": 2014,
+   "course_name": "Medium",
+   "boat_type": "J/109",
+   "version_known": true,
+   "sail_number": "287",
+   "crew": "unknown",
+   "reason": "Before 2014-07-30, when the wind archive starts.",
+   "source": "https://www.wvyc.ca/files/SouthernStraits2014ResultsClassicByDivision.htm"
+  },
+  {
+   "year": 2015,
+   "course_name": "Medium",
+   "boat_type": "First 36.7",
+   "version_known": true,
+   "sail_number": "74359",
+   "crew": "unknown",
+   "reason": "Elapsed time in doubt: the page gives redress.",
+   "source": "https://www.wvyc.ca/files/Finalresultdiv-2015.htm"
+  },
+  {
+   "year": 2023,
+   "course_name": "Long",
+   "boat_type": "First 36.7",
+   "version_known": true,
+   "sail_number": "56100",
+   "crew": "unknown",
+   "reason": "Retired.",
+   "source": "https://www.wvyc.ca/files/2023_Straits_LongFinishOrder.html"
+  },
+  {
+   "year": 2023,
+   "course_name": "Short",
+   "boat_type": "First 36.7",
+   "version_known": true,
+   "sail_number": "74359",
+   "crew": "two",
+   "reason": "Marked NFS, which seems to mean no flying sails.",
+   "source": "https://www.wvyc.ca/files/2023_Straits_ShortFinishOrder.html"
+  }
+ ]
+}

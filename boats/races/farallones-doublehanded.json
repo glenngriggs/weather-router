@@ -1,0 +1,124 @@
+{
+ "event": "farallones-doublehanded",
+ "name": "Doublehanded Farallones Race",
+ "courses": [
+  {
+   "id": "southeast-farallon",
+   "name": "Round Southeast Farallon Island",
+   "years": [
+    2015
+   ],
+   "wind_archive": "HRRR",
+   "stated_distance_nm": 58,
+   "water_path_nm": 56.7,
+   "points": [
+    {
+     "name": "Start off Golden Gate Yacht Club",
+     "lat_deg": 37.8105,
+     "lon_deg": -122.4426,
+     "leave_to": null,
+     "source": "https://www.latitude38.com/lectronic/doublehanded-farallones-race-next-month/"
+    },
+    {
+     "name": "Northwest of Southeast Farallon Island",
+     "lat_deg": 37.7065,
+     "lon_deg": -123.0105,
+     "leave_to": "port",
+     "source": "https://www.latitude38.com/lectronic/doublehanded-farallones-race-next-month/"
+    },
+    {
+     "name": "Southwest of Southeast Farallon Island",
+     "lat_deg": 37.6905,
+     "lon_deg": -123.0095,
+     "leave_to": "port",
+     "source": "https://www.latitude38.com/lectronic/doublehanded-farallones-race-next-month/"
+    },
+    {
+     "name": "Finish off Golden Gate Yacht Club",
+     "lat_deg": 37.8105,
+     "lon_deg": -122.4426,
+     "leave_to": null,
+     "source": "https://www.latitude38.com/lectronic/doublehanded-farallones-race-next-month/"
+    }
+   ],
+   "rules": [
+    "https://www.latitude38.com/lectronic/doublehanded-farallones-race-next-month/"
+   ],
+   "notes": "The rules were not found. The island was rounded counter-clockwise until the other way was allowed in later years."
+  }
+ ],
+ "results": [
+  {
+   "year": 2015,
+   "course": "southeast-farallon",
+   "start_utc": "2015-03-28T15:10:00Z",
+   "boat_type": "F-27",
+   "version_known": true,
+   "sail_number": null,
+   "elapsed_s": 27514,
+   "crew": "two",
+   "source": "https://www.sail-world.com/-132996",
+   "notes": "Preliminary results. The rules were not found."
+  },
+  {
+   "year": 2015,
+   "course": "southeast-farallon",
+   "start_utc": "2015-03-28T15:10:00Z",
+   "boat_type": "F-27",
+   "version_known": true,
+   "sail_number": null,
+   "elapsed_s": 30390,
+   "crew": "two",
+   "source": "https://www.sail-world.com/-132996",
+   "notes": "Preliminary results. The rules were not found."
+  },
+  {
+   "year": 2015,
+   "course": "southeast-farallon",
+   "start_utc": "2015-03-28T15:10:00Z",
+   "boat_type": "F-27",
+   "version_known": true,
+   "sail_number": null,
+   "elapsed_s": 31098,
+   "crew": "two",
+   "source": "https://www.sail-world.com/-132996",
+   "notes": "Preliminary results. The rules were not found."
+  },
+  {
+   "year": 2015,
+   "course": "southeast-farallon",
+   "start_utc": "2015-03-28T15:10:00Z",
+   "boat_type": "F-31",
+   "version_known": false,
+   "sail_number": null,
+   "elapsed_s": 27093,
+   "crew": "two",
+   "source": "https://www.sail-world.com/-132996",
+   "notes": "Preliminary results. The rules were not found. Later reports call this boat an F-31R."
+  },
+  {
+   "year": 2015,
+   "course": "southeast-farallon",
+   "start_utc": "2015-03-28T15:10:00Z",
+   "boat_type": "F-31R",
+   "version_known": true,
+   "sail_number": null,
+   "elapsed_s": 28673,
+   "crew": "two",
+   "source": "https://www.sail-world.com/-132996",
+   "notes": "Preliminary results. The rules were not found."
+  }
+ ],
+ "left_out": [
+  {
+   "year": 2024,
+   "course_name": "Southeast Farallon Island",
+   "boat_type": "F-31",
+   "version_known": false,
+   "sail_number": null,
+   "crew": "two",
+   "reason": "Start time not found.",
+   "source": "https://www.latitude38.com/lectronic/stormy-doublehanded-farallones-succesful/"
+  }
+ ]
+}

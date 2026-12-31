@@ -1,0 +1,188 @@
+{
+ "event": "race-to-alaska",
+ "name": "Race to Alaska",
+ "courses": [],
+ "results": [],
+ "left_out": [
+  {
+   "year": 2015,
+   "course_name": "Victoria to Ketchikan",
+   "boat_type": "F-27",
+   "version_known": false,
+   "sail_number": null,
+   "crew": "unknown",
+   "reason": "Stops and pedal or oar power are allowed, and the start time is not published.",
+   "source": "https://r2ak.com/chelcie-papers/"
+  },
+  {
+   "year": 2016,
+   "course_name": "Victoria to Ketchikan",
+   "boat_type": "F-27",
+   "version_known": true,
+   "sail_number": null,
+   "crew": "unknown",
+   "reason": "Stops and pedal or oar power are allowed, and the start time is not published.",
+   "source": "https://r2ak.com/chelcie-papers/"
+  },
+  {
+   "year": 2016,
+   "course_name": "Victoria to Ketchikan",
+   "boat_type": "F-27",
+   "version_known": true,
+   "sail_number": null,
+   "crew": "unknown",
+   "reason": "Stops and pedal or oar power are allowed, and the start time is not published.",
+   "source": "https://r2ak.com/chelcie-papers/"
+  },
+  {
+   "year": 2016,
+   "course_name": "Victoria to Ketchikan",
+   "boat_type": "F-31R",
+   "version_known": true,
+   "sail_number": null,
+   "crew": "unknown",
+   "reason": "Stops and pedal or oar power are allowed, and the start time is not published.",
+   "source": "https://r2ak.com/chelcie-papers/"
+  },
+  {
+   "year": 2016,
+   "course_name": "Victoria to Ketchikan",
+   "boat_type": "F-31R",
+   "version_known": true,
+   "sail_number": null,
+   "crew": "unknown",
+   "reason": "Stops and pedal or oar power are allowed, and the start time is not published.",
+   "source": "https://r2ak.com/chelcie-papers/"
+  },
+  {
+   "year": 2017,
+   "course_name": "Victoria to Ketchikan",
+   "boat_type": "F-27",
+   "version_known": true,
+   "sail_number": null,
+   "crew": "unknown",
+   "reason": "Stops and pedal or oar power are allowed, and the start time is not published.",
+   "source": "https://r2ak.com/chelcie-papers/"
+  },
+  {
+   "year": 2017,
+   "course_name": "Victoria to Ketchikan",
+   "boat_type": "F-27",
+   "version_known": true,
+   "sail_number": null,
+   "crew": "unknown",
+   "reason": "Stops and pedal or oar power are allowed, and the start time is not published.",
+   "source": "https://r2ak.com/chelcie-papers/"
+  },
+  {
+   "year": 2017,
+   "course_name": "Victoria to Ketchikan",
+   "boat_type": "F-31R",
+   "version_known": true,
+   "sail_number": null,
+   "crew": "unknown",
+   "reason": "Stops and pedal or oar power are allowed, and the start time is not published.",
+   "source": "https://r2ak.com/chelcie-papers/"
+  },
+  {
+   "year": 2017,
+   "course_name": "Victoria to Ketchikan",
+   "boat_type": "F-31R",
+   "version_known": true,
+   "sail_number": null,
+   "crew": "unknown",
+   "reason": "Stops and pedal or oar power are allowed, and the start time is not published.",
+   "source": "https://r2ak.com/chelcie-papers/"
+  },
+  {
+   "year": 2018,
+   "course_name": "Victoria to Ketchikan",
+   "boat_type": "Corsair 970",
+   "version_known": true,
+   "sail_number": null,
+   "crew": "unknown",
+   "reason": "Stops and pedal or oar power are allowed, and the start time is not published.",
+   "source": "https://r2ak.com/chelcie-papers/"
+  },
+  {
+   "year": 2018,
+   "course_name": "Victoria to Ketchikan",
+   "boat_type": "F-28",
+   "version_known": false,
+   "sail_number": null,
+   "crew": "unknown",
+   "reason": "Stops and pedal or oar power are allowed, and the start time is not published.",
+   "source": "https://r2ak.com/chelcie-papers/"
+  },
+  {
+   "year": 2018,
+   "course_name": "Victoria to Ketchikan",
+   "boat_type": "F-28R",
+   "version_known": true,
+   "sail_number": null,
+   "crew": "unknown",
+   "reason": "Stops and pedal or oar power are allowed, and the start time is not published.",
+   "source": "https://r2ak.com/chelcie-papers/"
+  },
+  {
+   "year": 2019,
+   "course_name": "Victoria to Ketchikan",
+   "boat_type": "F-27",
+   "version_known": true,
+   "sail_number": null,
+   "crew": "unknown",
+   "reason": "Stops and pedal or oar power are allowed, and the start time is not published.",
+   "source": "https://r2ak.com/chelcie-papers/"
+  },
+  {
+   "year": 2019,
+   "course_name": "Victoria to Ketchikan",
+   "boat_type": "F-28R",
+   "version_known": true,
+   "sail_number": null,
+   "crew": "unknown",
+   "reason": "Stops and pedal or oar power are allowed, and the start time is not published.",
+   "source": "https://r2ak.com/chelcie-papers/"
+  },
+  {
+   "year": 2019,
+   "course_name": "Victoria to Ketchikan",
+   "boat_type": "F-31R",
+   "version_known": true,
+   "sail_number": null,
+   "crew": "unknown",
+   "reason": "Stops and pedal or oar power are allowed, and the start time is not published.",
+   "source": "https://r2ak.com/chelcie-papers/"
+  },
+  {
+   "year": 2024,
+   "course_name": "Victoria to Ketchikan",
+   "boat_type": "F-28R",
+   "version_known": true,
+   "sail_number": null,
+   "crew": "unknown",
+   "reason": "Stops and pedal or oar power are allowed, and the start time is not published.",
+   "source": "https://r2ak.com/chelcie-papers/"
+  },
+  {
+   "year": 2024,
+   "course_name": "Victoria to Ketchikan",
+   "boat_type": "F-31R",
+   "version_known": true,
+   "sail_number": null,
+   "crew": "unknown",
+   "reason": "Stops and pedal or oar power are allowed, and the start time is not published.",
+   "source": "https://r2ak.com/chelcie-papers/"
+  },
+  {
+   "year": 2026,
+   "course_name": "Victoria to Ketchikan",
+   "boat_type": "F-27 Formula",
+   "version_known": true,
+   "sail_number": null,
+   "crew": "unknown",
+   "reason": "Stops and pedal or oar power are allowed, and the start time is not published.",
+   "source": "https://r2ak.com/chelcie-papers/"
+  }
+ ]
+}

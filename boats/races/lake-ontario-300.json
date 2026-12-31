@@ -1,0 +1,628 @@
+{
+ "event": "lake-ontario-300",
+ "name": "Lake Ontario 300",
+ "courses": [
+  {
+   "id": "main-duck-2015",
+   "name": "Main Duck Island Course",
+   "years": [
+    2015
+   ],
+   "wind_archive": "HRRR",
+   "stated_distance_nm": 300,
+   "water_path_nm": 299.6,
+   "points": [
+    {
+     "name": "Start mark",
+     "lat_deg": 43.5555,
+     "lon_deg": -79.556,
+     "leave_to": null,
+     "source": "https://web.archive.org/web/20241208223330id_/https://www.yachtscoring.com/event_documents/1247/LO300%20SIs%20%202015%20V01.01Fa.pdf"
+    },
+    {
+     "name": "Lake mark",
+     "lat_deg": 43.53333,
+     "lon_deg": -79.51667,
+     "leave_to": "port",
+     "source": "https://web.archive.org/web/20241208223330id_/https://www.yachtscoring.com/event_documents/1247/LO300%20SIs%20%202015%20V01.01Fa.pdf"
+    },
+    {
+     "name": "Ford Shoal Buoy",
+     "lat_deg": 43.44917,
+     "lon_deg": -76.589,
+     "leave_to": "port",
+     "source": "https://web.archive.org/web/20241208223330id_/https://www.yachtscoring.com/event_documents/1247/LO300%20SIs%20%202015%20V01.01Fa.pdf"
+    },
+    {
+     "name": "Buoy MM2, southeast of Yorkshire Island",
+     "lat_deg": 43.90933,
+     "lon_deg": -76.59467,
+     "leave_to": "port",
+     "source": "https://web.archive.org/web/20241208223330id_/https://www.yachtscoring.com/event_documents/1247/LO300%20SIs%20%202015%20V01.01Fa.pdf"
+    },
+    {
+     "name": "East of Yorkshire Island",
+     "lat_deg": 43.9285,
+     "lon_deg": -76.5775,
+     "leave_to": "port",
+     "source": "https://www.openstreetmap.org/copyright"
+    },
+    {
+     "name": "North of Main Duck Island",
+     "lat_deg": 43.9395,
+     "lon_deg": -76.61,
+     "leave_to": "port",
+     "source": "https://www.openstreetmap.org/copyright"
+    },
+    {
+     "name": "Northwest of Main Duck Island",
+     "lat_deg": 43.938,
+     "lon_deg": -76.643,
+     "leave_to": "port",
+     "source": "https://www.openstreetmap.org/copyright"
+    },
+    {
+     "name": "Buoy M9, west of Main Duck Island",
+     "lat_deg": 43.917,
+     "lon_deg": -76.6755,
+     "leave_to": "port",
+     "source": "https://web.archive.org/web/20241208223330id_/https://www.yachtscoring.com/event_documents/1247/LO300%20SIs%20%202015%20V01.01Fa.pdf"
+    },
+    {
+     "name": "Niagara Bar Buoy 2",
+     "lat_deg": 43.31733,
+     "lon_deg": -79.0705,
+     "leave_to": "starboard",
+     "source": "https://web.archive.org/web/20241208223330id_/https://www.yachtscoring.com/event_documents/1247/LO300%20SIs%20%202015%20V01.01Fa.pdf"
+    },
+    {
+     "name": "PCYC mark",
+     "lat_deg": 43.5565,
+     "lon_deg": -79.55717,
+     "leave_to": "starboard",
+     "source": "https://web.archive.org/web/20241208223330id_/https://www.yachtscoring.com/event_documents/1247/LO300%20SIs%20%202015%20V01.01Fa.pdf"
+    },
+    {
+     "name": "Finish, middle of the line from the finish mark to the shore station",
+     "lat_deg": 43.56208,
+     "lon_deg": -79.55642,
+     "leave_to": null,
+     "source": "https://web.archive.org/web/20241208223330id_/https://www.yachtscoring.com/event_documents/1247/LO300%20SIs%20%202015%20V01.01Fa.pdf"
+    }
+   ],
+   "rules": [
+    "https://web.archive.org/web/20241208223330id_/https://www.yachtscoring.com/event_documents/1247/LO300%20SIs%20%202015%20V01.01Fa.pdf"
+   ],
+   "notes": "Three points keep the way outside of Main Duck Island and Yorkshire Island."
+  },
+  {
+   "id": "main-duck-2016",
+   "name": "Main Duck Island Course",
+   "years": [
+    2016
+   ],
+   "wind_archive": "HRRR",
+   "stated_distance_nm": 300,
+   "water_path_nm": 297.3,
+   "points": [
+    {
+     "name": "Start mark",
+     "lat_deg": 43.56667,
+     "lon_deg": -79.50667,
+     "leave_to": null,
+     "source": "https://web.archive.org/web/20240618031118id_/https://www.yachtscoring.com/event_documents/1578/LO300%20SIs%202016%20Amendment%201.pdf"
+    },
+    {
+     "name": "Humberview mark",
+     "lat_deg": 43.55,
+     "lon_deg": -79.45833,
+     "leave_to": "port",
+     "source": "https://web.archive.org/web/20241007121836id_/https://www.yachtscoring.com/event_documents/1578/LO300_SIs_2016_V01.00.pdf"
+    },
+    {
+     "name": "Ford Shoal Buoy",
+     "lat_deg": 43.44917,
+     "lon_deg": -76.589,
+     "leave_to": "port",
+     "source": "https://web.archive.org/web/20241007121836id_/https://www.yachtscoring.com/event_documents/1578/LO300_SIs_2016_V01.00.pdf"
+    },
+    {
+     "name": "Buoy MM2, southeast of Yorkshire Island",
+     "lat_deg": 43.90933,
+     "lon_deg": -76.59467,
+     "leave_to": "port",
+     "source": "https://web.archive.org/web/20241007121836id_/https://www.yachtscoring.com/event_documents/1578/LO300_SIs_2016_V01.00.pdf"
+    },
+    {
+     "name": "East of Yorkshire Island",
+     "lat_deg": 43.9285,
+     "lon_deg": -76.5775,
+     "leave_to": "port",
+     "source": "https://www.openstreetmap.org/copyright"
+    },
+    {
+     "name": "North of Main Duck Island",
+     "lat_deg": 43.9395,
+     "lon_deg": -76.61,
+     "leave_to": "port",
+     "source": "https://www.openstreetmap.org/copyright"
+    },
+    {
+     "name": "Northwest of Main Duck Island",
+     "lat_deg": 43.938,
+     "lon_deg": -76.643,
+     "leave_to": "port",
+     "source": "https://www.openstreetmap.org/copyright"
+    },
+    {
+     "name": "Buoy M9, west of Main Duck Island",
+     "lat_deg": 43.917,
+     "lon_deg": -76.6755,
+     "leave_to": "port",
+     "source": "https://web.archive.org/web/20241007121836id_/https://www.yachtscoring.com/event_documents/1578/LO300_SIs_2016_V01.00.pdf"
+    },
+    {
+     "name": "Niagara Bar Buoy 2",
+     "lat_deg": 43.31733,
+     "lon_deg": -79.0705,
+     "leave_to": "starboard",
+     "source": "https://web.archive.org/web/20241007121836id_/https://www.yachtscoring.com/event_documents/1578/LO300_SIs_2016_V01.00.pdf"
+    },
+    {
+     "name": "PCYC mark",
+     "lat_deg": 43.55167,
+     "lon_deg": -79.55667,
+     "leave_to": "starboard",
+     "source": "https://web.archive.org/web/20241007121836id_/https://www.yachtscoring.com/event_documents/1578/LO300_SIs_2016_V01.00.pdf"
+    },
+    {
+     "name": "Finish, middle of the line from the finish mark to the shore station",
+     "lat_deg": 43.56208,
+     "lon_deg": -79.55642,
+     "leave_to": null,
+     "source": "https://web.archive.org/web/20241007121836id_/https://www.yachtscoring.com/event_documents/1578/LO300_SIs_2016_V01.00.pdf"
+    }
+   ],
+   "rules": [
+    "https://web.archive.org/web/20241007121836id_/https://www.yachtscoring.com/event_documents/1578/LO300_SIs_2016_V01.00.pdf",
+    "https://web.archive.org/web/20240618031118id_/https://www.yachtscoring.com/event_documents/1578/LO300%20SIs%202016%20Amendment%201.pdf"
+   ],
+   "notes": "Three points keep the way outside of Main Duck Island and Yorkshire Island."
+  },
+  {
+   "id": "main-duck-2017",
+   "name": "Main Duck Island Course",
+   "years": [
+    2017
+   ],
+   "wind_archive": "HRRR",
+   "stated_distance_nm": 304,
+   "water_path_nm": 302.4,
+   "points": [
+    {
+     "name": "Start mark",
+     "lat_deg": 43.55683,
+     "lon_deg": -79.54833,
+     "leave_to": null,
+     "source": "https://web.archive.org/web/20240617095848id_/https://www.yachtscoring.com/event_documents/2990/LO300%20SIs%202017%20V01.00.pdf"
+    },
+    {
+     "name": "Humberview mark",
+     "lat_deg": 43.51667,
+     "lon_deg": -79.57083,
+     "leave_to": "port",
+     "source": "https://web.archive.org/web/20240617095848id_/https://www.yachtscoring.com/event_documents/2990/LO300%20SIs%202017%20V01.00.pdf"
+    },
+    {
+     "name": "Ford Shoal Buoy",
+     "lat_deg": 43.44917,
+     "lon_deg": -76.589,
+     "leave_to": "port",
+     "source": "https://web.archive.org/web/20240617095848id_/https://www.yachtscoring.com/event_documents/2990/LO300%20SIs%202017%20V01.00.pdf"
+    },
+    {
+     "name": "Buoy MM2, southeast of Yorkshire Island",
+     "lat_deg": 43.90933,
+     "lon_deg": -76.59467,
+     "leave_to": "port",
+     "source": "https://web.archive.org/web/20240617095848id_/https://www.yachtscoring.com/event_documents/2990/LO300%20SIs%202017%20V01.00.pdf"
+    },
+    {
+     "name": "East of Yorkshire Island",
+     "lat_deg": 43.9285,
+     "lon_deg": -76.5775,
+     "leave_to": "port",
+     "source": "https://www.openstreetmap.org/copyright"
+    },
+    {
+     "name": "North of Main Duck Island",
+     "lat_deg": 43.9395,
+     "lon_deg": -76.61,
+     "leave_to": "port",
+     "source": "https://www.openstreetmap.org/copyright"
+    },
+    {
+     "name": "Northwest of Main Duck Island",
+     "lat_deg": 43.938,
+     "lon_deg": -76.643,
+     "leave_to": "port",
+     "source": "https://www.openstreetmap.org/copyright"
+    },
+    {
+     "name": "Buoy M9, west of Main Duck Island",
+     "lat_deg": 43.917,
+     "lon_deg": -76.6755,
+     "leave_to": "port",
+     "source": "https://web.archive.org/web/20240617095848id_/https://www.yachtscoring.com/event_documents/2990/LO300%20SIs%202017%20V01.00.pdf"
+    },
+    {
+     "name": "Niagara Bar Buoy 2",
+     "lat_deg": 43.31733,
+     "lon_deg": -79.0705,
+     "leave_to": "starboard",
+     "source": "https://web.archive.org/web/20240617095848id_/https://www.yachtscoring.com/event_documents/2990/LO300%20SIs%202017%20V01.00.pdf"
+    },
+    {
+     "name": "PCYC mark",
+     "lat_deg": 43.55167,
+     "lon_deg": -79.55667,
+     "leave_to": "starboard",
+     "source": "https://web.archive.org/web/20240617095848id_/https://www.yachtscoring.com/event_documents/2990/LO300%20SIs%202017%20V01.00.pdf"
+    },
+    {
+     "name": "Finish, middle of the line from the finish mark to the shore station",
+     "lat_deg": 43.5615,
+     "lon_deg": -79.55559,
+     "leave_to": null,
+     "source": "https://web.archive.org/web/20240617095848id_/https://www.yachtscoring.com/event_documents/2990/LO300%20SIs%202017%20V01.00.pdf"
+    }
+   ],
+   "rules": [
+    "https://web.archive.org/web/20240617095848id_/https://www.yachtscoring.com/event_documents/2990/LO300%20SIs%202017%20V01.00.pdf"
+   ],
+   "notes": "Three points keep the way outside of Main Duck Island and Yorkshire Island."
+  }
+ ],
+ "results": [
+  {
+   "year": 2015,
+   "course": "main-duck-2015",
+   "start_utc": "2015-07-11T15:53:00Z",
+   "boat_type": "First 36.7",
+   "version_known": true,
+   "sail_number": "CAN 141",
+   "elapsed_s": 202130,
+   "crew": "full",
+   "source": "https://solosailors.org/public/pdfs/2015LO300.pdf",
+   "notes": ""
+  },
+  {
+   "year": 2015,
+   "course": "main-duck-2015",
+   "start_utc": "2015-07-11T15:53:00Z",
+   "boat_type": "First 36.7",
+   "version_known": true,
+   "sail_number": "CAN 35367",
+   "elapsed_s": 217669,
+   "crew": "full",
+   "source": "https://solosailors.org/public/pdfs/2015LO300.pdf",
+   "notes": ""
+  },
+  {
+   "year": 2015,
+   "course": "main-duck-2015",
+   "start_utc": "2015-07-11T15:53:00Z",
+   "boat_type": "First 36.7",
+   "version_known": true,
+   "sail_number": "CAN 123",
+   "elapsed_s": 223441,
+   "crew": "full",
+   "source": "https://solosailors.org/public/pdfs/2015LO300.pdf",
+   "notes": ""
+  },
+  {
+   "year": 2015,
+   "course": "main-duck-2015",
+   "start_utc": "2015-07-11T15:59:00Z",
+   "boat_type": "J/109",
+   "version_known": true,
+   "sail_number": "CAN 265",
+   "elapsed_s": 197877,
+   "crew": "full",
+   "source": "https://solosailors.org/public/pdfs/2015LO300.pdf",
+   "notes": ""
+  },
+  {
+   "year": 2015,
+   "course": "main-duck-2015",
+   "start_utc": "2015-07-11T16:16:00Z",
+   "boat_type": "F-27",
+   "version_known": true,
+   "sail_number": "CAN 180",
+   "elapsed_s": 256109,
+   "crew": "unknown",
+   "source": "https://solosailors.org/public/pdfs/2015LO300.pdf",
+   "notes": ""
+  },
+  {
+   "year": 2015,
+   "course": "main-duck-2015",
+   "start_utc": "2015-07-11T16:16:00Z",
+   "boat_type": "F-28R",
+   "version_known": true,
+   "sail_number": "USA 64",
+   "elapsed_s": 194953,
+   "crew": "unknown",
+   "source": "https://solosailors.org/public/pdfs/2015LO300.pdf",
+   "notes": ""
+  },
+  {
+   "year": 2016,
+   "course": "main-duck-2016",
+   "start_utc": "2016-07-16T15:51:00Z",
+   "boat_type": "First 36.7",
+   "version_known": true,
+   "sail_number": "CAN 156",
+   "elapsed_s": 215681,
+   "crew": "full",
+   "source": "https://solosailors.org/public/pdfs/2016LO300.pdf",
+   "notes": ""
+  },
+  {
+   "year": 2016,
+   "course": "main-duck-2016",
+   "start_utc": "2016-07-16T15:51:00Z",
+   "boat_type": "First 36.7",
+   "version_known": true,
+   "sail_number": "CAN 35367",
+   "elapsed_s": 223023,
+   "crew": "full",
+   "source": "https://solosailors.org/public/pdfs/2016LO300.pdf",
+   "notes": ""
+  },
+  {
+   "year": 2016,
+   "course": "main-duck-2016",
+   "start_utc": "2016-07-16T15:51:00Z",
+   "boat_type": "First 36.7",
+   "version_known": true,
+   "sail_number": "CAN 184",
+   "elapsed_s": 223567,
+   "crew": "full",
+   "source": "https://solosailors.org/public/pdfs/2016LO300.pdf",
+   "notes": ""
+  },
+  {
+   "year": 2016,
+   "course": "main-duck-2016",
+   "start_utc": "2016-07-16T15:51:00Z",
+   "boat_type": "First 36.7",
+   "version_known": true,
+   "sail_number": "CAN 123",
+   "elapsed_s": 235590,
+   "crew": "full",
+   "source": "https://solosailors.org/public/pdfs/2016LO300.pdf",
+   "notes": ""
+  },
+  {
+   "year": 2016,
+   "course": "main-duck-2016",
+   "start_utc": "2016-07-16T15:51:00Z",
+   "boat_type": "J/109",
+   "version_known": true,
+   "sail_number": "CAN 265",
+   "elapsed_s": 219058,
+   "crew": "full",
+   "source": "https://solosailors.org/public/pdfs/2016LO300.pdf",
+   "notes": ""
+  },
+  {
+   "year": 2016,
+   "course": "main-duck-2016",
+   "start_utc": "2016-07-16T16:09:00Z",
+   "boat_type": "Corsair 31",
+   "version_known": false,
+   "sail_number": "USA 56737",
+   "elapsed_s": 217696,
+   "crew": "unknown",
+   "source": "https://solosailors.org/public/pdfs/2016LO300.pdf",
+   "notes": "The sheet does not say which version."
+  },
+  {
+   "year": 2016,
+   "course": "main-duck-2016",
+   "start_utc": "2016-07-16T16:09:00Z",
+   "boat_type": "F-28R",
+   "version_known": true,
+   "sail_number": "USA 64",
+   "elapsed_s": 206692,
+   "crew": "unknown",
+   "source": "https://solosailors.org/public/pdfs/2016LO300.pdf",
+   "notes": ""
+  },
+  {
+   "year": 2017,
+   "course": "main-duck-2017",
+   "start_utc": "2017-07-15T15:47:00Z",
+   "boat_type": "First 36.7",
+   "version_known": true,
+   "sail_number": "CAN 141",
+   "elapsed_s": 187833,
+   "crew": "full",
+   "source": "https://solosailors.org/public/pdfs/2017LO300.pdf",
+   "notes": ""
+  },
+  {
+   "year": 2017,
+   "course": "main-duck-2017",
+   "start_utc": "2017-07-15T15:47:00Z",
+   "boat_type": "First 36.7",
+   "version_known": true,
+   "sail_number": "CAN 249",
+   "elapsed_s": 193625,
+   "crew": "full",
+   "source": "https://solosailors.org/public/pdfs/2017LO300.pdf",
+   "notes": ""
+  },
+  {
+   "year": 2017,
+   "course": "main-duck-2017",
+   "start_utc": "2017-07-15T15:47:00Z",
+   "boat_type": "First 36.7",
+   "version_known": true,
+   "sail_number": "CAN 156",
+   "elapsed_s": 193846,
+   "crew": "full",
+   "source": "https://solosailors.org/public/pdfs/2017LO300.pdf",
+   "notes": ""
+  },
+  {
+   "year": 2017,
+   "course": "main-duck-2017",
+   "start_utc": "2017-07-15T15:47:00Z",
+   "boat_type": "First 36.7",
+   "version_known": true,
+   "sail_number": "CAN 35367",
+   "elapsed_s": 196482,
+   "crew": "full",
+   "source": "https://solosailors.org/public/pdfs/2017LO300.pdf",
+   "notes": ""
+  },
+  {
+   "year": 2017,
+   "course": "main-duck-2017",
+   "start_utc": "2017-07-15T15:47:00Z",
+   "boat_type": "J/109",
+   "version_known": true,
+   "sail_number": "CAN 265",
+   "elapsed_s": 186146,
+   "crew": "full",
+   "source": "https://solosailors.org/public/pdfs/2017LO300.pdf",
+   "notes": ""
+  },
+  {
+   "year": 2017,
+   "course": "main-duck-2017",
+   "start_utc": "2017-07-15T16:05:00Z",
+   "boat_type": "F-28",
+   "version_known": false,
+   "sail_number": "CAN 54",
+   "elapsed_s": 235628,
+   "crew": "unknown",
+   "source": "https://solosailors.org/public/pdfs/2017LO300.pdf",
+   "notes": "The sheet does not say if it is the plain or the R version."
+  }
+ ],
+ "left_out": [
+  {
+   "year": 2014,
+   "course_name": "Lake Ontario 600",
+   "boat_type": "J/109",
+   "version_known": true,
+   "sail_number": "CAN 265",
+   "crew": "unknown",
+   "reason": "Before 2014-07-30, when the wind archive starts.",
+   "source": "https://www.solosailors.org/public/pdfs/2014LO300.pdf"
+  },
+  {
+   "year": 2014,
+   "course_name": "Main Duck Course",
+   "boat_type": "F-27",
+   "version_known": true,
+   "sail_number": "CAN 51499",
+   "crew": "full",
+   "reason": "Before 2014-07-30, when the wind archive starts.",
+   "source": "https://www.solosailors.org/public/pdfs/2014LO300.pdf"
+  },
+  {
+   "year": 2014,
+   "course_name": "Main Duck Course",
+   "boat_type": "F-28R",
+   "version_known": true,
+   "sail_number": "USA 64",
+   "crew": "full",
+   "reason": "Before 2014-07-30, when the wind archive starts.",
+   "source": "https://www.solosailors.org/public/pdfs/2014LO300.pdf"
+  },
+  {
+   "year": 2014,
+   "course_name": "Main Duck Course",
+   "boat_type": "First 36.7",
+   "version_known": true,
+   "sail_number": "CAN 123",
+   "crew": "full",
+   "reason": "Before 2014-07-30, when the wind archive starts.",
+   "source": "https://www.solosailors.org/public/pdfs/2014LO300.pdf"
+  },
+  {
+   "year": 2014,
+   "course_name": "Main Duck Course",
+   "boat_type": "First 36.7",
+   "version_known": true,
+   "sail_number": "CAN 156",
+   "crew": "two",
+   "reason": "Before 2014-07-30, when the wind archive starts.",
+   "source": "https://www.solosailors.org/public/pdfs/2014LO300.pdf"
+  },
+  {
+   "year": 2014,
+   "course_name": "Main Duck Course",
+   "boat_type": "First 36.7",
+   "version_known": true,
+   "sail_number": "CAN 35367",
+   "crew": "full",
+   "reason": "Before 2014-07-30, when the wind archive starts.",
+   "source": "https://www.solosailors.org/public/pdfs/2014LO300.pdf"
+  },
+  {
+   "year": 2014,
+   "course_name": "Main Duck Course",
+   "boat_type": "First 36.7",
+   "version_known": true,
+   "sail_number": "CAN 60189",
+   "crew": "full",
+   "reason": "Before 2014-07-30, when the wind archive starts.",
+   "source": "https://www.solosailors.org/public/pdfs/2014LO300.pdf"
+  },
+  {
+   "year": 2014,
+   "course_name": "Main Duck Course",
+   "boat_type": "J/109",
+   "version_known": true,
+   "sail_number": "CAN 265",
+   "crew": "full",
+   "reason": "Before 2014-07-30, when the wind archive starts.",
+   "source": "https://www.solosailors.org/public/pdfs/2014LO300.pdf"
+  },
+  {
+   "year": 2016,
+   "course_name": "Main Duck Course",
+   "boat_type": "F-28",
+   "version_known": false,
+   "sail_number": "54",
+   "crew": "unknown",
+   "reason": "Did not finish.",
+   "source": "https://solosailors.org/public/pdfs/2016LO300.pdf"
+  },
+  {
+   "year": 2016,
+   "course_name": "Main Duck Course",
+   "boat_type": "First 36.7",
+   "version_known": true,
+   "sail_number": "CAN 249",
+   "crew": "full",
+   "reason": "Did not finish.",
+   "source": "https://solosailors.org/public/pdfs/2016LO300.pdf"
+  },
+  {
+   "year": 2016,
+   "course_name": "Main Duck Course",
+   "boat_type": "First 36.7",
+   "version_known": true,
+   "sail_number": "CAN 51725",
+   "crew": "full",
+   "reason": "Did not finish.",
+   "source": "https://solosailors.org/public/pdfs/2016LO300.pdf"
+  }
+ ]
+}

@@ -1,0 +1,690 @@
+{
+    "name": "Corsair 31",
+    "version": "rotating aluminum mast, not the 31RS",
+    "kind": "trimaran",
+    "weight_kg": {
+        "light": {
+            "low": 1900,
+            "middle": 2050,
+            "high": 2300
+        },
+        "loaded": 2300
+    },
+    "board_m2": {
+        "low": 0.78,
+        "middle": 0.87,
+        "high": 0.96
+    },
+    "sail_sets": [
+        {
+            "name": "main and jib",
+            "main_m2": 39.8554,
+            "headsail": "jib",
+            "headsail_m2": 20.2529,
+            "max_wind_kn": 20
+        },
+        {
+            "name": "first reef and jib",
+            "main_m2": 32.7811,
+            "headsail": "jib",
+            "headsail_m2": 20.2529,
+            "max_wind_kn": 25
+        },
+        {
+            "name": "second reef and jib",
+            "main_m2": 25.0053,
+            "headsail": "jib",
+            "headsail_m2": 20.2529,
+            "max_wind_kn": 35
+        },
+        {
+            "name": "second reef and storm jib",
+            "main_m2": 25.0053,
+            "headsail": "jib",
+            "headsail_m2": 7.1,
+            "max_wind_kn": 50
+        },
+        {
+            "name": "second reef alone",
+            "main_m2": 25.0053,
+            "headsail": "none",
+            "headsail_m2": 0,
+            "max_wind_kn": 50
+        },
+        {
+            "name": "main and screacher",
+            "main_m2": 39.8554,
+            "headsail": "reacher",
+            "headsail_m2": 41.7135,
+            "max_wind_kn": 12
+        },
+        {
+            "name": "main and spinnaker",
+            "main_m2": 39.8554,
+            "headsail": "spinnaker",
+            "headsail_m2": 92.5314,
+            "max_wind_kn": 20,
+            "racing_max_wind_kn": 25
+        },
+        {
+            "name": "spinnaker alone",
+            "main_m2": 0,
+            "headsail": "spinnaker",
+            "headsail_m2": 92.5314,
+            "max_wind_kn": 20,
+            "racing_max_wind_kn": 25
+        }
+    ],
+    "specs": {
+        "loa_m": {
+            "unit": "m",
+            "chosen": 9.398,
+            "why": "All builder papers agree.",
+            "values": [
+                {
+                    "value": 9.398,
+                    "source": "https://web.archive.org/web/20031029021801id_/http://corsairmarine.com:80/31AC.html",
+                    "read_on": "2026-12-31"
+                }
+            ]
+        },
+        "lwl_m": {
+            "unit": "m",
+            "chosen": 9.144,
+            "why": "All builder papers agree.",
+            "values": [
+                {
+                    "value": 9.144,
+                    "source": "https://web.archive.org/web/20031029021801id_/http://corsairmarine.com:80/31AC.html",
+                    "read_on": "2026-12-31",
+                    "note": "The page has a slip: 30 inches for 30 feet."
+                }
+            ]
+        },
+        "beam_overall_m": {
+            "unit": "m",
+            "chosen": 6.8326,
+            "why": "All builder papers agree. Folded beam is 8' 2 1/2\".",
+            "values": [
+                {
+                    "value": 6.8326,
+                    "source": "https://web.archive.org/web/20031029021801id_/http://corsairmarine.com:80/31AC.html",
+                    "read_on": "2026-12-31"
+                },
+                {
+                    "value": 6.84,
+                    "source": "https://www.boat-specs.com/sailing/sailboats/corsair-marine/corsair-f31-center-cockpit",
+                    "read_on": "2026-12-31"
+                }
+            ]
+        },
+        "main_hull_draft_m": {
+            "unit": "m",
+            "chosen": 0.4064,
+            "why": "Builder figure. The drawing gives 0.38 m, close enough.",
+            "values": [
+                {
+                    "value": 0.4064,
+                    "source": "https://web.archive.org/web/20031029021801id_/http://corsairmarine.com:80/31AC.html",
+                    "read_on": "2026-12-31"
+                },
+                {
+                    "value": 0.384,
+                    "source": "https://sailrite-saildata.nyc3.digitaloceanspaces.com/media/boat_documents/Corsair_Manuals.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Worked out by us, not a published figure. Measured on the vector drawing, waterline to keel line, at 1:75."
+                }
+            ]
+        },
+        "float_length_m": {
+            "unit": "m",
+            "chosen": 8.67,
+            "why": "No printed figure. Two drawings agree.",
+            "values": [
+                {
+                    "value": 8.67,
+                    "source": "https://sailrite-saildata.nyc3.digitaloceanspaces.com/media/boat_documents/Corsair_Manuals.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Worked out by us, not a published figure. Measured on the vector drawing at 1:75. The drawing scale was checked on mast height, draft, sail area and length."
+                },
+                {
+                    "value": 8.68,
+                    "source": "https://sailrite-saildata.nyc3.digitaloceanspaces.com/media/boat_documents/F-31_Sports_Cruise_of_the_90s.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Worked out by us, not a published figure. 824 of 892 pixels of the 9.4 m hull."
+                }
+            ]
+        },
+        "float_centerline_spacing_m": {
+            "unit": "m",
+            "chosen": 6.2,
+            "why": "No printed figure. Two separate ways agree within 1 percent.",
+            "values": [
+                {
+                    "value": 6.2,
+                    "source": "https://sailrite-saildata.nyc3.digitaloceanspaces.com/media/boat_documents/F-31_Sports_Cruise_of_the_90s.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Worked out by us, not a published figure. Float tip to float tip, 586.5 pixels, scaled on hull length (6.18 m) and on beam (6.25 m)."
+                },
+                {
+                    "value": 6.2285,
+                    "source": "https://sailrite-saildata.nyc3.digitaloceanspaces.com/media/boat_documents/F-31_Sports_Cruise_of_the_90s.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Worked out by us, not a published figure. Righting moment divided by weight is half the spacing: 10.22 ft, so 6.23 m."
+                }
+            ]
+        },
+        "draft_board_down_m": {
+            "unit": "m",
+            "chosen": 1.6764,
+            "why": "All agree.",
+            "values": [
+                {
+                    "value": 1.6764,
+                    "source": "https://web.archive.org/web/20031029021801id_/http://corsairmarine.com:80/31AC.html",
+                    "read_on": "2026-12-31"
+                }
+            ]
+        },
+        "board_area_m2": {
+            "unit": "m2",
+            "chosen": 0.87,
+            "why": "No printed area. The drawing gives 1.668 m draft against 1.67 printed. Middle of the two drawings.",
+            "values": [
+                {
+                    "value": 0.864,
+                    "source": "https://sailrite-saildata.nyc3.digitaloceanspaces.com/media/boat_documents/Corsair_Manuals.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Worked out by us, not a published figure. Part below the hull. Vector drawing at 1:75: span 1.281 m, chord 0.679 m."
+                },
+                {
+                    "value": 0.884,
+                    "source": "https://sailrite-saildata.nyc3.digitaloceanspaces.com/media/boat_documents/Corsair_Manuals.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Worked out by us, not a published figure. Same board drawn for the F-31."
+                }
+            ]
+        },
+        "board_chord_m": {
+            "unit": "m",
+            "chosen": 0.679,
+            "why": "From the drawing.",
+            "values": [
+                {
+                    "value": 0.679,
+                    "source": "https://sailrite-saildata.nyc3.digitaloceanspaces.com/media/boat_documents/Corsair_Manuals.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Worked out by us, not a published figure. Along the water flow, nearly constant."
+                }
+            ]
+        },
+        "rudder_area_m2": {
+            "unit": "m2",
+            "chosen": 0.367,
+            "why": "From the F-31R drawing.",
+            "values": [
+                {
+                    "value": 0.367,
+                    "source": "https://sailrite-saildata.nyc3.digitaloceanspaces.com/media/boat_documents/Corsair_Manuals.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Worked out by us, not a published figure. Part below the waterline, 0.97 m deep."
+                },
+                {
+                    "value": 0.338,
+                    "source": "https://sailrite-saildata.nyc3.digitaloceanspaces.com/media/boat_documents/Corsair_Manuals.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Worked out by us, not a published figure."
+                }
+            ]
+        },
+        "mast_height_above_deck_m": {
+            "unit": "m",
+            "chosen": 12.954,
+            "why": "Mast length. The mast stands on a ball on the cabin top, about 1.50 m above the water on the drawing.",
+            "values": [
+                {
+                    "value": 12.954,
+                    "source": "https://sailrite-saildata.nyc3.digitaloceanspaces.com/media/boat_documents/Corsair_Manuals.pdf",
+                    "read_on": "2026-12-31"
+                },
+                {
+                    "value": 12.95,
+                    "source": "https://sailrite-saildata.nyc3.digitaloceanspaces.com/media/boat_documents/Corsair_31RF31R_Sail_Plan.pdf",
+                    "read_on": "2026-12-31"
+                },
+                {
+                    "value": 12.954,
+                    "source": "https://sailrite-saildata.nyc3.digitaloceanspaces.com/media/boat_documents/Corsair_31RF31R_Class_Rules.pdf",
+                    "read_on": "2026-12-31"
+                }
+            ]
+        },
+        "mast_rotates": {
+            "unit": "0 or 1",
+            "chosen": 1,
+            "why": "Aluminum, not carbon. Carbon was an option.",
+            "values": [
+                {
+                    "value": 1,
+                    "source": "https://sailrite-saildata.nyc3.digitaloceanspaces.com/media/boat_documents/Corsair_31RF31R_Sail_Plan.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Revised September 2, 1999."
+                },
+                {
+                    "value": 1,
+                    "source": "https://web.archive.org/web/20100920123427id_/http://corsairmarine.com/UserFiles/Image/31RS%20Spec_sheet2010Updated%2014%20April%2010.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "2010 sheet, aft cockpit 31RS."
+                },
+                {
+                    "value": 1,
+                    "source": "https://web.archive.org/web/20100920122804id_/http://corsairmarine.com/UserFiles/Image/31CR%20Spec_sheet2010Updated%2014%20Apr10.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "2010 sheet, center cockpit 31CR."
+                }
+            ]
+        },
+        "mast_chord_m": {
+            "unit": "m",
+            "chosen": 0.206,
+            "why": "No section drawing of the aluminum mast found. The 1999 plan uses one drawing for both masts.",
+            "values": [
+                {
+                    "value": 0.206,
+                    "source": "https://sailrite-saildata.nyc3.digitaloceanspaces.com/media/boat_documents/Corsair_Manuals.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Worked out by us, not a published figure. Fore and aft size as drawn for the F-31R."
+                }
+            ]
+        },
+        "mainsail_area_m2": {
+            "unit": "m2",
+            "chosen": 39.8554,
+            "why": "Builder, sail plan and the drawing agree.",
+            "values": [
+                {
+                    "value": 39.8554,
+                    "source": "https://sailrite-saildata.nyc3.digitaloceanspaces.com/media/boat_documents/Corsair_Manuals.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Page 38."
+                },
+                {
+                    "value": 39.8554,
+                    "source": "https://sailrite-saildata.nyc3.digitaloceanspaces.com/media/boat_documents/Corsair_31RF31R_Sail_Plan.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "1998 and 1999 plans: luff cut by 0.15 ft, area left as printed."
+                },
+                {
+                    "value": 41.7135,
+                    "source": "https://sailrite-saildata.nyc3.digitaloceanspaces.com/media/boat_documents/Corsair_31RF31R_Sail_Plan.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Option."
+                },
+                {
+                    "value": 32.0664,
+                    "source": "https://goodoldboat.com/saildata/boat/f31r-corsair-31/",
+                    "read_on": "2026-12-31",
+                    "note": "The site marks it as worked out by computer from luff, leech and foot. It leaves out the big roach."
+                },
+                {
+                    "value": 39.85,
+                    "source": "https://sailrite-saildata.nyc3.digitaloceanspaces.com/media/boat_documents/Corsair_Manuals.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Worked out by us, not a published figure. Area of the drawn sail, as a check."
+                },
+                {
+                    "value": 39.6696,
+                    "source": "https://www.boat-specs.com/sailing/sailboats/corsair-marine/corsair-f31-center-cockpit",
+                    "read_on": "2026-12-31"
+                },
+                {
+                    "value": 29,
+                    "source": "https://www.multihulls-world.com/technical-specifications/corsair-marine/corsair-31-rs",
+                    "read_on": "2026-12-31",
+                    "note": "Listed for a 31 RS with a 12 m mast. It fits no builder paper. Not used."
+                }
+            ]
+        },
+        "jib_area_m2": {
+            "unit": "m2",
+            "chosen": 20.2529,
+            "why": "Printed on every builder sail plan. Main and jib add to the printed 647 sq ft.",
+            "values": [
+                {
+                    "value": 20.2529,
+                    "source": "https://sailrite-saildata.nyc3.digitaloceanspaces.com/media/boat_documents/Corsair_31RF31R_Sail_Plan.pdf",
+                    "read_on": "2026-12-31"
+                },
+                {
+                    "value": 19.1194,
+                    "source": "https://sailrite-saildata.nyc3.digitaloceanspaces.com/media/boat_documents/Corsair_31RF31R_Class_Rules.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Worked out by us, not a published figure. Half luff times LP, class maximum without roach."
+                },
+                {
+                    "value": 18.9188,
+                    "source": "https://goodoldboat.com/saildata/boat/f31r-corsair-31/",
+                    "read_on": "2026-12-31",
+                    "note": "Computer estimate without roach."
+                },
+                {
+                    "value": 20.16,
+                    "source": "https://www.boat-specs.com/sailing/sailboats/corsair-marine/corsair-f31-center-cockpit",
+                    "read_on": "2026-12-31"
+                },
+                {
+                    "value": 16,
+                    "source": "https://www.multihulls-world.com/technical-specifications/corsair-marine/corsair-31-rs",
+                    "read_on": "2026-12-31",
+                    "note": "As above. Not used."
+                }
+            ]
+        },
+        "screecher_area_m2": {
+            "unit": "m2",
+            "chosen": 41.7135,
+            "why": "Printed on every builder sail plan.",
+            "values": [
+                {
+                    "value": 41.7135,
+                    "source": "https://sailrite-saildata.nyc3.digitaloceanspaces.com/media/boat_documents/Corsair_31RF31R_Sail_Plan.pdf",
+                    "read_on": "2026-12-31"
+                },
+                {
+                    "value": 42.5728,
+                    "source": "https://sailrite-saildata.nyc3.digitaloceanspaces.com/media/boat_documents/Corsair_31RF31R_Class_Rules.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Worked out by us, not a published figure. Half luff times LP, class maximum."
+                },
+                {
+                    "value": 41.6206,
+                    "source": "https://www.boat-specs.com/sailing/sailboats/corsair-marine/corsair-f31-center-cockpit",
+                    "read_on": "2026-12-31"
+                },
+                {
+                    "value": 33,
+                    "source": "https://www.multihulls-world.com/technical-specifications/corsair-marine/corsair-31-rs",
+                    "read_on": "2026-12-31",
+                    "note": "As above. Not used."
+                }
+            ]
+        },
+        "spinnaker_area_m2": {
+            "unit": "m2",
+            "chosen": 92.5314,
+            "why": "Builder sail plan. The class limit is 1 percent more.",
+            "values": [
+                {
+                    "value": 92.5314,
+                    "source": "https://sailrite-saildata.nyc3.digitaloceanspaces.com/media/boat_documents/Corsair_31RF31R_Sail_Plan.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "92.2 m2 is 992 sq ft; the plan does not quite agree with itself."
+                },
+                {
+                    "value": 93.3676,
+                    "source": "https://sailrite-saildata.nyc3.digitaloceanspaces.com/media/boat_documents/Corsair_31RF31R_Class_Rules.pdf",
+                    "read_on": "2026-12-31"
+                },
+                {
+                    "value": 92.1598,
+                    "source": "https://www.boat-specs.com/sailing/sailboats/corsair-marine/corsair-f31-center-cockpit",
+                    "read_on": "2026-12-31"
+                },
+                {
+                    "value": 72,
+                    "source": "https://www.multihulls-world.com/technical-specifications/corsair-marine/corsair-31-rs",
+                    "read_on": "2026-12-31",
+                    "note": "As above. Not used."
+                }
+            ]
+        },
+        "reefed_main_area_m2": {
+            "unit": "m2",
+            "chosen": 32.7811,
+            "why": "Reef heights are printed on the 1998 and 1999 plans; the area above them is measured on the drawing.",
+            "values": [
+                {
+                    "value": 32.7811,
+                    "source": "https://sailrite-saildata.nyc3.digitaloceanspaces.com/media/boat_documents/Corsair_31RF31R_Sail_Plan.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Worked out by us, not a published figure. First reef. Area of the drawn sail above 1.676 m: 82 percent."
+                }
+            ]
+        },
+        "second_reefed_main_area_m2": {
+            "unit": "m2",
+            "chosen": 25.0053,
+            "why": "As above.",
+            "values": [
+                {
+                    "value": 25.0053,
+                    "source": "https://sailrite-saildata.nyc3.digitaloceanspaces.com/media/boat_documents/Corsair_31RF31R_Sail_Plan.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Worked out by us, not a published figure. Area of the drawn sail above 3.605 m: 63 percent."
+                }
+            ]
+        },
+        "boom_height_m": {
+            "unit": "m",
+            "chosen": 2.05,
+            "why": "From the drawing.",
+            "values": [
+                {
+                    "value": 2.05,
+                    "source": "https://sailrite-saildata.nyc3.digitaloceanspaces.com/media/boat_documents/Corsair_Manuals.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Worked out by us, not a published figure. Foot of the main above the waterline."
+                }
+            ]
+        },
+        "first_reef_true_wind_kn": {
+            "unit": "kn",
+            "chosen": 20,
+            "why": "Both pages agree. Use 16 kn offshore or in gusts, since the page says to cut the ranges by 20 percent.",
+            "values": [
+                {
+                    "value": 20,
+                    "source": "https://web.archive.org/web/20100922182730id_/http://corsairmarine.com/UserFiles/File/ClassAssns/F27Class/Wind%20Capsize%20Figures%20.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Page 48, row F-31 / F-31R. The manual says only \"wind\" or \"wind speed\", not true or apparent. We read it as true wind."
+                },
+                {
+                    "value": 20,
+                    "source": "https://sailrite-saildata.nyc3.digitaloceanspaces.com/media/boat_documents/Corsair_Manuals.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Page 19, all models."
+                }
+            ]
+        },
+        "second_reef_kn": {
+            "unit": "kn",
+            "chosen": 25,
+            "why": "Both pages agree.",
+            "values": [
+                {
+                    "value": 25,
+                    "source": "https://web.archive.org/web/20100922182730id_/http://corsairmarine.com/UserFiles/File/ClassAssns/F27Class/Wind%20Capsize%20Figures%20.pdf",
+                    "read_on": "2026-12-31"
+                },
+                {
+                    "value": 25,
+                    "source": "https://sailrite-saildata.nyc3.digitaloceanspaces.com/media/boat_documents/Corsair_Manuals.pdf",
+                    "read_on": "2026-12-31"
+                }
+            ]
+        },
+        "righting_moment_max_kgm": {
+            "unit": "kgm",
+            "chosen": 6497.9829,
+            "why": "This equals 4,600 lb times 10.2 ft, so it belongs to the 4,600 lb weight. A lighter boat has less: use sailing weight times 3.1 m.",
+            "values": [
+                {
+                    "value": 6497.9829,
+                    "source": "https://sailrite-saildata.nyc3.digitaloceanspaces.com/media/boat_documents/Corsair_31RF31R_Sail_Plan.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Printed on both the F-31R and the Corsair 31 & 31R plans."
+                },
+                {
+                    "value": 6500,
+                    "source": "https://www.boat-specs.com/sailing/sailboats/corsair-marine/corsair-f31-center-cockpit",
+                    "read_on": "2026-12-31"
+                },
+                {
+                    "value": 6497.9829,
+                    "source": "https://web.archive.org/web/20021007225723id_/http://www.corsairmarine.com:80/31page.html",
+                    "read_on": "2026-12-31"
+                }
+            ]
+        },
+        "mast_height_above_water_m": {
+            "unit": "m",
+            "chosen": 14.4526,
+            "why": "Builder figures within 1 cm.",
+            "values": [
+                {
+                    "value": 14.4399,
+                    "source": "https://web.archive.org/web/20031029021801id_/http://corsairmarine.com:80/31AC.html",
+                    "read_on": "2026-12-31"
+                },
+                {
+                    "value": 14.4526,
+                    "source": "https://web.archive.org/web/20021020133519id_/http://www.corsairmarine.com:80/31specs.html",
+                    "read_on": "2026-12-31"
+                },
+                {
+                    "value": 14.4526,
+                    "source": "https://www.boat-specs.com/sailing/sailboats/corsair-marine/corsair-f31-center-cockpit",
+                    "read_on": "2026-12-31"
+                },
+                {
+                    "value": 12.96,
+                    "source": "https://www.multihulls-world.com/technical-specifications/corsair-marine/corsair-f-31",
+                    "read_on": "2026-12-31",
+                    "note": "This is mast length, not height above water."
+                }
+            ]
+        },
+        "weight_brochure_kg": {
+            "unit": "kg",
+            "chosen": 1746.3306,
+            "why": "Printed on the builder page. The pages of the two cockpit versions are the same file, so this is one source.",
+            "values": [
+                {
+                    "value": 1746.3306,
+                    "source": "https://web.archive.org/web/20031029021801id_/http://corsairmarine.com:80/31AC.html",
+                    "read_on": "2026-12-31",
+                    "note": "Aft cockpit page, 2003."
+                },
+                {
+                    "value": 1746.3306,
+                    "source": "https://web.archive.org/web/20031123095240id_/http://www.corsairmarine.com:80/31CC.html",
+                    "read_on": "2026-12-31",
+                    "note": "Center cockpit page, 2003."
+                },
+                {
+                    "value": 1542.2141,
+                    "source": "https://web.archive.org/web/20021020133519id_/http://www.corsairmarine.com:80/31specs.html",
+                    "read_on": "2026-12-31",
+                    "note": "2002 page. It prints the same weight for the 31 and the 31R, so it is likely the 31R figure."
+                },
+                {
+                    "value": 1540,
+                    "source": "https://web.archive.org/web/20040807024758id_/http://corsairmarine.com:80/1Corsair31s.htm",
+                    "read_on": "2026-12-31",
+                    "note": "Low end of the range, by options. Pounds and kilos do not match: 1,540 kg is 3,395 lb."
+                },
+                {
+                    "value": 1746,
+                    "source": "https://web.archive.org/web/20040807024758id_/http://corsairmarine.com:80/1Corsair31s.htm",
+                    "read_on": "2026-12-31",
+                    "note": "High end. 1,746 kg is 3,849 lb."
+                },
+                {
+                    "value": 1745.877,
+                    "source": "https://www.boat-specs.com/sailing/sailboats/corsair-marine/corsair-f31-center-cockpit",
+                    "read_on": "2026-12-31"
+                }
+            ]
+        },
+        "weight_sailing_kg": {
+            "unit": "kg",
+            "chosen": 2050,
+            "why": "Our own sum of the empty boat, three crew and gear. The 4,600 lb of another builder is a design figure.",
+            "values": [
+                {
+                    "value": 2086.5249,
+                    "source": "https://sailrite-saildata.nyc3.digitaloceanspaces.com/media/boat_documents/F-31_Sports_Cruise_of_the_90s.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Design displacement, same hull."
+                },
+                {
+                    "value": 2050.4306,
+                    "source": "https://web.archive.org/web/20031029021801id_/http://corsairmarine.com:80/31AC.html",
+                    "read_on": "2026-12-31",
+                    "note": "Worked out by us, not a published figure. Crew and gear added: 249.4 kg crew, 18.1 kg two jibs, 12.7 kg screecher, 6.7 kg two spinnakers (cloth only), 8.2 kg fuel tank, 9.1 kg anchor. These are the minimum weights in the Corsair 31-1D class rules."
+                }
+            ]
+        },
+        "max_load_kg": {
+            "unit": "kg",
+            "chosen": 725.7478,
+            "why": "Total loaded limit 5,450 lb (2,472 kg), the same for the F-31 and F-31R.",
+            "values": [
+                {
+                    "value": 725.7478,
+                    "source": "https://sailrite-saildata.nyc3.digitaloceanspaces.com/media/boat_documents/Corsair_Manuals.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "For the 3,850 lb boat. 1,600 lb is 726 kg."
+                }
+            ]
+        },
+        "spinnaker_max_wind_kn": {
+            "unit": "kn",
+            "chosen": 20,
+            "why": "The only spinnaker limit in the manual. It is for cruisers.",
+            "values": [
+                {
+                    "value": 20,
+                    "source": "https://sailrite-saildata.nyc3.digitaloceanspaces.com/media/boat_documents/Corsair_Manuals.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Page 31. For racers the same page only says the sheet must be hand held above 20 knots."
+                }
+            ]
+        },
+        "wind_capsize_full_main_and_jib_kn": {
+            "unit": "kn",
+            "chosen": 32,
+            "why": "The page 48 table is newer and split by rig.",
+            "values": [
+                {
+                    "value": 32,
+                    "source": "https://web.archive.org/web/20100922182730id_/http://corsairmarine.com/UserFiles/File/ClassAssns/F27Class/Wind%20Capsize%20Figures%20.pdf",
+                    "read_on": "2026-12-31"
+                },
+                {
+                    "value": 32,
+                    "source": "https://sailrite-saildata.nyc3.digitaloceanspaces.com/media/boat_documents/Corsair_Manuals.pdf",
+                    "read_on": "2026-12-31",
+                    "note": "Page 34."
+                }
+            ]
+        }
+    },
+    "passage_limits": {
+        "wind_kn": {
+            "chosen": 25,
+            "why": "The wind at which the manual puts in the second reef.",
+            "source": "https://web.archive.org/web/20100922182730id_/http://corsairmarine.com/UserFiles/File/ClassAssns/F27Class/Wind%20Capsize%20Figures%20.pdf"
+        },
+        "gust_kn": {
+            "chosen": 35,
+            "why": "Above this wind the manual asks for storm sails.",
+            "source": "Corsair Sailing Manual, November 1997, page 19, Safe Sailing Recommendations"
+        },
+        "wave_height_m": {
+            "chosen": null,
+            "why": "The manual gives no wave limit for a passage."
+        }
+    },
+    "sail_sets_why": "The manual tells cruisers not to use the spinnaker over 20 knots and gives racers no limit. For racing it comes down at 25 knots, where the manual asks for the second reef. That number is our guess. The Corsair manual tells crews to drop the mainsail under spinnaker when the bow could dig in."
+}
