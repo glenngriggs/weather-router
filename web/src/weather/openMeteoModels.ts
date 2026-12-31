@@ -31,6 +31,11 @@ export interface OpenMeteoModel {
   marginCells: number;
   /** Counted from the start of the run. 0 if left out. */
   firstHour?: number;
+  /**
+   * When the newest run is older than this, a newer one is late. It is the time between two runs
+   * and the longest that one took to arrive in the bucket from 2026-12-29 to 31, and an hour more.
+   */
+  oldAfterHours: number;
   hourBlocks: (runHourUtc: number) => HourBlock[];
 }
 
@@ -166,6 +171,7 @@ export const HRRR: OpenMeteoModel = {
   windAxes: 'grid',
   grid: CONUS_3_KM,
   marginCells: ROUNDING_MARGIN_CELLS,
+  oldAfterHours: 7,
   hourBlocks: (runHourUtc) => [{ untilHour: runHourUtc % 6 === 0 ? 48 : 18, everyHours: 1 }],
 };
 
@@ -178,6 +184,7 @@ export const RRFS: OpenMeteoModel = {
   windAxes: 'true_north',
   grid: CONUS_3_KM,
   marginCells: ROUNDING_MARGIN_CELLS,
+  oldAfterHours: 18,
   hourBlocks: () => [{ untilHour: 84, everyHours: 1 }],
 };
 
@@ -189,6 +196,7 @@ export const RRFS_13_KM: OpenMeteoModel = {
   windAxes: 'true_north',
   grid: NORTH_AMERICA_13_KM,
   marginCells: FADE_MARGIN_CELLS,
+  oldAfterHours: 17,
   hourBlocks: () => [{ untilHour: 84, everyHours: 1 }],
 };
 
@@ -200,6 +208,7 @@ export const ECMWF: OpenMeteoModel = {
   windAxes: 'true_north',
   grid: ECMWF_O1280,
   marginCells: ROUNDING_MARGIN_CELLS,
+  oldAfterHours: 15,
   hourBlocks: ECMWF_HOUR_BLOCKS,
 };
 
@@ -218,6 +227,7 @@ export const ECMWF_OCEAN: OpenMeteoModel = {
   windAxes: 'true_north',
   grid: QUARTER_DEGREE,
   marginCells: ROUNDING_MARGIN_CELLS,
+  oldAfterHours: 16,
   hourBlocks: ECMWF_COARSE_HOUR_BLOCKS,
 };
 
@@ -228,6 +238,7 @@ export const GFS: OpenMeteoModel = {
   windAxes: 'true_north',
   grid: GFS_13_KM,
   marginCells: ROUNDING_MARGIN_CELLS,
+  oldAfterHours: 13,
   hourBlocks: () => [
     { untilHour: 120, everyHours: 1 },
     { untilHour: 384, everyHours: 3 },
@@ -241,6 +252,7 @@ export const AIFS: OpenMeteoModel = {
   windAxes: 'true_north',
   grid: QUARTER_DEGREE,
   marginCells: ROUNDING_MARGIN_CELLS,
+  oldAfterHours: 13,
   hourBlocks: () => [{ untilHour: 360, everyHours: 6 }],
 };
 
@@ -256,6 +268,7 @@ export const GLOBAL_CURRENT: OpenMeteoModel = {
   grid: COPERNICUS_12TH_DEGREE,
   marginCells: ROUNDING_MARGIN_CELLS,
   firstHour: -24,
+  oldAfterHours: 38,
   hourBlocks: () => [{ untilHour: 239, everyHours: 1 }],
 };
 
@@ -277,6 +290,7 @@ export const ECMWF_WAVES: OpenMeteoModel = {
   windAxes: 'true_north',
   grid: ECMWF_O1280,
   marginCells: ROUNDING_MARGIN_CELLS,
+  oldAfterHours: 14,
   hourBlocks: ECMWF_HOUR_BLOCKS,
 };
 
@@ -288,6 +302,7 @@ export const ECMWF_WAVES_OCEAN: OpenMeteoModel = {
   windAxes: 'true_north',
   grid: QUARTER_DEGREE,
   marginCells: ROUNDING_MARGIN_CELLS,
+  oldAfterHours: 15,
   hourBlocks: ECMWF_COARSE_HOUR_BLOCKS,
 };
 

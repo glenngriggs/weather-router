@@ -4,6 +4,9 @@ import type { LatLonBox } from '../weather/cropping';
 import { FakeBucket } from '../weather/testFiles/fakeBucket';
 import { unpackWindFile } from '../weather/testFiles/unpackWindFile';
 import { loadCurrents } from './currents';
+import { loadOpenMeteoWater } from './openMeteoWater';
+
+vi.mock('./openMeteoWater', { spy: true });
 
 const HOUR_S = 3600;
 const RUN_TIME = 1798675200; // 2026-12-31 00:00 UTC
@@ -20,7 +23,7 @@ const { MODELS } = vi.hoisted(() => {
     name,
     folder,
     isLake,
-    runHoursUtc: [0],
+    runHoursUtc: [0, 6, 12, 18],
     firstHour: 0,
     lastHour: 6,
     everyHours: 1,
@@ -140,8 +143,8 @@ test('refuses a file that is for another hour than its name says', async () => {
   const { files, notices } = await loadLake(2, 4);
   expect(files).toEqual([]);
   expect(notices).toEqual([
-    'A file of Test Lake is for another hour than its name says.',
-    expect.stringContaining('There is no current for this area'),
+    'Test Lake could not be loaded. A file of Test Lake is for another hour than its name says.',
+    'No current is known for this area at that time. The route is worked out as if there were none.',
   ]);
 });
 
@@ -157,7 +160,35 @@ test('keeps the coastal current when the global one fails, and says so', async (
   uploadRun('bay');
   const { files, notices } = await loadBay(2, 4);
   expect(files).toHaveLength(1);
-  expect(notices).toEqual(['There is no complete Copernicus current run from the last 7 days.']);
+  expect(notices).toEqual([
+    'Copernicus current could not be loaded. There is no complete Copernicus current run from the last 7 days.',
+    'Away from the coast the route is worked out as if there were no current.',
+  ]);
+});
+
+test('says what takes the place of a coastal current that fails', async () => {
+  vi.mocked(loadOpenMeteoWater).mockResolvedValueOnce({
+    files: [new Uint8Array([1])],
+    runs: [{ model: 'Copernicus current', timeUnixS: RUN_TIME }],
+    notices: ['Global notice.'],
+  });
+  const { files, notices } = await loadBay(2, 4);
+  expect(files).toHaveLength(1);
+  expect(notices).toEqual([
+    'Test Bay could not be loaded. There is no recent run of Test Bay.',
+    'The global model takes its place.',
+    'Global notice.',
+  ]);
+});
+
+test('says how old a current is when there should be a newer one', async () => {
+  uploadRun('lake');
+  vi.setSystemTime((RUN_TIME + 10 * HOUR_S) * 1000);
+  expect((await loadLake(4, 6)).notices).toEqual([]);
+  vi.setSystemTime((RUN_TIME + 12 * HOUR_S) * 1000);
+  expect((await loadLake(4, 6)).notices).toEqual([
+    'The newest Test Lake run is 12 hours old. There should be a newer one by now.',
+  ]);
 });
 
 test('says when the forecast stops before the passage might', async () => {
@@ -172,5 +203,5 @@ test('does not take a run that is still being uploaded', async () => {
   uploadHour('lake', 0);
   const { files, notices } = await loadLake(2, 4);
   expect(files).toEqual([]);
-  expect(notices[0]).toBe('There is no recent run of Test Lake.');
+  expect(notices[0]).toBe('Test Lake could not be loaded. There is no recent run of Test Lake.');
 });

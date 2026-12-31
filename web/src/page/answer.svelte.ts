@@ -1,0 +1,230 @@
+/** One finished answer and everything that is worked out about it afterwards. */
+
+import { makeWindGrid, type WindGrid } from '../chart/windGrid';
+import type { AreaAnswer, TrackPoint } from '../engine/engine';
+import type { RoutePoint } from '../geometry';
+import { checkModels, type ModelChecks } from '../measured/modelCheck';
+import { boxAround } from '../passageArea';
+import type {
+  Comparison,
+  EnsembleAnswer,
+  EnsembleOffer,
+  Planner,
+  RunComparison,
+  Trials,
+} from '../planning/plan';
+import { distanceNm, type Position } from '../position';
+import { loadRouteWarnings, type RouteWarnings } from '../warnings/routeWarnings';
+import type { Findings } from './askPlanner';
+import type { Boat } from './boats';
+import type { Plan } from './form';
+import { courseChanges, type CourseChange } from './courseChanges';
+import { laylinesTo, type SpeedTable } from './laylines';
+import { Part } from './part.svelte';
+import type { Place } from './places';
+import { SLIDER_STEP_S, stepCount } from './timeScale';
+
+/** What was asked and found. It never changes. */
+export interface Basis extends Findings {
+  from: Place;
+  /** Null for a day sail without a place to go to. */
+  to: Place | null;
+  boat: Boat;
+  plan: Plan;
+  /** Set if a new forecast run, and not the sailor, asked for this. */
+  newRun: string | null;
+  /** Whether the route is from a quick search that comes before the full one. */
+  isFirst: boolean;
+}
+
+/** Around the route, so that the chart has wind next to it too. */
+const WIND_MARGIN_SHARE = 0.3;
+const SMALLEST_WIND_MARGIN_NM = 10;
+/** Directions in which the way to the edge of a day sail is checked for warnings. */
+const SPOKES = 8;
+const LOOK_AGAIN_EVERY_S = 3 * 3600;
+
+export class Answer {
+  readonly basis: Basis;
+  readonly changes: CourseChange[];
+  readonly laylines: [Position, Position][];
+  /** Set if this is the saved example. */
+  readonly exampleOfUnixS: number | null;
+
+  readonly wind = new Part<WindGrid>();
+  readonly comparison = new Part<Comparison>();
+  readonly trials = new Part<Trials>();
+  readonly modelChecks = new Part<ModelChecks>();
+  readonly runs = new Part<RunComparison>();
+  readonly spareArea = new Part<AreaAnswer[]>();
+  readonly offer = new Part<EnsembleOffer>();
+  readonly ensemble = new Part<EnsembleAnswer>();
+
+  /** Null if nobody has asked for them. */
+  warnings = $state.raw<RouteWarnings | null>(null);
+  /** Steps of the slider since the start. */
+  step = $state(0);
+
+  #stop = new AbortController();
+
+  constructor(basis: Basis, exampleOfUnixS: number | null = null) {
+    this.basis = basis;
+    this.exampleOfUnixS = exampleOfUnixS;
+    const { route, plan } = basis;
+    // The only mark of a day sail is the place to go to.
+    const markNames = plan.daySail ? ['Turn back'] : [];
+    this.changes = route ? courseChanges(route.track, route.markPoints, markNames) : [];
+    this.laylines = route && plan.question.mode === 'race' ? findLaylines(basis, route.track) : [];
+  }
+
+  get track(): TrackPoint[] {
+    return this.basis.route?.track ?? [];
+  }
+
+  /** From leaving to arriving, or to the time to be back. */
+  get span(): { fromUnixS: number; untilUnixS: number } {
+    const { route, area, plan } = this.basis;
+    const { departureUnixS } = route ?? plan.question;
+    const untilUnixS = route?.finishUnixS ?? area?.latestFinishUnixS ?? departureUnixS;
+    return { fromUnixS: departureUnixS, untilUnixS };
+  }
+
+  get lastStep(): number {
+    return stepCount(this.span.untilUnixS - this.span.fromUnixS);
+  }
+
+  /** The time of the slider. */
+  get timeUnixS(): number {
+    const { fromUnixS, untilUnixS } = this.span;
+    return Math.min(fromUnixS + this.step * SLIDER_STEP_S, untilUnixS);
+  }
+
+  moveTo(unixS: number): void {
+    const step = Math.round((unixS - this.span.fromUnixS) / SLIDER_STEP_S);
+    this.step = Math.max(0, Math.min(step, this.lastStep));
+  }
+
+  async followUp(planner: Planner): Promise<void> {
+    const { signal } = this.#stop;
+    const { route, area } = this.basis;
+    const windFiles = route?.windFiles ?? area?.windFiles ?? [];
+    const places = route?.track ?? area?.cells ?? [];
+    if (places.length === 0) return;
+    void this.wind.load(signal, () =>
+      makeWindGrid(windFiles, boxAround(places, marginAroundNm(places)), this.span),
+    );
+    void loadRouteWarnings(this.#wayToCheck(), nowUnixS(), (warnings) => {
+      this.warnings = warnings;
+    });
+    if (route) void this.modelChecks.load(signal, () => checkModels(route.way, nowUnixS()));
+    await this.findMoreRoutes(planner);
+  }
+
+  /** Works out what is still missing after a search for another route has ended without one. */
+  async goOn(planner: Planner): Promise<void> {
+    if (this.basis.isFirst && !this.warnings) await this.followUp(planner);
+    else await this.findMoreRoutes(planner);
+  }
+
+  /**
+   * Finds the other routes that are not there yet, in the order in which a sailor needs them. The
+   * engine does one thing after the other.
+   */
+  async findMoreRoutes(planner: Planner): Promise<void> {
+    const { route, plan } = this.basis;
+    if (!route || this.exampleOfUnixS !== null) return;
+    this.#stop = new AbortController();
+    const { signal } = this.#stop;
+    const question = this.#question;
+    if (!this.comparison.value)
+      await this.comparison.load(signal, (work) => planner.compareRoutes(question, route, work));
+    if (plan.question.mode === 'daySail' || signal.aborted || this.trials.value) return;
+    await this.trials.load(signal, (work) => planner.tryChanges(question, route, work));
+  }
+
+  async compareRuns(planner: Planner): Promise<void> {
+    await this.runs.load(this.#stop.signal, (work) => planner.compareRuns(this.#question, work));
+  }
+
+  async findSpareArea(planner: Planner): Promise<void> {
+    const { route } = this.basis;
+    if (!route || this.spareArea.state.kind !== 'idle') return;
+    await this.spareArea.load(this.#stop.signal, (work) =>
+      planner.findSpareArea(this.#question, route, work),
+    );
+  }
+
+  async offerEnsemble(planner: Planner): Promise<void> {
+    const { route } = this.basis;
+    if (!route) return;
+    await this.offer.load(this.#stop.signal, (work) =>
+      planner.offerEnsemble(this.#question, route, work),
+    );
+  }
+
+  async routeEnsemble(planner: Planner): Promise<void> {
+    const offer = this.offer.value;
+    if (!offer) return;
+    await this.ensemble.load(this.#stop.signal, (work) => planner.routeEnsemble(offer, work));
+  }
+
+  /** Stops the search for more routes. It would throw out the weather of a new course. */
+  stop(): void {
+    this.#stop.abort();
+  }
+
+  /** As it was sailed: Departure may have found another time to leave. */
+  get #question() {
+    const { route, plan } = this.basis;
+    const { question, daySail } = plan;
+    const departureUnixS = route?.departureUnixS ?? question.departureUnixS;
+    const marks = daySail?.place ? [daySail.place] : question.course.marks;
+    return { ...question, departureUnixS, course: { ...question.course, marks } };
+  }
+
+  /** The route itself, or lines from the start of a day sail to the edge of its area. */
+  #wayToCheck(): RoutePoint[] {
+    const { area, plan } = this.basis;
+    if (!area) return this.track;
+    const { fromUnixS, untilUnixS } = this.span;
+    const start = plan.question.course.start;
+    const edges = Array.from({ length: SPOKES }, (_, i) => {
+      const angle = (i / SPOKES) * 2 * Math.PI;
+      const out = ({ latDeg, lonDeg }: Position) =>
+        (latDeg - start.latDeg) * Math.cos(angle) +
+        (lonDeg - start.lonDeg) * Math.cos((latDeg * Math.PI) / 180) * Math.sin(angle);
+      return area.cells.reduce<Position>((far, cell) => (out(cell) > out(far) ? cell : far), start);
+    });
+    const spokes = [start, ...edges.flatMap((edge) => [edge, start])];
+    // The boat can be anywhere at any time, so all of it is looked at again every few hours.
+    const rounds = Math.ceil((untilUnixS - fromUnixS) / LOOK_AGAIN_EVERY_S);
+    return Array.from({ length: rounds + 1 }, (_, round) => {
+      const timeUnixS = fromUnixS + (round / rounds) * (untilUnixS - fromUnixS);
+      return spokes.map(({ latDeg, lonDeg }) => ({ latDeg, lonDeg, timeUnixS }));
+    }).flat();
+  }
+}
+
+function nowUnixS(): number {
+  return Date.now() / 1000;
+}
+
+function marginAroundNm([first, ...places]: Position[]): number {
+  const furthestNm = places.reduce(
+    (most, place) => Math.max(most, first ? distanceNm(first, place) : 0),
+    0,
+  );
+  return Math.max(SMALLEST_WIND_MARGIN_NM, WIND_MARGIN_SHARE * furthestNm);
+}
+
+/** To each mark and to the finish, in the wind that the boat has when it gets there. */
+function findLaylines({ plan, route }: Basis, track: TrackPoint[]): [Position, Position][] {
+  const { course, boatJson } = plan.question;
+  const table = JSON.parse(boatJson) as SpeedTable;
+  const ends = [...course.marks, course.finish];
+  const arrivals = [...(route?.markPoints ?? []).map((point) => track[point]), track.at(-1)];
+  return ends.flatMap((mark, i) => {
+    const arrival = arrivals[i];
+    return arrival ? laylinesTo(mark, ends[i - 1] ?? course.start, arrival, table) : [];
+  });
+}

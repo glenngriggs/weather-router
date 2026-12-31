@@ -5,9 +5,10 @@
 
 import { distanceToWayNm } from '../geometry';
 import { areaAround } from '../passageArea';
-import { distanceNm, normalizeLonDeg, toRadians, type Position } from '../position';
+import { distanceNm, normalizeLonDeg, type Position } from '../position';
 import { isOnGreatLakes } from '../water/coastalModels';
 import { rrfsFor, waitForAll } from '../weather/bestWind';
+import { gridTurnDeg } from '../weather/cropping';
 import { ECMWF, HRRR, type OpenMeteoModel } from '../weather/openMeteoModels';
 import { findRunAt, type ForecastRun } from '../weather/openMeteoReader';
 import { readAtPlaces } from '../weather/pointReader';
@@ -26,8 +27,10 @@ export interface ModelCheck {
   hoursAhead: { first: number; last: number };
   /** Mean of forecast minus measured. Below zero the model was too light. */
   speedErrorKn: number;
-  /** Mean size of the error, to either side. Null if the wind was too light to tell. */
+  /** Mean size of the error, to either side. Null if the wind was mostly too light to tell. */
   directionErrorDeg: number | null;
+  /** The mean with its sign. Above zero the forecast was clockwise of the measured wind. */
+  turnedDeg: number | null;
   stations: number;
 }
 
@@ -57,12 +60,15 @@ const FEWEST_READINGS = 12;
  * about a model.
  */
 const STEADY_WIND_KN = 6;
+/** Of all readings. With fewer in steady wind the direction would speak for a few hours only. */
+const STEADY_SHARE = 0.5;
+/** Our own choice: the errors are to one side if their mean keeps this share of their size. */
+const ONE_SIDED_SHARE = 0.5;
 /** The job runs every 3 hours, and readings take about 1 hour to come in. */
 const OLD_READING_HOURS = 6;
 
 const SECONDS_PER_HOUR = 3600;
 const KN_PER_M_PER_S = SECONDS_PER_HOUR / 1852;
-const FULL_CIRCLE_DEG = 360;
 
 const NO_STATIONS =
   'No station near this passage measured the wind in the last day, so the models cannot be compared.';
@@ -83,7 +89,9 @@ export async function checkModels(way: Position[], nowUnixS: number): Promise<Mo
   const near = nearestFirst(observations.stations, way);
   const newest = hoursUnixS.findLastIndex((_, hour) => near.some((s) => s.speedsKn[hour] != null));
   const newestUnixS = hoursUnixS[newest];
-  if (newestUnixS === undefined) return { checks: [], notices: [NO_STATIONS] };
+  if (newestUnixS === undefined) {
+    return { checks: [], notices: [...observations.notices, NO_STATIONS] };
+  }
   const hours = hoursUnixS
     .map((_, hour) => hour)
     .slice(0, newest + 1)
@@ -93,7 +101,9 @@ export async function checkModels(way: Position[], nowUnixS: number): Promise<Mo
       ({ speedsKn }) => hours.filter((hour) => speedsKn[hour] != null).length >= FEWEST_READINGS,
     ),
   );
-  if (stations.length === 0) return { checks: [], notices: [NO_STATIONS] };
+  if (stations.length === 0) {
+    return { checks: [], notices: [...observations.notices, NO_STATIONS] };
+  }
 
   const area = areaAround(way);
   const { done, failures } = await waitForAll(
@@ -102,6 +112,7 @@ export async function checkModels(way: Position[], nowUnixS: number): Promise<Mo
   return {
     checks: done.flatMap((check) => check ?? []),
     notices: [
+      ...observations.notices,
       ...failures,
       ...(stations.length < FEWEST_STATIONS ? [FEW_STATIONS] : []),
       ...oldReadingNotice((nowUnixS - newestUnixS) / SECONDS_PER_HOUR),
@@ -110,19 +121,24 @@ export async function checkModels(way: Position[], nowUnixS: number): Promise<Mo
   };
 }
 
-/** Such as "HRRR: 1.2 kn too light, 14° off, 6 stations". */
+/** Such as "HRRR: 1.2 kn too light, direction 14° off, mostly clockwise, 6 stations". */
 export function describeCheck(check: ModelCheck): string {
-  const { model, speedErrorKn, directionErrorDeg, stations } = check;
+  const { model, speedErrorKn, directionErrorDeg, turnedDeg, stations } = check;
   const size = Math.abs(speedErrorKn).toFixed(1);
   const speed =
     size === '0.0'
       ? 'right speed on average'
       : `${size} kn too ${speedErrorKn < 0 ? 'light' : 'strong'}`;
   const direction =
-    directionErrorDeg === null
+    directionErrorDeg === null || turnedDeg === null
       ? 'too little wind to compare directions'
-      : `${Math.round(directionErrorDeg)}° off`;
+      : `direction ${Math.round(directionErrorDeg)}° off, ${sideOf(turnedDeg, directionErrorDeg)}`;
   return `${model}: ${speed}, ${direction}, ${stations} ${stations === 1 ? 'station' : 'stations'}`;
+}
+
+function sideOf(turnedDeg: number, sizeDeg: number): string {
+  if (Math.abs(turnedDeg) < ONE_SIDED_SHARE * sizeDeg) return 'to both sides';
+  return turnedDeg > 0 ? 'mostly clockwise' : 'mostly counterclockwise';
 }
 
 function nearestFirst(stations: Station[], way: Position[]): Station[] {
@@ -175,14 +191,16 @@ async function checkModel(
   // Every reading counts the same. A station with one hour of steady wind must not weigh as
   // much as one with a whole day.
   const speedErrors = compared.flatMap((station) => station.speedErrorsKn);
-  const directionErrors = compared.flatMap((station) => station.directionErrorsDeg);
+  const turnsDeg = compared.flatMap((station) => station.turnsDeg);
+  const isSteady = turnsDeg.length >= STEADY_SHARE * speedErrors.length;
   const hoursAhead = (timeUnixS: number) => (timeUnixS - run.timeUnixS) / SECONDS_PER_HOUR;
   return {
     model: model.name,
     runTimeUnixS: run.timeUnixS,
     hoursAhead: { first: hoursAhead(firstUnixS), last: hoursAhead(lastUnixS) },
     speedErrorKn: mean(speedErrors),
-    directionErrorDeg: directionErrors.length > 0 ? mean(directionErrors) : null,
+    directionErrorDeg: isSteady ? mean(turnsDeg.map(Math.abs)) : null,
+    turnedDeg: isSteady ? mean(turnsDeg) : null,
     stations: compared.length,
   };
 }
@@ -232,7 +250,10 @@ async function readForecasts(
       const [x = NaN, y = NaN] = [a[step], b[step]];
       if (isTurned) return { speed: x, fromDeg: y };
       const alongGridDeg = (Math.atan2(-x, -y) * 180) / Math.PI;
-      return { speed: Math.hypot(x, y), fromDeg: alongGridDeg + gridTurnDeg(run.model, station) };
+      return {
+        speed: Math.hypot(x, y),
+        fromDeg: alongGridDeg + gridTurnDeg(run.model.grid, run.model.windAxes, station),
+      };
     });
     // The 13 km RRFS has corners without data.
     if (winds.some(({ speed }) => Number.isNaN(speed))) return null;
@@ -243,29 +264,22 @@ async function readForecasts(
   });
 }
 
-/** How far the grid's north is turned clockwise from true north at this place. */
-function gridTurnDeg({ grid, windAxes }: OpenMeteoModel, { lonDeg }: Position): number {
-  if (windAxes === 'true_north' || grid.kind !== 'lambert') return 0;
-  return Math.sin(toRadians(grid.tangent_lat_deg)) * normalizeLonDeg(lonDeg - grid.central_lon_deg);
-}
-
 function compare(station: Station, forecast: ForecastWind, hours: number[]) {
   const speedErrorsKn: number[] = [];
-  const directionErrorsDeg: number[] = [];
+  const turnsDeg: number[] = [];
   hours.forEach((hour, i) => {
     const [speedKn, fromDeg] = [station.speedsKn[hour] ?? null, station.fromDeg[hour] ?? null];
     if (speedKn === null) return;
     speedErrorsKn.push((forecast.speedsKn[i] ?? NaN) - speedKn);
     if (fromDeg === null || speedKn < STEADY_WIND_KN) return;
-    directionErrorsDeg.push(angleBetweenDeg(forecast.fromDeg[i] ?? NaN, fromDeg));
+    turnsDeg.push(turnDeg(forecast.fromDeg[i] ?? NaN, fromDeg));
   });
-  return { speedErrorsKn, directionErrorsDeg };
+  return { speedErrorsKn, turnsDeg };
 }
 
-/** The smaller way around, so that 350 and 10 degrees are 20 apart. */
-export function angleBetweenDeg(aDeg: number, bDeg: number): number {
-  const apartDeg = Math.abs(aDeg - bDeg) % FULL_CIRCLE_DEG;
-  return Math.min(apartDeg, FULL_CIRCLE_DEG - apartDeg);
+/** How far clockwise the first is from the second, the short way around. */
+export function turnDeg(aDeg: number, bDeg: number): number {
+  return normalizeLonDeg(aDeg - bDeg);
 }
 
 function mean(values: number[]): number {

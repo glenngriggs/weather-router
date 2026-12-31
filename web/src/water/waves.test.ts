@@ -10,7 +10,8 @@ test('never lets missing waves pass for flat water without a word', async () => 
   const { files, notices } = await loadWaves(lakeMichigan, 0, 3600);
   expect(files).toEqual([]);
   expect(notices).toEqual([
-    'There is no complete ECMWF waves run from the last 7 days.',
-    'There are no waves for this area at that time. The route is worked out for flat water.',
+    "The list of the site's weather files could not be loaded. The server could not be reached.",
+    'ECMWF waves could not be loaded. There is no complete ECMWF waves run from the last 7 days.',
+    'No waves are known for this area at that time. The route is worked out for flat water.',
   ]);
 });

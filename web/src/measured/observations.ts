@@ -2,6 +2,7 @@
 
 import { fetchJson } from '../fetchJson';
 import type { Position } from '../position';
+import { loadSiteStatus } from '../siteStatus';
 
 /** Wind at 10 m, with one value for each hour. Null where nothing was measured. */
 export interface Station extends Position {
@@ -15,6 +16,8 @@ export interface Station extends Position {
 export interface Observations {
   hoursUnixS: number[];
   stations: Station[];
+  /** What the sailor should know, such as an update that failed. */
+  notices: string[];
 }
 
 /** The file as docs/SITE_DATA.md describes it. */
@@ -35,8 +38,11 @@ const HOURS = 48;
 const SECONDS_PER_HOUR = 3600;
 
 export async function loadObservations(): Promise<Observations> {
+  const { problem, newestUnixS } = (await loadSiteStatus()).observations;
+  if (newestUnixS === null) throw new Error(`There is no measured wind now: ${problem}.`);
   const file = (await fetchJson(OBSERVATIONS_URL, 'The measured wind')) as ObservationsFile;
   return {
+    notices: problem === null ? [] : [`The measured wind has gaps or is old: ${problem}.`],
     hoursUnixS: Array.from(
       { length: HOURS },
       (_, i) => file.first_hour_unix_s + i * SECONDS_PER_HOUR,

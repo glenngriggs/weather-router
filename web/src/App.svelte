@@ -1,110 +1,67 @@
 <script lang="ts">
-  import boatJson from '../../tests/boats/made-up-trimaran.json?raw';
-  import Chart from './chart/Chart.svelte';
-  import { findRoute, type Limits, type RouteAnswer } from './engine/engine';
+  import '@fontsource/b612/400.css';
+  import '@fontsource/b612/700.css';
+  import { onMount, tick } from 'svelte';
+  import AboutPage from './page/AboutPage.svelte';
+  import BoatPage from './page/BoatPage.svelte';
+  import { loadExample } from './page/example';
+  import Logbook from './page/Logbook.svelte';
+  import RouteChart from './page/RouteChart.svelte';
+  import RunStatus from './page/RunStatus.svelte';
+  import { Session } from './page/session.svelte';
+  import { saveSettings } from './page/settings';
+  import SettingsPanel from './page/SettingsPanel.svelte';
+  import './page/styles.css';
+  import Timeline from './page/Timeline.svelte';
+  import TopRow from './page/TopRow.svelte';
 
-  const NO_LIMITS: Limits = {
-    windKn: null,
-    gustKn: null,
-    waveHeightM: null,
-    windOnTheBowKn: null,
-    wavesOnTheBowM: null,
-    wavesFromBehindM: null,
-  };
+  const session = new Session();
+  let page = $state(window.location.hash);
 
-  const start = $state({ latDeg: 41.89, lonDeg: -87.585 });
-  const finish = $state({ latDeg: 45.843, lonDeg: -84.61 });
-  let answer = $state<RouteAnswer>();
-  let progress = $state('');
-  let isRunning = $state(false);
+  // Before the chart reads its colors from the page.
+  $effect.pre(() => {
+    document.documentElement.dataset.colors = session.settings.colors;
+  });
+  $effect(() => {
+    saveSettings($state.snapshot(session.settings));
+  });
 
-  const hours = $derived(answer && (answer.finishUnixS - departureOf(answer)) / 3600);
-  const arrival = $derived(answer && new Date(answer.finishUnixS * 1000).toUTCString());
+  onMount(() => {
+    void session.loadNames();
+    void loadExample().then((example) => {
+      session.showExample(example);
+    });
+    return session.planner.watchForNewRuns((run) => void session.useNewRun(run));
+  });
 
-  function departureOf({ track }: RouteAnswer): number {
-    return track[0]?.timeUnixS ?? NaN;
-  }
-
-  async function route(event: SubmitEvent) {
-    event.preventDefault();
-    isRunning = true;
-    answer = undefined;
-    try {
-      answer = await findRoute(
-        {
-          start: $state.snapshot(start),
-          finish: $state.snapshot(finish),
-          departureUnixS: Math.floor(Date.now() / 1000),
-          boatJson: boatJson,
-          limits: NO_LIMITS,
-        },
-        (text) => (progress = text),
-      );
-      progress = '';
-    } catch (error) {
-      progress = error instanceof Error ? error.message : String(error);
-    } finally {
-      isRunning = false;
-    }
+  async function changePage() {
+    page = window.location.hash;
+    await tick();
+    // A screen reader goes on where the new page starts.
+    document.getElementById('main')?.focus();
   }
 </script>
 
-<main>
-  <form onsubmit={route}>
-    <fieldset>
-      <legend>From</legend>
-      <label>
-        Latitude
-        <input type="number" step="any" min="-85" max="85" required bind:value={start.latDeg} />
-      </label>
-      <label>
-        Longitude
-        <input type="number" step="any" min="-180" max="180" required bind:value={start.lonDeg} />
-      </label>
-    </fieldset>
-    <fieldset>
-      <legend>To</legend>
-      <label>
-        Latitude
-        <input type="number" step="any" min="-85" max="85" required bind:value={finish.latDeg} />
-      </label>
-      <label>
-        Longitude
-        <input type="number" step="any" min="-180" max="180" required bind:value={finish.lonDeg} />
-      </label>
-    </fieldset>
-    <button disabled={isRunning}>Route a test boat, leaving now</button>
-    <p role="status">{progress}</p>
-  </form>
-  <section aria-label="Chart"><Chart {start} {finish} track={answer?.track ?? []} /></section>
-  {#if answer && hours !== undefined}
-    <footer>
-      <p>Arrives {arrival} after {hours.toFixed(1)} hours.</p>
-      <p>
-        Wind: {answer.runs
-          .map(({ model, timeUnixS }) => `${model} ${new Date(timeUnixS * 1000).toISOString()}`)
-          .join(', ')}
-      </p>
-      {#each answer.notices as notice (notice)}<p>{notice}</p>{/each}
-    </footer>
-  {/if}
-</main>
+<svelte:window onhashchange={changePage} />
 
-<style>
-  main {
-    display: grid;
-    grid-template-rows: auto 1fr auto;
-    height: 100vh;
-  }
-
-  form {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 1em;
-    align-items: end;
-  }
-
-  fieldset {
-    border: 0;
-  }
-</style>
+{#if page === '#boat'}
+  <BoatPage {session} />
+{:else if page === '#about'}
+  <AboutPage />
+{:else}
+  <TopRow {session} />
+  <main class="chart-page" id="main" tabindex="-1">
+    <h1 class="skip">Weather router for sailboats</h1>
+    <!-- It scrolls, so it needs the focus for the keyboard. -->
+    <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+    <section class="logbook" aria-label="Logbook" tabindex="0">
+      <RunStatus {session} />
+      {#if session.shown}<Logbook {session} answer={session.shown} />{/if}
+    </section>
+    <div class="left">
+      <RouteChart {session} />
+      {#if session.shown}<Timeline {session} answer={session.shown} />{/if}
+    </div>
+  </main>
+  <SettingsPanel {session} />
+{/if}

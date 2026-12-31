@@ -26,7 +26,7 @@ export default defineConfig(
   // After the TypeScript rules, which would otherwise read Svelte files with their own parser.
   svelte.configs.recommended,
   {
-    files: ['**/*.svelte'],
+    files: ['**/*.svelte', '**/*.svelte.ts'],
     languageOptions: { parserOptions: { parser: tseslint.parser, svelteConfig } },
   },
 );

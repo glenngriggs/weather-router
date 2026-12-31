@@ -40,6 +40,19 @@ export function messageOf(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
 }
 
+/** The answer, or an error that says what did not come within this time. */
+export function inTime<T>(answer: Promise<T>, longestMs: number, what: string): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const tooLate = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => {
+      reject(new Error(`${what} did not answer in time.`));
+    }, longestMs);
+  });
+  return Promise.race([answer, tooLate]).finally(() => {
+    clearTimeout(timer);
+  });
+}
+
 /** The parts of the route where every sample has this in common. */
 export function stretchesWhere(
   samples: RoutePoint[],

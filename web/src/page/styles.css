@@ -1,0 +1,905 @@
+/* The look of the whole site, like a paper chart with a logbook next to it. */
+
+/* Colors, type and the parts that every page shares. */
+
+:root {
+  --paper: #f7f5ef;
+  --land: #e9dfc3;
+  --water: #ffffff;
+  --ink: #1b1b1b;
+  --gray: #4a4a4a;
+  --line: #7a766b;
+  --route: #b0127b;
+  /* Around labels on the chart. */
+  --halo: #e9dfc3;
+
+  /* Wind shading, from 10 kn up in steps of 5. Under 10 kn stays water. */
+  --wind-10: #e2f6d0;
+  --wind-15: #c4e6a6;
+  --wind-20: #9bd4c2;
+  --wind-25: #72c7cc;
+  --wind-30: #90b3de;
+
+  --text: 16px;
+  --text-small: 14px;
+  --heading: 20px;
+  --leading: 1.4;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+
+  --route-width: 2.5px;
+  --thumb: 13px;
+
+  color-scheme: light;
+}
+
+/* App.svelte sets the attribute. */
+:root[data-colors='night'] {
+  --paper: #000000;
+  --land: #240a06;
+  --water: #000000;
+  --ink: #ee4a34;
+  --gray: #dc3f2b;
+  --line: #b63828;
+  --route: #ff8f7e;
+  --halo: #000000;
+
+  --wind-10: #1a0604;
+  --wind-15: #2c0c07;
+  --wind-20: #3e120b;
+  --wind-25: #4e170f;
+  --wind-30: #581a11;
+
+  --route-width: 3.5px;
+
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font:
+    var(--text) / var(--leading) B612,
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+  scrollbar-color: var(--line) var(--paper);
+}
+
+h1,
+h2,
+p,
+ul,
+ol,
+dl,
+dd,
+fieldset,
+legend,
+figure {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  list-style: none;
+}
+
+h1,
+h2,
+.answer dd {
+  font-size: var(--heading);
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+/* Section titles inside a page keep the text size. */
+h3,
+legend,
+caption {
+  margin: 0;
+  font-size: var(--text-small);
+  font-weight: 700;
+  text-align: left;
+}
+
+a {
+  color: inherit;
+  text-underline-offset: 3px;
+}
+
+:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.skip:not(:focus) {
+  position: absolute;
+  clip-path: inset(50%);
+}
+
+.small {
+  font-size: var(--text-small);
+}
+
+/* Fields */
+
+input,
+select,
+button {
+  height: 32px;
+  padding: 0 var(--space-2);
+  border: 1px solid var(--line);
+  border-radius: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-variant-numeric: inherit;
+}
+
+select {
+  padding: 0 var(--space-1);
+}
+
+/* The box of the browser is gray, which is too bright at night. */
+input[type='checkbox'] {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  padding: 3px;
+  appearance: none;
+  background: var(--paper);
+  border: 1px solid var(--line);
+}
+
+input[type='checkbox']:checked {
+  background: var(--ink) content-box;
+}
+
+button {
+  cursor: pointer;
+}
+
+button.main {
+  padding: 0 var(--space-4);
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+  font-weight: 700;
+}
+
+button.plain {
+  height: auto;
+  padding: 0;
+  border: 0;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Top rows */
+
+.request {
+  padding: var(--space-2) var(--space-4);
+  border-bottom: 1px solid var(--line);
+}
+
+.fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+}
+
+.fields label,
+.fields .group {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  white-space: nowrap;
+}
+
+/* The closed list only has to fit the chosen boat. Open, it is as wide as the longest name. */
+.fields .boat {
+  width: 312px;
+  font-size: var(--text-small);
+}
+
+.fields .main {
+  margin-left: auto;
+}
+
+.fields .place {
+  width: 140px;
+}
+
+.fields .clock {
+  width: 60px;
+  padding: 0 var(--space-1);
+  text-align: center;
+}
+
+.under {
+  display: flex;
+  gap: var(--space-4);
+  align-items: end;
+  margin-top: var(--space-2);
+  font-size: var(--text-small);
+}
+
+.under nav {
+  display: flex;
+  gap: var(--space-4);
+  margin-left: auto;
+}
+
+/* The list of places hangs below its field, over whatever is there. */
+
+.place-field {
+  position: relative;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.place-field .hidden {
+  position: absolute;
+  clip-path: inset(50%);
+}
+
+.place-field ul {
+  position: absolute;
+  z-index: 3;
+  top: 31px;
+  right: 0;
+  min-width: 100%;
+  border: 1px solid var(--ink);
+  background: var(--paper);
+  white-space: nowrap;
+}
+
+.place-field li {
+  padding: var(--space-1) var(--space-2);
+  cursor: pointer;
+}
+
+.place-field li:hover,
+.place-field [aria-selected='true'] {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.fields .corners {
+  width: 320px;
+}
+
+.under .ask {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.actions button {
+  margin-left: var(--space-3);
+  font-size: inherit;
+}
+
+/* Chart. The wind steps and the land are flat colors with 1 pixel edges. */
+
+.chart {
+  position: relative;
+  overflow: hidden;
+  min-height: 0;
+  background: var(--land);
+}
+
+/* Over the settings of the map library, which come later in the page. */
+.chart .map {
+  position: absolute;
+  inset: 0;
+  font: inherit;
+}
+
+.chart > .notice {
+  position: relative;
+  z-index: 1;
+  background: var(--paper);
+}
+
+.chart .maplibregl-popup-tip {
+  display: none;
+}
+
+.chart .maplibregl-popup-content {
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--ink);
+  border-radius: 0;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: none;
+  font:
+    var(--text-small) / var(--leading) B612,
+    sans-serif;
+}
+
+.chart .maplibregl-ctrl-attrib {
+  font-size: var(--text-small);
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.chart .maplibregl-ctrl-attrib a {
+  color: inherit;
+}
+
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  max-width: 240px;
+}
+
+/* The boat stands on everything else, and an end that can be dragged on a point of the route. */
+.maplibregl-marker:has(.end) {
+  z-index: 1;
+}
+
+.maplibregl-marker:has(.boat-mark) {
+  z-index: 2;
+}
+
+/* 24 pixels to hit, 9 to see. */
+.change {
+  display: block;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  background: radial-gradient(var(--paper) 3px, var(--route) 3.5px 5px, transparent 5.5px);
+}
+
+.end {
+  display: block;
+  width: 24px;
+  height: 24px;
+  border: 7px solid transparent;
+  outline-offset: -7px;
+  outline: 1px solid var(--paper);
+  background: var(--ink) content-box;
+  background-clip: padding-box;
+  cursor: move;
+}
+
+.boat-mark {
+  display: block;
+  fill: var(--ink);
+  stroke: var(--paper);
+  pointer-events: none;
+}
+
+.chart .label {
+  position: absolute;
+  left: 12px;
+  top: -10px;
+  font-size: var(--text-small);
+  font-weight: 700;
+  white-space: nowrap;
+  pointer-events: none;
+  /* An outline, so that the words can be read on lines and colors. */
+  -webkit-text-stroke: 4px var(--paper);
+  paint-order: stroke fill;
+}
+
+/* A warning often starts where the wind is worst, and must not hide those words. */
+.chart .label.below {
+  top: 8px;
+}
+
+.chart .label.left {
+  right: 12px;
+  left: auto;
+}
+
+.legend {
+  display: flex;
+  gap: var(--space-2);
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--line);
+  border-width: 1px 1px 0 0;
+  background: var(--paper);
+  font-size: var(--text-small);
+}
+
+.legend li::before {
+  content: '';
+  display: inline-block;
+  width: 16px;
+  height: 12px;
+  margin-right: var(--space-1);
+  border: 1px solid var(--line);
+  background: var(--step, var(--water));
+}
+
+.example {
+  position: absolute;
+  top: 0;
+  left: 0;
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--line);
+  border-width: 0 1px 1px 0;
+  background: var(--paper);
+  font-size: var(--text-small);
+}
+
+/* Slider. The scale starts and ends at the middle of the thumb. */
+
+.timeline {
+  padding: var(--space-1) var(--space-4) var(--space-2);
+  border-top: 1px solid var(--line);
+}
+
+.scale {
+  position: relative;
+  height: 20px;
+  margin: 0 calc(var(--thumb) / 2);
+  font-size: var(--text-small);
+}
+
+.scale li {
+  position: absolute;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+
+.scale li:first-child {
+  transform: translateX(calc(var(--thumb) / -2));
+}
+
+.scale .day {
+  font-weight: 700;
+}
+
+.timeline input {
+  display: block;
+  width: 100%;
+  height: 24px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  appearance: none;
+  background: none;
+}
+
+/* The two rules cannot be joined: a browser drops a rule with a name it does not know. */
+.timeline input::-webkit-slider-runnable-track {
+  height: 1px;
+  background: var(--ink);
+}
+
+.timeline input::-moz-range-track {
+  height: 1px;
+  background: var(--ink);
+}
+
+.timeline input::-webkit-slider-thumb {
+  margin-top: -11px;
+  width: var(--thumb);
+  height: 22px;
+  border: 0;
+  border-radius: 0;
+  appearance: none;
+  background: var(--ink);
+}
+
+.timeline input::-moz-range-thumb {
+  width: var(--thumb);
+  height: 22px;
+  border: 0;
+  border-radius: 0;
+  background: var(--ink);
+}
+
+.readout {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-4);
+}
+
+.readout b {
+  font-weight: 700;
+}
+
+/* Tables */
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-small);
+}
+
+th,
+td {
+  padding: var(--space-1) var(--space-2);
+  border-bottom: 1px solid var(--line);
+  text-align: right;
+  vertical-align: top;
+  white-space: nowrap;
+}
+
+th {
+  font-weight: 400;
+}
+
+thead th {
+  border-color: var(--ink);
+}
+
+.text {
+  text-align: left;
+}
+
+.wrap {
+  white-space: normal;
+}
+
+tr.best > * {
+  font-weight: 700;
+}
+
+.key {
+  display: inline-block;
+  width: 24px;
+  margin-right: var(--space-2);
+  border-top: 1px solid var(--gray);
+  vertical-align: middle;
+}
+
+.key.route {
+  border-top: 3px solid var(--route);
+}
+
+.key.dashed {
+  border-top-style: dashed;
+}
+
+/* Answer, reasons and notice */
+
+.answer {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0 var(--space-3);
+  align-items: baseline;
+}
+
+.answer span {
+  font-size: var(--text);
+  font-weight: 400;
+}
+
+.notice {
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--ink);
+  font-size: var(--text-small);
+}
+
+/* Settings */
+
+.settings {
+  position: fixed;
+  inset: 0 0 auto auto;
+  width: 380px;
+  max-width: 100vw;
+  max-height: 100vh;
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--ink);
+  background: var(--paper);
+  color: var(--ink);
+  font-size: var(--text-small);
+}
+
+.settings::backdrop {
+  background: none;
+}
+
+.settings h2 {
+  margin: 0;
+}
+
+.settings header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+.settings fieldset {
+  margin-top: var(--space-2);
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--line);
+}
+
+.settings legend {
+  float: left;
+  width: 100%;
+}
+
+.settings label {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  clear: both;
+  min-height: 28px;
+}
+
+.settings select {
+  width: 215px;
+  height: 26px;
+  margin-left: auto;
+}
+
+/* Layout B: the logbook. Chart and time on the left, the logbook on the right. */
+
+#app {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  height: 100vh;
+  min-height: 600px;
+}
+
+.chart-page {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) 536px;
+  min-height: 0;
+}
+
+/* The logbook comes first in the page, so a screen reader and a phone start with the answer. */
+.left {
+  grid-area: 1 / 1;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  min-height: 0;
+}
+
+.logbook {
+  grid-area: 1 / 2;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-4);
+  overflow-y: auto;
+  scrollbar-width: thin;
+  border-left: 1px solid var(--line);
+}
+
+.logbook h3 {
+  margin-top: var(--space-1);
+}
+
+.why {
+  font-size: var(--text-small);
+}
+
+.marks {
+  margin-top: var(--space-2);
+}
+
+.mark {
+  width: 200px;
+}
+
+@media (min-width: 1600px) {
+  .chart-page {
+    grid-template-columns: minmax(0, 1fr) 600px;
+  }
+}
+
+/* On a phone the parts follow each other: the logbook, then the chart. */
+@media (max-width: 900px) {
+  .under {
+    flex-wrap: wrap;
+  }
+
+  #app {
+    display: block;
+    height: auto;
+  }
+
+  .chart-page {
+    display: block;
+  }
+
+  .chart {
+    height: 70vh;
+  }
+
+  .logbook {
+    padding: var(--space-2) var(--space-3);
+    border-left: 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  thead th {
+    white-space: normal;
+    vertical-align: bottom;
+  }
+
+  th,
+  td {
+    padding: var(--space-1) 2px;
+  }
+
+  .key {
+    width: 14px;
+    margin-right: var(--space-1);
+  }
+}
+
+/* Second screen: the boat */
+
+.boat-page {
+  display: grid;
+  grid-template-columns: 560px minmax(0, 1fr);
+  gap: var(--space-4);
+  max-width: 1500px;
+  padding: var(--space-3) var(--space-4);
+  overflow-y: auto;
+}
+
+.boat-page h2 {
+  margin: var(--space-3) 0 var(--space-1);
+  font-size: var(--text-small);
+}
+
+.boat-page table + p {
+  margin-top: var(--space-2);
+}
+
+.boat-page p a + a {
+  margin-left: var(--space-3);
+}
+
+.about {
+  display: grid;
+  gap: var(--space-3);
+  align-content: start;
+  max-width: 760px;
+  overflow-y: auto;
+  padding: var(--space-3) var(--space-4);
+}
+
+.bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: var(--space-2) var(--space-4);
+  border-bottom: 1px solid var(--line);
+}
+
+.polar {
+  display: block;
+  width: 100%;
+  max-height: 700px;
+  fill: none;
+  stroke: var(--line);
+}
+
+.polar.sample {
+  display: inline;
+  width: 48px;
+}
+
+.polar .curve {
+  stroke: var(--ink);
+  stroke-width: 1.5;
+}
+
+.polar text {
+  fill: var(--ink);
+  stroke: var(--paper);
+  stroke-width: 4px;
+  paint-order: stroke;
+  font-size: var(--text-small);
+}
+
+.boat-page td,
+.boat-page th {
+  vertical-align: middle;
+}
+
+.races th[scope='row'],
+.races .wrap {
+  text-transform: capitalize;
+}
+
+.limit {
+  width: 70px;
+  height: 26px;
+}
+
+.limit ~ b {
+  display: block;
+  max-width: 220px;
+  white-space: normal;
+}
+
+@media (max-width: 1100px) {
+  .boat-page {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Small parts of the logbook and the pages */
+
+h4 {
+  margin: var(--space-1) 0 0;
+  font-size: var(--text-small);
+  font-weight: 400;
+  text-decoration: underline;
+}
+
+.logbook > * + .notice {
+  margin-top: 0;
+}
+
+.progress {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+}
+
+progress {
+  flex: 1;
+  height: 8px;
+  border: 1px solid var(--ink);
+  appearance: none;
+  background: var(--paper);
+}
+
+progress::-webkit-progress-bar {
+  background: var(--paper);
+}
+
+progress::-webkit-progress-value {
+  background: var(--ink);
+}
+
+progress::-moz-progress-bar {
+  background: var(--ink);
+}
+
+.list li {
+  margin-left: var(--space-3);
+}
+
+.list li::before {
+  content: '- ';
+  margin-left: calc(-1 * var(--space-3));
+}
+
+.source {
+  display: block;
+  /* The names of some sites are longer than a phone is wide. */
+  overflow-wrap: anywhere;
+}
+
+.stack label,
+label.stack {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  min-height: 28px;
+}
+
+#main:focus {
+  outline: none;
+}

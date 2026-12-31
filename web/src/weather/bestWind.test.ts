@@ -1,5 +1,5 @@
 import { afterEach, expect, test, vi } from 'vitest';
-import { loadBestWind, longestRun, waitForAll } from './bestWind';
+import { loadWind, longestRun, waitForAll } from './bestWind';
 import { FakeBucket } from './testFiles/fakeBucket';
 
 afterEach(() => vi.unstubAllGlobals());
@@ -32,7 +32,7 @@ test('finds nothing if every run has ended before the start', () => {
 test('gives the reason of the last resort when no model has a run', async () => {
   vi.stubGlobal('fetch', new FakeBucket().fetch);
   const lakeMichigan = { southDeg: 41, westDeg: -88, northDeg: 46, eastDeg: -84 };
-  const loading = loadBestWind(lakeMichigan, span(0, 48), 0);
+  const loading = loadWind('best', lakeMichigan, span(0, 48), 0);
   await expect(loading).rejects.toThrow('There is no complete ECMWF run');
 });
 

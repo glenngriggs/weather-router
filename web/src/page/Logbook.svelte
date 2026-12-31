@@ -1,0 +1,155 @@
+<script lang="ts">
+  import { describeCheck } from '../measured/modelCheck';
+  import { describeBrokenLimit } from '../planning/routes';
+  import { listDangers, listNotices, listReasons } from './alerts';
+  import type { Answer } from './answer.svelte';
+  import { answerLines } from './answerLines';
+  import { describeBoatSpeeds, describeDoubt, describeExample, describeRuns } from './answerTexts';
+  import CourseLog from './CourseLog.svelte';
+  import Credits from './Credits.svelte';
+  import Departures from './Departures.svelte';
+  import { toGpx } from './exports';
+  import HowSure from './HowSure.svelte';
+  import PartStatus from './PartStatus.svelte';
+  import RoutesTable from './RoutesTable.svelte';
+  import { saveFile } from './saveFile';
+  import type { Session } from './session.svelte';
+  import Warnings from './Warnings.svelte';
+  import { describeWaiting } from './warningTexts';
+
+  const { session, answer }: { session: Session; answer: Answer } = $props();
+  const { basis } = $derived(answer);
+  const { route, area, departures, plan, boat } = $derived(basis);
+  const { mode } = $derived(plan.question);
+
+  const startZone = $derived(session.startZoneOf(answer));
+  const lines = $derived(
+    answerLines(basis, {
+      changes: answer.changes,
+      timeUnixS: answer.timeUnixS,
+      startZone,
+      finishZone: session.finishZoneOf(answer),
+      wind: answer.wind.value,
+      near: (place) => session.near(place),
+      heading: (...args) => session.heading(...args),
+    }),
+  );
+  const comparison = $derived(answer.comparison.value);
+  const checks = $derived(answer.modelChecks.value);
+  const reasons = $derived(listReasons(answer, startZone));
+  const title = $derived(basis.to ? `${basis.from.label} to ${basis.to.label}` : basis.from.label);
+
+  const waiting = $derived(answer.warnings && describeWaiting(answer.warnings));
+  const dangers = $derived(listDangers(answer, startZone));
+  const notices = $derived(listNotices(answer, startZone));
+  const doubt = $derived(route && describeDoubt(route, comparison?.others ?? []));
+
+  function saveRoute() {
+    if (route)
+      saveFile('route.gpx', 'application/gpx+xml', toGpx(title, answer.changes, route.track));
+  }
+</script>
+
+<h2 class="skip">{title}</h2>
+{#if answer.exampleOfUnixS !== null}
+  <p class="notice">
+    <b>{describeExample(answer.exampleOfUnixS, startZone)}</b> Press Route for a forecast of today.
+  </p>
+{/if}
+{#if basis.newRun}
+  <p class="notice" role="status">{basis.newRun} The route was worked out again with it.</p>
+{/if}
+{#if session.isOutdated}
+  <p class="notice" role="status">
+    The fields have changed since this route. Press Route for a new one.
+  </p>
+{/if}
+{#if basis.isFirst}
+  <p class="notice" role="status">
+    <b>First answer.</b>
+    {session.progress
+      ? 'The full search is still running.'
+      : 'It is from a quick search. The full one did not finish.'}
+  </p>
+{/if}
+{#if dangers.length > 0}
+  <div class="notice" role="alert">
+    {#each dangers as danger (danger)}<p><b>{danger}</b></p>{/each}
+  </div>
+{/if}
+{#if waiting}
+  <p class="notice">
+    <b>Do not leave on this answer yet.</b> Warnings can still come. {waiting}
+  </p>
+{/if}
+{#if route && route.brokenLimits.length > 0}
+  <div class="notice" role="alert">
+    <b>No route keeps your limits. This is the closest one.</b>
+    {#each route.brokenLimits as broken (broken.limit)}
+      <p>{describeBrokenLimit(broken, startZone, session.settings.heightUnit)}</p>
+    {/each}
+  </div>
+{/if}
+{#if basis.spareS !== null && basis.spareS < 0}
+  <p class="notice" role="alert">
+    <b>The boat is not back in time.</b> Choose a place nearer by, or leave sooner.
+  </p>
+{/if}
+
+<dl class="answer" id="answer">
+  {#each lines as { term, value, detail } (term)}
+    <dt>{term}</dt>
+    <dd>{value} <span>{detail}</span></dd>
+  {/each}
+</dl>
+
+{#if doubt}<p class="notice"><b>{doubt}</b></p>{/if}
+{#if route}<RoutesTable {session} {answer} best={route} />{/if}
+<PartStatus state={answer.comparison.state} name="Other routes" />
+{#if area}
+  <p class="small">
+    The line on the chart is as far as the boat gets and is back in time, if the forecast is right.
+    Turn back earlier than that. Fill in To for a route out to a place and back.
+  </p>
+{/if}
+{#if reasons.length > 0}
+  <ul class="why" aria-label="Why this route">
+    {#each reasons as reason (reason)}<li>{reason}</li>{/each}
+  </ul>
+{/if}
+<p class="small">
+  Wind and waves: {describeRuns((route ?? area)?.runs ?? [])}.
+  {#each comparison?.others ?? [] as { name, runs } (name)}
+    {#if name !== 'Straight'}{name}: {describeRuns(runs)}.{/if}
+  {/each}
+  {describeBoatSpeeds(boat, mode)}
+</p>
+{#if notices.length > 0}
+  <ul class="notice" aria-label="Notices">
+    {#each notices as notice (notice)}<li>{notice}</li>{/each}
+  </ul>
+{/if}
+{#if departures}<Departures {session} {answer} table={departures} />{/if}
+<Warnings {session} {answer} />
+<CourseLog {session} {answer} />
+{#if route}
+  <p class="small">
+    <button type="button" onclick={saveRoute}>Save the route as GPX</button>
+    It was not checked for depth, buoys or traffic.
+  </p>
+{/if}
+
+{#if answer.exampleOfUnixS === null}
+  {#if route}<HowSure {session} {answer} />{/if}
+  <h3>Forecast against buoys, last hours</h3>
+  <PartStatus state={answer.modelChecks.state} name="Buoys" />
+  {#if checks}
+    <ul class="small list">
+      {#each checks.checks as check (check.model)}<li>{describeCheck(check)}</li>{/each}
+      {#each checks.notices as notice (notice)}<li>{notice}</li>{/each}
+    </ul>
+  {:else if area}
+    <p class="small">Only compared for a route, not for an area.</p>
+  {/if}
+{/if}
+<Credits />

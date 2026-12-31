@@ -7,10 +7,13 @@ const MARGIN_SHARE = 0.3;
 const SMALLEST_MARGIN_NM = 60;
 const HIGHEST_LAT_DEG = 85;
 
-/** The area to load weather and land for. The way is a list of places, from start to finish. */
-export function areaAround(way: Position[]): LatLonBox {
-  const { start, finish } = endsOf(way);
-  return boxAround(way, Math.max(SMALLEST_MARGIN_NM, MARGIN_SHARE * distanceNm(start, finish)));
+/**
+ * The area to load weather and land for. The way is a list of places, from start to finish. On a
+ * course with marks the longest leg between two of its points decides how much room it gets.
+ */
+export function areaAround(way: Position[], course = Object.values(endsOf(way))): LatLonBox {
+  const legsNm = course.slice(1).map((to, i) => distanceNm(course[i] ?? to, to));
+  return boxAround(way, Math.max(SMALLEST_MARGIN_NM, MARGIN_SHARE * Math.max(...legsNm)));
 }
 
 export function boxAround(way: Position[], marginNm: number): LatLonBox {

@@ -56,6 +56,9 @@ Each choice, with one line on why.
 - Points in one cell are compared by time sailed plus a guess of the time to go, not by distance. ROUTING.md explains why.
 - Taking the guess from the heading the boat sailed was tried and dropped. It put 15 of the 134 winds more than 1 percent off instead of 4.
 - Learning that guess from the backward pass was tried and dropped. It was a little better on one passage and worse on three.
+- From 500 miles on, the page shows the route of a quick search while the full one runs, and marks it as the first answer. A shorter way is done before anyone could read it.
+- Next to the full search, the page also tries the straight way, and takes it if it is clearly faster and nothing speaks against it. Between 35 N 74 W and Bermuda the full search once took 1h08 longer than the straight way. Near patchy calms the search is only good to about an hour, so this can also be chance, and the page says so.
+- The many small weather reads are not joined into larger ones. Joining those that are close together would cut 3,600 requests to 100, but more than double the download.
 
 ## Libraries
 
@@ -67,3 +70,22 @@ Each choice, with one line on why.
 - The site reads only the exact bytes it needs. Whole rows are faster on a very fast line but use 12 times more data.
 - The ensemble is unpacked with `zstddec` (MIT and BSD-3-Clause, 29 KB). `icechunk-js` needs `flatbuffers`, which is only under Apache-2.0, and the plain JavaScript `fzstd` took 13 times longer.
 - `@openmeteo/file-reader` unpacks the weather files in the browser. Vitest runs the tests, and ESLint and Prettier check the code.
+- `@fontsource/b612` (OFL-1.1, 34 KB for the two weights in use) has the font of the page as files, because the page may not ask a font server.
+- `d3-contour` (ISC, 4 KB) turns the grid of wind speeds into the flat shapes of the wind shading, because holes and edges of the forecast are hard to get right by hand. `@types/d3-contour` (MIT) has its types and is not shipped.
+- `npm run example` makes the example of the first visit with the real planner, so nobody writes its numbers by hand. It is run again when the format of a route changes.
+- `@photostructure/tz-lookup` (CC0, 29 KB) finds the time zone of a point clicked on the chart. It is rough, and near borders it can give the zone of the neighbor, so places from the list use the zone that GeoNames has. `geo-tz` is exact but takes 74 MB.
+- Map: `shapely` cuts, joins and simplifies the coast. It can put every point on a fixed grid, so tiles next to each other fit without gaps.
+- Map: `pyogrio` reads the land polygons and the NOAA charts, because it brings a reader for both formats and needs nothing installed on the system.
+- Map: `osmium` reads the OpenStreetMap extracts piece by piece. They are 10 GB and do not fit in memory.
+- Map: `tippecanoe` cuts the land into map tiles for every zoom, and leaves out detail that is too small to see.
+- Map: `pmtiles` packs all map tiles into one file, which the page reads in parts from a plain web server.
+- Map: `mapbox-vector-tile` opens the Protomaps tiles, so that only names, lakes and borders are kept.
+- Map: `fontnik` turns the B612 font into the glyph files that MapLibre needs. It only runs during the build.
+- `omfiles` (GPL-2.0) reads the long series of past wind from Open-Meteo in Python. It is their own reader for their own format.
+- `icechunk` (Apache-2.0) and `zarr` (MIT) read old HRRR forecasts from dynamical.org in Python. They only run on our side and are not part of the site. The archive is in that format, and NOAA's own files would take 300 MB a passage instead of 40.
+
+## Backtest
+
+- Past forecasts are downloaded in Node with the code of the site itself (`backtest/fetchForecasts.ts`), so that the test uses exactly the wind that the site would have used. Writing that a second time in Python could differ without anybody noticing.
+- What really came is read in Python, because the site has no code for the long series.
+- Older days start in September 2024, so that every season comes twice and all weather fits in 8 GB.

@@ -1,7 +1,15 @@
 /** Loads the wind for a passage: each model where it is strongest. */
 
 import { canCropGrid, holdsBox, type LatLonBox } from './cropping';
-import { ECMWF, ECMWF_OCEAN, HRRR, RRFS, RRFS_13_KM, type OpenMeteoModel } from './openMeteoModels';
+import {
+  ECMWF,
+  ECMWF_OCEAN,
+  GFS,
+  HRRR,
+  RRFS,
+  RRFS_13_KM,
+  type OpenMeteoModel,
+} from './openMeteoModels';
 import { countValues, findCompleteRuns, readModelFile, type ForecastRun } from './openMeteoReader';
 
 export interface LoadedWind {
@@ -17,6 +25,9 @@ export interface TimeSpan {
   untilUnixS: number;
 }
 
+/** The best model for each place and hour, or one model alone. */
+export type WindSource = 'best' | 'HRRR' | 'RRFS' | 'ECMWF' | 'GFS';
+
 const SECONDS_PER_HOUR = 3600;
 /**
  * Every other HRRR run stops after 18 hours, and two ECMWF runs a day stop after 6 days. One
@@ -27,23 +38,40 @@ const RUNS_TO_CHOOSE_FROM = 2;
 /** About 40 MB from the bucket, and 400 MB of memory while it is packed. */
 const MOST_VALUES_PER_MODEL = 60_000_000;
 
-export async function loadBestWind(
+/** Takes the newest runs that started before `nowUnixS`. */
+export async function loadWind(
+  source: WindSource,
   box: LatLonBox,
   span: TimeSpan,
   nowUnixS: number,
 ): Promise<LoadedWind> {
   const { done: loaded, failures } = await waitForAll(
-    modelsFor(box).map((models) => loadFirstThatFits(models, box, span, nowUnixS)),
+    modelsFor(source, box).map((models) => loadFirstThatFits(models, box, span, nowUnixS)),
   );
   const files = loaded.flatMap(({ file }) => (file ? [file] : []));
   if (files.length === 0) {
     throw new Error(failures.at(-1) ?? 'No forecast covers this area at that time.');
   }
+  const names = files.map(({ run }) => run.model.name);
   return {
     files: files.map(({ bytes }) => bytes),
     runs: files.map(({ run }) => ({ model: run.model.name, timeUnixS: run.timeUnixS })),
-    notices: [...loaded.flatMap(({ notices }) => notices), ...failures],
+    notices: [
+      ...loaded.flatMap(({ notices }) => notices),
+      ...failures,
+      ...(failures.length > 0 ? [`The wind comes from ${names.join(' and ')} instead.`] : []),
+    ],
   };
+}
+
+/** Puts the name of what is missing before the reason. */
+export async function orNameIt<T>(name: string, loading: Promise<T>): Promise<T> {
+  try {
+    return await loading;
+  } catch (error) {
+    const reason = error instanceof Error ? error.message : String(error);
+    throw new Error(`${name} could not be loaded. ${reason}`, { cause: error });
+  }
 }
 
 /** One source that fails must not stop the others, but its reason has to be told. */
@@ -64,15 +92,23 @@ interface ModelLoad {
 }
 
 /** Takes the first model that is small enough for a browser. */
-export async function loadFirstThatFits(
+export function loadFirstThatFits(
+  models: OpenMeteoModel[],
+  box: LatLonBox,
+  span: TimeSpan,
+  nowUnixS: number,
+): Promise<ModelLoad> {
+  return orNameIt(models[0]?.name ?? '', loadFirst(models, box, span, nowUnixS));
+}
+
+async function loadFirst(
   models: OpenMeteoModel[],
   box: LatLonBox,
   span: TimeSpan,
   nowUnixS: number,
 ): Promise<ModelLoad> {
   for (const model of models) {
-    const { runs, notices } = await findCompleteRuns(model, RUNS_TO_CHOOSE_FROM, nowUnixS);
-    const run = longestRun(runs, span);
+    const { run, notices } = await chooseRun(model, span, nowUnixS);
     if (run === null) return { file: null, notices };
     const hours = hoursOf(run, span);
     if (countValues(run, box, hours) > MOST_VALUES_PER_MODEL) continue;
@@ -80,13 +116,30 @@ export async function loadFirstThatFits(
     if (bytes === null) return { file: null, notices: [] };
     return { file: { run, bytes }, notices: [...notices, ...(model.notice ? [model.notice] : [])] };
   }
-  throw new Error(`This area is too large to load ${models[0]?.name ?? 'this model'}.`);
+  throw new Error('This area is too large.');
+}
+
+export async function chooseRun(model: OpenMeteoModel, span: TimeSpan, nowUnixS: number) {
+  const { runs, notices } = await findCompleteRuns(model, RUNS_TO_CHOOSE_FROM, nowUnixS);
+  return { run: longestRun(runs, span), notices };
 }
 
 /** Best model first. Each entry lists the same model from fine to coarse. */
-function modelsFor(box: LatLonBox): OpenMeteoModel[][] {
-  const regional = [HRRR, rrfsFor(box)].filter((model) => canCropGrid(model, box));
-  return [...regional.map((model) => [model]), [ECMWF, ECMWF_OCEAN]];
+export function modelsFor(source: WindSource, box: LatLonBox): OpenMeteoModel[][] {
+  switch (source) {
+    case 'best': {
+      const regional = [HRRR, rrfsFor(box)].filter((model) => canCropGrid(model, box));
+      return [...regional.map((model) => [model]), [ECMWF, ECMWF_OCEAN]];
+    }
+    case 'HRRR':
+      return [[HRRR]];
+    case 'RRFS':
+      return [[rrfsFor(box)]];
+    case 'ECMWF':
+      return [[ECMWF, ECMWF_OCEAN]];
+    case 'GFS':
+      return [[GFS]];
+  }
 }
 
 /** The coarser grid reaches further. */

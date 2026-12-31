@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { LatLonBox } from '../weather/cropping';
 import { FakeBucket } from '../weather/testFiles/fakeBucket';
 import { unpackWindFile } from '../weather/testFiles/unpackWindFile';
-import { findEnsemble, loadEnsemble } from './ensembleWind';
+import { countHours, findEnsemble, loadEnsemble } from './ensembleWind';
 import storeFiles from './testFiles/store.json';
 
 // The store and its values are described in testFiles/make_test_store.py.
@@ -87,25 +87,26 @@ describe('loadEnsemble', () => {
     expect(notices).toEqual([]);
     expect(files).toHaveLength(3);
     files.forEach(({ header, integers }, member) => {
-      const u = expectedU(1, member, [0, 1, 2], [5, 6], [4, 5, 6]);
+      const u = expectedU(1, member, [0, 1, 2, 3], [5, 6], [4, 5, 6]);
       const gust = u.map((value, i) => (i < 6 ? MISSING : value + 500));
       expect(integers).toEqual([...u, ...u.map((value) => -value), ...gust]);
       expect(header).toMatchObject({
         model: 'ECMWF ensemble',
         run_time_unix_s: SECOND_RUN,
         model_last_time_unix_s: SECOND_RUN + 36 * HOUR_S,
-        valid_times_unix_s: [0, 3, 6].map((hour) => SECOND_RUN + hour * HOUR_S),
+        valid_times_unix_s: [0, 3, 6, 36].map((hour) => SECOND_RUN + hour * HOUR_S),
         wind_axes: 'true_north',
       });
     });
   });
 
-  it('leaves out the hours before and after the passage', async () => {
+  it('leaves out the hours before the passage and keeps all after it for slow members', async () => {
     upload('two_whole_runs');
     const { files } = await load(ONE_TILE, 28, 29);
     expect(files[0]?.header.valid_times_unix_s).toEqual([
       SECOND_RUN + 3 * HOUR_S,
       SECOND_RUN + 6 * HOUR_S,
+      SECOND_RUN + 36 * HOUR_S,
     ]);
     expect(files[0]?.integers.slice(0, 12)).toEqual(expectedU(1, 0, [1, 2], [5, 6], [4, 5, 6]));
   });
@@ -201,5 +202,16 @@ describe('findEnsemble', () => {
   it('refuses wind in another unit', async () => {
     upload('v_in_knots');
     await expect(find()).rejects.toThrow('wind_v_10m in the ensemble store has a new form');
+  });
+});
+
+describe('countHours', () => {
+  it('takes the whole rest of the run, because it is in the download anyway', () => {
+    expect(countHours({ needed: 20, available: 85 }, 1_000_000)).toBe(85);
+  });
+
+  it('takes as many hours as fit into a browser, but never fewer than the passage needs', () => {
+    expect(countHours({ needed: 20, available: 85 }, 10_000_000)).toBe(60);
+    expect(() => countHours({ needed: 61, available: 85 }, 10_000_000)).toThrow('too large');
   });
 });

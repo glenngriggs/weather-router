@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import type { RoutePoint } from '../geometry';
-import type { Gap } from './checked';
-import { loadRouteWarnings, type MarineWarning } from './routeWarnings';
+import type { Checked, Gap } from './checked';
+import { loadRouteWarnings, type MarineWarning, type RouteWarnings } from './routeWarnings';
 import { loadThunderstormChances } from './thunderstorms';
 
 vi.mock('./thunderstorms');
@@ -92,12 +92,30 @@ function answerFor(url: string): unknown {
   return url.includes('MapServer/5') ? answers.coastal : answers.offshore;
 }
 
+/** Every state that the page gets to show, one after the other. */
+function follow(route = ROUTE) {
+  const shown: RouteWarnings[] = [];
+  const done = loadRouteWarnings(route, NOW, (warnings) => shown.push(warnings));
+  return { shown, done };
+}
+
+type AllWarnings = { [Name in keyof RouteWarnings]: NonNullable<RouteWarnings[Name]> };
+
+async function loadAll(route = ROUTE): Promise<AllWarnings> {
+  const { shown, done } = follow(route);
+  await done;
+  return shown.at(-1) as AllWarnings;
+}
+
+const gapsOf = (part: Checked<unknown>) => (part.state === 'complete' ? [] : part.gaps);
+const foundIn = <T>(part: Checked<T>) => (part.state === 'complete' ? part.found : part.foundSoFar);
+
+/** The list of warnings, and those of the offshore forecasts. */
 async function loadMarine(route = ROUTE): Promise<{ warnings: MarineWarning[]; gaps: Gap[] }> {
-  const { marine } = await loadRouteWarnings(route, NOW);
-  const isComplete = marine.state === 'complete';
+  const { marine, offshore } = await loadAll(route);
   return {
-    warnings: isComplete ? marine.found : marine.foundSoFar,
-    gaps: isComplete ? [] : marine.gaps,
+    warnings: [...foundIn(marine), ...foundIn(offshore)],
+    gaps: [...gapsOf(marine), ...gapsOf(offshore)],
   };
 }
 
@@ -163,12 +181,13 @@ it('never shows a failed source as no warnings', async () => {
   answers.alerts = NEVER_LOADED;
   answers.storms = NEVER_LOADED;
   vi.mocked(loadThunderstormChances).mockRejectedValue(new Error('No file.'));
-  const { marine, storms, thunderstorms } = await loadRouteWarnings(ROUTE, NOW);
+  const { marine, offshore, storms, thunderstorms } = await loadAll();
   expect(marine).toMatchObject({
     state: 'incomplete',
-    foundSoFar: [{ kind: 'Gale Warning' }],
+    foundSoFar: [],
     gaps: [{ reason: 'The list of marine warnings has an unknown layout.' }, {}, {}],
   });
+  expect(offshore).toMatchObject({ state: 'complete', found: [{ kind: 'Gale Warning' }] });
   expect(storms).toMatchObject({ state: 'incomplete', foundSoFar: [] });
   expect(thunderstorms).toEqual({
     state: 'incomplete',
@@ -179,7 +198,8 @@ it('never shows a failed source as no warnings', async () => {
 
 it('checks nothing without the map of the zones', async () => {
   answers.coastal = { error: { code: 500 } };
-  const { marine } = await loadRouteWarnings(ROUTE, NOW);
+  const { marine, offshore } = await loadAll();
+  expect(offshore).toEqual(marine);
   expect(marine).toMatchObject({
     state: 'incomplete',
     foundSoFar: [],
@@ -245,8 +265,8 @@ it.each(['coastal', 'offshore'] as const)(
   'does not trust an empty map of %s zones',
   async (layer) => {
     answers[layer] = { features: [] };
-    const { gaps } = await loadMarine();
-    expect(gaps).toEqual([
+    const { marine } = await loadAll();
+    expect(gapsOf(marine)).toEqual([
       { reason: expect.stringContaining('map of the warning zones') as string },
     ]);
   },
@@ -254,13 +274,15 @@ it.each(['coastal', 'offshore'] as const)(
 
 it('does not trust a map that is cut short', async () => {
   answers.coastal = { features: ZONES.coastal, exceededTransferLimit: true };
-  const { gaps } = await loadMarine(IN_COASTAL_ZONE);
-  expect(gaps).toEqual([{ reason: expect.stringContaining('map of the warning zones') as string }]);
+  const { marine } = await loadAll(IN_COASTAL_ZONE);
+  expect(gapsOf(marine)).toEqual([
+    { reason: expect.stringContaining('map of the warning zones') as string },
+  ]);
 });
 
 it('gives a plain reason if a field is gone', async () => {
   answers.storms = { features: [{ properties: {} }] };
-  const { storms } = await loadRouteWarnings(IN_COASTAL_ZONE, NOW);
+  const { storms } = await loadAll(IN_COASTAL_ZONE);
   expect(storms).toMatchObject({
     state: 'incomplete',
     gaps: [{ reason: 'An answer from the weather service has an unknown layout.' }],
@@ -276,4 +298,57 @@ it('does not trust an empty list of warnings', async () => {
   answers.alerts = feed();
   const { gaps } = await loadMarine(IN_COASTAL_ZONE);
   expect(gaps).toEqual([{ reason: expect.stringContaining('came empty') as string }]);
+});
+
+/** Holds back what this part of an address asks for, until the test lets it go. */
+function holdBack(part: string) {
+  let release: () => void = () => undefined;
+  const released = new Promise<void>((resolve) => (release = resolve));
+  const answer = (url: string) => Response.json(answerFor(url));
+  vi.stubGlobal('fetch', (url: string) =>
+    url.includes(part) ? released.then(() => answer(url)) : Promise.resolve(answer(url)),
+  );
+  return { release };
+}
+
+it('shows a gale at once, however slow the other parts are', async () => {
+  vi.mocked(loadThunderstormChances).mockReturnValue(new Promise(() => undefined));
+  const { release } = holdBack('/types/OFF/');
+  answers.alerts = feed(alert('Gale Warning', ['ANZ001']));
+  const { shown } = follow();
+  expect(shown).toEqual([{ marine: null, offshore: null, storms: null, thunderstorms: null }]);
+  await vi.waitFor(() => {
+    const { marine } = shown.at(-1) ?? {};
+    expect(marine && kindsOf(foundIn(marine))).toEqual(['Gale Warning']);
+  });
+  expect(shown.at(-1)).toMatchObject({ offshore: null, thunderstorms: null });
+  release();
+  await vi.waitFor(() => {
+    expect(shown.at(-1)?.offshore).toMatchObject({ found: [{ kind: 'Gale Warning' }] });
+  });
+  expect(shown.at(-1)?.thunderstorms).toBeNull();
+});
+
+it('calls a part not checked after 45 seconds, and still takes a late answer', async () => {
+  vi.useFakeTimers();
+  try {
+    let answer: (chances: Checked<never>) => void = () => undefined;
+    vi.mocked(loadThunderstormChances).mockReturnValue(
+      new Promise((resolve) => (answer = resolve)),
+    );
+    const { shown, done } = follow();
+    await vi.advanceTimersByTimeAsync(44_000);
+    expect(shown.at(-1)?.thunderstorms).toBeNull();
+    await vi.advanceTimersByTimeAsync(1_000);
+    expect(shown.at(-1)?.thunderstorms).toEqual({
+      state: 'incomplete',
+      foundSoFar: [],
+      gaps: [{ reason: 'The thunderstorm forecast did not answer in time.' }],
+    });
+    answer({ state: 'complete', found: [] });
+    await done;
+    expect(shown.at(-1)?.thunderstorms).toEqual({ state: 'complete', found: [] });
+  } finally {
+    vi.useRealTimers();
+  }
 });

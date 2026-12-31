@@ -412,3 +412,24 @@ it.each([
 it('refuses a time it does not know', () => {
   expect(() => readAdvisoryTime('1100 PM XYZ Wed Oct 09 2024')).toThrow('unknown time');
 });
+
+it('gives the storms of the map even if the list of advisories does not answer', async () => {
+  stubStorms(pastStorm('milton'));
+  const answer = fetch;
+  vi.stubGlobal('fetch', (url: string) =>
+    url.endsWith('/types/TCM') ? new Promise(() => undefined) : answer(url),
+  );
+  vi.useFakeTimers();
+  try {
+    const loading = loadStorms(ROUTE, MILTON_ISSUED);
+    await vi.advanceTimersByTimeAsync(8_000);
+    expect(await loading).toMatchObject({
+      foundSoFar: [{ name: 'Hurricane Milton' }],
+      gaps: expect.arrayContaining([
+        { reason: 'The list of hurricane advisories did not answer in time.' },
+      ]) as unknown,
+    });
+  } finally {
+    vi.useRealTimers();
+  }
+});

@@ -3,7 +3,7 @@ import type { FileVersion } from '../weather/bucket';
 import type { OpenMeteoModel } from '../weather/openMeteoModels';
 import { findRunAt } from '../weather/openMeteoReader';
 import { readAtPlaces } from '../weather/pointReader';
-import { angleBetweenDeg, checkModels, describeCheck, type ModelCheck } from './modelCheck';
+import { checkModels, describeCheck, turnDeg, type ModelCheck } from './modelCheck';
 import { loadObservations, type Station } from './observations';
 
 vi.mock('./observations');
@@ -44,7 +44,7 @@ const THREE_STATIONS = [
 ];
 
 function measure(stations: Station[]): void {
-  vi.mocked(loadObservations).mockResolvedValue({ hoursUnixS: HOURS, stations });
+  vi.mocked(loadObservations).mockResolvedValue({ hoursUnixS: HOURS, stations, notices: [] });
 }
 
 /** Every model has the same wind everywhere, from true north by east. */
@@ -82,7 +82,9 @@ it('compares speed and direction, also across north', async () => {
   const ecmwf = checks.find(({ model }) => model === 'ECMWF');
   expect(ecmwf?.speedErrorKn).toBeCloseTo(-1.2);
   expect(ecmwf?.directionErrorDeg).toBeCloseTo(14);
-  expect(ecmwf && describeCheck(ecmwf)).toBe('ECMWF: 1.2 kn too light, 14° off, 3 stations');
+  expect(ecmwf && describeCheck(ecmwf)).toBe(
+    'ECMWF: 1.2 kn too light, direction 14° off, mostly clockwise, 3 stations',
+  );
   expect(checks.map(({ model }) => model)).toEqual(['HRRR', 'RRFS', 'ECMWF']);
   expect(notices).toEqual([]);
 });
@@ -90,8 +92,8 @@ it('compares speed and direction, also across north', async () => {
 it('turns the wind of HRRR from its map grid to true north', async () => {
   const { checks } = await checkNear();
   // The grid is turned by sin(38.5) times the 26.2 degrees from its middle, 97.5 W.
-  const turnDeg = 0.6225 * 26.2;
-  expect(checks[0]?.directionErrorDeg).toBeCloseTo(14 + turnDeg, 0);
+  const gridDeg = 0.6225 * 26.2;
+  expect(checks[0]?.directionErrorDeg).toBeCloseTo(14 + gridDeg, 0);
 });
 
 it('uses a run from at least 12 hours before the first reading', async () => {
@@ -114,6 +116,28 @@ it('gives no direction when the wind was light', async () => {
   measure(THREE_STATIONS.map((s) => ({ ...s, speedsKn: HOURS.map(() => 3) })));
   const { checks } = await checkNear();
   expect(checks[0]?.directionErrorDeg).toBeNull();
+});
+
+it('gives no direction from a few hours of steady wind', async () => {
+  const gustyHours = (count: number) =>
+    THREE_STATIONS.map((s) => ({
+      ...s,
+      speedsKn: HOURS.map((_, i) => (i >= 48 - count ? 10 : 3)),
+    }));
+  measure(gustyHours(3));
+  expect((await checkNear()).checks[0]?.directionErrorDeg).toBeNull();
+  measure(gustyHours(12));
+  expect((await checkNear()).checks[0]?.directionErrorDeg).not.toBeNull();
+});
+
+it('says that errors to both sides are not to one side', async () => {
+  // The forecast is from 9 degrees: 14 to one side of the first, 16 to the other of the second.
+  measure([station('44097', 40.97, -71.13, 10, 355), station('44085', 41.39, -71.03, 10, 25)]);
+  const { checks } = await checkNear();
+  const ecmwf = checks.find(({ model }) => model === 'ECMWF');
+  expect(ecmwf?.directionErrorDeg).toBeCloseTo(15);
+  expect(ecmwf?.turnedDeg).toBeCloseTo(-1);
+  expect(ecmwf && describeCheck(ecmwf)).toContain('direction 15° off, to both sides');
 });
 
 it('leaves out stations that are far away, silent or next to another one', async () => {
@@ -157,9 +181,10 @@ it('gives the reason if the measured wind cannot be loaded', async () => {
 });
 
 it('measures angles the short way around', () => {
-  expect(angleBetweenDeg(350, 10)).toBe(20);
-  expect(angleBetweenDeg(-5, 355)).toBe(0);
-  expect(angleBetweenDeg(90, 270)).toBe(180);
+  expect(turnDeg(350, 10)).toBe(-20);
+  expect(turnDeg(10, 350)).toBe(20);
+  expect(turnDeg(-5, 355)).toBe(0);
+  expect(Math.abs(turnDeg(90, 270))).toBe(180);
 });
 
 it('writes one line for each model', () => {
@@ -169,6 +194,7 @@ it('writes one line for each model', () => {
     hoursAhead: { first: 12, last: 35 },
     speedErrorKn: 0.04,
     directionErrorDeg: null,
+    turnedDeg: null,
     stations: 1,
   };
   expect(describeCheck(check)).toBe(

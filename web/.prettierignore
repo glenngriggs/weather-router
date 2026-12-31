@@ -4,3 +4,5 @@ package-lock.json
 public/map/
 src/engine/pkg/
 target/
+src/places/places.json
+src/page/example.json

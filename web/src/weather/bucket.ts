@@ -157,7 +157,10 @@ export class Bucket {
       } catch (error) {
         init.signal?.throwIfAborted();
         if (attempt === ATTEMPTS) {
-          throw new Error(`Could not reach the weather server for ${path}.`, { cause: error });
+          throw new Error(
+            'Could not reach the weather server. Check your connection and try again.',
+            { cause: error },
+          );
         }
       }
       await new Promise((resolve) => setTimeout(resolve, WAIT_BEFORE_RETRY_MS * attempt));

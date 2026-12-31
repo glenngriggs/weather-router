@@ -210,3 +210,18 @@ function gzip(parts: Uint8Array<ArrayBuffer>[]): Promise<ArrayBuffer> {
   });
   return new Response(joined.pipeThrough(new CompressionStream('gzip'))).arrayBuffer();
 }
+
+/** Whether a file from the site is all there. Files that were packed here need no check. */
+export async function isWholeFile(file: Uint8Array<ArrayBuffer>): Promise<boolean> {
+  const start = new TextDecoder().decode(file.subarray(0, MAGIC.length));
+  if (start !== MAGIC || file[MAGIC.length] !== FORMAT_VERSION) return false;
+  try {
+    const zipped = new Blob([file.subarray(MAGIC.length + 1)]).stream();
+    const unzipped = zipped.pipeThrough(new DecompressionStream('gzip'));
+    // At the end of a gzip stream are its length and a check sum, and the browser compares both.
+    await new Response(unzipped).arrayBuffer();
+    return true;
+  } catch {
+    return false;
+  }
+}

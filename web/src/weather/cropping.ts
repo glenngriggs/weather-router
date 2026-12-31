@@ -8,8 +8,9 @@ import type {
   ReducedGaussianGrid,
   RotatedLatLonGrid,
   RowCrop,
+  WindAxes,
 } from './windFile';
-import { toRadians, type Position } from '../position';
+import { normalizeLonDeg, toRadians, type Position } from '../position';
 import type { OpenMeteoModel } from './openMeteoModels';
 
 /** A box that crosses the date line has a west edge larger than its east edge. */
@@ -142,6 +143,12 @@ export function nearestPoint(grid: Grid, { latDeg, lonDeg }: Position): GridPosi
   const [row, column] = [Math.round(position.row), Math.round(position.column)];
   const isInside = row >= 0 && row < grid.model_rows && column >= 0 && column < grid.model_columns;
   return isInside ? { row, column } : null;
+}
+
+/** How far the north of the wind arrows is turned clockwise from true north at this place. */
+export function gridTurnDeg(grid: Grid, windAxes: WindAxes, { lonDeg }: Position): number {
+  if (windAxes === 'true_north' || grid.kind !== 'lambert') return 0;
+  return Math.sin(toRadians(grid.tangent_lat_deg)) * normalizeLonDeg(lonDeg - grid.central_lon_deg);
 }
 
 function positionIn(grid: RectangularGrid, latDeg: number, lonDeg: number): GridPosition {

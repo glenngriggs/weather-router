@@ -132,3 +132,9 @@ function halfHull(corners: Ring): Ring {
 function turnsLeft(a: Ring[number] = [0, 0], b: Ring[number] = [0, 0], c: Ring[number]): boolean {
   return (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]) > 0;
 }
+
+/** Whether a place is inside an area that is given by its corners. */
+export function isInside(place: Position, corners: Position[]): boolean {
+  const ring = corners.map(({ lonDeg, latDeg }): [number, number] => [lonDeg, latDeg]);
+  return distanceToAreaNm(place, [ring]) === 0;
+}

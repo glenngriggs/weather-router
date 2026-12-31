@@ -1,0 +1,234 @@
+/** Official warnings, storms and thunderstorms as text for the logbook. */
+
+import {
+  UTC,
+  formatClock,
+  formatDayTime,
+  formatDayTimeZone,
+  formatZone,
+  isoDay,
+} from '../format/times';
+import { formatWind } from '../format/units';
+import { isInside, sampleRoute, type RoutePoint } from '../geometry';
+import type { Position } from '../position';
+import type { Checked, Gap } from '../warnings/checked';
+import type { MarineWarning, RouteWarnings } from '../warnings/routeWarnings';
+import type { Storm } from '../warnings/storms';
+import type { ThunderstormChance } from '../warnings/thunderstorms';
+
+export interface WarningText {
+  title: string;
+  text: string;
+  url: string | null;
+}
+
+export interface WarningTexts {
+  /** In force while the boat is there, and all storms. */
+  onRoute: WarningText[];
+  /** Over before the boat gets there, or only after it has left. */
+  atOtherTimes: WarningText[];
+  thunderstorms: string;
+  /** What nobody looked at, in words. The page has to show all of them. */
+  notChecked: string[];
+}
+
+/**
+ * A Special Marine Warning is for sudden wind of 34 knots or more, or a waterspout. A Severe
+ * Thunderstorm Warning is not in here, because it is for land.
+ */
+const DANGER = /\b(gale|storm|hurricane|special marine)\b/i;
+/** Small next to the area of any storm. */
+const SAMPLE_EVERY_NM = 5;
+
+/** One warning, or several of the same kind that follow each other on the route. */
+export interface JoinedWarning extends Pick<MarineWarning, 'kind' | 'boatThere'> {
+  places: string[];
+}
+
+/** Those in force while the boat is there, in the order of the route. */
+export function joinWarnings(marine: MarineWarning[]): JoinedWarning[] {
+  const joined: JoinedWarning[] = [];
+  const met = marine.filter(({ meetsBoat }) => meetsBoat);
+  for (const { kind, zones, boatThere } of met.toSorted(
+    (a, b) => a.boatThere.fromUnixS - b.boatThere.fromUnixS,
+  )) {
+    const names = zones.map(({ name }) => name);
+    const open = joined.findLast((one) => one.kind === kind);
+    if (open && open.boatThere.untilUnixS >= boatThere.fromUnixS) {
+      open.places = [...new Set([...open.places, ...names])];
+      open.boatThere.untilUnixS = Math.max(open.boatThere.untilUnixS, boatThere.untilUnixS);
+    } else joined.push({ kind, places: names, boatThere: { ...boatThere } });
+  }
+  return joined;
+}
+
+/** Where the boat goes. The area is that of a day sail without a route, else null. */
+export interface Whereabouts {
+  track: RoutePoint[];
+  area: Position[] | null;
+}
+
+/** What belongs at the top of the page: a warning of a gale or worse, or a storm on the way. */
+export function describeStormDangers(
+  warnings: RouteWarnings,
+  { track, area }: Whereabouts,
+  zone: string,
+): string[] {
+  const samples = track.length > 0 ? sampleRoute(track, SAMPLE_EVERY_NM) : [];
+  const met = foundIn(warnings.storms).flatMap(({ name, closedAreas }) => {
+    if (area?.some((place) => closedAreas.some((closed) => isInside(place, closed)))) {
+      return [
+        `${name}: part of the area on the chart is where its center or its gales may go. Do not sail there.`,
+      ];
+    }
+    const inside = samples.filter((place) => closedAreas.some((closed) => isInside(place, closed)));
+    const [first, last] = [inside[0], inside.at(-1)];
+    if (!first || !last) return [];
+    const span = formatSpan({ fromUnixS: first.timeUnixS, untilUnixS: last.timeUnixS }, zone);
+    return [
+      `${name}: the route goes through the area where its center or its gales may go, ${span}. Do not sail it.`,
+    ];
+  });
+  const dangers = joinWarnings(marineIn(warnings)).filter(({ kind }) => DANGER.test(kind));
+  return [
+    ...met,
+    ...dangers.map(({ kind, places, boatThere }) => {
+      const where = places.length > 0 ? `: ${places.join('; ')}` : '';
+      return `${kind} ${area ? 'in this area' : 'on the route'} ${formatSpan(boatThere, zone)}${where}.`;
+    }),
+  ];
+}
+
+/** The closed areas are those that the route was told to keep out of. */
+export function describeWarnings(
+  warnings: RouteWarnings,
+  zone: string,
+  closedAreas: Position[][],
+): WarningTexts {
+  const marine = marineIn(warnings);
+  const { storms, thunderstorms } = warnings;
+  const notChecked = [warnings.marine, warnings.offshore, storms, thunderstorms].flatMap((part) =>
+    part?.state === 'incomplete' ? describeGaps(part.gaps, zone) : [],
+  );
+  return {
+    onRoute: [
+      ...foundIn(storms).map((storm) => describeStorm(storm, closedAreas)),
+      ...marine.filter(({ meetsBoat }) => meetsBoat).map((one) => describeMarine(one, zone)),
+    ],
+    atOtherTimes: marine
+      .filter(({ meetsBoat }) => !meetsBoat)
+      .map((one) => describeMarine(one, zone)),
+    thunderstorms: describeThunderstorms(foundIn(thunderstorms), zone),
+    // Two parts can fail for the same reason.
+    notChecked: [...new Set(notChecked)],
+  };
+}
+
+/** Nothing yet if the part has not answered. */
+export function foundIn<T>(part: Checked<T> | null): T[] {
+  if (!part) return [];
+  return part.state === 'complete' ? part.found : part.foundSoFar;
+}
+
+/** From the list of warnings and from the offshore forecasts. */
+export function marineIn({ marine, offshore }: RouteWarnings): MarineWarning[] {
+  return [...foundIn(marine), ...foundIn(offshore)];
+}
+
+const PART_NAMES: Record<keyof RouteWarnings, string> = {
+  marine: 'marine warnings',
+  offshore: 'offshore warnings',
+  storms: 'storms',
+  thunderstorms: 'the thunderstorm forecast',
+};
+
+/** The parts that have not answered yet. Empty if there are none. */
+export function describeWaiting(warnings: RouteWarnings): string {
+  const names = (Object.keys(PART_NAMES) as (keyof RouteWarnings)[])
+    .filter((part) => warnings[part] === null)
+    .map((part) => PART_NAMES[part]);
+  if (names.length === 0) return '';
+  const last = names.slice(-2).join(' and ');
+  return `Still loading: ${[...names.slice(0, -2), last].join(', ')}.`;
+}
+
+function describeMarine(warning: MarineWarning, zone: string): WarningText {
+  const { kind, zones, fromUnixS, untilUnixS, boatThere, text, url } = warning;
+  const names = zones.map(({ name }) => name).join('; ');
+  const until =
+    untilUnixS === null ? ', with no end given' : ` to ${formatDayTimeZone(untilUnixS, zone)}`;
+  return {
+    title: kind,
+    text: [
+      `from ${formatDayTime(fromUnixS, zone)}${until}${names ? `, ${names}` : ''}.`,
+      `The route is there ${formatSpan(boatThere, zone)}.`,
+      'From the National Weather Service.',
+      text,
+    ].join(' '),
+    url: url || null,
+  };
+}
+
+function describeStorm(
+  { name, advisory, issuedUnixS, track, closedAreas }: Storm,
+  avoided: Position[][],
+): WarningText {
+  const known = new Set(avoided.map((area) => JSON.stringify(area)));
+  const isAvoided = closedAreas.every((area) => known.has(JSON.stringify(area)));
+  const strongest = track.reduce((most, { windKn }) => Math.max(most, windKn), 0);
+  return {
+    title: name,
+    text: [
+      `Wind up to ${formatWind(strongest)}. Advisory ${advisory} of the hurricane center, ${formatDayTimeZone(issuedUnixS, UTC)}.`,
+      closedAreas.length === 0
+        ? 'No area is closed for it. Look at its track yourself.'
+        : isAvoided
+          ? 'The areas where its center and its gales may go are closed for the whole passage.'
+          : 'This was worked out without the areas where its center and its gales may go now. Press Route to keep out of them.',
+    ].join(' '),
+    url: 'https://www.nhc.noaa.gov',
+  };
+}
+
+/** The highest chance on the way, also if it is low. */
+function describeThunderstorms(chances: ThunderstormChance[], zone: string): string {
+  if (chances.length === 0) return '';
+  const highest = chances.reduce((most, chance) => (chance.percent > most.percent ? chance : most));
+  const chance = Math.round(highest.percent);
+  if (chance === 0) return 'Thunderstorms: no chance in the forecast where it was checked.';
+  return `Thunderstorms: at most ${chance} percent chance along the route, ${formatSpan(highest, zone)}. They can come without any warning.`;
+}
+
+/** The same reason for several parts of the route becomes one sentence. */
+function describeGaps(gaps: Gap[], zone: string): string[] {
+  const reasons = [...new Set(gaps.map(({ reason }) => reason))];
+  return reasons.map((reason) => {
+    const parts = gaps
+      .filter((gap) => gap.reason === reason)
+      .flatMap(({ stretch }) =>
+        stretch
+          ? [
+              formatSpan(
+                { fromUnixS: stretch.from.timeUnixS, untilUnixS: stretch.until.timeUnixS },
+                zone,
+              ),
+            ]
+          : [],
+      );
+    return parts.length === 0 ? reason : `${capital(parts.join(' and '))}: ${reason}`;
+  });
+}
+
+/** "Sat 23:19 to Sun 01:43 CDT", without the second day if it is the same. */
+function formatSpan(
+  { fromUnixS, untilUnixS }: { fromUnixS: number; untilUnixS: number },
+  zone: string,
+): string {
+  const isSameDay = isoDay(fromUnixS, zone) === isoDay(untilUnixS, zone);
+  const until = isSameDay ? formatClock(untilUnixS, zone) : formatDayTime(untilUnixS, zone);
+  return `${formatDayTime(fromUnixS, zone)} to ${until} ${formatZone(untilUnixS, zone)}`;
+}
+
+function capital(text: string): string {
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}

@@ -4,7 +4,10 @@
   "license": "GPL-2.0-only",
   "type": "module",
   "dependencies": {
+    "@fontsource/b612": "6.0.0",
     "@openmeteo/file-reader": "0.0.21",
+    "@photostructure/tz-lookup": "11.8.0",
+    "d3-contour": "4.0.3",
     "maplibre-gl": "6.23.1",
     "pmtiles": "4.5.0",
     "svelte": "5.64.0",
@@ -13,6 +16,7 @@
   "devDependencies": {
     "@eslint/js": "10.0.1",
     "@sveltejs/vite-plugin-svelte": "7.4.0",
+    "@types/d3-contour": "3.0.6",
     "@types/node": "26.6.12",
     "eslint": "10.17.0",
     "eslint-plugin-svelte": "3.24.1",
@@ -25,10 +29,11 @@
     "vitest": "5.1.2"
   },
   "scripts": {
-    "engine": "cargo build --locked --release --target wasm32-unknown-unknown -p weather-router-web && wasm-bindgen --target web --out-dir src/engine/pkg ../target/wasm32-unknown-unknown/release/weather_router_web.wasm",
+    "engine": "cargo build --locked --profile web --target wasm32-unknown-unknown -p weather-router-web && wasm-bindgen --target web --out-dir src/engine/pkg ../target/wasm32-unknown-unknown/web/weather_router_web.wasm",
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
+    "example": "node scripts/makeExample.ts",
     "test": "vitest run",
     "lint": "eslint . --max-warnings 0",
     "format": "prettier --write .",

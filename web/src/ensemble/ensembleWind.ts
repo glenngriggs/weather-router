@@ -55,7 +55,8 @@ interface Candidate {
 
 const NAME = 'ECMWF ensemble';
 const SECONDS_PER_HOUR = 3600;
-const SECONDS_PER_DAY = 24 * SECONDS_PER_HOUR;
+const HOURS_PER_DAY = 24;
+const SECONDS_PER_DAY = HOURS_PER_DAY * SECONDS_PER_HOUR;
 /** There is one run a day, and it is ready about 9 hours after it starts. */
 const DAYS_TO_LOOK_BACK = 4;
 /** The points around the box are enough to interpolate. One more can cost another row of tiles. */
@@ -139,13 +140,12 @@ async function offerFirst(
 ): Promise<EnsembleOffer> {
   for (const [i, candidate] of candidates.entries()) {
     const leadTimes = selectLeadTimes(request, candidate.timeUnixS);
-    checkMemory(request, leadTimes);
     const tiles = await findAllTiles(request, candidate);
     if (tiles === null) continue;
     return {
       runTimeUnixS: candidate.timeUnixS,
       downloadBytes: tiles.reduce((sum, { stored }) => sum + stored.sizeBytes, 0),
-      notices: listNotices(request, candidate),
+      notices: [...listNotices(request, candidate), ...cutNotice(request, leadTimes)],
       request,
       leadTimes,
       tiles,
@@ -155,14 +155,6 @@ async function offerFirst(
   throw new Error(
     `There is no complete run of the ${NAME} from the last ${DAYS_TO_LOOK_BACK} days.`,
   );
-}
-
-function checkMemory({ archive, crop }: EnsembleRequest, leadTimes: LeadTime[]): void {
-  const values = crop.rows * crop.columns * leadTimes.length * archive.memberCount;
-  const unpackedBytes = values * WIND_AND_GUST.length * Int16Array.BYTES_PER_ELEMENT;
-  if (unpackedBytes > MOST_UNPACKED_BYTES) {
-    throw new Error(`This area is too large to load the ${NAME} in a browser.`);
-  }
 }
 
 /** Null if anything is missing. One tile of every variable comes first, to find holes early. */
@@ -204,20 +196,49 @@ function readOffer(
   return readMemberFiles(archive, tiles, leadTimes, crop, description, onProgress);
 }
 
-/** From the last hour at or before the start to the first one at or after the end. */
+/** From the last hour at or before the start to the end of the run, or as far as there is room. */
 function selectLeadTimes(
-  { archive: { leadTimesS }, span: { fromUnixS, untilUnixS } }: EnsembleRequest,
+  { archive: { leadTimesS, memberCount }, crop, span: { fromUnixS, untilUnixS } }: EnsembleRequest,
   runTimeUnixS: number,
 ): LeadTime[] {
   const first = leadTimesS.findLastIndex((leadS) => runTimeUnixS + leadS <= fromUnixS);
   const last = leadTimesS.findIndex((leadS) => runTimeUnixS + leadS >= untilUnixS);
+  const available = leadTimesS.length - first;
+  const needed = last === -1 ? available : last + 1 - first;
+  const valuesPerHour = crop.rows * crop.columns * memberCount * WIND_AND_GUST.length;
+  const count = countHours({ needed, available }, valuesPerHour * Int16Array.BYTES_PER_ELEMENT);
   return leadTimesS
     .map((leadS, number) => ({ number, hour: leadS / SECONDS_PER_HOUR }))
-    .slice(first, last === -1 ? undefined : last + 1);
+    .slice(first, first + count);
+}
+
+/**
+ * How many hours of the run to unpack. A tile holds all of them, so the ones after the passage are
+ * no further download. Members with little wind need them.
+ */
+export function countHours(
+  { needed, available }: { needed: number; available: number },
+  bytesPerHour: number,
+): number {
+  const thatFit = Math.floor(MOST_UNPACKED_BYTES / bytesPerHour);
+  if (needed > thatFit) {
+    throw new Error(`This area is too large to load the ${NAME} in a browser.`);
+  }
+  return Math.min(available, thatFit);
 }
 
 function lastTimeUnixS({ leadTimesS }: EnsembleArchive, runTimeUnixS: number): number {
   return runTimeUnixS + (leadTimesS.at(-1) ?? 0);
+}
+
+/** Says so if there was no room for the last hours of the run. */
+function cutNotice({ archive }: EnsembleRequest, leadTimes: LeadTime[]): string[] {
+  const lastHour = leadTimes.at(-1)?.hour ?? 0;
+  if (lastHour * SECONDS_PER_HOUR >= (archive.leadTimesS.at(-1) ?? 0)) return [];
+  const days = Math.floor(lastHour / HOURS_PER_DAY);
+  return [
+    `This area is large, so only the first ${days} days of the ${NAME} are loaded. Members with little wind may not arrive in that time.`,
+  ];
 }
 
 function listNotices(

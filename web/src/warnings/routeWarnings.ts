@@ -4,6 +4,7 @@ import { distanceToAreaNm, sampleRoute, type RoutePoint } from '../geometry';
 import { boxAround } from '../passageArea';
 import {
   checked,
+  inTime,
   messageOf,
   nothingChecked,
   stretchesWhere,
@@ -16,10 +17,14 @@ import { loadOffshoreWarnings } from './offshoreForecast';
 import { loadStorms, type Storm } from './storms';
 import { loadThunderstormChances, type ThunderstormChance } from './thunderstorms';
 
+/** Each part is null until it has answered. */
 export interface RouteWarnings {
-  marine: Checked<MarineWarning>;
-  storms: Checked<Storm>;
-  thunderstorms: Checked<ThunderstormChance>;
+  /** From the list of warnings that are in force. */
+  marine: Checked<MarineWarning> | null;
+  /** From the offshore forecasts, because the list leaves these out. */
+  offshore: Checked<MarineWarning> | null;
+  storms: Checked<Storm> | null;
+  thunderstorms: Checked<ThunderstormChance> | null;
 }
 
 /** An official warning, advisory or statement in the water the route goes through. */
@@ -49,6 +54,11 @@ const ZONE_GAP_NM = 3;
 /** On 2026-12-31 no warning in the feed began more than 44 hours after it was sent. */
 const WARNINGS_REACH_HOURS = 48;
 const SECONDS_PER_HOUR = 3600;
+/**
+ * After this a part counts as not checked. NOAA's servers now and then leave one request without
+ * an answer. fetchJson gives that up after 20 seconds, and this leaves time for a second try.
+ */
+const LONGEST_WAIT_MS = 45_000;
 
 const NO_SERVICE =
   'The US weather service gives no warnings for this part of the route. Near another country, look for its own warnings. On the open ocean, read the high seas forecast at ocean.weather.gov.';
@@ -57,45 +67,84 @@ const OFFSHORE_ONLY =
 const TOO_EARLY =
   'It is too early for warnings on this part of the route. They seldom come out more than two days ahead, so look again before you get there.';
 
-/** Never fails. Whatever could not be loaded is named in the result. */
+/**
+ * Calls `show` at once and again for every part that answers, so that a slow server does not hide
+ * the warnings of another one. Never fails. Whatever could not be loaded is named in its part.
+ */
 export async function loadRouteWarnings(
   route: RoutePoint[],
   nowUnixS: number,
-): Promise<RouteWarnings> {
-  const [marine, storms, thunderstorms] = await Promise.all([
-    loadMarineWarnings(route, nowUnixS).catch(nothingChecked),
-    loadStorms(route, nowUnixS).catch(nothingChecked),
-    loadThunderstormChances(route, nowUnixS).catch(nothingChecked),
+  show: (warnings: RouteWarnings) => void,
+): Promise<void> {
+  let warnings: RouteWarnings = { marine: null, offshore: null, storms: null, thunderstorms: null };
+  show(warnings);
+  const load = async <Name extends keyof RouteWarnings>(
+    name: Name,
+    what: string,
+    loading: Promise<NonNullable<RouteWarnings[Name]>>,
+  ) => {
+    const put = (part: RouteWarnings[Name]) => {
+      warnings = { ...warnings, [name]: part };
+      show(warnings);
+    };
+    await inTime(loading, LONGEST_WAIT_MS, what).then(put, async (error: unknown) => {
+      put(nothingChecked(error));
+      // An answer that comes late is still better than none.
+      await loading.then(put, () => undefined);
+    });
+  };
+  const nearZones = loadNearZones(route);
+  await Promise.all([
+    load('marine', 'The list of marine warnings', loadMarineWarnings(nearZones, nowUnixS)),
+    load('offshore', 'The offshore forecast', loadOffshore(nearZones, nowUnixS)),
+    load('storms', 'The storm map', loadStorms(route, nowUnixS)),
+    load('thunderstorms', 'The thunderstorm forecast', loadThunderstormChances(route, nowUnixS)),
   ]);
-  return { marine, storms, thunderstorms };
+}
+
+/** The route in small steps, and the warning zones that it comes near. */
+interface NearZones {
+  samples: RoutePoint[];
+  zones: MarineZone[];
+  /** The zones of the whole country. */
+  allIds: Set<string>;
+}
+
+async function loadNearZones(route: RoutePoint[]): Promise<NearZones> {
+  const { zones, allIds } = await loadZoneMap(boxAround(route, NEAR_ROUTE_NM));
+  const samples = sampleRoute(route, SAMPLE_EVERY_NM);
+  return { samples, zones: zones.filter((zone) => timeNear(samples, zone) !== null), allIds };
+}
+
+async function loadOffshore(
+  nearZones: Promise<NearZones>,
+  nowUnixS: number,
+): Promise<Checked<MarineWarning>> {
+  const { samples, zones } = await nearZones;
+  const { warnings, problems } = await loadOffshoreWarnings(zones, nowUnixS);
+  return checked(
+    warnings.flatMap((warning) => placeOnRoute(warning, samples, zones) ?? []),
+    problems.map((reason) => ({ reason })),
+  );
 }
 
 async function loadMarineWarnings(
-  route: RoutePoint[],
+  nearZones: Promise<NearZones>,
   nowUnixS: number,
 ): Promise<Checked<MarineWarning>> {
   const alertsLoading = loadMarineAlerts(nowUnixS).catch((error: unknown) => ({
     warnings: [],
     problems: [messageOf(error)],
   }));
-  const { zones, allIds } = await loadZoneMap(boxAround(route, NEAR_ROUTE_NM));
-  const samples = sampleRoute(route, SAMPLE_EVERY_NM);
-  const nearZones = zones.filter((zone) => timeNear(samples, zone) !== null);
-  const [alerts, offshore] = await Promise.all([
-    alertsLoading,
-    loadOffshoreWarnings(nearZones, nowUnixS),
-  ]);
-  const warnings = [...alerts.warnings, ...offshore.warnings].flatMap(
-    (warning) => placeOnRoute(warning, samples, nearZones) ?? [],
+  const { samples, zones, allIds } = await nearZones;
+  const alerts = await alertsLoading;
+  const warnings = alerts.warnings.flatMap(
+    (warning) => placeOnRoute(warning, samples, zones) ?? [],
   );
-  const problems = [
-    ...alerts.problems,
-    ...findUnplaced(alerts.warnings, allIds),
-    ...offshore.problems,
-  ];
+  const problems = [...alerts.problems, ...findUnplaced(alerts.warnings, allIds)];
   return checked(warnings, [
     ...problems.map((reason) => ({ reason })),
-    ...findUncovered(samples, nearZones),
+    ...findUncovered(samples, zones),
     ...stretchesWhere(
       samples,
       ({ timeUnixS }) => timeUnixS > nowUnixS + WARNINGS_REACH_HOURS * SECONDS_PER_HOUR,

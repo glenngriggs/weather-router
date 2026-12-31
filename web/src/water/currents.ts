@@ -2,11 +2,18 @@
 
 import { boxAround } from '../passageArea';
 import type { Position } from '../position';
-import { longestRun, waitForAll, type LoadedWind, type TimeSpan } from '../weather/bestWind';
+import {
+  longestRun,
+  orNameIt,
+  waitForAll,
+  type LoadedWind,
+  type TimeSpan,
+} from '../weather/bestWind';
 import type { LatLonBox } from '../weather/cropping';
 import { GLOBAL_CURRENT, GLOBAL_CURRENT_OCEAN } from '../weather/openMeteoModels';
+import { oldRunNotice } from '../weather/runAge';
 import { bytesPerHour, findCoastalRuns, readCoastalFile, type CoastalRun } from './coastalCurrent';
-import { coastalModelsFor, isOnGreatLakes } from './coastalModels';
+import { coastalModelsFor, isOnGreatLakes, type CoastalModel } from './coastalModels';
 import { endNotice, loadOpenMeteoWater } from './openMeteoWater';
 
 /**
@@ -22,12 +29,17 @@ const MOST_HOURS_APART = 3;
 const FEWEST_FILES = 2;
 /** From one high tide to the next, where the moon drives it. */
 const HOURS_PER_TIDE = 12.42;
+const HOURS_PER_DAY = 24;
+/** The northern Gulf took 4.2 hours on 2026-12-31, the longest of four models we looked at. */
+const SLOWEST_RUN_HOURS = 5;
 
 const GLOBAL_NOTICE =
   'Where NOAA has no coastal model, the current comes from a global model with a point every 5 nautical miles. It is weak near the shore and in bays, so do not trust it there.';
 const AFTER_THE_END = 'After that the route is worked out as if there were no current.';
 const NOTHING_NOTICE =
-  'There is no current for this area at that time. The route is worked out as if there were none.';
+  'No current is known for this area at that time. The route is worked out as if there were none.';
+const GLOBAL_INSTEAD = 'The global model takes its place.';
+const COAST_ONLY = 'Away from the coast the route is worked out as if there were no current.';
 
 /** The files are in the order of preference. The way runs from start to finish over water. */
 export async function loadCurrents(
@@ -46,60 +58,74 @@ export async function loadCurrents(
       AFTER_THE_END,
     );
   // The global model has no lakes.
-  const loads = isOnGreatLakes(area)
-    ? [loadCoastal(area, span)]
-    : [loadCoastal(boxAround(way, COASTAL_MARGIN_NM), span), loadGlobal()];
-  const parts = await Promise.all(loads);
-  const files = parts.flatMap((part) => part.files);
+  const isLake = isOnGreatLakes(area);
+  const [coastal, global] = await Promise.all([
+    loadCoastal(isLake ? area : boxAround(way, COASTAL_MARGIN_NM), span),
+    isLake ? null : loadGlobal(),
+  ]);
+  const files = [...coastal.files, ...(global?.files ?? [])];
   return {
     files,
-    runs: parts.flatMap((part) => part.runs),
+    runs: [...coastal.runs, ...(global?.runs ?? [])],
     notices: [
-      ...parts.flatMap((part) => part.notices),
+      ...coastal.notices,
+      ...coastal.failures,
+      ...(coastal.failures.length > 0 && global?.files.length ? [GLOBAL_INSTEAD] : []),
+      ...(global?.notices ?? []),
       ...(files.length === 0 ? [NOTHING_NOTICE] : []),
+      ...(coastal.files.length > 0 && global?.files.length === 0 ? [COAST_ONLY] : []),
     ],
   };
 }
 
-async function loadCoastal(area: LatLonBox, span: TimeSpan): Promise<LoadedWind> {
+async function loadCoastal(
+  area: LatLonBox,
+  span: TimeSpan,
+): Promise<LoadedWind & { failures: string[] }> {
   const models = coastalModelsFor(area).filter((model) => bytesPerHour(model, area) > 0);
   const found = await waitForAll(
-    models.map(async (model) => {
-      const run = longestRun(await findCoastalRuns(model, Date.now() / 1000), span);
-      if (run === null) throw new Error(`${model.name} has no forecast for the start.`);
-      return run;
-    }),
+    models.map((model) => orNameIt(model.name, findCoastalRun(model, span))),
   );
   const { hoursApart, choices } = chooseFiles(found.done, area, span);
   const read = await waitForAll(
     choices.map(async ({ run, fileNumbers }) => ({
       run,
       endUnixS: run.validTimesUnixS[fileNumbers.at(-1) ?? 0] ?? run.timeUnixS,
-      bytes: await readCoastalFile(run, area, fileNumbers),
+      bytes: await orNameIt(run.model.name, readCoastalFile(run, area, fileNumbers)),
     })),
   );
   const files = read.done.flatMap(({ bytes, ...rest }) => (bytes ? [{ bytes, ...rest }] : []));
   return {
     files: files.map(({ bytes }) => bytes),
     runs: files.map(({ run }) => ({ model: run.model.name, timeUnixS: run.timeUnixS })),
-    notices: [
-      ...files.flatMap(({ run: { model }, endUnixS }) => [
-        ...(model.isLake ? [] : tideNotice(model.name, Math.max(hoursApart, model.everyHours))),
-        ...endNotice(
-          model.name,
-          endUnixS,
-          span,
-          model.isLake ? AFTER_THE_END : 'After that only the global model is left.',
-        ),
-      ]),
-      ...found.failures,
-      ...read.failures,
-    ],
+    notices: files.flatMap(({ run: { model, notices }, endUnixS }) => [
+      ...notices,
+      ...(model.isLake ? [] : tideNotice(model.name, Math.max(hoursApart, model.everyHours))),
+      ...endNotice(
+        model.name,
+        endUnixS,
+        span,
+        model.isLake ? AFTER_THE_END : 'After that only the global model is left.',
+      ),
+    ]),
+    failures: [...found.failures, ...read.failures],
   };
 }
 
+type ChosenRun = CoastalRun & { notices: string[] };
+
+async function findCoastalRun(model: CoastalModel, span: TimeSpan): Promise<ChosenRun> {
+  const nowUnixS = Date.now() / 1000;
+  const runs = await findCoastalRuns(model, nowUnixS);
+  const run = longestRun(runs, span);
+  if (run === null) throw new Error('It has no forecast for the start.');
+  const oldAfterHours = HOURS_PER_DAY / model.runHoursUtc.length + SLOWEST_RUN_HOURS;
+  const newestUnixS = runs[0]?.timeUnixS ?? run.timeUnixS;
+  return { ...run, notices: oldRunNotice(model.name, newestUnixS, nowUnixS, oldAfterHours) };
+}
+
 interface FileChoice {
-  run: CoastalRun;
+  run: ChosenRun;
   /** Positions in the lists of the run. */
   fileNumbers: number[];
 }
@@ -108,7 +134,7 @@ interface FileChoice {
  * Every hour if that is not too much to download, else every second or third. If even that is
  * too much, the last hours are left off.
  */
-function chooseFiles(runs: CoastalRun[], area: LatLonBox, span: TimeSpan) {
+function chooseFiles(runs: ChosenRun[], area: LatLonBox, span: TimeSpan) {
   for (let hoursApart = 1; ; hoursApart++) {
     const choices = runs.map((run) => ({ run, fileNumbers: filesFor(run, span, hoursApart) }));
     const bytes = choices.reduce((sum, choice) => sum + bytesOf(choice, area), 0);

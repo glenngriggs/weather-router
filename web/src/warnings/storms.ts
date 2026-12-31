@@ -4,7 +4,7 @@ import type { Feature, Geometry } from 'geojson';
 import { fetchJson } from '../fetchJson';
 import { areaOf, hullAround, sampleRoute, type Ring, type RoutePoint } from '../geometry';
 import { distanceNm, normalizeLonDeg, type Position } from '../position';
-import { checked, messageOf, stretchesWhere, type Checked, type Gap } from './checked';
+import { checked, inTime, messageOf, stretchesWhere, type Checked, type Gap } from './checked';
 import { queryLayer } from './mapService';
 import { nextUtcTime } from './utcTime';
 
@@ -87,6 +87,8 @@ const CONE_LAYER = 7;
 const WIND_LAYER = 15;
 /** The storm advisories as text. Used to notice if the map service has fallen behind. */
 const ADVISORIES = 'https://api.weather.gov/products/';
+/** The storms on the map must not wait for it. A new route waits 10 seconds for the storms. */
+const LONGEST_ADVISORY_WAIT_MS = 8_000;
 /** The same words in all 18 last advisories found in IEM's archive, from 2023 to 2026. */
 const LAST_ADVISORY = /THIS IS THE LAST FORECAST\/ ?ADVISORY ISSUED BY/;
 /** The storm goes on, and the other hurricane center writes about it from now on. */
@@ -131,7 +133,11 @@ export async function loadStorms(route: RoutePoint[], nowUnixS: number): Promise
     queryLayer<PointProperties>(`${STORM_MAP}${POINT_LAYER}`, what),
     queryLayer<ConeProperties>(`${STORM_MAP}${CONE_LAYER}`, what, SHAPE_OPTIONS),
     queryLayer<WindProperties>(`${STORM_MAP}${WIND_LAYER}`, what, SHAPE_OPTIONS),
-    loadNewestAdvisories(oldestAllowedUnixS).then(
+    inTime(
+      loadNewestAdvisories(oldestAllowedUnixS),
+      LONGEST_ADVISORY_WAIT_MS,
+      'The list of hurricane advisories',
+    ).then(
       (newest) => ({ newest, gaps: [] }),
       (error: unknown) => ({ newest: [], gaps: [{ reason: messageOf(error) }] }),
     ),

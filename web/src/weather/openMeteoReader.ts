@@ -11,6 +11,7 @@ import {
 } from './cropping';
 import { expectedHours, type OpenMeteoModel } from './openMeteoModels';
 import { RemoteOmFile } from './remoteOmFile';
+import { oldRunNotice } from './runAge';
 import {
   countCells,
   fileVariable,
@@ -50,8 +51,6 @@ type Integers = Int16Array<ArrayBuffer>;
 const SECONDS_PER_HOUR = 3600;
 const SECONDS_PER_DAY = 24 * SECONDS_PER_HOUR;
 const DAYS_TO_LOOK_BACK = 7;
-/** The slowest model has one run a day, which arrives after 12 hours. */
-const OLD_RUN_HOURS = 40;
 const READS_BEFORE_GIVING_UP = 3;
 /** For each variable. Enough to keep all connections busy without holding a whole ocean. */
 const ROWS_AT_ONCE = 32;
@@ -59,7 +58,10 @@ const ROWS_AT_ONCE = 32;
 const DIRECTION_STEPS_PER_DEGREE = 10;
 const NO_DIRECTION = -1;
 
-/** The newest complete runs of a model, up to this many. At least one, or it throws. */
+/**
+ * The newest complete runs of a model that started before `nowUnixS`, up to this many. At least
+ * one, or it throws. An older time finds the runs of back then.
+ */
 export async function findCompleteRuns(
   model: OpenMeteoModel,
   count: number,
@@ -71,15 +73,15 @@ export async function findCompleteRuns(
   for (let daysBack = 0; daysBack <= DAYS_TO_LOOK_BACK; daysBack++) {
     const day = dayFolder(nowUnixS - daysBack * SECONDS_PER_DAY);
     const folders = await openMeteoBucket.listFolders(`data_run/${model.folder}/${day}/`);
-    for (const folder of folders.sort().reverse()) {
+    const started = folders.filter((folder) => runTimeOfFolder(folder) <= nowUnixS);
+    for (const folder of started.sort().reverse()) {
       const run = await findRun(model, folder);
       if (run === null) {
         passedOver.push(runTimeOfFolder(folder));
         continue;
       }
-      const ageHours = Math.round((nowUnixS - run.timeUnixS) / SECONDS_PER_HOUR);
-      if (runs.length === 0 && ageHours > OLD_RUN_HOURS) {
-        notices.push(`The newest ${model.name} run is ${ageHours} hours old.`);
+      if (runs.length === 0) {
+        notices.push(...oldRunNotice(model.name, run.timeUnixS, nowUnixS, model.oldAfterHours));
       }
       runs.push(run);
       for (const time of passedOver.splice(0)) {

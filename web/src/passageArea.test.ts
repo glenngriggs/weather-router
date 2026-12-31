@@ -30,3 +30,12 @@ test('the way around land is inside the area', () => {
   expect(areaAround([chicago, mackinac, portHuron]).northDeg).toBeGreaterThan(46.8);
   expect(lengthNm([chicago, mackinac, portHuron])).toBeGreaterThan(400);
 });
+
+test('a course back to its start gets room by its longest leg', () => {
+  const [start, mark] = [
+    { latDeg: 0, lonDeg: 0 },
+    { latDeg: 10, lonDeg: 0 },
+  ];
+  // 30 percent of 600 miles is 3 degrees.
+  expect(areaAround([start, mark, start], [start, mark, start]).northDeg).toBeCloseTo(13);
+});

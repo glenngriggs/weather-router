@@ -1,0 +1,356 @@
+/** All that the page knows and shows. There is one session, and every part of the page gets it. */
+
+import type { Progress } from '../engine/engine';
+import { formatHeading } from '../format/headings';
+import { UTC, formatDayTimeZone, formatZone } from '../format/times';
+import { Planner, type ModelRun } from '../planning/plan';
+import type { Position } from '../position';
+import { messageOf } from '../warnings/checked';
+import { Answer, type Basis } from './answer.svelte';
+import { findAnswer, loadStormAreas, type Findings } from './askPlanner';
+import { boatOf, loadTable } from './boats';
+import {
+  emptyField,
+  firstTimes,
+  startZone,
+  timesInZone,
+  toPlan,
+  withStorms,
+  type Form,
+  type Plan,
+  type PlaceField,
+} from './form';
+import type { Example } from './exampleFile';
+import { describeNear, loadNamedPlaces, type NamedPlace } from './nearPlace';
+import { moveToWater, placeAt, readPlace, type Place } from './places';
+import { NO_OWN_LIMITS, loadSettings, type OwnLimits } from './settings';
+
+const LOOKING_UP: Progress = { text: 'Looking up the places and the storms', share: null };
+
+const OLD_STORMS =
+  'The storms could not be looked up again, so this route keeps out of where they were expected before.';
+
+export class Session {
+  readonly settings = $state(loadSettings());
+  readonly form: Form;
+  readonly planner = new Planner();
+
+  /** The last finished answer. It stays until the next one is ready. */
+  shown = $state.raw<Answer | null>(null);
+  /** Set while the router looks for a route. */
+  progress = $state.raw<Progress | null>(null);
+  /** Why there is no new route, in a sentence. */
+  problem = $state.raw<string | null>(null);
+
+  /** Said when the start has moved to another time zone and the times did not move with it. */
+  zoneNotice = $state('');
+
+  /** Empty until they are loaded. Positions then stand for themselves. */
+  #namedPlaces = $state.raw<NamedPlace[]>([]);
+  /** The fields as they were when the button was pressed last. */
+  #asked = $state.raw('');
+  #stop = new AbortController();
+  #lastId = 0;
+  /** The zone in which the times of the fields stand. */
+  #timesZone = UTC;
+  /** The times that the page chose itself. The sailor has set others if they differ. */
+  #ownTimes = '';
+
+  constructor() {
+    const form = $state<Form>({
+      from: emptyField(),
+      to: emptyField(),
+      boatId: 'f-27',
+      mode: 'race',
+      ...firstTimes(Date.now() / 1000, UTC),
+      everyHours: 3,
+      backBy: '18:00',
+      marks: [],
+      areas: [],
+    });
+    this.form = form;
+    this.#ownTimes = this.#times();
+  }
+
+  get boat() {
+    return boatOf(this.form.boatId);
+  }
+
+  get ownLimits(): OwnLimits {
+    return this.settings.ownLimits[this.form.boatId] ?? NO_OWN_LIMITS;
+  }
+
+  /** The time zone of the fields. */
+  get zone(): string {
+    return startZone(this.form, this.settings);
+  }
+
+  /** Whether the route on the chart is no longer the one that the fields ask for. */
+  get isOutdated(): boolean {
+    const { shown } = this;
+    return shown?.exampleOfUnixS === null && this.#asked !== this.#fields();
+  }
+
+  startZoneOf({ basis }: Answer): string {
+    return this.settings.usesUtc ? UTC : basis.from.zone;
+  }
+
+  finishZoneOf({ basis }: Answer): string {
+    return this.settings.usesUtc ? UTC : (basis.to ?? basis.from).zone;
+  }
+
+  /** Says where this is, such as "8 nm W of Ludington". */
+  near(place: Position): string {
+    return describeNear(this.#namedPlaces, place);
+  }
+
+  heading(trueDeg: number, place: Position, unixS: number): string {
+    return formatHeading(trueDeg, this.settings.north, place, unixS);
+  }
+
+  async loadNames(): Promise<void> {
+    // Without the names the logbook gives positions, which are as good.
+    this.#namedPlaces = await loadNamedPlaces().catch(() => []);
+  }
+
+  /** The example that is there on the first visit. The fields ask for the same trip from today. */
+  showExample({ basis, madeUnixS, comparison, wind }: Example): void {
+    const { from, to, boat, plan } = basis;
+    const { form } = this;
+    form.from = fieldOf(from);
+    if (to) form.to = fieldOf(to);
+    form.boatId = boat.id;
+    form.mode = plan.question.mode;
+    this.#startFromNow();
+    const answer = new Answer(basis, madeUnixS);
+    answer.comparison.state = { kind: 'done', value: comparison };
+    answer.wind.state = { kind: 'done', value: wind };
+    this.shown = answer;
+  }
+
+  /** What the button does. A run that is still going on is stopped. */
+  async route(): Promise<void> {
+    await this.#run(async (signal) => {
+      const { form } = this;
+      const fields = [form.from, form.to, ...(form.mode === 'race' ? form.marks : [])];
+      for (const field of fields) await settle(field);
+      this.followZone();
+      this.#asked = this.#fields();
+      const [asked, settings] = [$state.snapshot(form), $state.snapshot(this.settings)];
+      const [from, to] = [asked.from.place, asked.to.place];
+      if (!from)
+        throw new Error('There is no start. Type a name or a position, or click on the chart.');
+      const { boat } = this;
+      const nowUnixS = Date.now() / 1000;
+      const [boatJson, storms] = await Promise.all([
+        loadTable(boat, asked.mode),
+        loadStormAreas(from, nowUnixS),
+      ]);
+      const plan = withStorms(toPlan(asked, settings, boat, boatJson, nowUnixS), storms);
+      return this.#findBasis({ from, to, boat, plan, newRun: null }, signal);
+    });
+  }
+
+  /** Another time to leave from the table of Departure. */
+  async showDeparture(departureUnixS: number): Promise<void> {
+    const basis = this.shown?.basis;
+    if (!basis) return;
+    await this.#run(async (signal) => {
+      const plan = await withStormsOfNow(basis);
+      const { question } = plan;
+      const work = this.#work(signal);
+      const route = await this.planner.findRoute({ ...question, departureUnixS }, work);
+      // The table is only right for the storms that it was made with.
+      const isTableOld =
+        JSON.stringify(question.closedAreas) !== JSON.stringify(basis.plan.question.closedAreas);
+      const departures =
+        isTableOld && question.window
+          ? await this.planner.compareDepartures(question, question.window, work)
+          : basis.departures;
+      return { ...basis, plan, route, departures, isFirst: false };
+    });
+  }
+
+  /** Draws the way that does best over the whole ensemble. */
+  showPicked(): void {
+    const { shown } = this;
+    const route = shown?.ensemble.value?.route;
+    if (!shown || !route) return;
+    const next = new Answer({ ...shown.basis, route, isFirst: false });
+    next.offer.state = shown.offer.state;
+    next.ensemble.state = shown.ensemble.state;
+    this.#show(next);
+  }
+
+  /** Asks again for what is shown, because there is a newer forecast. */
+  async useNewRun({ model, timeUnixS }: ModelRun): Promise<void> {
+    const { shown } = this;
+    if (shown?.exampleOfUnixS !== null || this.progress) return;
+    const { basis } = shown;
+    const newRun = `A new ${model} run from ${formatDayTimeZone(timeUnixS, UTC)} is complete.`;
+    const { timeUnixS: sliderUnixS } = shown;
+    await this.#run(async (signal) => {
+      const plan = await withStormsOfNow(basis);
+      const findings = await findAnswer(this.planner, plan, this.#work(signal), () => undefined);
+      return { ...basis, ...findings, plan, newRun, isFirst: false };
+    });
+    if (this.shown !== shown) this.shown?.moveTo(sliderUnixS);
+  }
+
+  stop(): void {
+    this.#stop.abort();
+    this.progress = null;
+    void this.shown?.goOn(this.planner);
+  }
+
+  addMark(place: Position | null = null): void {
+    this.form.marks.push({ ...emptyField(), id: ++this.#lastId, side: 'port' });
+    const mark = this.form.marks.at(-1);
+    // The field says what is wrong with the place.
+    if (mark && place) settle(mark, placeAt(place)).catch(() => undefined);
+  }
+
+  addArea(): void {
+    this.form.areas.push({ id: ++this.#lastId, text: '' });
+  }
+
+  /**
+   * After the start was changed. Times that the sailor has not touched begin at now again. Others
+   * stay as they were typed, also in another zone.
+   */
+  followZone(): void {
+    const { zone } = this;
+    if (!this.form.from.place || zone === this.#timesZone) return;
+    this.#timesZone = zone;
+    this.zoneNotice = '';
+    if (this.#times() === this.#ownTimes) this.#startFromNow();
+    else {
+      const name = formatZone(Date.now() / 1000, zone);
+      this.zoneNotice = `The start is in another time zone now. The times stay as you typed them, and count as ${name}.`;
+    }
+  }
+
+  /** The boat still leaves at the same moment. */
+  changeToUtc(usesUtc: boolean): void {
+    const { isOutdated, zone: oldZone } = this;
+    const isOwnTime = this.#times() === this.#ownTimes;
+    this.settings.usesUtc = usesUtc;
+    this.#timesZone = this.zone;
+    this.zoneNotice = '';
+    try {
+      Object.assign(this.form, timesInZone(this.form, oldZone, this.zone));
+    } catch {
+      // A time that cannot be read stays as it was typed. Route says what is wrong with it.
+    }
+    if (isOwnTime) this.#ownTimes = this.#times();
+    if (!isOutdated) this.#asked = this.#fields();
+  }
+
+  changeOwnLimits(change: Partial<OwnLimits>): void {
+    this.settings.ownLimits[this.form.boatId] = { ...this.ownLimits, ...change };
+  }
+
+  async #run(find: (signal: AbortSignal) => Promise<Basis>): Promise<void> {
+    this.#stop.abort();
+    this.shown?.stop();
+    const stop = new AbortController();
+    this.#stop = stop;
+    this.problem = null;
+    this.progress = LOOKING_UP;
+    try {
+      const basis = await find(stop.signal);
+      if (stop.signal.aborted) return;
+      this.#show(new Answer(basis));
+    } catch (error) {
+      if (stop.signal.aborted) return;
+      this.problem = messageOf(error);
+      void this.shown?.goOn(this.planner);
+    } finally {
+      if (this.#stop === stop) this.progress = null;
+    }
+  }
+
+  #show(answer: Answer): void {
+    const { shown } = this;
+    shown?.stop();
+    if (shown?.basis.isFirst) answer.moveTo(shown.timeUnixS);
+    this.shown = answer;
+    void answer.followUp(this.planner);
+  }
+
+  /** On a long way a quick search shows its route while the full one is still running. */
+  async #findBasis(
+    asked: Omit<Basis, keyof Findings | 'isFirst'>,
+    signal: AbortSignal,
+  ): Promise<Basis> {
+    const showFirst = (findings: Findings) => {
+      if (!signal.aborted) this.shown = new Answer({ ...asked, ...findings, isFirst: true });
+    };
+    const findings = await findAnswer(this.planner, asked.plan, this.#work(signal), showFirst);
+    return { ...asked, ...findings, isFirst: false };
+  }
+
+  #work(signal: AbortSignal) {
+    const onProgress = (progress: Progress) => {
+      if (!signal.aborted) this.progress = progress;
+    };
+    return { signal, onProgress };
+  }
+
+  #startFromNow(): void {
+    Object.assign(this.form, firstTimes(Date.now() / 1000, this.zone));
+    this.#timesZone = this.zone;
+    this.#ownTimes = this.#times();
+  }
+
+  #times(): string {
+    return JSON.stringify([this.form.leave, this.form.last]);
+  }
+
+  /** All that a route depends on, to see whether something was changed. */
+  #fields(): string {
+    const { from, to, marks, ...others } = this.form;
+    const { usesUtc, windSource } = this.settings;
+    const texts = [from, to, ...marks].map(({ text }) => text);
+    return JSON.stringify([
+      texts,
+      marks.map(({ side }) => side),
+      others,
+      usesUtc,
+      windSource,
+      this.ownLimits,
+    ]);
+  }
+}
+
+/** Storms move, so another route for the same trip needs to know where they are now. */
+async function withStormsOfNow({ from, plan }: Basis): Promise<Plan> {
+  const now = await loadStormAreas(from, Date.now() / 1000);
+  const knewStorms = plan.question.closedAreas.length > plan.drawnAreas.length;
+  // There are only notices if the storms could not be loaded.
+  if (now.notices.length > 0 && knewStorms) return { ...plan, stormNotices: [OLD_STORMS] };
+  return withStorms(plan, now);
+}
+
+export function fieldOf(place: Place): PlaceField {
+  return { text: place.label, place, movedNm: 0, message: null };
+}
+
+/**
+ * Finds the place for the text of a field, or takes the one that was picked, and moves it to the
+ * water. The field then says how far it was moved. A field that was changed meanwhile keeps what
+ * the sailor typed.
+ */
+export async function settle(field: PlaceField, picked?: Place): Promise<void> {
+  if (picked) Object.assign(field, { ...emptyField(), text: picked.label });
+  const { text } = field;
+  if (field.place || text.trim() === '') return;
+  try {
+    const { place, movedNm } = await moveToWater(picked ?? (await readPlace(text)));
+    if (field.text === text)
+      Object.assign(field, { text: place.label, place, movedNm, message: null });
+  } catch (error) {
+    if (field.text === text) field.message = messageOf(error);
+    throw error;
+  }
+}

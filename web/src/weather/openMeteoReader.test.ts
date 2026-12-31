@@ -28,6 +28,7 @@ const TEST_MODEL: OpenMeteoModel = {
     wraps: true,
   },
   marginCells: 2,
+  oldAfterHours: 40,
   hourBlocks: () => [{ untilHour: LAST_HOUR, everyHours: 1 }],
 };
 
@@ -288,7 +289,18 @@ describe('findCompleteRuns', () => {
   it('says so when the newest run is days old', async () => {
     uploadRun('data_run/test_model/2026/12/27/1200Z/', RUN_TIME - 72 * HOUR_S);
     const { notices } = await newestRun();
-    expect(notices).toEqual(['The newest RRFS run is 81 hours old.']);
+    expect(notices).toEqual([
+      'The newest RRFS run is 81 hours old. There should be a newer one by now.',
+    ]);
+  });
+
+  it('takes its time from the model, because HRRR comes much more often than a current', async () => {
+    uploadRun(NOON, RUN_TIME);
+    // It is 21:00.
+    expect((await newestRun({ ...TEST_MODEL, oldAfterHours: 9 })).notices).toEqual([]);
+    expect((await newestRun({ ...TEST_MODEL, oldAfterHours: 8 })).notices).toEqual([
+      'The newest RRFS run is 9 hours old. There should be a newer one by now.',
+    ]);
   });
 
   const notice = 'RRFS run from 12:00 is not complete. Using 06:00.';
@@ -336,6 +348,13 @@ describe('findCompleteRuns', () => {
     uploadRun(NOON, RUN_TIME);
     const { runs } = await findCompleteRuns(TEST_MODEL, 3, RUN_TIME);
     expect(runs.map((run) => run.folder)).toEqual([NOON, MORNING, evening]);
+  });
+
+  it('goes back to the runs that started before a time', async () => {
+    uploadRun(MORNING, RUN_TIME - 6 * HOUR_S);
+    uploadRun(NOON, RUN_TIME);
+    const { runs } = await findCompleteRuns(TEST_MODEL, 1, RUN_TIME - 1);
+    expect(runs.map((run) => run.folder)).toEqual([MORNING]);
   });
 
   it('gives the runs there are when more are asked for', async () => {
