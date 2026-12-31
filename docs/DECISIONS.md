@@ -9,7 +9,7 @@ Each choice, with one line on why.
 - RRFS has no wind at Barbados, so ECMWF is used there.
 - HRRR files go back to 2014, but forecasts were 15 to 18 hours long until July 2018 and reached 48 hours in December 2020. Backtests of long passages start after that.
 - OpenStreetMap land polygons count the Great Lakes as land. The lakes, tidal rivers and lagoons are cut out before any routing check.
-- The Chicago to Mackinac results page blocks scripts, so its times are not used. Port Huron to Mackinac and Swiftsure publish elapsed times and take their place.
+- The Chicago to Mackinac results page blocks scripts, so no script reads it. The times of 2018, 2024, 2025 and 2026 were copied through a normal browser. Other races publish files that a script may read.
 - YB Tracking forbids scripts and any use for testing software without written permission. No race tracks are taken from it, so boat tables are checked on elapsed times only, not on speed against wind angle.
 
 ## Weather
@@ -24,6 +24,11 @@ Each choice, with one line on why.
 - RRFS has only about 4.6 months of old forecasts, so it cannot get a yearly correction yet.
 - The ensemble comes from dynamical.org, read in the browser only when asked for, because an ocean crossing can cost about 190 MB.
 - Measured wind comes from NDBC through a scheduled job, since NDBC does not let other websites read it.
+- Measured wind is brought to 10 meters with a log profile and a roughness of 0.0001 m. That is within 0.5 percent of the heights NDBC corrects itself.
+- The site, the map and the scheduled weather data are published together. GitHub Pages takes one package at a time, and a page cannot read the files of a GitHub release.
+- A storm closes its forecast cone and its gale wind areas for the whole passage, because closed areas in the engine have no times. That often closes more water than needed. After 72 hours it can close too little: the forecast then gives only the cone, and strong wind reaches well outside a cone.
+- If the storm map is empty while a storm advisory is less than 9 hours old, the site says that storms are not known.
+- The check of the models against stations is shown as information. It never changes a forecast.
 - Offshore gale and storm warnings are read from the offshore text forecasts. The NWS alerts feed leaves them out and gives no hint that it does.
 
 ## Current
@@ -33,7 +38,7 @@ Each choice, with one line on why.
 - The plan asked for optional Copernicus keys. They are left out, because Open-Meteo offers the same surface current without an account.
 - NOAA plans to replace its Chesapeake, Delaware, New York and Gulf of Maine models with one called NECOFS, with no date yet. The global current is the fallback if those files stop.
 - The browser reads NOAA's current with a small table of byte positions instead of an HDF5 library. The files are not compressed, `h5wasm` would add about 1 MB to the site after compression, and `jsfive` needs the whole file, up to 1.7 GB.
-- Waves come from ECMWF alone, also on the Great Lakes until a scheduled job brings NOAA's lake waves. GFS-Wave would only add wind waves and swell apart, which nothing uses yet, and it has no lakes or bays.
+- Waves come from ECMWF. On the Great Lakes a scheduled job brings NOAA's lake waves (GLWU), because ECMWF was 0.4 m too low there when it mattered, and ECMWF is the fallback. GFS-Wave would only add wind waves and swell apart, which nothing uses yet, and it has no lakes or bays.
 
 ## Code and license
 

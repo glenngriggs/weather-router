@@ -44,7 +44,7 @@ export interface HourRange {
   lastHour: number;
 }
 
-type StoredUnit = 'm/s' | '°' | 'm' | 's';
+export type StoredUnit = 'm/s' | '°' | 'm' | 's' | '%';
 type Integers = Int16Array<ArrayBuffer>;
 
 const SECONDS_PER_HOUR = 3600;
@@ -115,6 +115,12 @@ export async function readModelFile(
     current = await findRun(run.model, run.folder);
   }
   throw new Error(`${runLabel(run)} is being uploaded again. Try again in a few minutes.`);
+}
+
+/** The run that started at this time, or null if it is not there or not complete. */
+export function findRunAt(model: OpenMeteoModel, timeUnixS: number): Promise<ForecastRun | null> {
+  const hourUtc = String(new Date(timeUnixS * 1000).getUTCHours()).padStart(2, '0');
+  return findRun(model, `data_run/${model.folder}/${dayFolder(timeUnixS)}/${hourUtc}00Z/`);
 }
 
 /** The run in this folder, or null if it is not complete. */
@@ -316,7 +322,7 @@ async function readVariable(
   try {
     await checkUnit(reader, name, unit);
     const storedTimes = await readStoredTimes(reader, name);
-    checkShape(run, name, reader, storedTimes.length);
+    checkShape(run.model, name, reader, storedTimes.length);
     const steps = matchTimes(run, name, storedTimes, validTimesUnixS);
     const toInteger = unit === '°' ? toDirectionInteger : toFileInteger;
     const cells = countCells(grid);
@@ -338,7 +344,11 @@ async function readVariable(
   }
 }
 
-async function checkUnit(reader: OmFileReader, name: string, expected: StoredUnit): Promise<void> {
+export async function checkUnit(
+  reader: OmFileReader,
+  name: string,
+  expected: StoredUnit,
+): Promise<void> {
   const child = await reader.getChildByName('unit');
   const unit = child?.readScalar<string>(OmDataType.String);
   child?.dispose();
@@ -347,7 +357,7 @@ async function checkUnit(reader: OmFileReader, name: string, expected: StoredUni
   }
 }
 
-async function readStoredTimes(reader: OmFileReader, name: string): Promise<number[]> {
+export async function readStoredTimes(reader: OmFileReader, name: string): Promise<number[]> {
   const child = await reader.getChildByName('time');
   if (child === null) throw new Error(`The file for ${name} does not list its times.`);
   try {
@@ -358,14 +368,19 @@ async function readStoredTimes(reader: OmFileReader, name: string): Promise<numb
   }
 }
 
-function checkShape(run: ForecastRun, name: string, reader: OmFileReader, timeCount: number): void {
+export function checkShape(
+  model: Pick<OpenMeteoModel, 'name' | 'grid' | 'thinning'>,
+  variable: string,
+  reader: OmFileReader,
+  timeCount: number,
+): void {
   const stored = reader.getDimensions();
-  const { grid, thinning } = run.model;
+  const { grid, thinning } = model;
   const shape = thinning ? [thinning.storedRows, thinning.storedColumns] : storedShape(grid);
   const expected = [...shape, timeCount];
   if (!sameNumbers(stored, expected)) {
     throw new Error(
-      `${run.model.name} ${name} has the shape ${stored.join(' x ')} instead of ${expected.join(' x ')}. ` +
+      `${model.name} ${variable} has the shape ${stored.join(' x ')} instead of ${expected.join(' x ')}. ` +
         'The model grid may have changed.',
     );
   }
@@ -448,12 +463,12 @@ function sameNumbers(a: number[], b: number[]): boolean {
   return a.length === b.length && a.every((value, i) => value === b[i]);
 }
 
-function dayFolder(timeUnixS: number): string {
+export function dayFolder(timeUnixS: number): string {
   return new Date(timeUnixS * 1000).toISOString().slice(0, 10).replaceAll('-', '/');
 }
 
 /** Run folders end in a date and a time, such as 2026/12/30/1200Z/. */
-function runTimeOfFolder(folder: string): number {
+export function runTimeOfFolder(folder: string): number {
   const parts = /(\d{4})\/(\d\d)\/(\d\d)\/(\d\d)(\d\d)Z\/$/.exec(folder);
   if (parts === null) throw new Error(`The weather folder ${folder} has an unknown name.`);
   const [, year, month, day, hour, minute] = parts;

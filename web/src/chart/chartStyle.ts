@@ -9,46 +9,33 @@ const BEST_ROUTE = '#b0127b';
 const CREDIT =
   '<a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>, <a href="https://protomaps.com">Protomaps</a>';
 
-/** Drawn from the coarsest file to the finest, so that detail covers the world map. */
-const MAP_FILES = ['world-z6', 'great-lakes-z9'];
-
 export function chartStyle(): StyleSpecification {
   const folder = new URL(`${import.meta.env.BASE_URL}map/`, window.location.href).href;
   return {
     version: 8,
     glyphs: `${folder}glyphs/{fontstack}/{range}.pbf`,
     sources: {
-      ...Object.fromEntries(
-        MAP_FILES.map((name) => [
-          name,
-          {
-            type: 'vector' as const,
-            url: `pmtiles://${folder}${name}.pmtiles`,
-            attribution: CREDIT,
-          },
-        ]),
-      ),
+      map: { type: 'vector', url: `pmtiles://${folder}base.pmtiles`, attribution: CREDIT },
       route: { type: 'geojson', data: routeLine([]) },
     },
     layers: [
-      { id: 'paper', type: 'background', paint: { 'background-color': WATER } },
-      ...MAP_FILES.flatMap((source) => [
-        {
-          id: `${source} land`,
-          type: 'fill' as const,
-          source,
-          'source-layer': 'earth',
-          paint: { 'fill-color': LAND },
-        },
-        {
-          id: `${source} water`,
-          type: 'fill' as const,
-          source,
-          'source-layer': 'water',
-          filter: ['==', ['geometry-type'], 'Polygon'] as ['==', ...unknown[]],
-          paint: { 'fill-color': WATER },
-        },
-      ]),
+      // The map file has no shapes for the sea, so the sea is the background.
+      { id: 'sea', type: 'background', paint: { 'background-color': WATER } },
+      {
+        id: 'land',
+        type: 'fill',
+        source: 'map',
+        'source-layer': 'earth',
+        paint: { 'fill-color': LAND },
+      },
+      {
+        id: 'inland water',
+        type: 'fill',
+        source: 'map',
+        'source-layer': 'water',
+        filter: ['==', ['geometry-type'], 'Polygon'],
+        paint: { 'fill-color': WATER },
+      },
       {
         id: 'route',
         type: 'line',
@@ -58,7 +45,7 @@ export function chartStyle(): StyleSpecification {
       {
         id: 'places',
         type: 'symbol',
-        source: 'world-z6',
+        source: 'map',
         'source-layer': 'places',
         layout: {
           'text-field': ['get', 'name'],
@@ -68,7 +55,7 @@ export function chartStyle(): StyleSpecification {
         paint: { 'text-color': TEXT, 'text-halo-color': LAND, 'text-halo-width': 1 },
       },
     ],
-  } as StyleSpecification;
+  };
 }
 
 export function routeLine(track: Position[]) {

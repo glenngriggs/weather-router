@@ -85,9 +85,13 @@ export async function loadFirstThatFits(
 
 /** Best model first. Each entry lists the same model from fine to coarse. */
 function modelsFor(box: LatLonBox): OpenMeteoModel[][] {
-  const rrfs = holdsBox(RRFS, box) ? RRFS : RRFS_13_KM;
-  const regional = [HRRR, rrfs].filter((model) => canCropGrid(model, box));
+  const regional = [HRRR, rrfsFor(box)].filter((model) => canCropGrid(model, box));
   return [...regional.map((model) => [model]), [ECMWF, ECMWF_OCEAN]];
+}
+
+/** The coarser grid reaches further. */
+export function rrfsFor(box: LatLonBox): OpenMeteoModel {
+  return holdsBox(RRFS, box) ? RRFS : RRFS_13_KM;
 }
 
 function reasonOf({ reason }: PromiseRejectedResult): string {

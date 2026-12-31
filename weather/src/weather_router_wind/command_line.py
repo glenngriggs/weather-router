@@ -6,11 +6,13 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 from weather_router_wind.box import Box
+from weather_router_wind.correction import CORRECTIONS, correct_wind_file, read_corrections
 from weather_router_wind.download import DownloadError
 from weather_router_wind.ecmwf_open_data import ECMWF_0_25_DEG
 from weather_router_wind.fetch import fetch_wind
 from weather_router_wind.noaa_grib import HRRR, RRFS, RRFS_13_KM
 from weather_router_wind.past import fetch_past_wind
+from weather_router_wind.publish import publish
 from weather_router_wind.runs import RunChoice, newest_complete_run
 from weather_router_wind.wind_file import encode_wind_file
 
@@ -58,6 +60,22 @@ def _fetch_past(arguments: argparse.Namespace) -> None:
     )
 
 
+def _publish(arguments: argparse.Namespace) -> None:
+    publish(arguments.folder)
+    print(f"Wrote {arguments.folder}.")
+
+
+def _correct(arguments: argparse.Namespace) -> None:
+    corrections = read_corrections(CORRECTIONS / "hrrr.json")
+    for path in arguments.files:
+        out = path.with_suffix(".corrected.wind")
+        try:
+            out.write_bytes(correct_wind_file(path.read_bytes(), corrections, arguments.past))
+        except (OSError, ValueError) as error:
+            sys.exit(f"Could not correct {path}. {error}")
+        print(f"Wrote {out}.")
+
+
 def _parse_arguments() -> argparse.Namespace:
     parser = argparse.ArgumentParser(prog="weather-router-wind")
     commands = parser.add_subparsers(required=True)
@@ -81,6 +99,19 @@ def _parse_arguments() -> argparse.Namespace:
         past.add_argument(
             name, type=_parse_hour, required=True, metavar="YYYY-MM-DDTHH", help="in UTC"
         )
+    correct = commands.add_parser(
+        "correct", help="take the steady habits out of HRRR wind, into FILE.corrected.wind"
+    )
+    correct.set_defaults(command=_correct)
+    correct.add_argument("files", type=Path, nargs="+", metavar="FILE")
+    kind = correct.add_mutually_exclusive_group(required=True)
+    kind.add_argument("--past", action="store_true", help="files made with the past command")
+    kind.add_argument("--forecast", action="store_true", help="files made with the fetch command")
+    publish_command = commands.add_parser(
+        "publish", help="make the files with measured wind and lake waves for the site"
+    )
+    publish_command.set_defaults(command=_publish)
+    publish_command.add_argument("folder", type=Path, metavar="OUT_FOLDER")
     return parser.parse_args()
 
 

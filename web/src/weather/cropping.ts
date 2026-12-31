@@ -9,7 +9,7 @@ import type {
   RotatedLatLonGrid,
   RowCrop,
 } from './windFile';
-import { toRadians } from '../position';
+import { toRadians, type Position } from '../position';
 import type { OpenMeteoModel } from './openMeteoModels';
 
 /** A box that crosses the date line has a west edge larger than its east edge. */
@@ -39,7 +39,7 @@ interface Span {
 
 type LatLonPoint = [latDeg: number, lonDeg: number];
 
-interface GridPosition {
+export interface GridPosition {
   row: number;
   column: number;
 }
@@ -127,6 +127,34 @@ function cropRectangle(grid: RectangularGrid, box: LatLonBox, marginCells: numbe
       return cropBentGrid(grid, box, marginCells, rotatedPosition(grid, middleOf(box)));
     case 'lambert':
       return cropBentGrid(grid, box, marginCells, lambertPosition(grid, middleOf(box)));
+  }
+}
+
+/** Where the stored array has the grid point nearest to a place. Null outside the grid. */
+export function nearestPoint(grid: Grid, { latDeg, lonDeg }: Position): GridPosition | null {
+  if (grid.kind === 'reduced_gaussian') {
+    const row = Math.min(2 * grid.n - 1, Math.max(0, Math.round(gaussianRow(grid, latDeg))));
+    const points = pointsInRow(grid, row);
+    const point = Math.round((degreesEastOf(0, lonDeg) * points) / FULL_CIRCLE_DEG) % points;
+    return { row: 0, column: firstPointOfRow(grid, row) + point };
+  }
+  const position = positionIn(grid, latDeg, lonDeg);
+  const [row, column] = [Math.round(position.row), Math.round(position.column)];
+  const isInside = row >= 0 && row < grid.model_rows && column >= 0 && column < grid.model_columns;
+  return isInside ? { row, column } : null;
+}
+
+function positionIn(grid: RectangularGrid, latDeg: number, lonDeg: number): GridPosition {
+  switch (grid.kind) {
+    case 'lat_lon':
+      return {
+        row: (latDeg - grid.first_lat_deg) / grid.lat_step_deg,
+        column: degreesEastOf(grid.first_lon_deg, lonDeg) / grid.lon_step_deg,
+      };
+    case 'rotated_lat_lon':
+      return rotatedPosition(grid, [latDeg, lonDeg])(latDeg, lonDeg);
+    case 'lambert':
+      return lambertPosition(grid, [latDeg, lonDeg])(latDeg, lonDeg);
   }
 }
 
@@ -357,15 +385,21 @@ function firstPointOfRow({ n }: ReducedGaussianGrid, row: number): number {
   return row <= n ? pointsNorthOf(row) : 2 * pointsNorthOf(n) - pointsNorthOf(2 * n - row);
 }
 
+/** Rows run from north to south. The result is within 0.02 rows of the true one. */
+function gaussianRow({ n }: ReducedGaussianGrid, latDeg: number): number {
+  const rowStepDeg = 180 / (2 * n + 0.5);
+  return n - 0.5 - latDeg / rowStepDeg;
+}
+
 function cropReducedGaussian(
   grid: ReducedGaussianGrid,
   box: LatLonBox,
   marginCells: number,
 ): CroppedGrid | null {
-  // Even steps of this size are within 0.0011 degrees of the true rows, far inside the margin.
-  const rowStepDeg = 180 / (2 * grid.n + 0.5);
-  const rowOf = (latDeg: number) => grid.n - 0.5 - latDeg / rowStepDeg;
-  const span = spanAround([rowOf(box.northDeg), rowOf(box.southDeg)], marginCells);
+  const span = spanAround(
+    [gaussianRow(grid, box.northDeg), gaussianRow(grid, box.southDeg)],
+    marginCells,
+  );
   const rows = limitTo(2 * grid.n, span);
   if (rows === null) return null;
   const rowCrops = Array.from({ length: rows.count }, (_, i): RowCrop => {

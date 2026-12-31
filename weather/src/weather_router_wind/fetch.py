@@ -124,7 +124,7 @@ def _decode_checked(
         raise ValueError(
             f"{field.name} for {hour.valid_time} is on a different grid than the rest."
         )
-    return field.values_m_per_s
+    return field.values
 
 
 def _folder_url(model: Model, run_time: datetime) -> str:

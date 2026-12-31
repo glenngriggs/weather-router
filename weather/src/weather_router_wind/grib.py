@@ -18,29 +18,32 @@ from weather_router_wind.wind_file import (
     WindAxes,
 )
 
-METERS_PER_SECOND = "m s**-1"
+# By the short name ecCodes gives. All other fields that we read are wind.
+WAVE_UNITS = {"swh": "m", "perpw": "s", "dirpw": "Degree true"}
+WIND_UNITS = "m s**-1"
 # GRIB stores angles in millionths of a degree, so more decimals are only float noise.
 ANGLE_DECIMALS = 6
 
 
 @dataclass(frozen=True)
 class Field:
-    """One variable at one time on the whole model grid, in m/s, with NaN for missing."""
+    """One variable at one time on the whole model grid, with NaN for missing."""
 
     name: str
     run_time: datetime
     valid_time: datetime
     wind_axes: WindAxes
     grid: Grid
-    values_m_per_s: FloatArray
+    values: FloatArray
 
 
 def decode_field(message: bytes) -> Field:
     with _open_message(message) as handle:
         units = eccodes.codes_get(handle, "units")
         name = eccodes.codes_get(handle, "shortName")
-        if units != METERS_PER_SECOND:
-            raise ValueError(f"{name} is in {units}, but it should be in {METERS_PER_SECOND}.")
+        expected_units = WAVE_UNITS.get(name, WIND_UNITS)
+        if units != expected_units:
+            raise ValueError(f"{name} is in {units}, but it should be in {expected_units}.")
         values = eccodes.codes_get_values(handle)
         values[values == eccodes.codes_get(handle, "missingValue")] = np.nan
         grid = _read_grid(handle)
@@ -50,8 +53,20 @@ def decode_field(message: bytes) -> Field:
             valid_time=_read_time(handle, "validityDate", "validityTime"),
             wind_axes="grid" if eccodes.codes_get(handle, "uvRelativeToGrid") else "true_north",
             grid=grid,
-            values_m_per_s=values.reshape(grid.model_rows, grid.model_columns),
+            values=values.reshape(grid.model_rows, grid.model_columns),
         )
+
+
+def split_messages(content: bytes) -> Iterator[bytes]:
+    """Return the GRIB messages of a file one by one."""
+    start = 0
+    while start < len(content):
+        # A GRIB 2 message gives its length in bytes 8 to 15.
+        length = int.from_bytes(content[start + 8 : start + 16], "big")
+        if not content.startswith(b"GRIB", start) or not 0 < length <= len(content) - start:
+            raise ValueError(f"The file is damaged: no whole GRIB message at byte {start}.")
+        yield content[start : start + length]
+        start += length
 
 
 def decode_coordinates(message: bytes) -> tuple[FloatArray, FloatArray]:

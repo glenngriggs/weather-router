@@ -12,7 +12,7 @@ from fakes import (
     grib_message,
 )
 
-from weather_router_wind.grib import decode_field
+from weather_router_wind.grib import decode_field, split_messages
 from weather_router_wind.wind_file import LambertGrid, LatLonGrid
 
 RUN_TIME = datetime(2026, 12, 30, 12, tzinfo=UTC)
@@ -54,7 +54,7 @@ def test_grid_comes_from_the_message() -> None:
 def test_missing_values_become_nan() -> None:
     values = np.arange(LAMBERT_ROWS * LAMBERT_COLUMNS, dtype=float).reshape(LAMBERT_ROWS, -1) / 100
     values[2, 3] = np.nan
-    decoded = decode_field(grib_message("10u", RUN_TIME, 6, LAMBERT_KEYS, values)).values_m_per_s
+    decoded = decode_field(grib_message("10u", RUN_TIME, 6, LAMBERT_KEYS, values)).values
     np.testing.assert_allclose(decoded, values, atol=0.001)
 
 
@@ -68,3 +68,18 @@ def test_cut_off_message_is_refused() -> None:
     message = grib_message("10u", RUN_TIME, 6, GLOBE_KEYS, np.zeros((19, 36)))
     with pytest.raises(ValueError, match="not one whole GRIB message"):
         decode_field(message[:-10])
+
+
+@pytest.mark.parametrize("extra", [b"\n", b"GRIB", b"GRIB" + bytes(12)])
+def test_bytes_that_are_no_whole_message_are_refused(extra: bytes) -> None:
+    with pytest.raises(ValueError, match="no whole GRIB message"):
+        list(split_messages(extra))
+
+
+@pytest.mark.parametrize(
+    "order", ["iScansNegatively", "jPointsAreConsecutive", "alternativeRowScanning"]
+)
+def test_other_orders_of_points_are_refused(order: str) -> None:
+    values = np.zeros((LAMBERT_ROWS, LAMBERT_COLUMNS))
+    with pytest.raises(ValueError, match=order):
+        decode_field(grib_message("10u", RUN_TIME, 6, LAMBERT_KEYS | {order: 1}, values))

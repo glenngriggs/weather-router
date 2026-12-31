@@ -1,11 +1,12 @@
-"""Writes the wind file described in docs/WIND_FILE.md."""
+"""Writes and unpacks the wind file described in docs/WIND_FILE.md."""
 
 import gzip
 import json
 import struct
+import zlib
 from dataclasses import asdict, dataclass, field
 from itertools import pairwise
-from typing import Literal
+from typing import Any, Literal
 
 import numpy as np
 from numpy.typing import NDArray
@@ -18,7 +19,18 @@ MAGIC = b"WIND"
 FORMAT_VERSION = 1
 MISSING_INTEGER = -32768
 LARGEST_INTEGER = 32767
-SCALE_M_PER_S = 0.01
+SCALE = 0.01
+UNITS = {
+    "wind_u": "m/s",
+    "wind_v": "m/s",
+    "gust": "m/s",
+    "current_u": "m/s",
+    "current_v": "m/s",
+    "wave_height": "m",
+    "wave_period": "s",
+    "wave_east": "m",
+    "wave_north": "m",
+}
 # The engine interpolates between two rows and two columns.
 SMALLEST_CROP_SIDE = 2
 
@@ -106,6 +118,27 @@ class CurrentForecast:
     north_m_per_s: FloatArray
 
 
+@dataclass(frozen=True)
+class WaveForecast:
+    """Arrays are time, row, column, with NaN on land. East and north are the height times the
+    direction in which the waves travel."""
+
+    model: str
+    source: str
+    run_time_unix_s: int
+    model_last_time_unix_s: int
+    valid_times_unix_s: list[int]
+    grid: Grid
+    crop: Crop
+    height_m: FloatArray
+    period_s: FloatArray
+    east_m: FloatArray
+    north_m: FloatArray
+
+
+Forecast = WindForecast | CurrentForecast | WaveForecast
+
+
 def encode_wind_file(forecast: WindForecast) -> bytes:
     """Return the bytes of the wind file. The same forecast always gives the same bytes."""
     _check_missing_points(forecast)
@@ -123,9 +156,18 @@ def encode_current_file(forecast: CurrentForecast) -> bytes:
     return _encode(forecast, "true_north", variables)
 
 
-def _encode(
-    forecast: WindForecast | CurrentForecast, axes: WindAxes, variables: dict[str, FloatArray]
-) -> bytes:
+def encode_wave_file(forecast: WaveForecast) -> bytes:
+    """Return the bytes of a wave file, which has the same form as a wind file."""
+    variables = {
+        "wave_height": forecast.height_m,
+        "wave_period": forecast.period_s,
+        "wave_east": forecast.east_m,
+        "wave_north": forecast.north_m,
+    }
+    return _encode(forecast, "true_north", variables)
+
+
+def _encode(forecast: Forecast, axes: WindAxes, variables: dict[str, FloatArray]) -> bytes:
     _check_times(forecast.valid_times_unix_s)
     _check_crop(forecast.grid, forecast.crop)
     shape = (len(forecast.valid_times_unix_s), forecast.crop.rows, forecast.crop.columns)
@@ -136,9 +178,21 @@ def _encode(
     return MAGIC + bytes([FORMAT_VERSION]) + gzip.compress(content, mtime=0)
 
 
-def _header(
-    forecast: WindForecast | CurrentForecast, axes: WindAxes, variable_names: list[str]
-) -> dict[str, object]:
+def unpack(content: bytes) -> tuple[dict[str, Any], bytes]:
+    """Return the header and the stored integers of a file made here."""
+    start = MAGIC + bytes([FORMAT_VERSION])
+    if not content.startswith(start):
+        raise ValueError(f"This is not a wind file of version {FORMAT_VERSION}.")
+    try:
+        unpacked = gzip.decompress(content[len(start) :])
+        (length,) = struct.unpack_from("<I", unpacked)
+        header: dict[str, Any] = json.loads(unpacked[4 : 4 + length])
+    except (EOFError, OSError, zlib.error, struct.error) as error:
+        raise ValueError(f"This wind file is damaged: {error}") from error
+    return header, unpacked[4 + length :]
+
+
+def _header(forecast: Forecast, axes: WindAxes, variable_names: list[str]) -> dict[str, object]:
     return {
         "model": forecast.model,
         "source": forecast.source,
@@ -148,7 +202,7 @@ def _header(
         "wind_axes": axes,
         "grid": {**asdict(forecast.grid), "crop": asdict(forecast.crop)},
         "variables": [
-            {"name": name, "units": "m/s", "scale": SCALE_M_PER_S, "offset": 0}
+            {"name": name, "units": UNITS[name], "scale": SCALE, "offset": 0}
             for name in variable_names
         ],
     }
@@ -186,17 +240,15 @@ def _check_missing_points(forecast: WindForecast) -> None:
         raise ValueError(f"{forecast.model} wind is missing for part of the time.")
 
 
-def _encode_values(name: str, values_m_per_s: FloatArray, shape: tuple[int, int, int]) -> bytes:
-    if values_m_per_s.shape != shape:
-        raise ValueError(
-            f"{name} has shape {values_m_per_s.shape}, but the times and crop need {shape}."
-        )
-    integers = np.rint(values_m_per_s / SCALE_M_PER_S)
+def _encode_values(name: str, values: FloatArray, shape: tuple[int, int, int]) -> bytes:
+    if values.shape != shape:
+        raise ValueError(f"{name} has shape {values.shape}, but the times and crop need {shape}.")
+    integers = np.rint(values / SCALE)
     missing = np.isnan(integers)
     too_large = ~missing & (np.abs(integers) > LARGEST_INTEGER)
     if too_large.any():
         raise ValueError(
-            f"{name} has a value of {values_m_per_s[too_large][0]} m/s. "
-            f"The file can hold up to {LARGEST_INTEGER * SCALE_M_PER_S} m/s."
+            f"{name} has a value of {values[too_large][0]} {UNITS[name]}. "
+            f"The file can hold up to {LARGEST_INTEGER * SCALE} {UNITS[name]}."
         )
     return np.where(missing, MISSING_INTEGER, integers).astype("<i2").tobytes()

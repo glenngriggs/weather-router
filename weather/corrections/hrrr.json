@@ -1,0 +1,612 @@
+{
+ "model": "HRRR",
+ "source": "Learned from the HRRR archive of dynamical.org (NOAA NWS NCEP HRRR data processed by dynamical.org from NOAA Open Data Dissemination archives, CC BY 4.0) and past readings of the National Data Buoy Center. Analyses of 2015 to 2021 and 2025, 48 forecasts of 2025.",
+ "rule": "Kept only if it lowers the errors at stations in held back months and at held back stations. Everything that is not listed stays raw.",
+ "held_back_months": [
+  2,
+  5,
+  8,
+  11
+ ],
+ "held_back_stations": {
+  "Great Lakes": [
+   "svnm4",
+   "45168",
+   "sjom4",
+   "45026",
+   "45007",
+   "pscm4",
+   "45008",
+   "srlm4",
+   "cygm4",
+   "rprn6",
+   "faio1",
+   "45005",
+   "hhlo1",
+   "pclm4",
+   "45023"
+  ],
+  "Salish Sea": "every station group in turn",
+  "East Coast": [
+   "44013",
+   "44039",
+   "44072",
+   "mbnn7",
+   "mbin7",
+   "jmpn7",
+   "41038",
+   "spgf1"
+  ],
+  "West Coast": [
+   "46042",
+   "46026",
+   "46053",
+   "icac1",
+   "46097"
+  ],
+  "Gulf": [
+   "ptbm6",
+   "bsca1",
+   "mbla1",
+   "fhpf1",
+   "eptt2"
+  ]
+ },
+ "versions": [
+  {
+   "name": "v1",
+   "first_run": "2014-07-30T18:00Z"
+  },
+  {
+   "name": "v2",
+   "first_run": "2016-08-23T13:00Z"
+  },
+  {
+   "name": "v3",
+   "first_run": "2018-07-12T13:00Z"
+  },
+  {
+   "name": "v4",
+   "first_run": "2020-12-02T12:00Z"
+  }
+ ],
+ "regions": [
+  {
+   "name": "Great Lakes",
+   "south": 41,
+   "west": -93,
+   "north": 49.5,
+   "east": -75.5
+  },
+  {
+   "name": "Salish Sea",
+   "south": 47,
+   "west": -125,
+   "north": 49.5,
+   "east": -122
+  },
+  {
+   "name": "Gulf",
+   "south": 24.5,
+   "west": -98,
+   "north": 31,
+   "east": -82
+  },
+  {
+   "name": "East Coast",
+   "south": 24.3,
+   "west": -82,
+   "north": 45.5,
+   "east": -65
+  },
+  {
+   "name": "West Coast",
+   "south": 32,
+   "west": -130,
+   "north": 47,
+   "east": -116.9
+  }
+ ],
+ "corrections": [
+  {
+   "region": "Great Lakes",
+   "version": "v4",
+   "first_hour_ahead": 0,
+   "last_hour_ahead": 0,
+   "speed_factor": 1,
+   "turn_deg": -1.3,
+   "scores": {
+    "held_back_months": {
+     "raw": {
+      "stations": 28,
+      "station_hours": 75409,
+      "speed_bias_kn": -0.32,
+      "speed_rms_kn": 4.0,
+      "vector_rms_kn": 6.5,
+      "direction_bias_deg": 3.4,
+      "quantile_distance_kn": 0.33
+     },
+     "corrected": {
+      "stations": 28,
+      "station_hours": 75409,
+      "speed_bias_kn": -0.32,
+      "speed_rms_kn": 4.0,
+      "vector_rms_kn": 6.49,
+      "direction_bias_deg": 2.1,
+      "quantile_distance_kn": 0.33
+     }
+    },
+    "held_back_stations": {
+     "raw": {
+      "stations": 15,
+      "station_hours": 115365,
+      "speed_bias_kn": -0.52,
+      "speed_rms_kn": 4.03,
+      "vector_rms_kn": 6.03,
+      "direction_bias_deg": 5.9,
+      "quantile_distance_kn": 0.97
+     },
+     "corrected": {
+      "stations": 15,
+      "station_hours": 115365,
+      "speed_bias_kn": -0.52,
+      "speed_rms_kn": 4.03,
+      "vector_rms_kn": 5.98,
+      "direction_bias_deg": 4.5,
+      "quantile_distance_kn": 0.97
+     }
+    }
+   }
+  },
+  {
+   "region": "Great Lakes",
+   "version": "v4",
+   "first_hour_ahead": 1,
+   "last_hour_ahead": 11,
+   "speed_factor": 1,
+   "turn_deg": -8.4,
+   "scores": {
+    "held_back_months": {
+     "raw": {
+      "stations": 16,
+      "station_hours": 2235,
+      "speed_bias_kn": 0.86,
+      "speed_rms_kn": 3.96,
+      "vector_rms_kn": 6.62,
+      "direction_bias_deg": 10.6,
+      "quantile_distance_kn": 0.87
+     },
+     "corrected": {
+      "stations": 16,
+      "station_hours": 2235,
+      "speed_bias_kn": 0.86,
+      "speed_rms_kn": 3.96,
+      "vector_rms_kn": 6.32,
+      "direction_bias_deg": 2.2,
+      "quantile_distance_kn": 0.87
+     }
+    },
+    "held_back_stations": {
+     "raw": {
+      "stations": 9,
+      "station_hours": 3182,
+      "speed_bias_kn": -0.44,
+      "speed_rms_kn": 3.71,
+      "vector_rms_kn": 6.48,
+      "direction_bias_deg": 12.3,
+      "quantile_distance_kn": 0.93
+     },
+     "corrected": {
+      "stations": 9,
+      "station_hours": 3182,
+      "speed_bias_kn": -0.44,
+      "speed_rms_kn": 3.71,
+      "vector_rms_kn": 6.14,
+      "direction_bias_deg": 4.0,
+      "quantile_distance_kn": 0.93
+     }
+    }
+   }
+  },
+  {
+   "region": "Great Lakes",
+   "version": "v4",
+   "first_hour_ahead": 12,
+   "last_hour_ahead": 48,
+   "speed_factor": 1,
+   "turn_deg": -8.4,
+   "scores": {
+    "held_back_months": {
+     "raw": {
+      "stations": 19,
+      "station_hours": 7852,
+      "speed_bias_kn": 0.8,
+      "speed_rms_kn": 4.64,
+      "vector_rms_kn": 8.02,
+      "direction_bias_deg": 12.5,
+      "quantile_distance_kn": 1.07
+     },
+     "corrected": {
+      "stations": 19,
+      "station_hours": 7852,
+      "speed_bias_kn": 0.8,
+      "speed_rms_kn": 4.64,
+      "vector_rms_kn": 7.65,
+      "direction_bias_deg": 4.1,
+      "quantile_distance_kn": 1.07
+     }
+    },
+    "held_back_stations": {
+     "raw": {
+      "stations": 9,
+      "station_hours": 10656,
+      "speed_bias_kn": -0.15,
+      "speed_rms_kn": 4.53,
+      "vector_rms_kn": 8.1,
+      "direction_bias_deg": 11.3,
+      "quantile_distance_kn": 0.36
+     },
+     "corrected": {
+      "stations": 9,
+      "station_hours": 10656,
+      "speed_bias_kn": -0.15,
+      "speed_rms_kn": 4.53,
+      "vector_rms_kn": 7.77,
+      "direction_bias_deg": 2.9,
+      "quantile_distance_kn": 0.36
+     }
+    }
+   }
+  },
+  {
+   "region": "Salish Sea",
+   "version": "v1",
+   "first_hour_ahead": 0,
+   "last_hour_ahead": 0,
+   "speed_factor": 1,
+   "turn_deg": -6.5,
+   "scores": {
+    "held_back_months": {
+     "raw": {
+      "stations": 6,
+      "station_hours": 10885,
+      "speed_bias_kn": -2.33,
+      "speed_rms_kn": 4.88,
+      "vector_rms_kn": 7.26,
+      "direction_bias_deg": 9.9,
+      "quantile_distance_kn": 2.85
+     },
+     "corrected": {
+      "stations": 6,
+      "station_hours": 10885,
+      "speed_bias_kn": -2.33,
+      "speed_rms_kn": 4.88,
+      "vector_rms_kn": 7.11,
+      "direction_bias_deg": 3.4,
+      "quantile_distance_kn": 2.85
+     }
+    },
+    "held_back_stations": {
+     "raw": {
+      "stations": 6,
+      "station_hours": 31901,
+      "speed_bias_kn": -2.38,
+      "speed_rms_kn": 4.89,
+      "vector_rms_kn": 7.35,
+      "direction_bias_deg": 8.7,
+      "quantile_distance_kn": 2.93
+     },
+     "corrected": {
+      "stations": 6,
+      "station_hours": 31901,
+      "speed_bias_kn": -2.38,
+      "speed_rms_kn": 4.89,
+      "vector_rms_kn": 7.34,
+      "direction_bias_deg": 2.2,
+      "quantile_distance_kn": 2.93
+     }
+    }
+   }
+  },
+  {
+   "region": "Salish Sea",
+   "version": "v4",
+   "first_hour_ahead": 12,
+   "last_hour_ahead": 48,
+   "speed_factor": 1,
+   "turn_deg": -8.4,
+   "scores": {
+    "held_back_months": {
+     "raw": {
+      "stations": 7,
+      "station_hours": 3713,
+      "speed_bias_kn": 0.21,
+      "speed_rms_kn": 4.65,
+      "vector_rms_kn": 8.11,
+      "direction_bias_deg": 10.4,
+      "quantile_distance_kn": 0.57
+     },
+     "corrected": {
+      "stations": 7,
+      "station_hours": 3713,
+      "speed_bias_kn": 0.21,
+      "speed_rms_kn": 4.65,
+      "vector_rms_kn": 8.03,
+      "direction_bias_deg": 2.0,
+      "quantile_distance_kn": 0.57
+     }
+    },
+    "held_back_stations": {
+     "raw": {
+      "stations": 7,
+      "station_hours": 11241,
+      "speed_bias_kn": 0.5,
+      "speed_rms_kn": 5.15,
+      "vector_rms_kn": 8.81,
+      "direction_bias_deg": 9.3,
+      "quantile_distance_kn": 0.74
+     },
+     "corrected": {
+      "stations": 7,
+      "station_hours": 11241,
+      "speed_bias_kn": 0.5,
+      "speed_rms_kn": 5.15,
+      "vector_rms_kn": 8.74,
+      "direction_bias_deg": 1.4,
+      "quantile_distance_kn": 0.74
+     }
+    }
+   }
+  },
+  {
+   "region": "East Coast",
+   "version": "v3",
+   "first_hour_ahead": 0,
+   "last_hour_ahead": 0,
+   "speed_factor": 1,
+   "turn_deg": 4.1,
+   "scores": {
+    "held_back_months": {
+     "raw": {
+      "stations": 14,
+      "station_hours": 37194,
+      "speed_bias_kn": -2.03,
+      "speed_rms_kn": 3.8,
+      "vector_rms_kn": 5.46,
+      "direction_bias_deg": -3.9,
+      "quantile_distance_kn": 2.44
+     },
+     "corrected": {
+      "stations": 14,
+      "station_hours": 37194,
+      "speed_bias_kn": -2.03,
+      "speed_rms_kn": 3.8,
+      "vector_rms_kn": 5.39,
+      "direction_bias_deg": 0.2,
+      "quantile_distance_kn": 2.44
+     }
+    },
+    "held_back_stations": {
+     "raw": {
+      "stations": 6,
+      "station_hours": 40335,
+      "speed_bias_kn": -1.87,
+      "speed_rms_kn": 3.39,
+      "vector_rms_kn": 5.79,
+      "direction_bias_deg": -3.8,
+      "quantile_distance_kn": 2.24
+     },
+     "corrected": {
+      "stations": 6,
+      "station_hours": 40335,
+      "speed_bias_kn": -1.87,
+      "speed_rms_kn": 3.39,
+      "vector_rms_kn": 5.76,
+      "direction_bias_deg": 0.3,
+      "quantile_distance_kn": 2.24
+     }
+    }
+   }
+  },
+  {
+   "region": "West Coast",
+   "version": "v4",
+   "first_hour_ahead": 1,
+   "last_hour_ahead": 11,
+   "speed_factor": 0.936,
+   "turn_deg": 0,
+   "scores": {
+    "held_back_months": {
+     "raw": {
+      "stations": 5,
+      "station_hours": 780,
+      "speed_bias_kn": 1.66,
+      "speed_rms_kn": 4.37,
+      "vector_rms_kn": 6.47,
+      "direction_bias_deg": 4.5,
+      "quantile_distance_kn": 1.49
+     },
+     "corrected": {
+      "stations": 5,
+      "station_hours": 780,
+      "speed_bias_kn": 1.03,
+      "speed_rms_kn": 4.14,
+      "vector_rms_kn": 6.2,
+      "direction_bias_deg": 4.5,
+      "quantile_distance_kn": 1.02
+     }
+    },
+    "held_back_stations": {
+     "raw": {
+      "stations": 2,
+      "station_hours": 670,
+      "speed_bias_kn": 0.78,
+      "speed_rms_kn": 3.9,
+      "vector_rms_kn": 5.81,
+      "direction_bias_deg": 3.2,
+      "quantile_distance_kn": 1.19
+     },
+     "corrected": {
+      "stations": 2,
+      "station_hours": 670,
+      "speed_bias_kn": -0.01,
+      "speed_rms_kn": 3.64,
+      "vector_rms_kn": 5.54,
+      "direction_bias_deg": 3.3,
+      "quantile_distance_kn": 0.51
+     }
+    }
+   }
+  },
+  {
+   "region": "West Coast",
+   "version": "v4",
+   "first_hour_ahead": 12,
+   "last_hour_ahead": 48,
+   "speed_factor": 0.936,
+   "turn_deg": -7.3,
+   "scores": {
+    "held_back_months": {
+     "raw": {
+      "stations": 5,
+      "station_hours": 2636,
+      "speed_bias_kn": 2.33,
+      "speed_rms_kn": 5.12,
+      "vector_rms_kn": 7.47,
+      "direction_bias_deg": 6.1,
+      "quantile_distance_kn": 2.33
+     },
+     "corrected": {
+      "stations": 5,
+      "station_hours": 2636,
+      "speed_bias_kn": 1.71,
+      "speed_rms_kn": 4.75,
+      "vector_rms_kn": 7.04,
+      "direction_bias_deg": -1.2,
+      "quantile_distance_kn": 1.6
+     }
+    },
+    "held_back_stations": {
+     "raw": {
+      "stations": 2,
+      "station_hours": 2275,
+      "speed_bias_kn": 1.46,
+      "speed_rms_kn": 4.97,
+      "vector_rms_kn": 8.42,
+      "direction_bias_deg": 4.8,
+      "quantile_distance_kn": 1.84
+     },
+     "corrected": {
+      "stations": 2,
+      "station_hours": 2275,
+      "speed_bias_kn": 0.61,
+      "speed_rms_kn": 4.55,
+      "vector_rms_kn": 7.86,
+      "direction_bias_deg": -2.5,
+      "quantile_distance_kn": 0.93
+     }
+    }
+   }
+  },
+  {
+   "region": "Gulf",
+   "version": "v1",
+   "first_hour_ahead": 0,
+   "last_hour_ahead": 0,
+   "speed_factor": 1,
+   "turn_deg": 9.7,
+   "scores": {
+    "held_back_months": {
+     "raw": {
+      "stations": 7,
+      "station_hours": 17199,
+      "speed_bias_kn": -1.68,
+      "speed_rms_kn": 3.6,
+      "vector_rms_kn": 5.32,
+      "direction_bias_deg": -8.3,
+      "quantile_distance_kn": 1.98
+     },
+     "corrected": {
+      "stations": 7,
+      "station_hours": 17199,
+      "speed_bias_kn": -1.68,
+      "speed_rms_kn": 3.6,
+      "vector_rms_kn": 5.05,
+      "direction_bias_deg": 1.4,
+      "quantile_distance_kn": 1.98
+     }
+    },
+    "held_back_stations": {
+     "raw": {
+      "stations": 5,
+      "station_hours": 37727,
+      "speed_bias_kn": -1.78,
+      "speed_rms_kn": 3.89,
+      "vector_rms_kn": 5.49,
+      "direction_bias_deg": -6.1,
+      "quantile_distance_kn": 2.05
+     },
+     "corrected": {
+      "stations": 5,
+      "station_hours": 37727,
+      "speed_bias_kn": -1.78,
+      "speed_rms_kn": 3.89,
+      "vector_rms_kn": 5.48,
+      "direction_bias_deg": 3.6,
+      "quantile_distance_kn": 2.05
+     }
+    }
+   }
+  },
+  {
+   "region": "Gulf",
+   "version": "v2",
+   "first_hour_ahead": 0,
+   "last_hour_ahead": 0,
+   "speed_factor": 1,
+   "turn_deg": 5.6,
+   "scores": {
+    "held_back_months": {
+     "raw": {
+      "stations": 8,
+      "station_hours": 19059,
+      "speed_bias_kn": -1.73,
+      "speed_rms_kn": 3.52,
+      "vector_rms_kn": 4.9,
+      "direction_bias_deg": -4.7,
+      "quantile_distance_kn": 1.99
+     },
+     "corrected": {
+      "stations": 8,
+      "station_hours": 19059,
+      "speed_bias_kn": -1.73,
+      "speed_rms_kn": 3.52,
+      "vector_rms_kn": 4.82,
+      "direction_bias_deg": 0.8,
+      "quantile_distance_kn": 1.99
+     }
+    },
+    "held_back_stations": {
+     "raw": {
+      "stations": 5,
+      "station_hours": 38297,
+      "speed_bias_kn": -1.74,
+      "speed_rms_kn": 3.72,
+      "vector_rms_kn": 5.12,
+      "direction_bias_deg": -4.5,
+      "quantile_distance_kn": 1.95
+     },
+     "corrected": {
+      "stations": 5,
+      "station_hours": 38297,
+      "speed_bias_kn": -1.74,
+      "speed_rms_kn": 3.72,
+      "vector_rms_kn": 5.09,
+      "direction_bias_deg": 1.1,
+      "quantile_distance_kn": 1.95
+     }
+    }
+   }
+  }
+ ]
+}

@@ -36,6 +36,7 @@ ECMWF runs from 06 and 18 UTC stop at 144 hours. Only the 00 and 12 UTC runs rea
 | NDBC, last 45 days | `https://www.ndbc.noaa.gov/data/realtime2/44013.txt` | 607 kB, or read the first 16 kB | 25 to 40 min | no |
 | NDBC, past years | `https://www.ndbc.noaa.gov/data/historical/stdmet/44013h2025.txt.gz` | 802 kB for a year | about two months after the year ends | no |
 | NDBC, months of this year | `https://www.ndbc.noaa.gov/data/stdmet/Jan/4401312026.txt.gz` | 70 kB for a month | about 9 days after the month ends | no |
+| NDBC, all stations for one hour | `https://www.ndbc.noaa.gov/data/hourly2/hour_05.txt` | about 480 kB, 24 files a day | under an hour | no |
 | NDBC anemometer heights | `https://www.ndbc.noaa.gov/data/stations/buoyht.txt`, `https://www.ndbc.noaa.gov/data/stations/cmanht.txt`, `https://www.ndbc.noaa.gov/data/stations/non_ndbc_heights.txt` | 143 kB in total | none | no |
 | NOAA CO-OPS | `https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?station=9087044&product=wind&date=latest&units=metric&time_zone=gmt&format=json` | 180 bytes | 8 to 15 min | yes |
 
@@ -48,7 +49,7 @@ CO-OPS often answers with an error, so it is never the only source.
 | --- | --- | --- | --- | --- |
 | ECMWF waves, 9 km, from Open-Meteo | `https://openmeteo.s3.amazonaws.com/data_run/ecmwf_wam/2026/12/30/1200Z/meta.json`, then `wave_height.om`, `wave_direction.om`, `wave_period.om` and `wave_peak_period.om` | about 1 MB for one hour of three variables, US East Coast and Bahamas, measured on the hourly files | 6.4 h | yes |
 | GFS-Wave, with wind waves and swell apart, from Open-Meteo | `https://openmeteo.s3.amazonaws.com/data_run/ncep_gfswave016/2026/12/30/1200Z/meta.json` | 45 to 76 MB for a whole file, read in parts | 5.3 h | yes |
-| Great Lakes waves (GLWU) | `https://nomads.ncep.noaa.gov/pub/data/nccf/com/glwu/prod/` | 19.6 MB for height, period and direction, 150 hours | about 0.5 h | no |
+| Great Lakes waves (GLWU) | `https://nomads.ncep.noaa.gov/cgi-bin/filter_glwu.pl?dir=%2Fglwu.20261231&file=glwu.grlc_2p5km.t07z.grib2&var_HTSGW=on&var_PERPW=on&var_DIRPW=on&lev_surface=on` | 19.9 MB for height, period and direction, 150 hours | about 0.5 h | no |
 
 GFS-Wave at 1/6 degree covers 15 S to 52.5 N and has no values in the Great Lakes or most US bays. The 0.25 degree set writes 0 where it has no data, so a period of 0 means missing.
 `wave_period` is the mean period in the ECMWF files and the peak period in the GFS files. Compare the GFS one with ECMWF's `wave_peak_period`.
@@ -97,14 +98,17 @@ The NCEI lake grid was more than 1 m deeper than the chart at 58 percent of the 
 | --- | --- | --- | --- | --- |
 | NWS marine alerts | `https://api.weather.gov/alerts/active?region_type=marine` | 1.4 MB, 73 kB compressed | live | yes |
 | NWS offshore forecasts as text | `https://api.weather.gov/products/types/OFF/locations/NT5`, and the same for NT1, NT2, NT3, NT4, PZ5, PZ6, PZ7, PZ8, HFO, AER, AFG, AJK and ALU | 141 kB for all 14 | new text about every 6 h | yes |
-| NWS marine zone shapes | `https://www.weather.gov/source/gis/Shapefiles/WSOM/mz16ap26.zip`, `https://www.weather.gov/source/gis/Shapefiles/WSOM/oz16ap26.zip` | 15 MB | changes once or twice a year | yes |
+| NWS marine zone shapes | `https://mapservices.weather.noaa.gov/static/rest/services/nws_reference_maps/nws_reference_map/MapServer/5?f=json`, layer 6 for the offshore zones, asked only for the box of the route | about 13 kB, Newport to Bermuda | changes once or twice a year | yes |
 | NHC storm map service | `https://mapservices.weather.noaa.gov/tropical/rest/services/tropical/NHC_tropical_weather_summary/MapServer/15/query?where=1%3D1&outFields=*&f=geojson` | 42 bytes with no storm | not measured, no storm was active | yes |
+| Storm advisories as text | `https://api.weather.gov/products/types/TCM` | not measured | about every 6 h in a storm | yes |
 | NHC past storms | `https://www.nhc.noaa.gov/gis/forecast/archive/al142024_5day_020.zip`, `https://www.nhc.noaa.gov/gis/forecast/archive/al142024_fcst_020.zip` | 41 and 78 kB | not needed | no |
-| Thunderstorm chance (NBM) | `https://noaa-nbm-grib2-pds.s3.amazonaws.com/blend.20261230/12/core/blend.t12z.core.f024.oc.grib2.idx` | 698 kB for one 6 hour window offshore | up to 1.3 h | yes |
+| Thunderstorm chance (NBM) | `thunderstorm_probability` in the Open-Meteo bucket, every 3 hours up to 192 hours ahead | read in parts | not measured | yes |
 
 The alerts feed leaves out offshore gale, storm and hurricane warnings outside Alaska, so the offshore text is read as well.
 The Bahamas, the Caribbean islands and other foreign coasts have no NWS coastal warnings, and the site must say so.
 The NHC website answers simple tools but refuses web pages, so its files are fetched ahead of time. The live storm layers still have to be checked when a storm forms.
+The thunderstorm chance covers the mainland US coasts, the Great Lakes and Nassau. It does not cover Bermuda or the eastern Caribbean.
+NOAA's own NBM files store every second row in reverse, and ecCodes does not turn those rows.
 
 ## Race results
 
@@ -121,7 +125,9 @@ Only the year, boat type, sail or hull number, course, distance, start and finis
 
 Read the distance from each race page, since courses change. Swiftsure's Juan de Fuca course went from 78.7 to 75.2 miles in 2024. Class40 needs written permission to copy its content, so only single times are taken.
 
-Not used: cycracemanagement.com blocks scripts, YB Tracking's terms forbid it, and jibeset.net asks not to be crawled.
+Chicago to Mackinac times come from `https://cycracemanagement.com/results?year=2025`. The page blocks scripts, so they were copied through a normal browser. We did not check its terms of use.
+
+Not used: YB Tracking's terms forbid it, and jibeset.net asks not to be crawled.
 
 ## Licenses and credits
 

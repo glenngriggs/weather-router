@@ -15,12 +15,14 @@ const BLOCK_BYTES = 65_536;
 export class RemoteOmFile implements OmFileReaderBackend {
   private readonly file: FileVersion;
   private readonly stop: AbortSignal;
+  private readonly blockBytes: number;
   private readonly announced = new Map<string, Promise<Uint8Array>>();
   private readonly blocks = new Map<number, Promise<Uint8Array>>();
 
-  constructor(file: FileVersion, stop: AbortSignal) {
+  constructor(file: FileVersion, stop: AbortSignal, blockBytes = BLOCK_BYTES) {
     this.file = file;
     this.stop = stop;
+    this.blockBytes = blockBytes;
   }
 
   count(): Promise<number> {
@@ -53,8 +55,8 @@ export class RemoteOmFile implements OmFileReaderBackend {
   private async readFromBlocks(offset: number, sizeBytes: number): Promise<Uint8Array> {
     // Blocks are counted from the end of the file, because that is where the index is.
     const fromEnd = this.file.sizeBytes - offset;
-    const lastBlock = Math.floor((fromEnd - 1) / BLOCK_BYTES);
-    const firstBlock = Math.floor((fromEnd - sizeBytes) / BLOCK_BYTES);
+    const lastBlock = Math.floor((fromEnd - 1) / this.blockBytes);
+    const firstBlock = Math.floor((fromEnd - sizeBytes) / this.blockBytes);
     const numbers = Array.from({ length: lastBlock - firstBlock + 1 }, (_, i) => lastBlock - i);
     const blocks = await Promise.all(numbers.map((number) => this.readBlock(number)));
 
@@ -69,14 +71,14 @@ export class RemoteOmFile implements OmFileReaderBackend {
   }
 
   private blockStart(number: number): number {
-    return Math.max(0, this.file.sizeBytes - (number + 1) * BLOCK_BYTES);
+    return Math.max(0, this.file.sizeBytes - (number + 1) * this.blockBytes);
   }
 
   private readBlock(number: number): Promise<Uint8Array> {
     let block = this.blocks.get(number);
     if (block === undefined) {
       const start = this.blockStart(number);
-      const end = this.file.sizeBytes - number * BLOCK_BYTES;
+      const end = this.file.sizeBytes - number * this.blockBytes;
       block = openMeteoBucket.readRange(this.file, start, end - start, this.stop);
       this.blocks.set(number, block);
     }
