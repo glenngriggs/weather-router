@@ -73,6 +73,14 @@ class LambertGrid:
     model_columns: int
 
 
+@dataclass(frozen=True)
+class ReducedGaussianGrid:
+    """2n rows from north to south, with fewer points in the rows near the poles."""
+
+    kind: Literal["reduced_gaussian"] = field(default="reduced_gaussian", init=False)
+    n: int
+
+
 Grid = LatLonGrid | RotatedLatLonGrid | LambertGrid
 
 
@@ -85,6 +93,31 @@ class Crop:
     rows: int
     columns: int
 
+    @property
+    def shape(self) -> tuple[int, int]:
+        return self.rows, self.columns
+
+
+@dataclass(frozen=True)
+class RowCrop:
+    """Neighboring points of one row. They can run past its last point, on to its first."""
+
+    first_point: int
+    points: int
+
+
+@dataclass(frozen=True)
+class RowCrops:
+    """The part of a reduced grid that is in the file."""
+
+    first_row: int
+    row_crops: tuple[RowCrop, ...]
+
+    @property
+    def shape(self) -> tuple[int, int]:
+        """The rows have different lengths, so the arrays hold all points as one long row."""
+        return 1, sum(row.points for row in self.row_crops)
+
 
 @dataclass(frozen=True)
 class WindForecast:
@@ -96,11 +129,12 @@ class WindForecast:
     model_last_time_unix_s: int
     valid_times_unix_s: list[int]
     wind_axes: WindAxes
-    grid: Grid
-    crop: Crop
+    grid: Grid | ReducedGaussianGrid
+    crop: Crop | RowCrops
     wind_u_m_per_s: FloatArray
     wind_v_m_per_s: FloatArray
     gust_m_per_s: FloatArray
+    """Left out of the file if every value is missing."""
 
 
 @dataclass(frozen=True)
@@ -145,8 +179,9 @@ def encode_wind_file(forecast: WindForecast) -> bytes:
     variables = {
         "wind_u": forecast.wind_u_m_per_s,
         "wind_v": forecast.wind_v_m_per_s,
-        "gust": forecast.gust_m_per_s,
     }
+    if not np.isnan(forecast.gust_m_per_s).all():
+        variables["gust"] = forecast.gust_m_per_s
     return _encode(forecast, forecast.wind_axes, variables)
 
 
@@ -170,7 +205,7 @@ def encode_wave_file(forecast: WaveForecast) -> bytes:
 def _encode(forecast: Forecast, axes: WindAxes, variables: dict[str, FloatArray]) -> bytes:
     _check_times(forecast.valid_times_unix_s)
     _check_crop(forecast.grid, forecast.crop)
-    shape = (len(forecast.valid_times_unix_s), forecast.crop.rows, forecast.crop.columns)
+    shape = (len(forecast.valid_times_unix_s), *forecast.crop.shape)
     values = b"".join(_encode_values(name, array, shape) for name, array in variables.items())
     header = json.dumps(_header(forecast, axes, list(variables)), allow_nan=False).encode()
     content = struct.pack("<I", len(header)) + header + values
@@ -193,6 +228,7 @@ def unpack(content: bytes) -> tuple[dict[str, Any], bytes]:
 
 
 def _header(forecast: Forecast, axes: WindAxes, variable_names: list[str]) -> dict[str, object]:
+    crop = asdict(forecast.crop)
     return {
         "model": forecast.model,
         "source": forecast.source,
@@ -200,7 +236,8 @@ def _header(forecast: Forecast, axes: WindAxes, variable_names: list[str]) -> di
         "model_last_time_unix_s": forecast.model_last_time_unix_s,
         "valid_times_unix_s": forecast.valid_times_unix_s,
         "wind_axes": axes,
-        "grid": {**asdict(forecast.grid), "crop": asdict(forecast.crop)},
+        "grid": asdict(forecast.grid)
+        | (crop if isinstance(forecast.crop, RowCrops) else {"crop": crop}),
         "variables": [
             {"name": name, "units": UNITS[name], "scale": SCALE, "offset": 0}
             for name in variable_names
@@ -216,7 +253,11 @@ def _check_times(valid_times_unix_s: list[int]) -> None:
             raise ValueError(f"Forecast times must rise, but {later} comes after {earlier}.")
 
 
-def _check_crop(grid: Grid, crop: Crop) -> None:
+def _check_crop(grid: Grid | ReducedGaussianGrid, crop: Crop | RowCrops) -> None:
+    if isinstance(grid, ReducedGaussianGrid) or isinstance(crop, RowCrops):
+        if not (isinstance(grid, ReducedGaussianGrid) and isinstance(crop, RowCrops)):
+            raise ValueError("A reduced grid needs a crop for each row, and no other grid has one.")
+        return
     wraps = isinstance(grid, LatLonGrid) and grid.wraps
     last_column = crop.first_column if wraps else crop.first_column + crop.columns - 1
     fits = (

@@ -1,0 +1,36 @@
+[project]
+name = "weather-router-backtest"
+version = "0.1.0"
+description = "Routes on old forecasts and sails the routes through the wind that really came"
+license = "GPL-2.0-only"
+requires-python = ">=3.12"
+dependencies = [
+    "weather-router-wind",
+]
+
+[project.scripts]
+weather-router-backtest = "weather_router_backtest.command_line:main"
+
+[build-system]
+requires = ["uv_build>=0.9.26,<0.10.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "mypy>=2.5.0",
+    "pytest>=9.2.0",
+    "ruff>=0.17.8",
+]
+
+[tool.uv.sources]
+weather-router-wind = { path = "../weather", editable = true }
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "N", "UP", "B", "ANN", "SIM", "RUF"]
+
+[tool.mypy]
+strict = true
+files = ["src", "tests"]

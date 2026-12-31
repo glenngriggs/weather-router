@@ -1,0 +1,89 @@
+{
+  "boats": ["f-27", "f-31r", "corsair-36", "j-109"],
+  "weeks": { "first_monday": "2026-09-28", "count": 13 },
+  "months": { "first": "2024-09", "last": "2026-08", "day": 15 },
+  "regions": [
+    {
+      "name": "lake-michigan",
+      "title": "Lake Michigan, Chicago to Mackinac",
+      "box": [41.3, -88.3, 46.4, -84.2],
+      "start": [41.89, -87.585],
+      "finish": [45.843, -84.61],
+      "models": ["HRRR", "RRFS", "ECMWF"],
+      "water": ["ECMWF waves"],
+      "has_ensemble": true,
+      "has_coastal_current": true,
+      "longest_hours": 84
+    },
+    {
+      "name": "new-england",
+      "title": "New England, Marblehead to Halifax",
+      "box": [41.2, -71.5, 45.3, -62.6],
+      "start": [42.49, -70.8],
+      "finish": [44.58, -63.53],
+      "models": ["HRRR", "RRFS", "ECMWF"],
+      "water": ["ECMWF waves", "Copernicus current"],
+      "has_ensemble": true,
+      "has_coastal_current": true,
+      "longest_hours": 96
+    },
+    {
+      "name": "newport-bermuda",
+      "title": "Newport to Bermuda",
+      "box": [31.8, -72.8, 41.8, -63.6],
+      "start": [41.45, -71.36],
+      "finish": [32.39, -64.6],
+      "models": ["HRRR", "RRFS", "ECMWF"],
+      "water": ["ECMWF waves", "Copernicus current, thinned"],
+      "has_ensemble": true,
+      "longest_hours": 144
+    },
+    {
+      "name": "florida-bahamas",
+      "title": "Florida and Bahamas, Miami to Nassau",
+      "box": [24.3, -81.0, 26.9, -76.6],
+      "start": [25.76, -80.1],
+      "finish": [25.095, -77.35],
+      "models": ["HRRR", "RRFS", "ECMWF"],
+      "water": ["ECMWF waves", "Copernicus current"],
+      "has_ensemble": true,
+      "longest_hours": 48
+    },
+    {
+      "name": "california",
+      "title": "US West Coast, San Francisco to Santa Barbara",
+      "box": [33.5, -124.2, 38.3, -119.0],
+      "start": [37.8, -122.56],
+      "finish": [34.39, -119.69],
+      "models": ["HRRR", "RRFS", "ECMWF"],
+      "water": ["ECMWF waves", "Copernicus current"],
+      "has_ensemble": true,
+      "has_coastal_current": true,
+      "longest_hours": 84
+    },
+    {
+      "name": "caribbean",
+      "title": "Caribbean, a loop from Antigua like the Caribbean 600",
+      "box": [15.2, -64.0, 18.9, -60.5],
+      "start": [17.0, -61.77],
+      "marks_of_case": "caribbean-loop",
+      "finish": [17.0, -61.77],
+      "models": ["RRFS", "ECMWF"],
+      "water": ["ECMWF waves"],
+      "has_ensemble": true,
+      "has_fewer_passages": true,
+      "longest_hours": 144
+    },
+    {
+      "name": "pacific",
+      "title": "Ocean, Los Angeles to Honolulu",
+      "box": [16.0, -161.0, 37.0, -115.0],
+      "start": [33.7, -118.3],
+      "finish": [21.24, -157.81],
+      "models": ["ECMWF 0.25"],
+      "water": [],
+      "has_ensemble": false,
+      "longest_hours": 300
+    }
+  ]
+}

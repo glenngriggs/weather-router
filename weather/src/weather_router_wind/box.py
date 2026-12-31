@@ -5,7 +5,16 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from weather_router_wind.wind_file import Crop, FloatArray, Grid, LambertGrid, LatLonGrid
+from weather_router_wind.wind_file import (
+    Crop,
+    FloatArray,
+    Grid,
+    LambertGrid,
+    LatLonGrid,
+    ReducedGaussianGrid,
+    RowCrop,
+    RowCrops,
+)
 
 # Enough cells for the engine to interpolate at the edge of the box.
 MARGIN_CELLS = 3
@@ -59,6 +68,30 @@ def crop_to_box(grid: Grid, lat_deg: FloatArray, lon_deg: FloatArray, box: Box) 
     first_row, rows = _span(inside.any(axis=1), wraps=False)
     first_column, columns = _span(inside.any(axis=0), wraps=wraps)
     return Crop(first_row, first_column, rows, columns)
+
+
+def crop_rows_to_box(grid: ReducedGaussianGrid, box: Box) -> RowCrops:
+    """The same for a reduced grid, which has another number of points in every row."""
+    # The engine spaces the rows evenly in the same way. docs/WIND_FILE.md has the numbers.
+    row_step_deg = 180 / (2 * grid.n + 0.5)
+    northern, southern = (
+        grid.n - 0.5 - lat_deg / row_step_deg for lat_deg in (box.north_deg, box.south_deg)
+    )
+    first_row = max(math.floor(northern) - MARGIN_CELLS, 0)
+    last_row = min(math.ceil(southern) + MARGIN_CELLS, 2 * grid.n - 1)
+    crops = []
+    for row in range(first_row, last_row + 1):
+        points = points_in_row(grid, row)
+        west = (box.west_deg % FULL_CIRCLE_DEG) * points / FULL_CIRCLE_DEG
+        first = math.floor(west) - MARGIN_CELLS
+        last = math.ceil(west + box.width_deg * points / FULL_CIRCLE_DEG) + MARGIN_CELLS
+        crops.append(RowCrop(first % points, min(last - first + 1, points)))
+    return RowCrops(first_row, tuple(crops))
+
+
+def points_in_row(grid: ReducedGaussianGrid, row: int) -> int:
+    rows_from_pole = min(row, 2 * grid.n - 1 - row)
+    return 20 + 4 * rows_from_pole
 
 
 def cut(values: FloatArray, crop: Crop) -> FloatArray:

@@ -8,7 +8,10 @@ dependencies = [
     "eccodes>=2.51.0",
     # The C library. eccodes needs it, but its entry on PyPI does not say so.
     "eccodeslib>=2.50.2.38",
+    "icechunk>=2.6",
     "numpy>=2.6.0",
+    "omfiles>=1.2.0",
+    "zarr>=3.5.0",
 ]
 
 [project.scripts]

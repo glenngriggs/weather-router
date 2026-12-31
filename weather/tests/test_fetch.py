@@ -17,7 +17,7 @@ from weather_router_wind.box import Box
 from weather_router_wind.ecmwf_open_data import ECMWF_0_25_DEG
 from weather_router_wind.fetch import fetch_wind
 from weather_router_wind.noaa_grib import HRRR
-from weather_router_wind.wind_file import FloatArray
+from weather_router_wind.wind_file import Crop, FloatArray
 
 RUN_TIME = datetime(2026, 12, 30, 12, tzinfo=UTC)
 RUN_TIME_UNIX_S = 1798632000
@@ -56,6 +56,7 @@ def test_ecmwf_across_the_date_line_with_a_false_gust_at_hour_0(
     assert forecast.wind_axes == "true_north"
     # The box and its margin hold 150 E to 150 W. Column 35 is 170 E and column 0 is 180.
     columns = np.array([33, 34, 35, 0, 1, 2, 3])
+    assert isinstance(forecast.crop, Crop)
     assert (forecast.crop.first_column, forecast.crop.columns) == (33, len(columns))
     np.testing.assert_allclose(forecast.wind_u_m_per_s[1, 0], columns + 0.3, atol=0.001)
     np.testing.assert_allclose(forecast.wind_v_m_per_s[1, 0], -columns - 0.3, atol=0.001)

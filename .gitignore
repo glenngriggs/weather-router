@@ -5,9 +5,12 @@ dist/
 __pycache__/
 .env
 *.wind
+backtest/weather/
+backtest/results/
 boats/races/weather/
 .*_cache/
 web/public/data/
 web/public/map/
 web/src/engine/pkg/
 tests/weather/
+tests/qtvlm/
