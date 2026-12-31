@@ -1,0 +1,46 @@
+[project]
+name = "weather-router-map"
+version = "0.1.0"
+description = "Builds the coastline and base map files for the weather router"
+license = "GPL-2.0-only"
+requires-python = ">=3.12"
+dependencies = [
+    "mapbox-vector-tile>=2.3.0",
+    "numpy>=2.6.0",
+    "osmium>=4.4.0",
+    "pmtiles>=3.8.2",
+    "pyogrio>=0.13.0",
+    "shapely>=2.2.0",
+    "tippecanoe>=2.72.0",
+]
+
+[project.scripts]
+weather-router-map = "weather_router_map.command_line:main"
+
+[build-system]
+requires = ["uv_build>=0.9.26,<0.10.0"]
+build-backend = "uv_build"
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "N", "UP", "B", "ANN", "SIM", "RUF"]
+
+[tool.mypy]
+strict = true
+files = ["src", "tests"]
+
+[dependency-groups]
+dev = [
+    "mypy>=2.5.0",
+    "pytest>=9.2.0",
+    "ruff>=0.17.8",
+    "types-shapely>=2.2.0.20261229",
+]
+
+# These libraries ship no type hints.
+[[tool.mypy.overrides]]
+module = ["mapbox_vector_tile", "pmtiles.*", "pyogrio"]
+follow_imports = "skip"
+ignore_missing_imports = true

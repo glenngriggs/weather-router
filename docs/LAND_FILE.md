@@ -43,3 +43,84 @@ Lakes are not in the OpenStreetMap coastline, so their shores are added, and so 
 tidal rivers and lagoons that are connected to the sea or to a Great Lake. Where two
 lakes meet, as Michigan and Huron do at Mackinac, they are joined first. Otherwise
 the border between them would count as land.
+
+These rivers, lagoons and harbor basins are read for the US states on the water, Ontario,
+Central America, the Bahamas and the Caribbean islands (`PLACES_WITH_WATER` in `map/`). Elsewhere
+water behind the coastline of OpenStreetMap counts as land, and so do the harbors in it. That is
+also true for the St Lawrence from Cornwall (44.99, -74.85) to below Quebec (46.93, -70.85), so
+no route can take that river from the Great Lakes to the sea.
+
+The coastline also leaves out most things that stand in the water. So these are added from
+OpenStreetMap, but only in the detailed areas (`DETAILED_AREAS` in `map/`):
+
+- breakwaters, groynes, and piers of 100 meters and more, with 8 meters more on each side
+- islets, rocks, lighthouses, platforms and wind turbines, with 20 meters more on each side, or as
+  a square of 60 meters if they are drawn as a point
+- towers, masts, and lights and beacons that stand alone, as a square of 30 meters
+
+A rock that only shows at low tide counts as land, and so does one without a note on its height.
+
+These are not in the files, so a route can go over them: **rocks, wrecks and shoals that are
+always under water**, the posts and beacons beside a channel, buoys, moorings, floating piers, and
+everything that is not in OpenStreetMap. The light on Carysfort Reef off Florida (25.2219, -80.2114)
+is one of those.
+
+In the detailed areas the coast is within about 6 meters of the source. Everywhere else it is
+rough and lies up to 200 meters out on the water, or a little more at the corner of a tile. It
+never lies on the land side, so no island disappears. Harbors and passages that are less than
+about 200 meters wide are closed there.
+
+The files are in `web/public/map`, and the release holds that folder. It has a `LICENSE.txt` and a
+`source.json` for the base map next to it, and `land` has its own two. `source.json` lists every
+source with its address, its date and its checksum. The Protomaps map is too large to download as
+a whole, so for that one the checksums are those of the two parts that were taken from it.
+
+## Shallow water
+
+The site does not use these files, and they are not in the release. `weather-router-map shallow`
+writes them to `map/output`, which is not in git. `banks` has a `LICENSE.txt`, and both folders
+have a `source.json`.
+
+They use the same format as the land. In them "land" means water that is too shallow, and
+real land counts as too shallow too. Otherwise the whole coast would be in each of them
+again. The land files already stop the boat there, so the engine does not need to tell
+the two apart. A page that draws these areas has to draw the land on top of them.
+
+| Folder | Holds | From |
+| --- | --- | --- |
+| `noaa-charts/shallow-6ft` | US waters that may be shallower than 6 feet | NOAA charts |
+| `noaa-charts/shallow-12ft` | US waters that may be shallower than 12 feet | NOAA charts |
+| `banks` | what GEBCO shows as shallower than 10 meters in the Bahamas and the Caribbean | GEBCO 2026 |
+
+Depths are below the level the charts use, which is mean lower low water at sea and low
+water datum on the Great Lakes. The water can be lower than that. There is no margin for
+tide, waves or the movement of the boat.
+
+An area on a chart counts by its shallow end. An area charted as 0 to 18 feet is closed
+in both folders, although most of it may be deep. Drying areas, areas without a survey and
+blank spots on a chart are closed as well. Where charts overlap, the most detailed one
+counts. Rocks, wrecks and obstructions that are too shallow or have no depth are closed
+as squares of about 100 meters. So are platforms and islets that a chart shows as a point.
+So is a shallow sounding inside an area that the chart calls deeper. Breakwaters, piers and
+quays are closed where they are drawn, 8 meters to each side. The charts cut depths off after a tenth of a meter, so
+the 12 foot line is written as 3.6 meters. An area that starts at 3.6 meters is open in
+`shallow-12ft`.
+
+Water without a chart is open in both folders, and so looks the same as deep water.
+`noaa-charts/coverage.json` tells them apart. It is GeoJSON with one shape per `scale`, where
+12000 means a chart of 1:12,000. Each shape is the water where that scale is the most
+detailed one, with outlines good to about 100 meters. A place in none of the shapes has no
+depth here, and a page should say so. A coarse scale, such as 350000, leaves many shoals out.
+
+The charts are those of the US side of the Great Lakes, the coasts of the lower 48 states,
+the south coast of Alaska with the Aleutians, Hawaii, Puerto Rico and the Virgin Islands.
+Most Canadian water has none, among it Toronto, Kingston and Georgian Bay.
+
+`banks` is only good for a warning. GEBCO is often deeper than the truth on the banks,
+so its level is 10 meters, far more than the boats here draw. Its squares are about 450
+meters wide, and small shoals and cays between them are missing, such as the Pedro Cays at
+17.047, -77.506. The islands themselves are in `land`. `banks` works without the files from
+NOAA charts.
+
+Bermuda is in none of these folders. Its reefs reach miles out from the islands, most of all
+to the north, and nothing here warns of them.

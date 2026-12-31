@@ -29,6 +29,18 @@ Gusts have no value at hour 0 in the ECMWF files. The 13 km GFS set and AIFS hav
 
 ECMWF runs from 06 and 18 UTC stop at 144 hours. Only the 00 and 12 UTC runs reach 15 days.
 
+### Past wind
+
+| Source | Working request | What it holds | Since |
+| --- | --- | --- | --- |
+| Single runs from Open-Meteo | the `data_run` rows above | whole forecasts, but files disappear after about 93 days | September 28, 2026 when we looked on December 31 |
+| Long HRRR series from Open-Meteo | `https://openmeteo.s3.amazonaws.com/data/ncep_hrrr_conus/wind_u_component_10m/chunk_3446.om`, read in parts. The number is the hours since 1970, divided by 145 | hour 0 of the run of every hour, along the model's own grid | about May 2023 |
+| Long ECMWF 9 km series from Open-Meteo | the same with `ecmwf_ifs`, 504 hours in a file | hours 0 to 5 of each run | 2017 |
+| Long ECMWF 0.25 degree series from Open-Meteo | the same with `ecmwf_ifs025`, 104 steps of 3 hours in a file | the first hours of each run | February 2024 |
+| HRRR forecasts of 48 hours from dynamical.org | the address is in `https://stac.dynamical.org/noaa-hrrr-forecast-48-hour/collection.json` | whole forecasts, 1 file for each run and part of the map | July 2018 |
+
+On October 1, 2026 the long series held the same numbers as the single runs. The HRRR series and the dynamical.org forecasts were within 0.07 m/s of NOAA's own files at three times between 2023 and 2026.
+
 ## Measured wind
 
 | Source | Working request | Size | Delay | Page |
@@ -43,6 +55,12 @@ ECMWF runs from 06 and 18 UTC stop at 144 hours. Only the 00 and 12 UTC runs rea
 No Great Lakes buoy reports wind in winter, because they are taken out of the water. Shore and tower stations still do.
 CO-OPS often answers with an error, so it is never the only source.
 
+The archived wind of the races can be corrected with these stations (`boats/races/tools/correct_race_wind.py`). It writes `<race>.measured.wind` next to the wind file.
+The lists of past files, `https://www.ndbc.noaa.gov/data/historical/stdmet/` and `https://www.ndbc.noaa.gov/data/stdmet/Jul/`, show which files exist. The newest month is named `46088.txt` until NDBC has checked it. The Canadian buoys have no past files there.
+A station needs a known sensor height, ground at most 15 m above the water, and open water in a third of all directions. Speeds go to 10 m with a power of 0.11.
+At each hour, measured minus model wind is spread over the grid with a weight that falls with distance (15 miles, and a trust of 0.4). Both numbers were chosen by leaving out one station at a time.
+At left out stations the vector error on the Great Lakes and off San Francisco falls from 5.54 to 5.30 kn. In the Salish Sea it rises from 5.79 to 5.89 kn, so there the correction is not an improvement.
+
 ## Waves
 
 | Source | Working request | Size | Delay | Page |
@@ -50,10 +68,12 @@ CO-OPS often answers with an error, so it is never the only source.
 | ECMWF waves, 9 km, from Open-Meteo | `https://openmeteo.s3.amazonaws.com/data_run/ecmwf_wam/2026/12/30/1200Z/meta.json`, then `wave_height.om`, `wave_direction.om`, `wave_period.om` and `wave_peak_period.om` | about 1 MB for one hour of three variables, US East Coast and Bahamas, measured on the hourly files | 6.4 h | yes |
 | GFS-Wave, with wind waves and swell apart, from Open-Meteo | `https://openmeteo.s3.amazonaws.com/data_run/ncep_gfswave016/2026/12/30/1200Z/meta.json` | 45 to 76 MB for a whole file, read in parts | 5.3 h | yes |
 | Great Lakes waves (GLWU) | `https://nomads.ncep.noaa.gov/cgi-bin/filter_glwu.pl?dir=%2Fglwu.20261231&file=glwu.grlc_2p5km.t07z.grib2&var_HTSGW=on&var_PERPW=on&var_DIRPW=on&lev_surface=on` | 19.9 MB for height, period and direction, 150 hours | about 0.5 h | no |
+| Past waves for the races (ERA5), half a degree | `https://openmeteo.s3.amazonaws.com/data/copernicus_era5_ocean/`, variables `wave_height`, `wave_direction` and `wave_period` | read in parts | not needed | no |
 
 GFS-Wave at 1/6 degree covers 15 S to 52.5 N and has no values in the Great Lakes or most US bays. The 0.25 degree set writes 0 where it has no data, so a period of 0 means missing.
 `wave_period` is the mean period in the ECMWF files and the peak period in the GFS files. Compare the GFS one with ECMWF's `wave_peak_period`.
 ECMWF waves have values on all five Great Lakes. On December 31, 2026 they matched GLWU with a correlation of 0.87, but were 0.4 m too low where GLWU had more than 1 m.
+In ERA5 `wave_period` is the energy period, and `wave_peak_period` stops in 2024. Lake waves over 1 m are 0.4 m too low in it. In the Salish Sea and Denmark its grid is too coarse, so there the waves of past races come from the wind and the way over open water (`boats/races/tools/wave_growth.py`). We could not check them for Denmark.
 GLWU keeps about two days and we found no archive, so lake waves can only be backtested on runs we save from now on.
 
 ## Current
@@ -66,6 +86,10 @@ GLWU keeps about two days and we found no archive, so lake waves can only be bac
 | Past current, Salish Sea (SSCOFS) | `https://noaa-nos-ofs-pds.s3.amazonaws.com/sscofs/netcdf/2025/05/24/sscofs.t15z.20250524.fields.n003.nc`, read in parts. The archive starts on 31 December 2024 | 13 MB for one hour of the surface | not needed | no |
 | Past current, coasts and lakes (NCEI) | `https://www.ncei.noaa.gov/thredds/catalog/model/model.html` | up to 181 MB a file | 8 days | yes, but too slow for the site |
 
+NOAA keeps the plain grid files of the coastal models, with all forecast hours, from March 2026 on. Between September 2024 and then there are only stray days.
+
+The robots file of `ncss.hycom.org` closes its data folders to all programs, so the backtest does not use HYCOM.
+
 The Gulf of Maine, northern Gulf and West Coast models have a plain grid file only every 3 hours. Runs end after 48 hours (Chesapeake, Delaware, Tampa, San Francisco, northern Gulf, Cook Inlet), 72 hours (Gulf of Maine, Salish Sea, West Coast) or 120 hours (lakes).
 
 SalishSeaCast (`https://salishsea.eos.ubc.ca/erddap`) has older currents, but its robots file closes all data addresses to programs, so it is not used. For races before 2025, the tide is fitted to two years of SSCOFS and predicted back (`boats/races/tools/predict_race_tide.py`). That leaves out what wind and rivers do on the day.
@@ -76,15 +100,18 @@ No NOAA coastal model covers Long Island Sound, Block Island, Narragansett Bay, 
 
 | Source | Working request | Size | Updated | Page |
 | --- | --- | --- | --- | --- |
-| OpenStreetMap land, full detail | `https://osmdata.openstreetmap.de/download/land-polygons-split-4326.zip` | 935 MB | daily | no |
+| OpenStreetMap land, full detail | `https://osmdata.openstreetmap.de/download/land-polygons-complete-4326.zip` | 930 MB | daily | no |
 | OpenStreetMap land, simplified | `https://osmdata.openstreetmap.de/download/simplified-land-polygons-complete-3857.zip` | 24 MB | daily | no |
 | OpenStreetMap lake outlines | `https://overpass-api.de/api/interpreter?data=[out:json];rel(1205149);out%20tags;` for Lake Michigan, 1205151 for Lake Huron, with `out geom` for the shape | 4.4 and 26.4 MB | within minutes | yes |
+| OpenStreetMap extracts from Geofabrik, for rivers, lakes, lagoons and dams | `https://download.geofabrik.de/north-america/us/ohio-latest.osm.pbf`, the same for 31 more states and territories, `north-america/canada/ontario-latest.osm.pbf`, and `central-america-latest.osm.pbf` for the Bahamas and the Caribbean | 11.1 GB for all | daily | no |
+| OpenStreetMap breakwaters, piers, lighthouses, rocks, platforms, wind turbines, towers and beacons | `https://overpass-api.de/api/interpreter?data=...` with the questions in `map/src/weather_router_map/obstacles.py`, one box of up to 10 by 10 degrees at a time | 420 MB for two questions in 66 boxes | within minutes | no |
 | NOAA BlueTopo depth | `https://noaa-ocs-nationalbathymetry-pds.s3.amazonaws.com/?list-type=2&prefix=BlueTopo/_BlueTopo_Tile_Scheme/` | about 5 MB a tile | weekly to monthly | yes |
-| NOAA charts (ENC) | `https://www.charts.noaa.gov/ENCs/US4FL2AL.zip` for one chart near Bimini | 54 MB for all Great Lakes charts | weekly | no |
+| NOAA charts (ENC) | `https://www.charts.noaa.gov/ENCs/All_ENCs.zip` for all of them, with the list in `ENCProdCat.xml` beside it | 790 MB | weekly | no |
 | NCEI Great Lakes depth | `https://www.ngdc.noaa.gov/mgg/greatlakes/michigan/data/geotiff/michigan_lld.geotiff.tar.gz` | 47 MB for Lake Michigan | fixed, 2012 | yes |
 | GEBCO 2026 depth | `https://dap.ceda.ac.uk/thredds/dodsC/bodc/gebco/global/gebco_2026/ice_surface_elevation/netcdf/GEBCO_2026.nc.dds` | 13 MB for the Bahamas | yearly | yes |
 | Map tiles from Protomaps | `https://build.protomaps.com/20261230.pmtiles`, read in parts with `pmtiles extract` | 45 MB for the world down to zoom 6 | daily, one week kept | no |
 | World Magnetic Model 2025 | `https://www.ncei.noaa.gov/sites/default/files/2024-12/WMM2025COF.zip` | 43 kB | every 5 years, valid to the end of 2029 | yes |
+| Place names from GeoNames | `https://download.geonames.org/export/dump/US.zip`, and one file for each other country | 70 MB for the US, about 130 MB for all | daily | no |
 
 OpenStreetMap counts the Great Lakes as land, so the lakes are cut out with their own outlines. Pick them by number, not by name. The rivers between the lakes are separate.
 
@@ -138,8 +165,19 @@ Not used: YB Tracking's terms forbid it, and jibeset.net asks not to be crawled.
 | dynamical.org | CC BY 4.0 | "ECMWF IFS ENS forecast data processed by dynamical.org from ECMWF Open Data." and "NOAA NWS NCEP HRRR data processed by dynamical.org from NOAA Open Data Dissemination archives." |
 | Copernicus current | Copernicus Marine license, passed on by Open-Meteo under CC BY 4.0 | "Generated using E.U. Copernicus Marine Service Information", easy to see on the page that shows the data, with links to doi.org/10.48670/moi-00016 and doi.org/10.48670/moi-00017 |
 | NOAA | public domain or CC0 | Credit NOAA, and do not present changed data as the original |
-| NOAA charts (ENC) | free, under NOAA's ENC user agreement | show the agreement and link to NOAA's chart site. A product made from the charts follows the same terms and is not an official chart |
-| OpenStreetMap, also in the Protomaps map | ODbL | "OpenStreetMap contributors" with a link to openstreetmap.org/copyright. The land file we make from it stays under ODbL and is labeled so |
+| NOAA charts (ENC), used for `map/output/noaa-charts` | free, under [NOAA's ENC user agreement](https://www.charts.noaa.gov/ENCs/ENC_Agreement.shtml) | see below |
+| OpenStreetMap, also in the Protomaps map and the Geofabrik extracts | ODbL | "OpenStreetMap contributors" with a link to openstreetmap.org/copyright. The land file we make from it stays under ODbL and is labeled so |
+| Time zone borders inside `@photostructure/tz-lookup`, from timezone-boundary-builder | ODbL | made from OpenStreetMap, so the credit above covers them |
+| GeoNames, for `web/src/places/places.json` | CC BY 4.0 | "Place names by GeoNames" with a link to geonames.org, a link to the license, and a note that the data was changed |
+| World Magnetic Model 2025 | public domain | "World Magnetic Model 2025, NOAA NCEI" |
 | GEBCO | public domain | "GEBCO Bathymetric Compilation Group 2026 (2026). The GEBCO_2026 Grid - a continuous terrain model for oceans and land at 15 arc-second intervals. doi:10.5285/4f68d5c7-45eb-f999-e063-7086abc036fa", not for navigation |
 | BlueTopo | CC0, some tiles CC BY 4.0 | NOAA Office of Coast Survey, and GMRT for the CC BY tiles |
 | B612 font | SIL Open Font License 1.1 | license file shipped with the font |
+
+### NOAA charts
+
+The files in `map/output/noaa-charts` are made from NOAA ENC charts. They are not official charts and do not replace them. NOAA's agreement, read on December 31, 2026, says this about copies and about products made from the charts:
+
+> Copying of the NOAA ENCs to any other server or location for further distribution is discouraged unless the following guidelines are followed: 1) this User Agreement is displayed and accepted by anyone accessing the NOAA ENCs, and 2) a reference to this Web site is included so that anyone accessing the NOAA ENCs is advised of their origin. If these NOAA ENC's are incorporated into any other product in a form other than as provided by NOAA, the producer of that product assumes full liability and must adhere to conditions described in the paragraph above concerning copying.
+
+So before these files are published, someone has to decide whether to take on that liability, and the page has to show the agreement, ask the user to accept it, and link to [NOAA's chart site](https://nauticalcharts.noaa.gov/charts/noaa-enc.html). Without that, leave the folder out. Everything else works without it.

@@ -1,0 +1,8 @@
+{
+  "name": "weather-router-glyphs",
+  "private": true,
+  "license": "GPL-2.0-only",
+  "dependencies": {
+    "fontnik": "0.7.7"
+  }
+}
