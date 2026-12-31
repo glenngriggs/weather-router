@@ -1,0 +1,42 @@
+# Decisions
+
+Each choice, with one line on why.
+
+## Corrections to the first plan (December 31, 2026)
+
+- RRFS files are read from `noaa-rrfs-ops-pds` and Open-Meteo. The bucket in the plan, `noaa-rrfs-pds`, only holds old test runs.
+- RRFS at 3 km and hourly covers the mainland US and Alaska. It also reaches Nassau. The southern Bahamas and the Caribbean get the 13 km grid, because Open-Meteo does not carry NOAA's 2.5 km files for Puerto Rico and Hawaii. The site says so there.
+- RRFS has no wind at Barbados, so ECMWF is used there.
+- HRRR files go back to 2014, but forecasts were 15 to 18 hours long until July 2018 and reached 48 hours in December 2020. Backtests of long passages start after that.
+- OpenStreetMap land polygons count the Great Lakes as land. The lakes, tidal rivers and lagoons are cut out before any routing check.
+- The Chicago to Mackinac results page blocks scripts, so its times are not used. Port Huron to Mackinac and Swiftsure publish elapsed times and take their place.
+- YB Tracking forbids scripts and any use for testing software without written permission. No race tracks are taken from it, so boat tables are checked on elapsed times only, not on speed against wind angle.
+
+## Weather
+
+- The browser reads wind straight from the Open-Meteo bucket. It works in Chromium, Firefox and WebKit and needs no scheduled job.
+- Wind comes from the `data_run` folder, where one file holds every hour of one variable. Reading the same HRRR area from the hourly files in `data_spatial` cost about 3 times more per forecast hour, with the same block size.
+- Forecast hours are matched by the time written in each file, never by position. Gust files have no hour 0, so counting would put every gust an hour off.
+- HRRR wind from Open-Meteo is still turned to its own map grid and is rotated here. RRFS from Open-Meteo is already true north and is left alone.
+- The backup for ECMWF wind is ECMWF's own open data from the Google copy. The plan named the 0.1 degree files. We use 0.25 degree, because it arrives 2 hours sooner and is about a fifth of the size. The Amazon copy refused most requests when tested.
+- ECMWF runs from 06 and 18 UTC stop at 144 hours, so longer crossings use the 00 and 12 UTC runs.
+- Open-Meteo sometimes uploads a finished run again. Cached pieces are tied to the version tag of the file (its ETag), so two versions are never mixed.
+- RRFS has only about 4.6 months of old forecasts, so it cannot get a yearly correction yet.
+- The ensemble comes from dynamical.org, read in the browser only when asked for, because an ocean crossing can cost about 190 MB.
+- Measured wind comes from NDBC through a scheduled job, since NDBC does not let other websites read it.
+- Offshore gale and storm warnings are read from the offshore text forecasts. The NWS alerts feed leaves them out and gives no hint that it does.
+
+## Current
+
+- NOAA's coastal models come first where they cover the water. Everywhere else the global Copernicus current is read through Open-Meteo.
+- RTOFS is not the main ocean current as first planned. Its global surface files cannot be read by a web page, and it showed no tide where another model had almost 2 m/s.
+- The plan asked for optional Copernicus keys. They are left out, because Open-Meteo offers the same surface current without an account.
+- NOAA plans to replace its Chesapeake, Delaware, New York and Gulf of Maine models with one called NECOFS, with no date yet. The global current is the fallback if those files stop.
+
+## Code and license
+
+- The repo is under GPL-2.0. The site ships the stable Open-Meteo file reader, which is GPL-2.0 only. A test version under MIT exists, and moving to it is worth another look once it is a normal release.
+- Libraries that are only under Apache-2.0 are not shipped with the site, because that license does not fit with GPL-2.0. This rules out the Rust `geo` crate, which pulls in `approx`.
+- TypeScript stays at 6.0.3. The ESLint TypeScript rules do not support version 7 yet.
+- Node 26 is used, the current long term release. Node 20 stopped getting fixes in April 2026.
+- Weather files are compressed with gzip, because every current browser can unpack it without extra code. Chrome cannot do that with brotli or zstd.
