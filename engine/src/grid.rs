@@ -13,6 +13,11 @@ const ROUNDING_CELLS: f64 = 1e-3;
 /// from asking for more memory than a browser can count.
 const MAX_SIDE: usize = 65_535;
 
+/// A cone map keeps its radius for latitudes up to this one, and works it out beyond.
+const HIGHEST_KEPT_LAT_DEG: usize = 80;
+/// Between two of them the radius is less than 2 centimeters off.
+const KEPT_LATS_PER_DEGREE: usize = 10;
+
 /// A grid point and how much it counts at a place between grid points.
 pub type WeightedNode = (usize, f64);
 
@@ -84,6 +89,9 @@ pub struct Lambert {
     scale_m: f64,
     first_x_m: f64,
     first_y_m: f64,
+    /// Meters from the tip of the cone for even steps of latitude from the south, and how many
+    /// more there are per step. The formula took a tenth of a whole search.
+    radii_m: Vec<(f64, f64)>,
 }
 
 #[derive(Deserialize)]
@@ -98,7 +106,17 @@ struct LambertHeader {
 
 /// ECMWF's grid, with fewer points in the rows near the poles.
 #[derive(Clone, Debug, Deserialize)]
+#[serde(from = "ReducedGaussianHeader")]
 pub struct ReducedGaussian {
+    n: usize,
+    first_row: usize,
+    row_crops: Vec<RowCrop>,
+    /// The number of points before each row.
+    points_before: Vec<usize>,
+}
+
+#[derive(Deserialize)]
+struct ReducedGaussianHeader {
     n: usize,
     first_row: usize,
     row_crops: Vec<RowCrop>,
@@ -140,14 +158,14 @@ impl Grid {
         }
     }
 
-    /// How far a place is inside the edge of the whole model.
-    /// Global grids have no edge and give infinity.
-    pub fn distance_inside_edge_nm(&self, position: Position) -> f64 {
+    /// The same grid points, and how far the place is inside the edge of the whole model. Global
+    /// grids have no edge and give infinity.
+    pub fn nodes_and_edge_nm(&self, position: Position) -> Option<([WeightedNode; 4], f64)> {
         match self {
-            Grid::LatLon(grid) => grid.distance_inside_edge_nm(position),
-            Grid::RotatedLatLon(grid) => grid.distance_inside_edge_nm(position),
-            Grid::Lambert(grid) => grid.distance_inside_edge_nm(position),
-            Grid::ReducedGaussian(_) => f64::INFINITY,
+            Grid::LatLon(grid) => grid.nodes_and_edge_nm(position),
+            Grid::RotatedLatLon(grid) => grid.nodes_and_edge_nm(position),
+            Grid::Lambert(grid) => grid.nodes_and_edge_nm(position),
+            Grid::ReducedGaussian(grid) => Some((grid.surrounding_nodes(position)?, f64::INFINITY)),
         }
     }
 
@@ -197,7 +215,17 @@ impl<M: FlatMap> PlaneGrid<M> {
     }
 
     fn surrounding_nodes(&self, position: Position) -> Option<[WeightedNode; 4]> {
-        let (column, row) = self.map.to_cell(position);
+        self.nodes_around(self.map.to_cell(position))
+    }
+
+    /// Finding the place on the map takes longer than all the rest, so it is done once for both.
+    fn nodes_and_edge_nm(&self, position: Position) -> Option<([WeightedNode; 4], f64)> {
+        let cell = self.map.to_cell(position);
+        Some((self.nodes_around(cell)?, self.distance_inside_edge_nm(cell)))
+    }
+
+    /// The place is given as column and row on the whole grid.
+    fn nodes_around(&self, (column, row): (f64, f64)) -> Option<[WeightedNode; 4]> {
         let mut column = column - self.crop.first_column as f64;
         if self.wraps {
             let around = self.model_columns as f64;
@@ -234,11 +262,10 @@ impl<M: FlatMap> PlaneGrid<M> {
         })
     }
 
-    fn distance_inside_edge_nm(&self, position: Position) -> f64 {
+    fn distance_inside_edge_nm(&self, (column, row): (f64, f64)) -> f64 {
         if self.wraps {
             return f64::INFINITY;
         }
-        let (column, row) = self.map.to_cell(position);
         let (column_nm, row_nm) = self.map.cell_size_nm(row);
         let columns_inside = column.min((self.model_columns - 1) as f64 - column);
         let rows_inside = row.min((self.model_rows - 1) as f64 - row);
@@ -394,7 +421,16 @@ impl From<LambertHeader> for Lambert {
             scale_m,
             first_x_m: 0.0,
             first_y_m: 0.0,
+            radii_m: Vec::new(),
         };
+        map.radii_m = (0..=2 * HIGHEST_KEPT_LAT_DEG * KEPT_LATS_PER_DEGREE)
+            .map(|step| {
+                let lat_deg = step as f64 / KEPT_LATS_PER_DEGREE as f64 - HIGHEST_KEPT_LAT_DEG as f64;
+                let radius_m = map.exact_radius_m(lat_deg);
+                let per_radian_m = -cone * radius_m / lat_deg.to_radians().cos();
+                (radius_m, per_radian_m * (1.0 / KEPT_LATS_PER_DEGREE as f64).to_radians())
+            })
+            .collect();
         let first = Position { lat_deg: header.first_lat_deg, lon_deg: header.first_lon_deg };
         (map.first_x_m, map.first_y_m) = map.to_plane_m(first);
         map
@@ -402,9 +438,27 @@ impl From<LambertHeader> for Lambert {
 }
 
 impl Lambert {
+    fn exact_radius_m(&self, lat_deg: f64) -> f64 {
+        self.scale_m / lambert_tangent(lat_deg).powf(self.cone)
+    }
+
+    /// The same from the kept radii, along a curve that has their slopes too.
+    fn radius_m(&self, lat_deg: f64) -> f64 {
+        let step = (lat_deg + HIGHEST_KEPT_LAT_DEG as f64) * KEPT_LATS_PER_DEGREE as f64;
+        // South of the first one the step is negative, and that must not count as the first.
+        let after = if step >= 0.0 { self.radii_m.get(step as usize..) } else { None };
+        let Some(&[(before_m, before_slope), (after_m, after_slope), ..]) = after else {
+            return self.exact_radius_m(lat_deg);
+        };
+        let share = step.fract();
+        let left = 1.0 - share;
+        left * left * ((1.0 + 2.0 * share) * before_m + share * before_slope)
+            + share * share * ((1.0 + 2.0 * left) * after_m - left * after_slope)
+    }
+
     /// Meters east of the central longitude, and north of the tip of the cone.
     fn to_plane_m(&self, position: Position) -> (f64, f64) {
-        let radius_m = self.scale_m / lambert_tangent(position.lat_deg).powf(self.cone);
+        let radius_m = self.radius_m(position.lat_deg);
         let lon_from_center = normalize_lon_deg(position.lon_deg - self.central_lon_deg);
         let (sin, cos) = (self.cone * lon_from_center.to_radians()).sin_cos();
         (radius_m * sin, -radius_m * cos)
@@ -439,6 +493,20 @@ impl FlatMap for Lambert {
     fn is_usable(&self) -> bool {
         let first = self.to_position(0.0, 0.0);
         self.step_m > 0.0 && self.scale_m > 0.0 && first.lat_deg.is_finite() && first.lon_deg.is_finite()
+    }
+}
+
+impl From<ReducedGaussianHeader> for ReducedGaussian {
+    fn from(ReducedGaussianHeader { n, first_row, row_crops }: ReducedGaussianHeader) -> Self {
+        let mut points: usize = 0;
+        // A damaged header can ask for more points than can be counted. The size check finds that.
+        let before = |row: &RowCrop| {
+            let before = points;
+            points = points.saturating_add(row.points);
+            before
+        };
+        let points_before = row_crops.iter().map(before).collect();
+        Self { n, first_row, row_crops, points_before }
     }
 }
 
@@ -478,13 +546,12 @@ impl ReducedGaussian {
         let row = (self.n as f64 - 0.5) - position.lat_deg / self.row_step_deg();
         let (upper, lower, lower_share) =
             neighbors(row - self.first_row as f64, self.row_crops.len(), false)?;
-        let nodes_above: usize = self.row_crops[..upper].iter().map(|crop| crop.points).sum();
+        let (above, below) = (self.points_before[upper], self.points_before[lower]);
         let [a, b] = self.nodes_in_row(upper, position.lon_deg)?;
         let [c, d] = self.nodes_in_row(lower, position.lon_deg)?;
-        let below = nodes_above + self.row_crops[upper].points;
         Some([
-            (nodes_above + a.0, a.1 * (1.0 - lower_share)),
-            (nodes_above + b.0, b.1 * (1.0 - lower_share)),
+            (above + a.0, a.1 * (1.0 - lower_share)),
+            (above + b.0, b.1 * (1.0 - lower_share)),
             (below + c.0, c.1 * lower_share),
             (below + d.0, d.1 * lower_share),
         ])
@@ -498,5 +565,28 @@ impl ReducedGaussian {
         let point = (point + ROUNDING_CELLS).rem_euclid(around) - ROUNDING_CELLS;
         let (left, right, right_share) = neighbors(point, crop.points, crop.points == points_around)?;
         Some([(left, 1.0 - right_share), (right, right_share)])
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// The grid of HRRR. The step of 0.0137 degrees does not fall on the kept latitudes.
+    #[test]
+    fn a_cone_map_has_the_radius_of_the_formula_at_every_latitude() {
+        let map = Lambert::from(LambertHeader {
+            earth_radius_m: 6_371_229.0,
+            tangent_lat_deg: 38.5,
+            central_lon_deg: -97.5,
+            first_lat_deg: 21.138123,
+            first_lon_deg: -122.719528,
+            step_m: 3000.0,
+        });
+        for step in -6500..=6500 {
+            let lat_deg = f64::from(step) * 0.0137;
+            let off_m = map.radius_m(lat_deg) - map.exact_radius_m(lat_deg);
+            assert!(off_m.abs() < 0.02, "{off_m} m at {lat_deg}");
+        }
     }
 }

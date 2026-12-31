@@ -40,7 +40,7 @@ pub enum Limit {
 /// A limit, the value that breaks it, and the value that is allowed.
 type Broken = (Limit, f64, f64);
 
-/// Where and when a boat went past a limit for the first time.
+/// Where and when a boat was furthest past a limit.
 #[derive(Clone, Copy, Debug)]
 pub struct BrokenLimit {
     pub limit: Limit,
@@ -49,6 +49,8 @@ pub struct BrokenLimit {
     /// In the units of the limit, knots or meters.
     pub value: f64,
     pub allowed: f64,
+    /// When the boat first went past it.
+    pub first_time_unix_s: f64,
 }
 
 /// The first place where a limit could not be checked, because the forecast has no gust or

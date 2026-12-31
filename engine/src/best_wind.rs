@@ -1,6 +1,6 @@
 //! Picks the strongest model for each place and time.
 
-use crate::sphere::Position;
+use crate::sphere::{Position, length};
 use crate::wind::{CALM_KN, Wind, from_direction_deg};
 use crate::wind_model::WindModel;
 
@@ -33,8 +33,8 @@ impl BestWind {
         let mut parts: Vec<(Wind, f64)> = Vec::with_capacity(self.models.len());
         let mut share_left = 1.0;
         for model in &self.models {
-            let Some(wind) = model.sample(position, time_unix_s) else { continue };
-            let share = share_left * trust(model, position, time_unix_s);
+            let Some((wind, edge_nm)) = model.sample_with_edge(position, time_unix_s) else { continue };
+            let share = share_left * trust(model, edge_nm, time_unix_s);
             parts.push((wind, share));
             share_left -= share;
             if share_left <= 0.0 {
@@ -50,9 +50,9 @@ impl BestWind {
 }
 
 /// 1 well inside the model, falling to 0 at its last hour and at its edge.
-fn trust(model: &WindModel, position: Position, time_unix_s: f64) -> f64 {
+fn trust(model: &WindModel, inside_edge_nm: f64, time_unix_s: f64) -> f64 {
     let time_share = (model.model_last_time_unix_s() as f64 - time_unix_s) / FADE_S;
-    let edge_share = model.distance_inside_edge_nm(position) / FADE_NM;
+    let edge_share = inside_edge_nm / FADE_NM;
     time_share.min(edge_share).clamp(0.0, 1.0)
 }
 
@@ -72,7 +72,7 @@ fn combine(parts: &[(Wind, f64)]) -> Option<Wind> {
             gust_share += share;
         }
     }
-    let directions_cancel = east.hypot(north) < CALM_KN;
+    let directions_cancel = length([east, north]) < CALM_KN;
     Some(Wind {
         speed_kn,
         from_deg: if directions_cancel { strongest.from_deg } else { from_direction_deg(east, north) },

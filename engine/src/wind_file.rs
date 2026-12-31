@@ -1,6 +1,6 @@
 //! Reads the wind file format described in docs/WIND_FILE.md.
 
-use std::io::Read;
+use std::io::{ErrorKind, Read};
 
 use flate2::read::GzDecoder;
 use serde::Deserialize;
@@ -14,7 +14,10 @@ const MISSING: i16 = i16::MIN;
 /// A header is a few kilobytes. More than this means a damaged file.
 const MAX_HEADER_BYTES: u32 = 1 << 20;
 /// The strongest gust ever measured near sea level was 113 m/s (WMO, Barrow Island, 1996).
-const MAX_WIND_MS: f64 = 150.0;
+/// Current, waves and their periods are all far below it too.
+const MOST_VALUE: f64 = 150.0;
+/// An even number, so that no value is cut in two.
+const BYTES_AT_ONCE: usize = 1 << 14;
 
 #[derive(Debug, Error)]
 pub enum WindFileError {
@@ -41,9 +44,10 @@ pub enum WindAxes {
 
 #[derive(Debug, Deserialize)]
 pub(crate) struct Header {
-    model: String,
-    run_time_unix_s: i64,
-    model_last_time_unix_s: i64,
+    pub(crate) model: String,
+    pub(crate) run_time_unix_s: i64,
+    /// The last hour of the whole run, which can be later than the last hour in the file.
+    pub(crate) model_last_time_unix_s: i64,
     pub(crate) valid_times_unix_s: Vec<i64>,
     pub(crate) wind_axes: WindAxes,
     pub(crate) grid: Grid,
@@ -58,68 +62,59 @@ struct Variable {
     offset: f64,
 }
 
-/// What is in a wind file, unpacked. Missing values are NaN.
-#[derive(Debug)]
-pub struct WindFile {
-    pub model: String,
-    pub run_time_unix_s: i64,
-    /// The last hour of the whole run, which can be later than the last hour in the file.
-    pub model_last_time_unix_s: i64,
-    pub valid_times_unix_s: Vec<i64>,
-    pub wind_axes: WindAxes,
-    pub grid: Grid,
-    pub wind_u_ms: Vec<f32>,
-    pub wind_v_ms: Vec<f32>,
-    pub gust_ms: Option<Vec<f32>>,
+/// A file with wind, current or waves. Its numbers stay packed until they are needed, because
+/// the weather of an ocean takes most of the memory that a browser gives to one page.
+pub(crate) struct WeatherFile {
+    pub(crate) header: Header,
+    pub(crate) nodes: usize,
+    /// Time by time and point by point. The variables of one point lie side by side, because
+    /// they are always read together.
+    values: Vec<i16>,
 }
 
-impl WindFile {
-    pub fn from_bytes(bytes: &[u8]) -> Result<Self, WindFileError> {
-        let file = Unpacked::from_bytes(bytes)?;
-        let wind_u_ms = file.required("wind_u", "m/s")?;
-        let wind_v_ms = file.required("wind_v", "m/s")?;
-        check_missing_points(&wind_u_ms, &wind_v_ms, file.header.grid.node_count())?;
-        let gust_ms = file.variable("gust", "m/s").transpose()?;
-        let header = file.header;
-        Ok(Self {
-            wind_u_ms,
-            wind_v_ms,
-            gust_ms,
-            model: header.model,
-            run_time_unix_s: header.run_time_unix_s,
-            model_last_time_unix_s: header.model_last_time_unix_s,
-            valid_times_unix_s: header.valid_times_unix_s,
-            wind_axes: header.wind_axes,
-            grid: header.grid,
-        })
+/// Where a variable is among the ones of a point, and how its numbers are packed.
+#[derive(Clone, Copy, Default)]
+pub(crate) struct Column {
+    index: usize,
+    scale: f64,
+    offset: f64,
+}
+
+impl Column {
+    /// The value among all of one point, or NaN if it is missing.
+    pub(crate) fn of(self, point: &[i16]) -> f32 {
+        point.get(self.index).map_or(f32::NAN, |&packed| self.unpacked(packed))
+    }
+
+    fn unpacked(self, packed: i16) -> f32 {
+        if packed == MISSING { f32::NAN } else { (f64::from(packed) * self.scale + self.offset) as f32 }
     }
 }
 
-/// The parts that files with wind and files with current share.
-pub(crate) struct Unpacked {
-    pub(crate) header: Header,
-    values: Vec<u8>,
-    bytes_per_variable: usize,
-}
-
-impl Unpacked {
-    pub(crate) fn from_bytes(bytes: &[u8]) -> Result<Self, WindFileError> {
-        let rest = bytes.strip_prefix(START).ok_or(WindFileError::NotAWindFile)?;
-        let (&version, packed) = rest.split_first().ok_or(WindFileError::NotAWindFile)?;
+impl WeatherFile {
+    pub(crate) fn read(mut file: impl Read) -> Result<Self, WindFileError> {
+        let mut start = [0; START.len() + 1];
+        file.read_exact(&mut start).map_err(|_| WindFileError::NotAWindFile)?;
+        let [name @ .., version] = start;
+        if name != START {
+            return Err(WindFileError::NotAWindFile);
+        }
         if version != VERSION {
             return Err(WindFileError::UnknownVersion(version));
         }
-        let mut stream = GzDecoder::new(packed);
+        let mut stream = GzDecoder::new(file);
         let header = read_header(&mut stream)?;
         check_header(&header)?;
-        let bytes_per_variable = bytes_per_variable(&header)?;
-        let values = read_values(stream, bytes_per_variable, header.variables.len())?;
-        Ok(Self { header, values, bytes_per_variable })
+        let nodes = header.grid.node_count();
+        let points = nodes.checked_mul(header.valid_times_unix_s.len());
+        let values = read_values(stream, points, header.variables.len())?;
+        Ok(Self { header, nodes, values })
     }
 
-    fn variable(&self, name: &str, expected: &'static str) -> Option<Result<Vec<f32>, WindFileError>> {
+    /// Where a variable is, if the file has it. All of its values have to be possible.
+    pub(crate) fn column(&self, name: &str, expected: &'static str) -> Option<Result<Column, WindFileError>> {
         let index = self.header.variables.iter().position(|variable| variable.name == name)?;
-        let units = &self.header.variables[index].units;
+        let Variable { units, scale, offset, .. } = &self.header.variables[index];
         if units != expected {
             return Some(Err(WindFileError::UnknownUnits {
                 name: name.into(),
@@ -127,16 +122,34 @@ impl Unpacked {
                 expected,
             }));
         }
-        let bytes = &self.values[index * self.bytes_per_variable..][..self.bytes_per_variable];
-        Some(real_values(bytes, &self.header.variables[index]))
+        let column = Column { index, scale: *scale, offset: *offset };
+        let impossible = self.all(column).find(|value| f64::from(value.abs()) > MOST_VALUE);
+        Some(
+            impossible
+                .map_or(Ok(column), |value| Err(damaged(format!("{name} has a value of {value} {units}")))),
+        )
     }
 
-    pub(crate) fn required(
-        &self,
-        name: &'static str,
-        units: &'static str,
-    ) -> Result<Vec<f32>, WindFileError> {
-        self.variable(name, units).ok_or(WindFileError::MissingVariable(name))?
+    pub(crate) fn required(&self, name: &'static str, units: &'static str) -> Result<Column, WindFileError> {
+        self.column(name, units).ok_or(WindFileError::MissingVariable(name))?
+    }
+
+    /// The value at one time and point, or NaN if it is missing.
+    pub(crate) fn value(&self, column: Column, step: usize, node: usize) -> f32 {
+        column.of(self.point(step, node))
+    }
+
+    /// All values of one time and point, still packed.
+    pub(crate) fn point(&self, step: usize, node: usize) -> &[i16] {
+        let count = self.header.variables.len();
+        let first = (step * self.nodes + node) * count;
+        &self.values[first..first + count]
+    }
+
+    /// All values of a variable, time by time.
+    pub(crate) fn all(&self, column: Column) -> impl Iterator<Item = f32> {
+        let packed = self.values.iter().skip(column.index).step_by(self.header.variables.len());
+        packed.map(move |&packed| column.unpacked(packed))
     }
 }
 
@@ -156,27 +169,40 @@ fn read_header(stream: &mut impl Read) -> Result<Header, WindFileError> {
     serde_json::from_slice(&header).map_err(damaged)
 }
 
-fn bytes_per_variable(header: &Header) -> Result<usize, WindFileError> {
-    let bytes_per_time = header.grid.node_count().checked_mul(size_of::<i16>());
-    bytes_per_time
-        .and_then(|bytes| bytes.checked_mul(header.valid_times_unix_s.len()))
-        .ok_or_else(|| damaged("it is too large"))
-}
-
+/// The file has one variable after the other.
 fn read_values(
-    stream: impl Read,
-    bytes_per_variable: usize,
+    mut stream: impl Read,
+    points: Option<usize>,
     variables: usize,
-) -> Result<Vec<u8>, WindFileError> {
-    let expected = bytes_per_variable.checked_mul(variables).ok_or_else(|| damaged("it is too large"))?;
+) -> Result<Vec<i16>, WindFileError> {
+    let too_large = || damaged("it is too large");
+    let points = points.ok_or_else(too_large)?;
+    let count = points.checked_mul(variables).ok_or_else(too_large)?;
     let mut values = Vec::new();
-    // One byte more than expected is enough to notice a file that is too long.
-    stream.take(expected as u64 + 1).read_to_end(&mut values).map_err(damaged)?;
-    if values.len() == expected {
-        Ok(values)
-    } else {
-        Err(damaged("the number of values does not match its header"))
+    values.try_reserve_exact(count).map_err(|_| too_large())?;
+    values.resize(count, MISSING);
+    let wrong_length = || damaged("the number of values does not match its header");
+    let mut bytes = [0; BYTES_AT_ONCE];
+    for variable in 0..variables {
+        let mut places = values.iter_mut().skip(variable).step_by(variables);
+        let mut left = points * size_of::<i16>();
+        while left > 0 {
+            let part = &mut bytes[..left.min(BYTES_AT_ONCE)];
+            stream.read_exact(part).map_err(|error| {
+                if error.kind() == ErrorKind::UnexpectedEof { wrong_length() } else { damaged(error) }
+            })?;
+            left -= part.len();
+            let (pairs, _) = part.as_chunks::<2>();
+            for (&pair, place) in pairs.iter().zip(&mut places) {
+                *place = i16::from_le_bytes(pair);
+            }
+        }
     }
+    // The end of the stream has to be here. Reading on also compares its checksum.
+    if stream.read(&mut bytes).map_err(damaged)? > 0 {
+        return Err(wrong_length());
+    }
+    Ok(values)
 }
 
 fn check_header(header: &Header) -> Result<(), WindFileError> {
@@ -193,31 +219,4 @@ fn check_header(header: &Header) -> Result<(), WindFileError> {
         return Err(damaged(problem));
     }
     Ok(())
-}
-
-/// Which points have no wind has to stay the same through the whole file. The
-/// hand over to the next model depends on it, and a lost hour must not go unseen.
-fn check_missing_points(u: &[f32], v: &[f32], nodes: usize) -> Result<(), WindFileError> {
-    let (first_step, _) = u.split_at(nodes);
-    let same = |step: &[f32]| step.iter().zip(first_step).all(|(a, b)| a.is_nan() == b.is_nan());
-    if u.chunks(nodes).chain(v.chunks(nodes)).all(same) {
-        Ok(())
-    } else {
-        Err(damaged("some of the wind is missing for part of the time"))
-    }
-}
-
-fn real_values(bytes: &[u8], variable: &Variable) -> Result<Vec<f32>, WindFileError> {
-    let (pairs, _) = bytes.as_chunks::<2>();
-    let real_value = |&pair| match i16::from_le_bytes(pair) {
-        MISSING => Ok(f32::NAN),
-        packed => {
-            let value = f64::from(packed) * variable.scale + variable.offset;
-            let possible = value.abs() <= MAX_WIND_MS;
-            possible.then_some(value as f32).ok_or_else(|| {
-                damaged(format!("{} has a value of {value} {}", variable.name, variable.units))
-            })
-        }
-    };
-    pairs.iter().map(real_value).collect()
 }

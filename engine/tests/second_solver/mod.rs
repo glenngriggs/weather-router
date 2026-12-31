@@ -97,7 +97,7 @@ fn trace_back(
         })
         .collect();
     points.reverse();
-    Route { points }
+    Route { points, corners: Vec::new() }
 }
 
 /// Rows of places going north and columns going east, evenly spread in degrees. The

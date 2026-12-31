@@ -10,7 +10,7 @@ use weather_router_engine::best_wind::BestWind;
 use weather_router_engine::boat::Boat;
 use weather_router_engine::land::{Barriers, Land};
 use weather_router_engine::limits::Limits;
-use weather_router_engine::route::{Passage, find_route_in_finer_steps};
+use weather_router_engine::route::{Passage, Route, RouteError};
 use weather_router_engine::simulator::sail;
 use weather_router_engine::sphere::Position;
 
@@ -44,7 +44,10 @@ struct WindSource {
     model: String,
 }
 
-pub fn route(name: &str, finer: f64) -> Result<(), Box<dyn Error>> {
+pub fn route(
+    name: &str,
+    find_route: impl Fn(&Passage) -> Result<Route, RouteError>,
+) -> Result<(), Box<dyn Error>> {
     let case: Case = serde_json::from_slice(&read(&format!("{CASES}/{name}.json"))?)?;
     let models = case.wind.iter().map(|wind| read_model(&format!("{WEATHER}/{name}/{}.wind", wind.model)));
     let wind = BestWind::new(models.collect::<Result<_, _>>()?);
@@ -60,9 +63,12 @@ pub fn route(name: &str, finer: f64) -> Result<(), Box<dyn Error>> {
         waves: None,
         barriers: Barriers { land: &land, closed: &[] },
         limits: &Limits::NONE,
+        tack: None,
+        sails: None,
+        band: None,
     };
     let started = Instant::now();
-    let route = find_route_in_finer_steps(&passage, finer)?;
+    let route = find_route(&passage)?;
     let search_s = started.elapsed().as_secs_f64();
     let sailed = sail(&passage, &route)?;
     let crossings =

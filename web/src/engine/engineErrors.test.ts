@@ -1,0 +1,26 @@
+import { readFileSync } from 'node:fs';
+import { expect, test } from 'vitest';
+import { explainProblem } from './engineErrors';
+
+test('says what happened and what to do', () => {
+  expect(explainProblem(new Error('the finish is on land'))).toBe(
+    'The finish is on land. Move it to the water.',
+  );
+  expect(explainProblem(new Error('leg 2: the start is on land'))).toBe(
+    'On leg 2 of the course: The start is on land. Move it to the water.',
+  );
+  expect(explainProblem(new Error('The wind factor has to be a number above zero.'))).toBe(
+    'The wind factor has to be a number above zero.',
+  );
+});
+
+test('has advice for every reason that the engine gives for no route', () => {
+  const read = (name: string) => readFileSync(`../engine/src/${name}.rs`, 'utf8');
+  const reasons = ['route', 'plan', 'simulator'].flatMap((name) =>
+    [...read(name).matchAll(/#\[error\("([^"]+)"\)\]/g)].map((match) => match[1] ?? ''),
+  );
+  expect(reasons.length).toBeGreaterThan(10);
+  for (const reason of reasons.filter((text) => !text.includes('{error}'))) {
+    expect(explainProblem(reason).split('. ').length, reason).toBe(2);
+  }
+});

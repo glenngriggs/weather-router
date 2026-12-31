@@ -6,15 +6,17 @@ points and repeats until one of them reaches the finish.
 
 ## One step
 
-From each point it tries a course every 3 degrees on both tacks, the exact best
-upwind and downwind angles, and the course straight at the finish. It first
-guesses where the step ends from the wind at its start. If that is clearly worse
-than a point it already has, it stops there. Otherwise it looks up the wind and
-current halfway and sails the step with those. A tack or gybe makes the step longer
-by the time it costs.
+From each point it tries courses all around on both tacks, the exact best upwind and
+downwind angles, and the course straight at the finish. The courses are 3 to 5 degrees
+apart, so that about four of them end in one cell. It first guesses where the step
+ends from the wind at its start. If that is clearly worse than a point it already has,
+it stops there. Otherwise it looks up the wind and current halfway and at the end, and
+sails the step with the average of all three. A tack or gybe makes the step longer by
+the time it costs.
 
-Steps are longest in the middle of the passage, at most 1 hour, and up to 32 times
-shorter near the start, the finish and the narrows on the way.
+Steps are longest in the middle of the passage, at most 1 hour. They are up to 32 times
+shorter near the start and the finish, and up to 4 times shorter near the narrows on the
+way.
 
 ## Finding the way through narrows
 
@@ -62,7 +64,8 @@ The first pass looks ahead twice the expected time. If the boat does not arrive 
 then, it looks 4 times further with 4 times longer steps, up to the end of the
 forecast. A passage that cannot be sailed then still gets its answer soon. If every
 step ends on land, as when beating out of a narrow channel, it tries again with 3
-times shorter steps, up to twice.
+times shorter steps, up to twice. It then also takes small cells, because in large ones a tack can
+throw out the one before.
 
 After a long calm the second pass sometimes finds no way, because the places it may
 use have holes. Then the route of the first pass is kept, and the simulator shows how
@@ -86,13 +89,27 @@ Limits for wind, gusts and waves are checked every half mile along the step. "On
 bow" means up to 60 degrees from it, measured to the wind that the sails feel, and "from
 behind" means 120 degrees or more.
 
-The boat never sails exactly where the search went. So the search first keeps 98 percent
-of each limit, and the sailed track is checked again against the real limits. If the
-track still breaks one, the search tries again with 93 and 85 percent. If there is no
-route at 98 percent, it tries 99.5 percent, and then raises all limits together step by
-step until there is one. The site then names each broken limit, the value, and the first
-place and time. It also names the limits that could not be checked, because the forecast
-has no gust or no waves somewhere on the way.
+The engine first finds and sails the fastest route without any limits. If that breaks none, it
+is the answer. Otherwise the search keeps the limits. The boat never sails exactly where the
+search went, so the sailed track is checked against the limits too. If it breaks one, the
+search tries again with 99, 95 and 85 percent of each limit. If there is no route at all, it
+raises all limits together step by step until there is one. The site then names each broken
+limit with its worst value, the place and time of that value, and the time at which the boat
+first went past the limit. It also names the limits that could not be checked, because the
+forecast has no gust or no waves somewhere on the way.
+
+## Wind too strong for any sails
+
+In 30 knots and more some boat tables have no speed across the reach, because the boat model
+finds no sails that the boat can safely carry there. The table lists these gaps as
+`no_sails_deg`, and the router does not sail there. The gaps of the table line at or just
+below the wind count, and above the last line those of the last one. The boat goes closer to the
+wind or further from it instead, on whichever edge of the gap gets it there sooner.
+
+If there is no other way, or only one that touches land, the boat sails through the gap at a speed
+drawn between its edges, and the site says where and when the wind was too strong for any sails on
+that course. A way that keeps off the gap is always taken before that, even if it is much longer.
+Under engine the sails are down, so the boat may motor through a gap.
 
 ## Checking the answer
 
@@ -100,14 +117,199 @@ A separate simulator sails the finished route in steps of 1 minute through the
 same weather, steering for each point of the route in turn. It has its own way of
 steering. It shares the weather, the boat speeds, the drag in waves, the distances and
 the meaning of the limits with the search. The arrival time on the screen is the one from
-the simulator. If the two differ by more than 1 percent, that is a bug.
+the simulator. If the two differ by more than 1 percent in steady wind, that is a bug. In patchy light
+wind they can differ more, as told below.
 
-If land is right ahead, the simulator does what a crew does and takes the heading that
-keeps clear and still gets furthest. The finished track is checked against land once
-more. If it still touches, the site says where, and not to sail it. In a test with made up
-harbors that were 200 to 400 meters wide, with cross currents of up to 2.5 knots and wind
-shifts of up to 40 degrees, that happened in 11 of 185 passages.
+A boat with sharp peaks in its speed table can fall behind the search where the wind
+changes fast. Then it meets another wind than the route was made for. If the simulated
+boat is more than 1 percent of the passage off the time of the search, with more than 2 percent
+still to sail, the engine looks for a new route from where it is, and keeps it if it
+arrives sooner. For an F-27 from Newport to Bermuda this took the time from 82.2 to 79.5
+hours, and from the Canary Islands to Antigua from 287.5 to 276.0 hours.
+
+It once stopped when a tenth was left. On 371 real passages and races the 2 percent made 5 of them
+more than 1 percent faster, one by 2.1, and none slower. The new plans so close to the finish are
+short and cost next to no time.
+
+The boat can fall so far behind that the forecast ends before it arrives. Then the rest is planned
+again from the last place where it was still on time. Only if that does not lead to the finish
+either, there is no answer.
+
+The rest is planned again at most 10 times, and each new plan starts later than the one before.
+
+The search is not to blame for most of the time that such a boat loses. On a passage of 105 hours the
+boat was 60 minutes late after 47 hours and 400 at the end. If it starts each leg of the same route on
+time, all legs together lose only 27 minutes. The boat holds a straight line there and the search a
+steady angle to the wind. The rest comes from being late: the boat then meets a wind that has moved on.
+A search that counted the straight lines lost only 6 minutes on its legs, and its boat came just as
+late.
+
+If land lies between the boat and the end of a leg, because the boat has fallen off its line, it
+steers for the furthest place on the leg that it can see. Before that it could zigzag in front of
+the land for hours. If land is right ahead, the simulator does what a crew does and takes the
+heading that keeps clear and still brings it closest to the end of the leg. It once took the one that
+got furthest along the direction of the leg. A boat to leeward of the end then went back and forth at the
+shore of Lake Michigan for 5 hours. Behind the land it goes back to the tack of its leg as soon as that
+one is better. The finished track is checked against land once
+more. If it still touches, the site says where, and not to sail it. In a test with made up harbors
+that were 200 to 400 meters wide, with cross currents of up to 2.5 knots and wind shifts of up to
+40 degrees, that happened in 11 of 185 passages.
+
+Where a leg passes close beside land, the boat steers for the exact end of what it can see of the leg.
+It once took the last of 20 places on the leg instead. When it was there and the next place was still
+hidden by a few meters, it turned back to the place that it had just left, every minute. One F-31R lost
+7 hours that way, south of Rhode Island at a patch of land on the map that is about 65 meters wide. Then
+it met other weather, and took 77.5 hours to Bermuda instead of 46.4. `tests/check_similar_boats.py` now
+looks for this: boats from 6 percent slower to 6 percent faster, in steps of 2, sail the saved cases there
+and back, and two neighbors may not differ by over 15 percent.
 
 The tests also compare the search with a second solver that works in another way. It
 finds the earliest arrival at every point of a fixed grid. On 134 made up winds the
 search was at most 0.3 percent slower than the second solver.
+
+## Quick search
+
+Departure tables and ensembles need many routes. A quick search has a first pass with
+cells twice as wide, and a second pass with cells 1.5 times as wide and steps 1.25 times
+as long. The simulator still gives the time.
+
+It takes about 40 percent of the time of the full search. On 66 cases with real wind its routes took
+0.35 percent longer on average and 2.55 percent at most, and 5 were more than 1 percent longer.
+With today's boat tables, on 107 real cases of five passages, it is 0.41 percent on average and
+4.4 at most, and 14 are more than 1 percent longer. In winds made up to be rougher than real ones
+a single short passage came out 12 percent longer. So a difference of less than 1 percent
+between two quick routes says little.
+The first pass alone was faster still, but one of its times was 11 percent too long.
+
+A quick route can also be the faster one. The full search is not exact either: when positions
+were rounded differently, by less than 2 centimeters, one passage of 35 hours came out 0.4 percent
+longer. In patches of light wind it is far less exact, because a few minutes decide whether the boat
+gets through before a calm. There an arrival is only good to about an hour, and the search and the
+simulator can differ by more than 5 percent. On a passage of 45 hours over the Gulf Stream a start 20 minutes later
+arrived 0.7 hours sooner. The quick search was 1.4 hours faster than the full one there, and steps
+that were 1.5 times finer did not settle it. Without the current, the waves or the sails the boat
+still fell behind the search, and steps of half an hour or later changes of sails did not help either.
+
+So a full search also sails the quick route, over the whole course, and keeps the better of the two:
+the safer one, and of two that are as safe the faster one. The worst danger decides. Land comes first,
+then a mark on the wrong side, then a wind that the boat has no sails for, then how far a limit is
+exceeded, as a share of it. If only one of them finds a way, that is the answer. A route that keeps to
+a part of the water, as the straight way of the page does, can still win by chance.
+
+Together with skipped corners, fewer changes of sails and the better way clear of land, this made 84 of
+371 real passages and races more than 1 percent faster, and none more than 0.7 percent slower. The
+average is 0.7 percent faster.
+
+The quick route of Chicago to Mackinac once beat the full one by 1.4 percent. That was the
+simulator zigzagging in front of land, as told above. Since then the best route found any way was
+at most 1.3 percent faster than the full plan on the same 107 cases, and only once more than 1.
+
+## Marks
+
+Arriving sooner at a mark is never worse, so a course is searched leg by leg. Each leg
+leaves when the simulated boat arrives, and on the tack it arrives on, so a turn at the
+mark takes its time.
+
+A mark with a side is passed at 0.05 miles. The point next to it is on the outside of the turn.
+The turn is measured along a way over water before and after the mark, because on a coast with
+bays the boat does not come from where a straight line would. If the course turns by 90 degrees or
+more around the mark, there are two points, 45 degrees to either side of that, so that the boat
+really goes around. For an island the points move out to the first water with 0.05 miles to spare
+that the boat can get to. They do not go past other land. If there is no such water, the answer
+says so.
+
+The points are not enough. A boat that beats up to a mark can come past it on the wrong side
+before it gets to them. So a line goes out from the mark on the wrong side, and the boat may not
+cross it on the legs next to the mark. It is 1 mile long, or longer at an island. A boat can sail
+around its end if the wind is much better there. So the engine works out from the sailed track how
+far the boat turned around each mark. If that is wrong, it plans again with a line that is as long
+as the legs next to the mark or ends at the next land. If the side is still wrong, the site says
+so.
+
+If a course goes nearly straight back, by more than 135 degrees, the boat goes around the mark
+on either side, even where the course turns away from it. Otherwise it only has to pass.
+
+## Area
+
+The area shows where a boat can be and still finish by some time. One search goes out from
+the start and one comes back from the finish. A place counts if the boat gets there before it
+would have to leave. What is left between the two is its spare time. If the start is also the
+finish, this is the water for a day sail.
+
+Time is noted in every cell along a step, for the middle of the cell. In steady wind and
+current nearly all cells are within 2 minutes of the times worked out by hand for a sail of
+5.5 hours. A turn between arriving at a place and leaving it is not counted.
+
+## Band
+
+A route can be held within a distance of a track. The engine then sails one choice of
+route in every member of an ensemble, and the boat can still tack inside the band. The
+edge is as rough as an eighth of the distance. The whole of each step has to be inside, and so
+does the way over water that leads the search. Between two far places of the track the band
+follows the great circle. It reaches at least 0.5 miles to each side.
+
+## Factors and engine
+
+The performance factor multiplies all boat speeds. It can be from 0.3 to 1.5. The wind factor
+multiplies wind and gusts, so the limits see the changed wind too. Waves stay as they are.
+
+The sailor can set a speed below which the engine starts, and a speed under engine. The engine
+runs where the boat would sail too slowly towards the next corner of the way over water, or the
+finish if it can see that. If that direction is too close to the wind, the speed at the best angle
+counts. The heading of the boat makes no difference. When it did, the boat turned to slow headings
+just to be allowed to start its engine, and such a search could take minutes. Under engine the
+boat goes straight in any direction, and a turn costs nothing. Limits count as they do under sail.
+
+## Summary
+
+The summary is taken from the simulated track. Upwind means less than 60 degrees from the
+wind that the sails feel, which is also where "on the bow" ends for limits. Its share is
+part of the whole time, and hours under engine are not upwind. Turns under engine are not
+counted.
+
+## Sails
+
+The boat table names the sails for each wind speed and angle. Between two lines or angles those
+of the nearer one count, but the crew keeps what is up as long as one of the four values around
+names it. Otherwise the sails would flip back and forth at every small shift.
+
+No set is up in more wind than the strongest for which any line of the table names it. A spinnaker that
+is named for up to 20 knots comes down at 20.1, although the line for 20 is the nearer one, and also if
+the finish or a mark is close. Above the table its last line counts. The wind is the steady one, not the
+gust. When the wind eases, smaller sails stay up until the next stronger line does not name them either.
+Before that a wind that swung around 20 knots made a boat change 42 times in 3 hours.
+
+The speed is still blended between the two lines, also where a set comes down between them. So just above
+the limit of a sail the boat is too fast. A loaded Corsair 36 at 145 degrees makes 14.9 knots in 20 knots of
+wind with the spinnaker and 10.5 in 22 knots without it. At 20.1 knots of wind the engine still gives it about
+14.9. The error is gone at the next line. We left it, because for racing boats the limit itself is a guess.
+
+Each change takes 60 seconds from the way made good. That is a guess without a source. The search
+does not know about it. Where one set is best a bit higher and another a bit lower than the way goes,
+it zigzags between both, once with 42 changes in less than 2 hours. The full search did this more
+than the quick one, because its steps are shorter, and could come out slower by 14 percent. So when a
+route is done, the engine looks which of its corners are worth it. The boat may sail straight past up
+to 15 of them, if it then arrives sooner with all turns and changes counted. The search also tried each
+set of sails as a choice of its own, but it put off every change and lost more than that.
+
+The engine looks up the weather in as many places of a straight leg as the search does of the legs that
+it replaces. With a third of them legs won that only looked fast, and the boat came late more often. Then
+the rest is planned again, which takes up to as long as a whole search. Chicago to Mackinac with an F-31R
+takes 2.7 seconds of processor time without a new plan and 6.1 with some.
+
+## Time and memory
+
+Chicago to Mackinac, 35 hours with the live wind of three models, current and waves, took 8.3
+seconds in Node before and 6.5 now. The full search of five days from Beaufort to the Virgin
+Islands takes 11 seconds, because the boat falls behind twice and the rest is planned again. Most
+of the time goes into the second pass, which tries 9 million steps and looks up the weather a
+million times. Fewer courses in each cell made it a sixth faster, but single routes came
+out up to 3 percent longer, so they stay as they are. A first pass with cells twice as wide made
+the search from Beaufort a third faster. But among islands it can miss the best way, so 2 races
+came out 20 and 26 percent longer, and 2 passages of 371 had no answer any more.
+
+Chromium is as fast as Node with the same engine, weather and course. With four engines that search
+at the same time, each takes a fifth to a third longer than one alone.
+
+The weather stays in memory as the 16 bit numbers of its file and is turned into knots when it is
+read. An engine with the weather of those five days takes 0.54 GB instead of 1.8.

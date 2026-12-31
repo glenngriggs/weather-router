@@ -6,6 +6,7 @@ use std::collections::BinaryHeap;
 
 use rustc_hash::FxHashMap;
 
+use crate::band::Band;
 use crate::land::Barriers;
 use crate::route::RouteError;
 use crate::sphere::{NM_PER_DEGREE, Position, distance_nm, initial_bearing_deg, normalize_lon_deg, offset};
@@ -27,13 +28,15 @@ const NARROW_NM: f64 = 1.5;
 const QUEUE_NM: f64 = 0.001;
 
 /// The corners of a short path over water, with both ends. Narrow gaps that a leg goes
-/// straight through count as corners too.
+/// straight through count as corners too. The way stays inside the band, if there is one.
 pub fn water_path(
     barriers: Barriers,
+    band: Option<&Band>,
     start: Position,
     finish: Position,
 ) -> Result<Vec<Position>, RouteError> {
-    if !barriers.is_crossed(start, finish) {
+    let room = Room { barriers, band };
+    if !room.is_left(start, finish) {
         return Ok(with_gaps(barriers, &[start, finish]));
     }
     let squares = Squares::around(start, finish);
@@ -42,12 +45,12 @@ pub fn water_path(
     // quickly, even if the other end is on the open sea.
     for _ in 0..MOST_SQUARES {
         for (number, side) in sides.iter_mut().enumerate() {
-            match side.look_further(barriers) {
+            match side.look_further(room) {
                 Look::Found(mut path) => {
                     if number == 1 {
                         path.reverse();
                     }
-                    return Ok(with_gaps(barriers, &pulled_tight(barriers, path)));
+                    return Ok(with_gaps(barriers, &pulled_tight(room, path)));
                 }
                 Look::UsedUp => return Err(RouteError::NoWaterPath),
                 Look::Going => {}
@@ -55,6 +58,31 @@ pub fn water_path(
         }
     }
     Err(RouteError::TooLong)
+}
+
+/// The place to steer for: the last one of the finish and the corners before it that can be seen from
+/// here.
+pub(crate) fn next_place(
+    barriers: Barriers,
+    corners: &[Position],
+    finish: Position,
+    here: Position,
+) -> Position {
+    let is_in_sight = |place: &&Position| !barriers.is_crossed(here, **place);
+    [finish].iter().chain(corners.iter().rev()).find(is_in_sight).copied().unwrap_or(finish)
+}
+
+/// The water that a way may use.
+#[derive(Clone, Copy)]
+struct Room<'a> {
+    barriers: Barriers<'a>,
+    band: Option<&'a Band>,
+}
+
+impl Room<'_> {
+    fn is_left(self, from: Position, to: Position) -> bool {
+        self.barriers.is_crossed(from, to) || self.band.is_some_and(|band| band.is_left(from, to))
+    }
 }
 
 /// East and north, counted in the smallest squares.
@@ -124,7 +152,7 @@ impl Side {
         }
     }
 
-    fn look_further(&mut self, barriers: Barriers) -> Look {
+    fn look_further(&mut self, room: Room) -> Look {
         let Some(Reverse((_, square))) = self.queue.pop() else { return Look::UsedUp };
         let Some(visit) = self.visits.get_mut(&square) else { return Look::Going };
         if std::mem::replace(&mut visit.is_done, true) {
@@ -132,9 +160,14 @@ impl Side {
         }
         let Visit { position, sailed_nm, doublings, .. } = *visit;
         // Squares grow by one size at a time, so larger ones need no try.
-        let doublings = largest_square(barriers, position, (doublings + 1).min(MOST_DOUBLINGS));
+        let mut doublings = largest_square(room.barriers, position, (doublings + 1).min(MOST_DOUBLINGS));
+        if let Some(band) = room.band {
+            // Larger squares could not follow a bend of the band.
+            let fits = |doublings: &u32| size_nm(*doublings) <= band.distance_nm / 2.0;
+            doublings = (0..=doublings).rev().find(fits).unwrap_or(0);
+        }
         let left_nm = distance_nm(position, self.to);
-        if left_nm < 2.0 * SQUARES_TO_LAND * size_nm(doublings) && !barriers.is_crossed(position, self.to) {
+        if left_nm < 2.0 * SQUARES_TO_LAND * size_nm(doublings) && !room.is_left(position, self.to) {
             return Look::Found(self.path_from(square));
         }
         let side = 1 << doublings;
@@ -146,7 +179,7 @@ impl Side {
             let next_nm = sailed_nm + distance_nm(position, there);
             let known = self.visits.get(&next);
             let is_better = known.is_none_or(|known| !known.is_done && next_nm < known.sailed_nm - QUEUE_NM);
-            if is_better && next != square && !barriers.is_crossed(position, there) {
+            if is_better && next != square && !room.is_left(position, there) {
                 let visit = Visit {
                     position: there,
                     sailed_nm: next_nm,
@@ -180,27 +213,35 @@ fn largest_square(barriers: Barriers, position: Position, most_doublings: u32) -
     (0..=most_doublings).rev().find(fits).unwrap_or(0)
 }
 
-/// Adds the places in the middle of a leg where it comes closest to land, if that is close.
+/// Adds the places in the middle of a leg where it comes closest to land, if that is close. In a
+/// gap that is the middle of its narrowest part, where the boat has most room to sail at an angle.
 fn with_gaps(barriers: Barriers, path: &[Position]) -> Vec<Position> {
     let mut places = vec![path[0]];
     for leg in path.windows(2) {
         let (length_nm, bearing_deg) = (distance_nm(leg[0], leg[1]), initial_bearing_deg(leg[0], leg[1]));
         let (sin, cos) = bearing_deg.to_radians().sin_cos();
-        // The place closest to land since the leg was last clear of it, and how close.
+        let place_at = |sailed_nm: f64| offset(leg[0], sailed_nm * sin, sailed_nm * cos);
+        let middle_of = |(first_nm, last_nm): (f64, f64)| place_at((first_nm + last_nm) / 2.0);
+        // The part closest to land since the leg was last clear of it, and how close.
         let mut closest = (NARROW_NM, None);
         let mut sailed_nm = NARROW_NM;
         while sailed_nm < length_nm - NARROW_NM {
-            let place = offset(leg[0], sailed_nm * sin, sailed_nm * cos);
-            let clear_nm = size_nm(largest_square(barriers, place, MOST_DOUBLINGS));
+            let clear_nm = size_nm(largest_square(barriers, place_at(sailed_nm), MOST_DOUBLINGS));
             if clear_nm < closest.0 {
-                closest = (clear_nm, Some(place));
+                closest = (clear_nm, Some((sailed_nm, sailed_nm)));
+            } else if let Some((_, last_nm)) = &mut closest.1
+                && clear_nm == closest.0
+                && sailed_nm - *last_nm < 1.5 * clear_nm
+            {
+                // The place before was just as narrow, so the narrowest part goes on.
+                *last_nm = sailed_nm;
             } else if clear_nm > NARROW_NM {
-                places.extend(closest.1);
+                places.extend(closest.1.map(middle_of));
                 closest = (NARROW_NM, None);
             }
             sailed_nm += clear_nm;
         }
-        places.extend(closest.1);
+        places.extend(closest.1.map(middle_of));
         places.push(leg[1]);
     }
     places
@@ -211,13 +252,13 @@ fn size_nm(doublings: u32) -> f64 {
 }
 
 /// Leaves out every point that a straight leg can skip, until nothing changes.
-fn pulled_tight(barriers: Barriers, mut path: Vec<Position>) -> Vec<Position> {
+fn pulled_tight(room: Room, mut path: Vec<Position>) -> Vec<Position> {
     loop {
         let mut corners = vec![path[0]];
         let mut from = path[0];
         for ends in path.windows(2) {
             let (last, next) = (ends[0], ends[1]);
-            if barriers.is_crossed(from, next) {
+            if room.is_left(from, next) {
                 corners.push(last);
                 from = last;
             }

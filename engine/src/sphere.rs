@@ -40,6 +40,12 @@ pub fn initial_bearing_deg(from: Position, to: Position) -> f64 {
     normalize_direction_deg(east.atan2(north).to_degrees())
 }
 
+/// The length of an arrow from its two parts. `f64::hypot` also takes care of numbers near the ends
+/// of the range, which none here are, and that made it a quarter of the work in a browser.
+pub(crate) fn length([east, north]: [f64; 2]) -> f64 {
+    (east * east + north * north).sqrt()
+}
+
 /// The place a few miles east and north of another one. Meant for single steps
 /// of a route, where the bend of the earth inside the step does not matter.
 pub fn offset(from: Position, east_nm: f64, north_nm: f64) -> Position {
@@ -49,6 +55,18 @@ pub fn offset(from: Position, east_nm: f64, north_nm: f64) -> Position {
         lat_deg: from.lat_deg + lat_change_deg,
         lon_deg: normalize_lon_deg(from.lon_deg + east_nm / (NM_PER_DEGREE * middle_lat.cos())),
     }
+}
+
+/// Places along the great circle to another place, at most this far apart. The last one is its end.
+pub(crate) fn places_between(from: Position, to: Position, apart_nm: f64) -> impl Iterator<Item = Position> {
+    let to = FlatSea::around(to);
+    let mut here = FlatSea::around(from);
+    let pieces = (length(here.way_to(&to)) / apart_nm).ceil().max(1.0) as u32;
+    (1..=pieces).rev().map(move |pieces_left| {
+        let [east_nm, north_nm] = here.way_to(&to).map(|miles| miles / f64::from(pieces_left));
+        here = FlatSea::around(here.offset(east_nm, north_nm));
+        here.middle
+    })
 }
 
 /// The sea around one point, taken as flat. The slow math is done once here, so that
@@ -76,7 +94,7 @@ impl FlatSea {
         let east = y * self.lon_cos - x * self.lon_sin;
         let north = z * self.lat_cos - outward * self.lat_sin;
         let up = z * self.lat_sin + outward * self.lat_cos;
-        let across = east.hypot(north);
+        let across = length([east, north]);
         if across == 0.0 {
             return [0.0, 0.0];
         }

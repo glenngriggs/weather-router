@@ -5,7 +5,7 @@ use std::io::Read;
 use flate2::read::GzDecoder;
 use thiserror::Error;
 
-use crate::land::{Land, Tile};
+use crate::land::{Land, ShorePoint, Tile};
 use crate::sphere::Position;
 
 const MARK: &[u8] = b"WLND";
@@ -27,13 +27,13 @@ pub enum LandFileError {
 
 impl Land {
     /// Puts several tiles together.
-    pub fn from_files<'a>(files: impl IntoIterator<Item = &'a [u8]>) -> Result<Self, LandFileError> {
+    pub fn from_files(files: impl IntoIterator<Item = impl Read>) -> Result<Self, LandFileError> {
         let tiles = files.into_iter().map(read_tile).collect::<Result<_, _>>()?;
         Ok(Self::from_tiles(tiles))
     }
 }
 
-fn read_tile(file: &[u8]) -> Result<Tile, LandFileError> {
+fn read_tile(file: impl Read) -> Result<Tile, LandFileError> {
     let mut bytes = Vec::new();
     let unpacked = GzDecoder::new(file).take(MOST_BYTES).read_to_end(&mut bytes);
     unpacked.map_err(|_| LandFileError::NotALandFile)?;
@@ -46,29 +46,35 @@ fn read_tile(file: &[u8]) -> Result<Tile, LandFileError> {
     let (south_deg, west_deg) = (numbers.next_signed()? as f64, numbers.next_signed()? as f64);
     let corner_is_land = numbers.next()? == 1;
     let line_count = numbers.next()?;
+    let mut points = Vec::new();
+    let lengths = (0..line_count).map(|_| read_line(&mut numbers, &mut points)).collect::<Result<_, _>>()?;
+    points.shrink_to_fit();
     Ok(Tile {
         south_deg,
         west_deg,
         height_deg: TILE_DEG,
         width_deg: TILE_DEG,
         corner_is_land,
-        coastlines: (0..line_count).map(|_| read_line(&mut numbers)).collect::<Result<_, _>>()?,
+        points,
+        lengths,
     })
 }
 
-fn read_line(numbers: &mut Varints) -> Result<Vec<Position>, LandFileError> {
+/// Adds the points of a line to those of its tile, and gives their number.
+fn read_line(numbers: &mut Varints, points: &mut Vec<ShorePoint>) -> Result<usize, LandFileError> {
     let (mut lat, mut lon) = (0, 0);
     let point_count = numbers.next()?;
-    (0..point_count)
-        .map(|_| {
-            lat += numbers.next_signed()?;
-            lon += numbers.next_signed()?;
-            let position =
-                Position { lat_deg: lat as f64 / STEPS_PER_DEGREE, lon_deg: lon as f64 / STEPS_PER_DEGREE };
-            let is_on_earth = position.lat_deg.abs() <= 90.0 && position.lon_deg.abs() <= 180.0;
-            is_on_earth.then_some(position).ok_or(LandFileError::Damaged)
-        })
-        .collect()
+    for _ in 0..point_count {
+        lat += numbers.next_signed()?;
+        lon += numbers.next_signed()?;
+        let position =
+            Position { lat_deg: lat as f64 / STEPS_PER_DEGREE, lon_deg: lon as f64 / STEPS_PER_DEGREE };
+        if position.lat_deg.abs() > 90.0 || position.lon_deg.abs() > 180.0 {
+            return Err(LandFileError::Damaged);
+        }
+        points.push(position.into());
+    }
+    Ok(point_count as usize)
 }
 
 /// Whole numbers of 7 bits per byte. The top bit says that more bytes follow.

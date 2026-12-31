@@ -1,7 +1,5 @@
 //! Square cells on the sea, and which of them a search has reached.
 
-use rustc_hash::FxHashMap;
-
 use crate::sphere::{NM_PER_DEGREE, Position, normalize_lon_deg, offset};
 
 /// Latitude bands of one degree, each with one width of cells.
@@ -67,20 +65,75 @@ impl Cells {
     }
 }
 
+/// A value for each of some cells. A search asks for them millions of times, and with rows of
+/// values side by side that is faster than in a hash table.
+pub struct CellMap<T> {
+    first_row: i32,
+    rows: Vec<Row<T>>,
+}
+
+struct Row<T> {
+    first_column: i32,
+    values: Vec<Option<T>>,
+}
+
+impl<T: Copy> CellMap<T> {
+    pub fn new() -> Self {
+        Self { first_row: 0, rows: Vec::new() }
+    }
+
+    pub fn get(&self, (row, column): Cell) -> Option<T> {
+        let row = self.rows.get(usize::try_from(row - self.first_row).ok()?)?;
+        *row.values.get(usize::try_from(column - row.first_column).ok()?)?
+    }
+
+    /// The place for the value of a cell, which may be empty still.
+    pub fn place(&mut self, (row, column): Cell) -> &mut Option<T> {
+        let empty_row = || Row { first_column: column, values: Vec::new() };
+        let row = reach(&mut self.rows, &mut self.first_row, row, empty_row);
+        reach(&mut row.values, &mut row.first_column, column, || None)
+    }
+
+    fn iter(&self) -> impl Iterator<Item = (Cell, T)> {
+        (self.first_row..).zip(&self.rows).flat_map(|(number, row)| {
+            let values = (row.first_column..).zip(&row.values);
+            values.filter_map(move |(column, value)| Some(((number, column), (*value)?)))
+        })
+    }
+}
+
+/// The item with a number, after filling up the list to it at either end.
+fn reach<'a, I>(items: &'a mut Vec<I>, first: &mut i32, number: i32, empty: impl FnMut() -> I) -> &'a mut I {
+    if items.is_empty() {
+        *first = number;
+    }
+    if number < *first {
+        let missing = (*first - number) as usize;
+        items.splice(0..0, std::iter::repeat_with(empty).take(missing));
+        *first = number;
+        return &mut items[0];
+    }
+    let index = (number - *first) as usize;
+    if index >= items.len() {
+        items.resize_with(index + 1, empty);
+    }
+    &mut items[index]
+}
+
 /// Which cells a search has been in, and when it first got there, counted from its
 /// own start.
 pub struct Area {
     cells: Cells,
-    reached_after_s: FxHashMap<Cell, f64>,
+    reached_after_s: CellMap<f64>,
 }
 
 impl Area {
     pub fn new(cells: Cells) -> Self {
-        Self { cells, reached_after_s: FxHashMap::default() }
+        Self { cells, reached_after_s: CellMap::new() }
     }
 
     pub fn reached_after_s(&self, position: Position) -> Option<f64> {
-        self.reached_after_s.get(&self.cells.locate(position).0).copied()
+        self.reached_after_s.get(self.cells.locate(position).0)
     }
 
     pub fn add(&mut self, position: Position, after_s: f64) {
@@ -88,9 +141,9 @@ impl Area {
     }
 
     /// Adds the cells next to the known ones, since a search jumps over some.
-    pub fn widened(self) -> Self {
+    pub fn widened(&self) -> Self {
         let mut wider = Self::new(self.cells.clone());
-        for (&cell, &after_s) in &self.reached_after_s {
+        for (cell, after_s) in self.reached_after_s.iter() {
             for near in self.cells.around(cell) {
                 wider.add_cell(near, after_s);
             }
@@ -98,8 +151,34 @@ impl Area {
         wider
     }
 
+    /// The middle of each cell, and when the search was there.
+    pub fn cells(&self) -> impl Iterator<Item = (Position, f64)> {
+        self.reached_after_s.iter().map(|(cell, after_s)| (self.cells.middle_of(cell), after_s))
+    }
+
     fn add_cell(&mut self, cell: Cell, after_s: f64) {
-        let known = self.reached_after_s.entry(cell).or_insert(after_s);
-        *known = known.min(after_s);
+        let known = self.reached_after_s.place(cell);
+        *known = Some(known.map_or(after_s, |known| known.min(after_s)));
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_cell_map_grows_to_every_side() {
+        let mut map = CellMap::new();
+        let cells = [(2, 5), (2, 3), (4, 7), (-1, -6), (2, 9)];
+        for (number, cell) in cells.into_iter().enumerate() {
+            assert_eq!(map.get(cell), None);
+            *map.place(cell) = Some(number);
+        }
+        for (number, cell) in cells.into_iter().enumerate() {
+            assert_eq!(map.get(cell), Some(number));
+        }
+        assert_eq!([(2, 4), (3, 7), (5, 7), (-2, 0), (2, 10), (2, 2)].map(|cell| map.get(cell)), [None; 6]);
+        let found: Vec<Cell> = map.iter().map(|(cell, _)| cell).collect();
+        assert_eq!(found, [(-1, -6), (2, 3), (2, 5), (2, 9), (4, 7)]);
     }
 }

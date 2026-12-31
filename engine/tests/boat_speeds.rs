@@ -5,7 +5,7 @@
 use weather_router_engine::boat::{BoatSpeeds, WindRow};
 
 fn row(wind_kn: f64, speeds: &[(f64, f64)]) -> WindRow {
-    WindRow { wind_kn, speeds: speeds.to_vec() }
+    WindRow { wind_kn, speeds: speeds.to_vec(), no_sails_deg: Vec::new() }
 }
 
 fn speeds() -> BoatSpeeds {
@@ -45,6 +45,16 @@ fn small_changes_never_make_the_speed_jump() {
             assert!((now.speed_kn(angle_deg) - next.speed_kn(angle_deg)).abs() < 0.2);
             assert!((now.speed_kn(angle_deg) - now.speed_kn(angle_deg - 0.1)).abs() < 0.1);
         }
+    }
+}
+
+#[test]
+fn a_crew_gets_its_share_of_the_speeds() {
+    let slower = speeds().times(0.9).unwrap();
+    assert!((slower.in_wind(12.0).speed_kn(90.0) - 9.9).abs() < 0.02);
+    for share in [0.0, 0.2, 1.6, 95.0, f64::NAN] {
+        let words = speeds().times(share).err().unwrap().to_string();
+        assert_eq!(words, "the performance factor has to be from 0.3 to 1.5");
     }
 }
 

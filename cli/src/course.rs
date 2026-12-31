@@ -12,12 +12,14 @@ use std::thread;
 use serde::Deserialize;
 use weather_router_engine::best_wind::BestWind;
 use weather_router_engine::boat::Boat;
-use weather_router_engine::conditions::CurrentField;
+use weather_router_engine::conditions::{CurrentField, WaveField};
+use weather_router_engine::course::{Mark, plan_course};
 use weather_router_engine::land::{Barriers, Land};
 use weather_router_engine::limits::Limits;
-use weather_router_engine::route::{Passage, find_route};
+use weather_router_engine::plan::PlanError;
+use weather_router_engine::route::{Effort, Passage};
 use weather_router_engine::sphere::Position;
-use weather_router_engine::water_models::BestCurrent;
+use weather_router_engine::water_models::{BestCurrent, BestWaves};
 
 use crate::case::{LAND, read_land};
 use crate::read_model;
@@ -30,13 +32,14 @@ struct Race {
     boat: String,
     wind: String,
     current: Option<String>,
+    waves: Option<String>,
     start_unix_s: f64,
     /// Start, marks and finish, each as latitude and longitude.
     course: Vec<[f64; 2]>,
 }
 
 /// Reads one race from each line and prints the hours each takes, in the same order.
-/// A race without an answer gets the reason instead.
+/// A race without an answer gets the number of the leg and the reason instead.
 pub fn sail_courses() -> Result<(), Box<dyn Error>> {
     let lines = io::stdin().lock().lines().collect::<Result<Vec<_>, _>>()?;
     let races = lines.iter().map(|line| serde_json::from_str(line)).collect::<Result<Vec<Race>, _>>()?;
@@ -44,6 +47,7 @@ pub fn sail_courses() -> Result<(), Box<dyn Error>> {
     let mut boats = HashMap::new();
     let mut winds = HashMap::new();
     let mut currents = HashMap::new();
+    let mut waves = HashMap::new();
     for race in &races {
         if !boats.contains_key(&race.boat) {
             boats.insert(&race.boat, Boat::from_json(&fs::read_to_string(&race.boat)?)?);
@@ -56,10 +60,16 @@ pub fn sail_courses() -> Result<(), Box<dyn Error>> {
         {
             currents.insert(path, BestCurrent::from_files([fs::read(path)?.as_slice()])?);
         }
+        if let Some(path) = &race.waves
+            && !waves.contains_key(path)
+        {
+            waves.insert(path, BestWaves::from_files([fs::read(path)?.as_slice()])?);
+        }
     }
     let answer = |race: &Race| {
         let current = race.current.as_ref().map(|path| &currents[path] as &dyn CurrentField);
-        sail_course(race, &boats[&race.boat], &winds[&race.wind], current, &land)
+        let waves = race.waves.as_ref().map(|path| &waves[path] as &dyn WaveField);
+        sail_course(race, &boats[&race.boat], &winds[&race.wind], current, waves, &land)
     };
     for hours in in_parallel(&races, &answer) {
         println!("{hours}");
@@ -67,39 +77,41 @@ pub fn sail_courses() -> Result<(), Box<dyn Error>> {
     Ok(())
 }
 
-/// Each leg starts when the one before it ends. Reaching a mark sooner is never worse,
-/// so the legs can be solved one by one.
 fn sail_course(
     race: &Race,
     boat: &Boat,
     wind: &BestWind,
     current: Option<&dyn CurrentField>,
+    waves: Option<&dyn WaveField>,
     land: &Land,
 ) -> String {
-    let marks = race.course.iter().map(|&[lat_deg, lon_deg]| Position { lat_deg, lon_deg });
-    let marks: Vec<Position> = marks.collect();
-    let mut time_unix_s = race.start_unix_s;
-    for (leg, ends) in marks.windows(2).enumerate() {
-        let passage = Passage {
-            start: ends[0],
-            finish: ends[1],
-            departure_unix_s: time_unix_s,
-            boat,
-            wind,
-            current,
-            waves: None,
-            barriers: Barriers { land, closed: &[] },
-            limits: &Limits::NONE,
-        };
-        match find_route(&passage) {
-            Ok(route) => time_unix_s += route.duration_s(),
-            Err(error) => return format!("leg {}: {error}", leg + 1),
-        }
+    let place = |&[lat_deg, lon_deg]: &[f64; 2]| Position { lat_deg, lon_deg };
+    let [start, marks @ .., finish] = race.course.as_slice() else {
+        return "leg 1: a course needs a start and a finish".into();
+    };
+    let passage = Passage {
+        start: place(start),
+        finish: place(finish),
+        departure_unix_s: race.start_unix_s,
+        boat,
+        wind,
+        current,
+        waves,
+        barriers: Barriers { land, closed: &[] },
+        limits: &Limits::NONE,
+        tack: None,
+        sails: None,
+        band: None,
+    };
+    let marks: Vec<Mark> = marks.iter().map(|mark| Mark { position: place(mark), side: None }).collect();
+    match plan_course(&passage, &marks, Effort::Full) {
+        Ok(plan) => format!("{:.4}", plan.sailed.duration_s() / HOUR_S),
+        Err(error @ PlanError::Leg { .. }) => error.to_string(),
+        Err(error) => format!("leg 1: {error}"),
     }
-    format!("{:.4}", (time_unix_s - race.start_unix_s) / HOUR_S)
 }
 
-fn in_parallel<T: Sync>(items: &[T], work: &(impl Fn(&T) -> String + Sync)) -> Vec<String> {
+pub(crate) fn in_parallel<T: Sync>(items: &[T], work: &(impl Fn(&T) -> String + Sync)) -> Vec<String> {
     let next = AtomicUsize::new(0);
     let threads = thread::available_parallelism().map_or(1, usize::from).min(16);
     let mut answers: Vec<(usize, String)> = thread::scope(|scope| {

@@ -348,12 +348,15 @@ fn bad_files_are_refused_with_a_reason() {
 /// Losing one hour must not make the wind jump to another model without a word.
 #[test]
 fn wind_missing_for_part_of_the_time_is_refused() {
-    let mut u = vec![1.0; 8];
-    u[5] = f64::NAN;
-    let variables = [("wind_u", u.clone()), ("wind_v", u)];
-    let bytes = pack("HRRR", "true_north", square(40.0, -80.0, 2, 2), &[0, 1], &variables);
-    let error = WindModel::from_bytes(&bytes).err().unwrap();
-    assert!(error.to_string().contains("missing for part of the time"), "{error}");
+    let whole = vec![1.0; 8];
+    let mut part = whole.clone();
+    part[5] = f64::NAN;
+    for (u, v) in [(&part, &part), (&part, &whole), (&whole, &part)] {
+        let variables = [("wind_u", u.clone()), ("wind_v", v.clone())];
+        let bytes = pack("HRRR", "true_north", square(40.0, -80.0, 2, 2), &[0, 1], &variables);
+        let error = WindModel::from_bytes(&bytes).err().unwrap();
+        assert!(error.to_string().contains("missing for part of the time"), "{error}");
+    }
 }
 
 /// NOAA rounds the corner of its grids, so a point on the last row can come out

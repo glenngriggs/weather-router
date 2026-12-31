@@ -6,16 +6,24 @@
 
 use rustc_hash::FxHashMap;
 
-use crate::cells::{Area, Cell, Cells, Miles};
+use crate::band::Band;
+use crate::cells::{Area, Cell, CellMap, Cells, Miles};
 use crate::conditions::Current;
 use crate::motion::{Angle, Conditions, Course, Motion};
 use crate::route::{Passage, Route, RoutePoint, Tack};
-use crate::sphere::{FlatSea, Position, distance_nm};
+use crate::sphere::{FlatSea, Position, distance_nm, length};
+use crate::water_path::next_place;
 
 const HOUR_S: f64 = 3600.0;
-const ANGLE_STEP_DEG: f64 = 3.0;
+/// The courses to try from one point fan out so far that this many end in one cell. More of them
+/// took longer and did not find faster routes.
+const COURSES_PER_CELL: f64 = 4.0;
 /// A step of level n takes 2 to the power of n units of time.
 const LONGEST_LEVEL: usize = 5;
+/// Steps near a corner of the path over water are not shorter than this level. The search also
+/// sails straight to each corner, so it finds the gap without the shortest steps. With them
+/// a passage past many islands took 3 times as long, and the route was no better.
+const LOWEST_LEVEL_AT_CORNERS: usize = 3;
 /// Near an end of the passage, or a corner of the path over water, a step covers at
 /// most this share of the way to it.
 const STEP_SHARE_OF_DISTANCE: f64 = 0.25;
@@ -48,8 +56,19 @@ impl Steps {
         Self { unit_s: longest_s / f64::from(units(LONGEST_LEVEL)), usual_kn, cell_share, most_points }
     }
 
+    /// Steps that are short enough to turn inside a band.
+    pub fn inside(self, band: Option<&Band>) -> Self {
+        let share = |band: &Band| band.distance_nm / self.length_nm(LONGEST_LEVEL);
+        Self { unit_s: self.unit_s * band.map_or(1.0, share).min(1.0), ..self }
+    }
+
     pub fn longest_s(self) -> f64 {
         self.unit_s * f64::from(units(LONGEST_LEVEL))
+    }
+
+    /// The side of the largest cells.
+    pub fn widest_cell_nm(self) -> f64 {
+        self.cell_nm(LONGEST_LEVEL)
     }
 
     fn length_nm(self, level: usize) -> f64 {
@@ -111,6 +130,18 @@ struct Arrival {
     tack: Tack,
 }
 
+/// What is the same all over one of the largest cells.
+#[derive(Clone, Copy)]
+struct Region {
+    /// The level of steps.
+    level: u8,
+    /// No step from here can reach land or a closed area, so there is no need to look for it.
+    /// On an ocean the looking took 40 percent of the work.
+    is_open: bool,
+    /// Where a boat in it steers for.
+    next_place: Position,
+}
+
 /// The point a step starts from.
 struct Departure<'a> {
     node: u32,
@@ -118,6 +149,8 @@ struct Departure<'a> {
     to_goal: Miles,
     round: u32,
     units: u32,
+    is_open: bool,
+    next_place: Position,
     tack: Tack,
     time_unix_s: f64,
     here: Conditions<'a>,
@@ -145,19 +178,23 @@ pub struct SearchEnd {
 pub struct Search<'a> {
     passage: &'a Passage<'a>,
     steps: Steps,
+    /// No leg is longer than this.
+    longest_leg_nm: f64,
     /// 1 when sailing forward in time, -1 when working back from the finish.
     direction: f64,
     origin: FlatSea,
     origin_unix_s: f64,
     goal: FlatSea,
+    /// The search looks for all places it can reach, not for the fastest way to the goal.
+    is_exploring: bool,
     /// Corners of a path over water, without its ends.
     corners: &'a [Position],
     /// If given, the search stays inside this area.
     area: Option<&'a Area>,
     /// Cells for each level of steps.
     cells: [Cells; LONGEST_LEVEL + 1],
-    /// The level of steps in each of the largest cells.
-    levels: FxHashMap<Cell, u8>,
+    /// One for each of the largest cells.
+    regions: CellMap<Region>,
     angles: Vec<Angle>,
     nodes: Vec<Node>,
     rounds: Vec<Vec<u32>>,
@@ -209,19 +246,23 @@ impl<'a> Search<'a> {
         let cells: [Cells; LONGEST_LEVEL + 1] =
             std::array::from_fn(|level| Cells::new(steps.cell_nm(level), passage.start.lon_deg));
         let visited = Area::new(cells[LONGEST_LEVEL].clone());
-        let angle_count = (180.0 / ANGLE_STEP_DEG) as u32;
+        let angle_count = (180.0 / (steps.cell_share / COURSES_PER_CELL).to_degrees()).ceil() as u32;
+        let angle_step_deg = 180.0 / f64::from(angle_count);
         Self {
             passage,
             steps,
+            // A turn makes a step longer by whole units of time, so one leg can get one more unit.
+            longest_leg_nm: passage.fastest_over_ground_kn() * (steps.longest_s() + steps.unit_s) / HOUR_S,
             direction,
             origin,
             origin_unix_s,
             goal,
+            is_exploring: false,
             corners,
             area,
             cells,
-            levels: FxHashMap::default(),
-            angles: (0..=angle_count).map(|step| Angle::new(f64::from(step) * ANGLE_STEP_DEG)).collect(),
+            regions: CellMap::new(),
+            angles: (0..=angle_count).map(|step| Angle::new(f64::from(step) * angle_step_deg)).collect(),
             nodes: Vec::new(),
             rounds: Vec::new(),
             occupants: FxHashMap::default(),
@@ -232,14 +273,23 @@ impl<'a> Search<'a> {
         }
     }
 
+    /// Finds when the boat can be at each place, up to the last moment that still allows it to
+    /// get to the goal in time.
+    pub fn exploring(self) -> Self {
+        Self { is_exploring: true, ..self }
+    }
+
     pub fn run(mut self) -> SearchEnd {
-        // The first tack costs nothing, so the search starts on both.
-        for tack in [Tack::Port, Tack::Starboard] {
+        // The first tack costs nothing, so the search starts on both, unless the boat is already
+        // sailing on one of them.
+        let known_tack = self.passage.tack.filter(|_| self.direction > 0.0);
+        let tacks = known_tack.map_or(vec![Tack::Port, Tack::Starboard], |tack| vec![tack]);
+        for tack in tacks {
             let (level, cell, _) = self.locate(self.origin.middle);
             let key = NodeKey { place: Place::Cell { level, cell }, tack };
             self.nodes.push(Node { position: self.origin.middle, round: 0, parent: NO_PARENT, key });
         }
-        self.rounds.push(vec![0, 1]);
+        self.rounds.push((0..self.nodes.len() as u32).collect());
         self.visited.add(self.origin.middle, 0.0);
         let mut round = 0;
         while round < self.rounds.len() && self.elapsed_s(round as u32) < self.time_limit_s {
@@ -260,16 +310,52 @@ impl<'a> Search<'a> {
         SearchEnd { route: self.route(), visited: self.visited, gave_up: false, died_out }
     }
 
+    fn region(&mut self, position: Position) -> Region {
+        let (largest, _) = self.cells[LONGEST_LEVEL].locate(position);
+        if let Some(known) = self.regions.get(largest) {
+            return known;
+        }
+        let region = self.region_around(self.cells[LONGEST_LEVEL].middle_of(largest));
+        *self.regions.place(largest) = Some(region);
+        region
+    }
+
+    fn region_around(&self, middle: Position) -> Region {
+        let level_near = |places: &[Position]| {
+            let distances_nm = places.iter().map(|&place| distance_nm(middle, place));
+            self.steps.level_at(distances_nm.fold(f64::INFINITY, f64::min))
+        };
+        let near_ends = level_near(&[self.origin.middle, self.goal.middle]);
+        let near_corners = level_near(self.corners).max(LOWEST_LEVEL_AT_CORNERS);
+        // From any point of the cell, a step ends less than this far from its middle.
+        let reach_nm = self.steps.cell_nm(LONGEST_LEVEL) + self.longest_leg_nm;
+        Region {
+            level: near_ends.min(near_corners) as u8,
+            is_open: !self.passage.barriers.is_near(middle, reach_nm),
+            next_place: self.next_place(middle),
+        }
+    }
+
+    /// Where a boat steers for. Only the engine depends on it.
+    fn next_place(&self, here: Position) -> Position {
+        let Passage { barriers, finish, boat, .. } = *self.passage;
+        if boat.motoring.is_some() { next_place(barriers, self.corners, finish, here) } else { finish }
+    }
+
+    /// The weather, and whether the engine runs in it. An exploring search has no place to go to.
+    fn conditions_at(
+        &self,
+        position: Position,
+        time_unix_s: f64,
+        next_place: Position,
+    ) -> Option<Conditions<'a>> {
+        let here = Conditions::at(self.passage, position, time_unix_s)?;
+        Some(if self.is_exploring { here } else { here.towards(position, next_place) })
+    }
+
     /// The level of steps at a place, its cell, and where it is from the middle of the cell.
     fn locate(&mut self, position: Position) -> (u8, Cell, Miles) {
-        let (largest, _) = self.cells[LONGEST_LEVEL].locate(position);
-        let level = *self.levels.entry(largest).or_insert_with(|| {
-            let middle = self.cells[LONGEST_LEVEL].middle_of(largest);
-            let ends = [self.origin.middle, self.goal.middle];
-            let places = ends.iter().chain(self.corners);
-            let nearest_nm = places.map(|&place| distance_nm(middle, place)).fold(f64::INFINITY, f64::min);
-            self.steps.level_at(nearest_nm) as u8
-        });
+        let level = self.region(position).level;
         let (cell, from_middle) = self.cells[usize::from(level)].locate(position);
         (level, cell, from_middle)
     }
@@ -286,26 +372,28 @@ impl<'a> Search<'a> {
             return;
         }
         let time_unix_s = self.origin_unix_s + self.direction * self.elapsed_s(round);
-        let Some(here) = Conditions::at(self.passage, position, time_unix_s) else { return };
+        let Region { level, is_open, next_place } = self.region(position);
+        let Some(here) = self.conditions_at(position, time_unix_s, next_place) else { return };
         let sea = FlatSea::around(position);
         let to_goal = sea.way_to(&self.goal);
-        let (level, _, _) = self.locate(position);
         let from = Departure {
             node,
             sea,
             to_goal,
             round,
             units: units(usize::from(level)),
+            is_open,
+            next_place,
             tack: key.tack,
             time_unix_s,
             here,
-            slope: self.guessed_slope(&here, to_goal),
+            slope: self.guessed_slope(&here, &sea),
         };
-        if self.direction > 0.0 {
+        if self.direction > 0.0 && !self.is_exploring {
             self.try_to_arrive(&from);
         }
         self.head_for_corners(&from);
-        if here.speeds.speed_kn(BEAM_DEG) < SLOWEST_KN {
+        if here.made_good_kn(BEAM_DEG) < SLOWEST_KN {
             // All headings are the same in a calm. The boat drifts until the next look.
             self.step(&from, Course::WindAngle { tack: key.tack, angle: Angle::new(BEAM_DEG) });
             return;
@@ -315,9 +403,13 @@ impl<'a> Search<'a> {
         let best_downwind = Angle::new(here.speeds.best_downwind_deg);
         self.step_on_both_tacks(&from, best_upwind);
         self.step_on_both_tacks(&from, best_downwind);
+        for edge_deg in here.speeds.gap_edges_deg() {
+            self.step_on_both_tacks(&from, Angle::new(edge_deg));
+        }
+        let goes_any_way = here.motors_into_the_wind();
         for index in 0..self.angles.len() {
             let angle = self.angles[index];
-            if angle.deg > best_upwind.deg {
+            if goes_any_way || angle.deg > best_upwind.deg {
                 self.step_on_both_tacks(&from, angle);
             }
         }
@@ -370,7 +462,7 @@ impl<'a> Search<'a> {
         let node = self.nodes.len() as u32;
         self.nodes.push(Node { position, round, parent: from.node, key });
         self.occupants.insert(key, Occupant { node, slope, score_s });
-        self.visited.add(position, self.elapsed_s(round));
+        self.visit(from, position, round);
         let round = round as usize;
         if self.rounds.len() <= round {
             self.rounds.resize_with(round + 1, Vec::new);
@@ -378,9 +470,32 @@ impl<'a> Search<'a> {
         self.rounds[round].push(node);
     }
 
-    /// Whether land, a closed area or a limit is in the way anywhere along a straight leg.
+    /// Notes when the search was in one of the largest cells. An exploring search notes it for
+    /// every cell on the way, since a step is longer than a cell. And it gives the time for the
+    /// middle of the cell, because it would be up to a whole cell too early otherwise.
+    fn visit(&mut self, from: &Departure, position: Position, round: u32) {
+        let (left_s, arrived_s) = (self.elapsed_s(from.round), self.elapsed_s(round));
+        if !self.is_exploring {
+            self.visited.add(position, arrived_s);
+            return;
+        }
+        let way = from.sea.way_to(&FlatSea::around(position));
+        let looks = (length(way) / self.steps.widest_cell_nm()).ceil().max(1.0) as u32;
+        for look in 1..=looks {
+            let share = f64::from(look) / f64::from(looks);
+            let place = from.sea.offset(way[0] * share, way[1] * share);
+            let (_, from_middle) = self.cells[LONGEST_LEVEL].locate(place);
+            let to_middle_s = from.slope[0] * from_middle[0] + from.slope[1] * from_middle[1];
+            self.visited.add(place, left_s + (arrived_s - left_s) * share + to_middle_s);
+        }
+    }
+
+    /// Whether land, a closed area, the edge of the band or a limit is in the way anywhere along a straight leg.
     fn is_blocked(&self, from: &Departure, to: Position, leg_s: f64) -> bool {
-        if self.passage.barriers.is_crossed(from.sea.middle, to) {
+        if !from.is_open && self.passage.barriers.is_crossed(from.sea.middle, to) {
+            return true;
+        }
+        if self.passage.band.is_some_and(|band| band.is_left(from.sea.middle, to)) {
             return true;
         }
         if !self.passage.limits.are_set() {
@@ -389,7 +504,7 @@ impl<'a> Search<'a> {
         let way = from.sea.way_to(&FlatSea::around(to));
         let hours = self.direction * leg_s / HOUR_S;
         let (east_kn, north_kn) = (way[0] / hours, way[1] / hours);
-        let checks = (length_nm(way) / LIMIT_CHECK_NM).ceil().max(1.0) as u32;
+        let checks = (length(way) / LIMIT_CHECK_NM).ceil().max(1.0) as u32;
         (1..=checks).any(|check| {
             let share = f64::from(check) / f64::from(checks);
             let place = from.sea.offset(way[0] * share, way[1] * share);
@@ -410,14 +525,16 @@ impl<'a> Search<'a> {
         let step_s = self.elapsed_s(from.units);
         let first = from.here.motion(course)?;
         self.landing(from, first, CLEARLY_WORSE_SHARE * step_s)?;
-        let there = self.conditions_after(from, first, step_s / 2.0)?;
-        self.landing(from, there.motion(course)?, 0.0)
+        let halfway = self.conditions_after(from, first, step_s / 2.0)?.motion(course)?;
+        self.landing(from, halfway, 0.0)?;
+        let last = self.conditions_after(from, halfway, step_s)?.motion(course)?;
+        self.landing(from, halfway.averaged(first, last), 0.0)
     }
 
     fn conditions_after(&self, from: &Departure, motion: Motion, time_s: f64) -> Option<Conditions<'a>> {
         let [east_nm, north_nm] = motion.miles_in(self.direction * time_s);
         let position = from.sea.offset(east_nm, north_nm);
-        Conditions::at(self.passage, position, from.time_unix_s + self.direction * time_s)
+        self.conditions_at(position, from.time_unix_s + self.direction * time_s, from.next_place)
     }
 
     /// Where a step ends, if that point is worth keeping. Its score may be worse than
@@ -429,7 +546,7 @@ impl<'a> Search<'a> {
         let [east_nm, north_nm] = motion.miles_in(self.direction * (self.elapsed_s(units) - turning_s));
         let round = from.round + units;
         let elapsed_s = self.elapsed_s(round);
-        let to_goal_nm = length_nm([from.to_goal[0] - east_nm, from.to_goal[1] - north_nm]);
+        let to_goal_nm = length([from.to_goal[0] - east_nm, from.to_goal[1] - north_nm]);
         if elapsed_s + self.least_time_s(to_goal_nm) > self.time_limit_s {
             self.ran_out_of_time = true;
             return None;
@@ -459,13 +576,7 @@ impl<'a> Search<'a> {
     }
 
     fn turning_s(&self, tack: Tack, motion: Motion) -> f64 {
-        if motion.tack == tack {
-            0.0
-        } else if motion.angle_deg < 90.0 {
-            self.passage.boat.tack_cost_s
-        } else {
-            self.passage.boat.gybe_cost_s
-        }
+        motion.turning_s(self.passage.boat, tack)
     }
 
     fn least_time_s(&self, distance_nm: f64) -> f64 {
@@ -473,11 +584,15 @@ impl<'a> Search<'a> {
     }
 
     /// How the time to the goal changes with the position if the wind stays as it is
-    /// here. Only used to choose between two points in the same small cell.
-    fn guessed_slope(&self, here: &Conditions, to_goal: Miles) -> Slope {
+    /// here. Only used to choose between two points in the same small cell. For an exploring
+    /// search the best point is the one that took the least time from the origin for its place.
+    fn guessed_slope(&self, here: &Conditions, sea: &FlatSea) -> Slope {
         const TRIAL_NM: f64 = 0.1;
+        let (other_end, sign) = if self.is_exploring { (&self.origin, -1.0) } else { (&self.goal, 1.0) };
+        let way = sea.way_to(other_end);
         let time_from = |east_nm: f64, north_nm: f64| {
-            self.guessed_time_s(here, [to_goal[0] - east_nm, to_goal[1] - north_nm])
+            let sailed = [way[0] - east_nm, way[1] - north_nm].map(|miles| sign * self.direction * miles);
+            sign * self.guessed_time_s(here, sailed)
         };
         [
             (time_from(TRIAL_NM, 0.0) - time_from(-TRIAL_NM, 0.0)) / (2.0 * TRIAL_NM),
@@ -485,24 +600,24 @@ impl<'a> Search<'a> {
         ]
     }
 
-    fn guessed_time_s(&self, here: &Conditions, to_goal: Miles) -> f64 {
+    /// The time to sail some miles if the wind stays as it is here.
+    fn guessed_time_s(&self, here: &Conditions, sailed: Miles) -> f64 {
         const ROUNDS: usize = 5;
         const TRIAL_S: f64 = 1.0;
-        let sailed = to_goal.map(|miles| self.direction * miles);
         let Current { east_kn, north_kn } = here.current;
         // The time through the water to a goal that the current carries along with it.
         let time_through_water_s = |adrift_s: f64| {
             let hours = adrift_s / HOUR_S;
             let way = [sailed[0] - east_kn * hours, sailed[1] - north_kn * hours];
             let (_, angle_deg) = here.wind_angle(way[0].atan2(way[1]).to_degrees());
-            length_nm(way) / here.speeds.made_good_kn(angle_deg).max(SLOWEST_KN) * HOUR_S
+            length(way) / here.made_good_kn(angle_deg).max(SLOWEST_KN) * HOUR_S
         };
         if east_kn == 0.0 && north_kn == 0.0 {
             return time_through_water_s(0.0);
         }
         // Newton's method finds the time at which both agree. The curve only bends one
         // way, so from zero it never goes past the first such time.
-        let longest_s = length_nm(to_goal) / SLOWEST_KN * HOUR_S;
+        let longest_s = length(sailed) / SLOWEST_KN * HOUR_S;
         let mut time_s = 0.0;
         for _ in 0..ROUNDS {
             let missing_s = time_through_water_s(time_s) - time_s;
@@ -520,7 +635,7 @@ impl<'a> Search<'a> {
     /// it takes too long.
     fn straight_leg(&self, from: &Departure, way: Miles, longest_s: f64) -> Option<(f64, Tack)> {
         const ROUNDS: usize = 3;
-        let distance_nm = length_nm(way);
+        let distance_nm = length(way);
         if distance_nm == 0.0 || self.least_time_s(distance_nm) > longest_s {
             return None;
         }
@@ -528,11 +643,15 @@ impl<'a> Search<'a> {
         let mut now = from.here.motion(course)?;
         let mut leg_s = 0.0;
         for _ in 0..ROUNDS {
-            leg_s = distance_nm / now.east_kn.hypot(now.north_kn) * HOUR_S;
+            leg_s = distance_nm / length([now.east_kn, now.north_kn]) * HOUR_S;
             if leg_s > longest_s {
                 return None;
             }
             now = self.conditions_after(from, now, leg_s / 2.0)?.motion(course)?;
+        }
+        if self.passage.boat.speeds.has_gaps() {
+            // At the end the wind can be too strong for any sails on this course.
+            self.conditions_after(from, now, leg_s)?.motion(course)?;
         }
         Some((leg_s + self.turning_s(from.tack, now), now.tack))
     }
@@ -564,10 +683,6 @@ impl<'a> Search<'a> {
             index = node.parent;
         }
         points.reverse();
-        Some(Route { points })
+        Some(Route { points, corners: self.corners.to_vec() })
     }
-}
-
-fn length_nm([east_nm, north_nm]: Miles) -> f64 {
-    (east_nm * east_nm + north_nm * north_nm).sqrt()
 }

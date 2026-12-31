@@ -6,25 +6,21 @@
 #![cfg(not(debug_assertions))]
 #![allow(clippy::unwrap_used)]
 
+mod made_up;
 mod second_solver;
 
 use std::f64::consts::PI;
 
+use made_up::{GYBE_COST_S, HOUR_S, MadeUpWind, SteadyCurrent, TACK_COST_S, at, boat};
 use second_solver::fastest_route;
-use weather_router_engine::boat::{Boat, BoatSpeeds, WindRow};
 use weather_router_engine::conditions::{Current, CurrentField, WindField};
 use weather_router_engine::land::{Barriers, Land};
 use weather_router_engine::limits::Limits;
 use weather_router_engine::route::{Passage, find_route};
 use weather_router_engine::simulator::sail;
 use weather_router_engine::sphere::{Position, distance_nm};
-use weather_router_engine::wind::Wind;
 
-const HOUR_S: f64 = 3600.0;
-const FORECAST_END_S: f64 = 400.0 * HOUR_S;
-const TACK_COST_S: f64 = 60.0;
-const GYBE_COST_S: f64 = 90.0;
-/// How far apart the two solvers may be. The brief asks for 1 percent.
+/// How far apart the two solvers may be. They work in different ways, so they never agree exactly.
 const AGREEMENT: f64 = 0.01;
 /// Over 84 mixes of course and steady wind the second solver was up to 0.4 percent
 /// slower than the exact time, and never faster.
@@ -33,67 +29,6 @@ const SECOND_SOLVER_ERROR: f64 = 0.005;
 /// directions count, so there it can do with fewer.
 const CELLS: f64 = 60.0;
 const CELLS_IN_STEADY_WIND: f64 = 40.0;
-
-/// Wind given by a formula. It says how strong and from where.
-struct MadeUpWind<F>(F);
-
-impl<F: Fn(Position, f64) -> (f64, f64)> WindField for MadeUpWind<F> {
-    fn wind(&self, position: Position, time_unix_s: f64) -> Option<Wind> {
-        let (speed_kn, from_deg) = (self.0)(position, time_unix_s);
-        let in_forecast = (0.0..=FORECAST_END_S).contains(&time_unix_s);
-        in_forecast.then_some(Wind { speed_kn, from_deg, gust_kn: None })
-    }
-
-    fn end_unix_s(&self) -> f64 {
-        FORECAST_END_S
-    }
-}
-
-struct SteadyCurrent(Current);
-
-impl CurrentField for SteadyCurrent {
-    fn current(&self, _: Position, _: f64) -> Option<Current> {
-        Some(self.0)
-    }
-
-    fn strongest_kn(&self) -> f64 {
-        self.0.east_kn.hypot(self.0.north_kn)
-    }
-}
-
-fn at(lat_deg: f64, lon_deg: f64) -> Position {
-    Position { lat_deg, lon_deg }
-}
-
-/// Round numbers in the style of a fast trimaran, not a real boat.
-fn boat() -> Boat {
-    let row = |wind_kn: f64, scale: f64| {
-        let points = [
-            (45.0, 0.62),
-            (60.0, 0.84),
-            (90.0, 1.0),
-            (110.0, 1.02),
-            (135.0, 0.9),
-            (150.0, 0.7),
-            (180.0, 0.5),
-        ];
-        WindRow { wind_kn, speeds: points.map(|(angle_deg, share)| (angle_deg, share * scale)).to_vec() }
-    };
-    let rows = vec![
-        row(4.0, 4.0),
-        row(8.0, 8.0),
-        row(12.0, 11.0),
-        row(16.0, 13.0),
-        row(20.0, 14.5),
-        row(25.0, 15.5),
-    ];
-    Boat {
-        speeds: BoatSpeeds::new(rows).unwrap(),
-        tack_cost_s: TACK_COST_S,
-        gybe_cost_s: GYBE_COST_S,
-        wave_drag: None,
-    }
-}
 
 struct Case<'a> {
     name: &'a str,
@@ -122,6 +57,9 @@ impl<'a> Case<'a> {
             waves: None,
             barriers: Barriers { land: &self.land, closed: &[] },
             limits: &Limits::NONE,
+            tack: None,
+            sails: None,
+            band: None,
         };
         let main_h = find_route(&passage).unwrap().duration_s() / HOUR_S;
         let second = fastest_route(&passage, cells).unwrap();

@@ -2,81 +2,20 @@
 
 #![allow(clippy::unwrap_used)]
 
+mod made_up;
+
 use std::time::Instant;
 
-use weather_router_engine::boat::{Boat, BoatSpeeds, WindRow};
+use made_up::{HOUR_S, MadeUpWind, SteadyCurrent, TACK_COST_S, assert_close, at, boat};
+use weather_router_engine::boat::Boat;
 use weather_router_engine::conditions::{Current, CurrentField, WindField};
 use weather_router_engine::land::{Barriers, Land};
 use weather_router_engine::limits::Limits;
-use weather_router_engine::route::{Passage, Route, RouteError, find_route, way_over_water};
+use weather_router_engine::route::{
+    Effort, Passage, Route, RouteError, find_route, find_route_with, way_over_water,
+};
 use weather_router_engine::simulator::sail;
 use weather_router_engine::sphere::{Position, distance_nm, offset};
-use weather_router_engine::wind::Wind;
-
-const HOUR_S: f64 = 3600.0;
-const FORECAST_END_S: f64 = 400.0 * HOUR_S;
-const TACK_COST_S: f64 = 60.0;
-
-/// Wind given by a formula. It says how strong and from where.
-struct MadeUpWind<F>(F);
-
-impl<F: Fn(Position, f64) -> (f64, f64)> WindField for MadeUpWind<F> {
-    fn wind(&self, position: Position, time_unix_s: f64) -> Option<Wind> {
-        let (speed_kn, from_deg) = (self.0)(position, time_unix_s);
-        let in_forecast = (0.0..=FORECAST_END_S).contains(&time_unix_s);
-        in_forecast.then_some(Wind { speed_kn, from_deg, gust_kn: None })
-    }
-
-    fn end_unix_s(&self) -> f64 {
-        FORECAST_END_S
-    }
-}
-
-struct SteadyCurrent(Current);
-
-impl CurrentField for SteadyCurrent {
-    fn current(&self, _: Position, _: f64) -> Option<Current> {
-        Some(self.0)
-    }
-
-    fn strongest_kn(&self) -> f64 {
-        self.0.east_kn.hypot(self.0.north_kn)
-    }
-}
-
-fn at(lat_deg: f64, lon_deg: f64) -> Position {
-    Position { lat_deg, lon_deg }
-}
-
-/// Round numbers in the style of a fast trimaran, not a real boat.
-fn boat() -> Boat {
-    let row = |wind_kn: f64, scale: f64| {
-        let points = [
-            (45.0, 0.62),
-            (60.0, 0.84),
-            (90.0, 1.0),
-            (110.0, 1.02),
-            (135.0, 0.9),
-            (150.0, 0.7),
-            (180.0, 0.5),
-        ];
-        WindRow { wind_kn, speeds: points.map(|(angle_deg, share)| (angle_deg, share * scale)).to_vec() }
-    };
-    let rows = vec![
-        row(4.0, 4.0),
-        row(8.0, 8.0),
-        row(12.0, 11.0),
-        row(16.0, 13.0),
-        row(20.0, 14.5),
-        row(25.0, 15.5),
-    ];
-    Boat {
-        speeds: BoatSpeeds::new(rows).unwrap(),
-        tack_cost_s: TACK_COST_S,
-        gybe_cost_s: 90.0,
-        wave_drag: None,
-    }
-}
 
 struct Case<'a> {
     start: Position,
@@ -113,17 +52,11 @@ impl<'a> Case<'a> {
             waves: None,
             barriers: Barriers { land: &self.land, closed: &[] },
             limits: &Limits::NONE,
+            tack: None,
+            sails: None,
+            band: None,
         }
     }
-}
-
-fn assert_close(actual: f64, expected: f64, tolerance: f64) {
-    let error = actual / expected - 1.0;
-    assert!(
-        error.abs() <= tolerance,
-        "got {actual}, expected {expected}, off by {:.3} percent",
-        error * 100.0
-    );
 }
 
 fn best_upwind_vmg_kn(wind_kn: f64) -> f64 {
@@ -163,7 +96,7 @@ fn dead_upwind_takes_the_best_vmg_plus_one_tack() {
     assert!(route.points.windows(2).filter(|pair| pair[0].tack != pair[1].tack).count() <= 3);
 }
 
-/// The brief asks the router to find gybing angles by itself.
+/// The router has to find the gybing angles by itself.
 #[test]
 fn dead_downwind_is_gybed_at_the_best_angle() {
     let wind = MadeUpWind(|_, _| (12.0, 180.0));
@@ -468,25 +401,44 @@ fn a_wind_that_dies_on_the_way_gives_a_clear_answer() {
     assert!(started.elapsed().as_secs() < 20);
 }
 
+/// Water between two coasts, closed in the east and open in the west.
+fn channel(half: f64, wall: f64, mouth: f64) -> Land {
+    Land::new(vec![vec![
+        at(half, mouth),
+        at(half, wall),
+        at(-half, wall),
+        at(-half, mouth),
+        at(-0.2, mouth),
+        at(-0.2, 0.2),
+        at(0.2, 0.2),
+        at(0.2, mouth),
+    ]])
+}
+
 /// The first steps are longer than the channel is wide, so all of them would end on land.
 #[test]
 fn a_narrow_channel_dead_upwind_is_beaten_out_of() {
     let wind = MadeUpWind(|_, _| (12.0, 270.0));
     let mut case = Case::new(at(0.0, 0.0), at(0.0, -5.0), &wind);
     let (half, wall) = (0.5 / 60.0, 1.0 / 60.0);
-    case.land = Land::new(vec![vec![
-        at(half, -3.0 / 60.0),
-        at(half, wall),
-        at(-half, wall),
-        at(-half, -3.0 / 60.0),
-        at(-0.2, -3.0 / 60.0),
-        at(-0.2, 0.2),
-        at(0.2, 0.2),
-        at(0.2, -3.0 / 60.0),
-    ]]);
+    case.land = channel(half, wall, -3.0 / 60.0);
     let (route, hours) = case.solve();
     assert_stays_off(&route, &case.land);
     assert_close(hours, 300.0 / best_upwind_vmg_kn(12.0), 0.02);
+}
+
+/// The channel is 0.4 miles wide and 2 miles long, dead upwind. In the large cells of a quick search
+/// every tack throws out the one before.
+#[test]
+fn a_quick_search_gets_out_of_a_narrow_channel_too() {
+    let wind = MadeUpWind(|_, _| (12.0, 270.0));
+    let mut case = Case::new(at(0.0, 0.0), at(0.0, -1.0), &wind);
+    let (half, wall, mouth) = (0.2 / 60.0, 1.0 / 60.0, -2.0 / 60.0);
+    case.land = channel(half, wall, mouth);
+    let boat = boat();
+    let route = find_route_with(&case.passage(&boat), Effort::Quick).unwrap();
+    assert_stays_off(&route, &case.land);
+    assert_close(route.duration_s() / HOUR_S, 60.0 / best_upwind_vmg_kn(12.0), 0.03);
 }
 
 #[test]

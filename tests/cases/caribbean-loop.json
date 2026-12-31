@@ -1,0 +1,120 @@
+{
+  "name": "Caribbean loop from Antigua, like the Caribbean 600",
+  "course_source": "Appendix A of https://caribbean600.rorc.org/files/caribbean600/downloads/2019-media/2019_c600_sailing_instructions_final_amended.pdf",
+  "boat": "made-up-trimaran",
+  "start": {
+    "lat_deg": 17.0,
+    "lon_deg": -61.77
+  },
+  "marks": [
+    {
+      "name": "Green Island",
+      "lat_deg": 17.0705,
+      "lon_deg": -61.6667,
+      "side": "port",
+      "place_source": "https://en.wikipedia.org/wiki/Green_Island,_Antigua_and_Barbuda"
+    },
+    {
+      "name": "Barbuda mark",
+      "lat_deg": 17.58367,
+      "lon_deg": -61.917,
+      "side": "port",
+      "place_source": "the sailing instructions"
+    },
+    {
+      "name": "Nevis",
+      "lat_deg": 17.15,
+      "lon_deg": -62.5833,
+      "side": "starboard",
+      "place_source": "https://en.wikipedia.org/wiki/Nevis"
+    },
+    {
+      "name": "Saba",
+      "lat_deg": 17.6325,
+      "lon_deg": -63.2375,
+      "side": "starboard",
+      "place_source": "https://en.wikipedia.org/wiki/Saba_(island)"
+    },
+    {
+      "name": "St Barths",
+      "lat_deg": 17.8944,
+      "lon_deg": -62.8333,
+      "side": "port",
+      "place_source": "https://en.wikipedia.org/wiki/Saint_Barth%C3%A9lemy"
+    },
+    {
+      "name": "Saint Martin",
+      "lat_deg": 18.06,
+      "lon_deg": -63.05,
+      "side": "starboard",
+      "place_source": "https://en.wikipedia.org/wiki/Saint_Martin_(island)"
+    },
+    {
+      "name": "Tintamarre",
+      "lat_deg": 18.1194,
+      "lon_deg": -62.9806,
+      "side": "starboard",
+      "place_source": "https://en.wikipedia.org/wiki/Tintamarre_Island"
+    },
+    {
+      "name": "St Barths, second time",
+      "lat_deg": 17.8944,
+      "lon_deg": -62.8333,
+      "side": "starboard",
+      "place_source": "https://en.wikipedia.org/wiki/Saint_Barth%C3%A9lemy"
+    },
+    {
+      "name": "Guadeloupe, at Basse-Terre",
+      "lat_deg": 15.9958,
+      "lon_deg": -61.7292,
+      "side": "port",
+      "place_source": "https://en.wikipedia.org/wiki/Basse-Terre"
+    },
+    {
+      "name": "Iles des Saintes",
+      "lat_deg": 15.86,
+      "lon_deg": -61.6,
+      "side": "port",
+      "place_source": "https://en.wikipedia.org/wiki/%C3%8Eles_des_Saintes"
+    },
+    {
+      "name": "La Desirade",
+      "lat_deg": 16.31833,
+      "lon_deg": -61.05139,
+      "side": "port",
+      "place_source": "https://en.wikipedia.org/wiki/La_D%C3%A9sirade"
+    },
+    {
+      "name": "Barbuda mark, second time",
+      "lat_deg": 17.58367,
+      "lon_deg": -61.917,
+      "side": "port",
+      "place_source": "the sailing instructions"
+    },
+    {
+      "name": "Redonda",
+      "lat_deg": 16.9383,
+      "lon_deg": -62.345,
+      "side": "port",
+      "place_source": "https://en.wikipedia.org/wiki/Redonda"
+    }
+  ],
+  "finish": {
+    "lat_deg": 17.0,
+    "lon_deg": -61.77
+  },
+  "departure_unix_s": 1797786000,
+  "wind": [
+    {
+      "model": "ecmwf",
+      "run": "2026-12-20T12",
+      "hours": 168,
+      "box": [
+        15.2,
+        -64,
+        18.9,
+        -60.5
+      ]
+    }
+  ]
+}

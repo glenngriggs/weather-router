@@ -2,17 +2,19 @@
 
 #![allow(clippy::unwrap_used)]
 
+mod made_up;
+
+use made_up::{FORECAST_END_S, HOUR_S, SteadyCurrent};
 use weather_router_engine::boat::{Boat, BoatSpeeds, WaveDrag, WindRow};
-use weather_router_engine::conditions::{Current, CurrentField, WaveField, Waves, WindField};
-use weather_router_engine::land::{Barriers, Land};
+use weather_router_engine::conditions::{Current, WaveField, Waves, WindField};
+use weather_router_engine::land::Land;
 use weather_router_engine::limits::{Limit, Limits};
 use weather_router_engine::plan::plan;
-use weather_router_engine::route::{Passage, RouteError, find_route};
+use weather_router_engine::route::{Effort, Passage, RouteError, find_route};
 use weather_router_engine::simulator::{SailedRoute, sail};
 use weather_router_engine::sphere::{Position, distance_nm};
 use weather_router_engine::wind::Wind;
 
-const FORECAST_END_S: f64 = 1.0e6;
 /// One degree of latitude, 60 miles.
 const START: Position = Position { lat_deg: 0.0, lon_deg: 0.0 };
 const FINISH: Position = Position { lat_deg: 1.0, lon_deg: 0.0 };
@@ -43,12 +45,15 @@ impl WaveField for SameWaves {
 /// 10 knots on every angle that is not close to the wind, in any wind.
 fn boat() -> Boat {
     let speeds = vec![(45.0, 7.0), (60.0, 10.0), (90.0, 10.0), (120.0, 10.0), (150.0, 10.0), (180.0, 7.0)];
-    let rows = [4.0, 40.0].map(|wind_kn| WindRow { wind_kn, speeds: speeds.clone() });
+    let rows =
+        [4.0, 40.0].map(|wind_kn| WindRow { wind_kn, speeds: speeds.clone(), no_sails_deg: Vec::new() });
     Boat {
+        sails: None,
         speeds: BoatSpeeds::new(rows.to_vec()).unwrap(),
         tack_cost_s: 60.0,
         gybe_cost_s: 60.0,
         wave_drag: Some(WaveDrag { by_period: vec![(4.0, 0.2), (8.0, 0.0)] }),
+        motoring: None,
     }
 }
 
@@ -63,17 +68,7 @@ fn passage<'a>(
     land: &'a Land,
     limits: &'a Limits,
 ) -> Passage<'a> {
-    Passage {
-        start: START,
-        finish: FINISH,
-        departure_unix_s: 0.0,
-        boat,
-        wind,
-        current: None,
-        waves,
-        barriers: Barriers { land, closed: &[] },
-        limits,
-    }
+    Passage { waves, limits, ..made_up::passage(boat, wind, land, START, FINISH) }
 }
 
 /// Hours of the search and of the simulator, which have to agree.
@@ -82,8 +77,8 @@ fn hours_in(waves: &SameWaves) -> f64 {
     let wind = MadeUp(|_| (12.0, 15.0));
     let passage = passage(&boat, &wind, Some(waves), &land, &Limits::NONE);
     let route = find_route(&passage).unwrap();
-    let sailed_h = sail(&passage, &route).unwrap().duration_s() / 3600.0;
-    assert!((route.duration_s() / 3600.0 / sailed_h - 1.0).abs() < 0.005);
+    let sailed_h = sail(&passage, &route).unwrap().duration_s() / HOUR_S;
+    assert!((route.duration_s() / HOUR_S / sailed_h - 1.0).abs() < 0.005);
     sailed_h
 }
 
@@ -103,7 +98,7 @@ fn waves_slow_the_boat_by_height_period_and_direction() {
 fn sail_within(limits: &Limits, wind: &dyn WindField, waves: Option<&dyn WaveField>) -> SailedRoute {
     let (boat, land) = (boat(), Land::default());
     let passage = passage(&boat, wind, waves, &land, limits);
-    plan(&passage).unwrap().sailed
+    plan(&passage, Effort::Full).unwrap().sailed
 }
 
 #[test]
@@ -169,18 +164,6 @@ fn a_limit_just_above_the_wind_is_kept() {
     assert!(sail_within(&limits, &wind, None).broken_limits(&limits).is_empty());
 }
 
-struct SteadyCurrent(Current);
-
-impl CurrentField for SteadyCurrent {
-    fn current(&self, _: Position, _: f64) -> Option<Current> {
-        Some(self.0)
-    }
-
-    fn strongest_kn(&self) -> f64 {
-        self.0.east_kn.hypot(self.0.north_kn)
-    }
-}
-
 #[test]
 fn in_a_current_the_heading_counts_and_not_the_track() {
     let (boat, land) = (boat(), Land::default());
@@ -194,7 +177,7 @@ fn in_a_current_the_heading_counts_and_not_the_track() {
         let free =
             Passage { finish, current: Some(&current), ..passage(&boat, &wind, None, &land, &Limits::NONE) };
         let free_route = sail(&free, &find_route(&free).unwrap()).unwrap();
-        let limited = plan(&Passage { limits: &limits, ..free }).unwrap().sailed;
+        let limited = plan(&Passage { limits: &limits, ..free }, Effort::Full).unwrap().sailed;
         assert!(limited.broken_limits(&limits).is_empty());
         if free_route.broken_limits(&limits).is_empty() {
             assert!(limited.duration_s() < free_route.duration_s() * 1.005);
@@ -262,7 +245,7 @@ fn the_sailed_track_keeps_clear_of_rocks() {
     let mut passage = passage(&boat, &TurningWind, None, &land, &Limits::NONE);
     passage.finish = Position { lat_deg: 0.3, lon_deg: 0.0 };
 
-    let plan = plan(&passage).unwrap();
+    let plan = plan(&passage, Effort::Full).unwrap();
     assert!(plan.touches.is_empty());
     let legs = plan.sailed.points.windows(2);
     assert_eq!(legs.filter(|leg| land.is_crossed(leg[0].position, leg[1].position)).count(), 0);
@@ -284,4 +267,37 @@ impl WindField for TurningWind {
     fn end_unix_s(&self) -> f64 {
         FORECAST_END_S
     }
+}
+
+/// The wind rises by 1 knot every hour until it falls again after 8 hours.
+#[test]
+fn a_broken_limit_shows_its_worst_value_and_when_it_was_first_broken() {
+    struct RiseAndFall;
+    impl WindField for RiseAndFall {
+        fn wind(&self, _: Position, time_unix_s: f64) -> Option<Wind> {
+            let hours = time_unix_s / HOUR_S;
+            Some(Wind { speed_kn: 18.0 - (hours - 2.0).abs(), from_deg: 270.0, gust_kn: None })
+        }
+
+        fn end_unix_s(&self) -> f64 {
+            FORECAST_END_S
+        }
+    }
+    let limits = Limits { wind_kn: Some(17.0), ..Limits::NONE };
+    let broken = sail_within(&limits, &RiseAndFall, None).broken_limits(&limits);
+    assert_eq!(broken.len(), 1);
+    assert!((broken[0].value - 18.0).abs() < 0.02);
+    assert!((broken[0].time_unix_s - 2.0 * HOUR_S).abs() < 61.0);
+    assert!((broken[0].first_time_unix_s - HOUR_S).abs() < 61.0);
+    assert!((broken[0].position.lat_deg * 60.0 - 20.0).abs() < 1.0);
+}
+
+/// On the straight line the wind is just below the limit. A search that keeps away from the limit
+/// would go around for nothing.
+#[test]
+fn a_route_that_breaks_nothing_is_not_changed() {
+    let wind = MadeUp(|place: Position| (if place.lon_deg.abs() < 0.05 { 24.9 } else { 24.0 }, 0.0));
+    let limits = Limits { wind_kn: Some(25.0), ..Limits::NONE };
+    let hours = |limits: &Limits| sail_within(limits, &wind, None).duration_s() / HOUR_S;
+    assert_eq!(hours(&limits), hours(&Limits::NONE));
 }

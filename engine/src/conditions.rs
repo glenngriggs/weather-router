@@ -1,7 +1,7 @@
 //! What the boat feels at one place and time.
 
 use crate::best_wind::BestWind;
-use crate::sphere::Position;
+use crate::sphere::{Position, length};
 use crate::wind::{Wind, from_direction_deg};
 
 /// Where the engine gets its wind from.
@@ -42,6 +42,25 @@ pub trait WaveField {
     fn waves(&self, position: Position, time_unix_s: f64) -> Option<Waves>;
 }
 
+/// A forecast with all of its wind this many times as strong, to see how much hangs on it.
+/// Limits are checked against the changed wind too.
+pub struct ScaledWind<'a> {
+    pub wind: &'a dyn WindField,
+    pub factor: f64,
+}
+
+impl WindField for ScaledWind<'_> {
+    fn wind(&self, position: Position, time_unix_s: f64) -> Option<Wind> {
+        let Wind { speed_kn, from_deg, gust_kn } = self.wind.wind(position, time_unix_s)?;
+        let gust_kn = gust_kn.map(|gust_kn| gust_kn * self.factor);
+        Some(Wind { speed_kn: speed_kn * self.factor, from_deg, gust_kn })
+    }
+
+    fn end_unix_s(&self) -> f64 {
+        self.wind.end_unix_s()
+    }
+}
+
 impl WindField for BestWind {
     fn wind(&self, position: Position, time_unix_s: f64) -> Option<Wind> {
         self.sample(position, time_unix_s)
@@ -66,5 +85,5 @@ pub fn wind_over_water(wind: Wind, current: Current) -> WaterWind {
     let (sin, cos) = wind.from_deg.to_radians().sin_cos();
     let east_kn = -wind.speed_kn * sin - current.east_kn;
     let north_kn = -wind.speed_kn * cos - current.north_kn;
-    WaterWind { speed_kn: east_kn.hypot(north_kn), from_deg: from_direction_deg(east_kn, north_kn) }
+    WaterWind { speed_kn: length([east_kn, north_kn]), from_deg: from_direction_deg(east_kn, north_kn) }
 }
