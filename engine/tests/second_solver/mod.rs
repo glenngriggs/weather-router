@@ -18,7 +18,7 @@
 use std::cmp::Reverse;
 use std::collections::BinaryHeap;
 
-use weather_router_engine::conditions::{Current, wind_over_water};
+use weather_router_engine::conditions::wind_over_water;
 use weather_router_engine::route::{Passage, Route, RoutePoint, Tack};
 use weather_router_engine::sphere::{Position, distance_nm, normalize_lon_deg};
 
@@ -70,7 +70,7 @@ pub fn fastest_route(passage: &Passage, cells: f64) -> Option<Route> {
             let leaves = Moment { elapsed_s: arrivals_s[node], tack };
             let Some(arrives) = leg.sail(leaves) else { continue };
             let next_node = next * TACKS.len() + usize::from(arrives.tack == TACKS[1]);
-            if arrives.elapsed_s < arrivals_s[next_node] && !passage.land.is_crossed(leg.from, leg.to) {
+            if arrives.elapsed_s < arrivals_s[next_node] && !passage.barriers.is_crossed(leg.from, leg.to) {
                 arrivals_s[next_node] = arrives.elapsed_s;
                 came_from[next_node] = Some(node);
                 // The bits of floats that are not negative sort like the floats.
@@ -287,7 +287,7 @@ struct Speed {
 fn speed_on_track(passage: &Passage, position: Position, elapsed_s: f64, track_deg: f64) -> Option<Speed> {
     let time_unix_s = passage.departure_unix_s + elapsed_s;
     let wind = passage.wind.wind(position, time_unix_s)?;
-    let current = passage.current.map_or(Current::default(), |field| field.current(position, time_unix_s));
+    let current = passage.current.and_then(|field| field.current(position, time_unix_s)).unwrap_or_default();
     let wind = wind_over_water(wind, current);
     let speeds = passage.boat.speeds.in_wind(wind.speed_kn);
     let (sin, cos) = track_deg.to_radians().sin_cos();

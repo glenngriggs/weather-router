@@ -8,7 +8,8 @@ use std::time::Instant;
 use serde::Deserialize;
 use weather_router_engine::best_wind::BestWind;
 use weather_router_engine::boat::Boat;
-use weather_router_engine::land::Land;
+use weather_router_engine::land::{Barriers, Land};
+use weather_router_engine::limits::Limits;
 use weather_router_engine::route::{Passage, find_route_in_finer_steps};
 use weather_router_engine::simulator::sail;
 use weather_router_engine::sphere::Position;
@@ -56,7 +57,9 @@ pub fn route(name: &str, finer: f64) -> Result<(), Box<dyn Error>> {
         boat: &boat,
         wind: &wind,
         current: None,
-        land: &land,
+        waves: None,
+        barriers: Barriers { land: &land, closed: &[] },
+        limits: &Limits::NONE,
     };
     let started = Instant::now();
     let route = find_route_in_finer_steps(&passage, finer)?;

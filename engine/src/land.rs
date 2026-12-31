@@ -47,6 +47,29 @@ pub struct Land {
     tiles: Vec<Tile>,
 }
 
+/// Everything a leg may not cross: land, and areas closed to the boat, such as shallow
+/// water or an area the crew wants to avoid.
+#[derive(Clone, Copy)]
+pub struct Barriers<'a> {
+    pub land: &'a Land,
+    pub closed: &'a [&'a Land],
+}
+
+impl Barriers<'_> {
+    pub fn is_crossed(self, from: Position, to: Position) -> bool {
+        self.land.is_crossed(from, to) || self.closed.iter().any(|area| area.is_crossed(from, to))
+    }
+
+    pub fn is_near(self, position: Position, distance_nm: f64) -> bool {
+        self.land.is_near(position, distance_nm)
+            || self.closed.iter().any(|area| area.is_near(position, distance_nm))
+    }
+
+    pub fn is_closed(self, position: Position) -> bool {
+        self.closed.iter().any(|area| area.is_on_land(position))
+    }
+}
+
 impl Land {
     /// Each ring is the outline of an area of land. The last point joins the first.
     pub fn new(rings: Vec<Vec<Position>>) -> Self {

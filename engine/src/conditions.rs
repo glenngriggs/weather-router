@@ -20,9 +20,26 @@ pub struct Current {
 }
 
 pub trait CurrentField {
-    fn current(&self, position: Position, time_unix_s: f64) -> Current;
+    /// Nothing where the current is not known.
+    fn current(&self, position: Position, time_unix_s: f64) -> Option<Current>;
     /// No current in the field is stronger than this.
     fn strongest_kn(&self) -> f64;
+}
+
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Waves {
+    /// Significant height, the average of the highest third.
+    pub height_m: f64,
+    /// Time between the crests of the strongest waves.
+    pub period_s: f64,
+    /// An arrow of length 1 the way the waves go.
+    pub to_east: f64,
+    pub to_north: f64,
+}
+
+pub trait WaveField {
+    /// Nothing where the waves are not known.
+    fn waves(&self, position: Position, time_unix_s: f64) -> Option<Waves>;
 }
 
 impl WindField for BestWind {

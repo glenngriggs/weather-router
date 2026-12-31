@@ -26,8 +26,8 @@ pub enum WindFileError {
     Damaged(String),
     #[error("the weather file has no {0}")]
     MissingVariable(&'static str),
-    #[error("{name} is in {units}, but only m/s can be read")]
-    UnknownUnits { name: String, units: String },
+    #[error("{name} is in {units}, not in {expected}")]
+    UnknownUnits { name: String, units: String, expected: &'static str },
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize)]
@@ -76,10 +76,10 @@ pub struct WindFile {
 impl WindFile {
     pub fn from_bytes(bytes: &[u8]) -> Result<Self, WindFileError> {
         let file = Unpacked::from_bytes(bytes)?;
-        let wind_u_ms = file.required("wind_u")?;
-        let wind_v_ms = file.required("wind_v")?;
+        let wind_u_ms = file.required("wind_u", "m/s")?;
+        let wind_v_ms = file.required("wind_v", "m/s")?;
         check_missing_points(&wind_u_ms, &wind_v_ms, file.header.grid.node_count())?;
-        let gust_ms = file.variable("gust").transpose()?;
+        let gust_ms = file.variable("gust", "m/s").transpose()?;
         let header = file.header;
         Ok(Self {
             wind_u_ms,
@@ -117,14 +117,26 @@ impl Unpacked {
         Ok(Self { header, values, bytes_per_variable })
     }
 
-    fn variable(&self, name: &str) -> Option<Result<Vec<f32>, WindFileError>> {
+    fn variable(&self, name: &str, expected: &'static str) -> Option<Result<Vec<f32>, WindFileError>> {
         let index = self.header.variables.iter().position(|variable| variable.name == name)?;
+        let units = &self.header.variables[index].units;
+        if units != expected {
+            return Some(Err(WindFileError::UnknownUnits {
+                name: name.into(),
+                units: units.clone(),
+                expected,
+            }));
+        }
         let bytes = &self.values[index * self.bytes_per_variable..][..self.bytes_per_variable];
         Some(real_values(bytes, &self.header.variables[index]))
     }
 
-    pub(crate) fn required(&self, name: &'static str) -> Result<Vec<f32>, WindFileError> {
-        self.variable(name).ok_or(WindFileError::MissingVariable(name))?
+    pub(crate) fn required(
+        &self,
+        name: &'static str,
+        units: &'static str,
+    ) -> Result<Vec<f32>, WindFileError> {
+        self.variable(name, units).ok_or(WindFileError::MissingVariable(name))?
     }
 }
 
@@ -180,12 +192,7 @@ fn check_header(header: &Header) -> Result<(), WindFileError> {
     if let Some(problem) = header.grid.problem() {
         return Err(damaged(problem));
     }
-    match header.variables.iter().find(|variable| variable.units != "m/s") {
-        Some(Variable { name, units, .. }) => {
-            Err(WindFileError::UnknownUnits { name: name.clone(), units: units.clone() })
-        }
-        None => Ok(()),
-    }
+    Ok(())
 }
 
 /// Which points have no wind has to stay the same through the whole file. The
@@ -207,9 +214,9 @@ fn real_values(bytes: &[u8], variable: &Variable) -> Result<Vec<f32>, WindFileEr
         packed => {
             let value = f64::from(packed) * variable.scale + variable.offset;
             let possible = value.abs() <= MAX_WIND_MS;
-            possible
-                .then_some(value as f32)
-                .ok_or_else(|| damaged(format!("{} has a value of {value} m/s", variable.name)))
+            possible.then_some(value as f32).ok_or_else(|| {
+                damaged(format!("{} has a value of {value} {}", variable.name, variable.units))
+            })
         }
     };
     pairs.iter().map(real_value).collect()

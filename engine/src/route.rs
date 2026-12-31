@@ -3,8 +3,9 @@
 use thiserror::Error;
 
 use crate::boat::Boat;
-use crate::conditions::{CurrentField, WindField};
-use crate::land::Land;
+use crate::conditions::{CurrentField, WaveField, WindField};
+use crate::land::Barriers;
+use crate::limits::Limits;
 use crate::motion::Conditions;
 use crate::search::{Search, SearchEnd, Steps};
 use crate::sphere::{Position, distance_nm, initial_bearing_deg, offset};
@@ -46,6 +47,7 @@ pub enum Tack {
 }
 
 /// Everything that decides how long a trip takes.
+#[derive(Clone, Copy)]
 pub struct Passage<'a> {
     pub start: Position,
     pub finish: Position,
@@ -53,7 +55,9 @@ pub struct Passage<'a> {
     pub boat: &'a Boat,
     pub wind: &'a dyn WindField,
     pub current: Option<&'a dyn CurrentField>,
-    pub land: &'a Land,
+    pub waves: Option<&'a dyn WaveField>,
+    pub barriers: Barriers<'a>,
+    pub limits: &'a Limits,
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -86,6 +90,10 @@ pub enum RouteError {
     StartOnLand,
     #[error("the finish is on land")]
     FinishOnLand,
+    #[error("the start is in shallow water or in an area to avoid")]
+    StartClosed,
+    #[error("the finish is in shallow water or in an area to avoid")]
+    FinishClosed,
     #[error("there is no wind forecast at the start at that time")]
     NoWindAtStart,
     #[error("there is no wind forecast at the finish")]
@@ -106,24 +114,34 @@ pub fn find_route(passage: &Passage) -> Result<Route, RouteError> {
 
 /// The corners of a short way over water, with both ends. It knows nothing about wind. The
 /// caller can use it to find out which area the weather is needed for.
-pub fn way_over_water(land: &Land, start: Position, finish: Position) -> Result<Vec<Position>, RouteError> {
+pub fn way_over_water(
+    barriers: Barriers,
+    start: Position,
+    finish: Position,
+) -> Result<Vec<Position>, RouteError> {
     if distance_nm(start, finish) < SAME_PLACE_NM {
         return Err(RouteError::SamePlace);
     }
-    if land.is_on_land(start) {
+    if barriers.land.is_on_land(start) {
         return Err(RouteError::StartOnLand);
     }
-    if land.is_on_land(finish) {
+    if barriers.land.is_on_land(finish) {
         return Err(RouteError::FinishOnLand);
     }
-    water_path(land, start, finish)
+    if barriers.is_closed(start) {
+        return Err(RouteError::StartClosed);
+    }
+    if barriers.is_closed(finish) {
+        return Err(RouteError::FinishClosed);
+    }
+    water_path(barriers, start, finish)
 }
 
 /// Finds the route with steps and cells this many times smaller than usual, to see
 /// how much of the answer comes from their size.
 pub fn find_route_in_finer_steps(passage: &Passage, finer: f64) -> Result<Route, RouteError> {
-    let Passage { start, finish, land, .. } = *passage;
-    let water_path = way_over_water(land, start, finish)?;
+    let Passage { start, finish, barriers, .. } = *passage;
+    let water_path = way_over_water(barriers, start, finish)?;
     passage.wind.wind(start, passage.departure_unix_s).ok_or(RouteError::NoWindAtStart)?;
     passage.wind.wind(finish, passage.departure_unix_s).ok_or(RouteError::NoWindAtFinish)?;
     let corners = &water_path[1..water_path.len() - 1];

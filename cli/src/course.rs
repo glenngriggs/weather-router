@@ -13,10 +13,11 @@ use serde::Deserialize;
 use weather_router_engine::best_wind::BestWind;
 use weather_router_engine::boat::Boat;
 use weather_router_engine::conditions::CurrentField;
-use weather_router_engine::current_model::CurrentModel;
-use weather_router_engine::land::Land;
+use weather_router_engine::land::{Barriers, Land};
+use weather_router_engine::limits::Limits;
 use weather_router_engine::route::{Passage, find_route};
 use weather_router_engine::sphere::Position;
+use weather_router_engine::water_models::BestCurrent;
 
 use crate::case::{LAND, read_land};
 use crate::read_model;
@@ -53,7 +54,7 @@ pub fn sail_courses() -> Result<(), Box<dyn Error>> {
         if let Some(path) = &race.current
             && !currents.contains_key(path)
         {
-            currents.insert(path, CurrentModel::from_bytes(&fs::read(path)?)?);
+            currents.insert(path, BestCurrent::from_files([fs::read(path)?.as_slice()])?);
         }
     }
     let answer = |race: &Race| {
@@ -86,7 +87,9 @@ fn sail_course(
             boat,
             wind,
             current,
-            land,
+            waves: None,
+            barriers: Barriers { land, closed: &[] },
+            limits: &Limits::NONE,
         };
         match find_route(&passage) {
             Ok(route) => time_unix_s += route.duration_s(),

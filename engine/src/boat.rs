@@ -2,6 +2,7 @@
 
 use thiserror::Error;
 
+use crate::conditions::Waves;
 use crate::interpolation::SmoothCurve;
 
 /// Below this wind the speed goes down to zero in a straight line.
@@ -17,6 +18,36 @@ pub struct Boat {
     pub speeds: BoatSpeeds,
     pub tack_cost_s: f64,
     pub gybe_cost_s: f64,
+    /// Without it waves do not slow the boat.
+    pub wave_drag: Option<WaveDrag>,
+}
+
+/// How much waves on the bow slow the boat. Short waves cost far more than long ones of
+/// the same height, so it goes by period.
+#[derive(Clone, Debug)]
+pub struct WaveDrag {
+    /// Rising periods in seconds, each with the share of extra time that waves of 1 meter
+    /// from dead ahead cost.
+    pub by_period: Vec<(f64, f64)>,
+}
+
+impl WaveDrag {
+    /// What is left of the speed in flat water, as a share. The angle is from the bow to
+    /// where the waves come from. The drag grows with the square of the height and falls to
+    /// nothing on the beam. A push from waves behind is not counted.
+    pub fn speed_share(&self, waves: Waves, cos_angle: f64) -> f64 {
+        let ahead = cos_angle.max(0.0);
+        1.0 / (1.0 + self.extra_time(waves.period_s) * waves.height_m.powi(2) * ahead)
+    }
+
+    fn extra_time(&self, period_s: f64) -> f64 {
+        let later = self.by_period.partition_point(|&(period, _)| period <= period_s);
+        match (later.checked_sub(1).map(|earlier| self.by_period[earlier]), self.by_period.get(later)) {
+            (Some((a_s, a)), Some(&(b_s, b))) => a + (b - a) * (period_s - a_s) / (b_s - a_s),
+            (Some((_, only)), None) | (None, Some(&(_, only))) => only,
+            (None, None) => 0.0,
+        }
+    }
 }
 
 /// One line of a boat speed table: speeds in knots by true wind angle.
@@ -118,6 +149,15 @@ impl BoatSpeeds {
         let speeds = winds.iter().flat_map(|wind| wind.between.iter().chain(&wind.below));
         let fastest_kn = speeds.copied().fold(0.0, f64::max);
         Ok(Self { winds, fastest_kn })
+    }
+
+    /// The table for a crew that gets this share of its speeds.
+    pub fn times(mut self, share: f64) -> Self {
+        for wind in &mut self.winds {
+            wind.between.iter_mut().chain(&mut wind.below).for_each(|speed_kn| *speed_kn *= share);
+        }
+        self.fastest_kn *= share;
+        self
     }
 
     /// The speeds for one wind speed.

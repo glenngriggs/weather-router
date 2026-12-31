@@ -13,7 +13,8 @@ use std::f64::consts::PI;
 use second_solver::fastest_route;
 use weather_router_engine::boat::{Boat, BoatSpeeds, WindRow};
 use weather_router_engine::conditions::{Current, CurrentField, WindField};
-use weather_router_engine::land::Land;
+use weather_router_engine::land::{Barriers, Land};
+use weather_router_engine::limits::Limits;
 use weather_router_engine::route::{Passage, find_route};
 use weather_router_engine::simulator::sail;
 use weather_router_engine::sphere::{Position, distance_nm};
@@ -51,8 +52,8 @@ impl<F: Fn(Position, f64) -> (f64, f64)> WindField for MadeUpWind<F> {
 struct SteadyCurrent(Current);
 
 impl CurrentField for SteadyCurrent {
-    fn current(&self, _: Position, _: f64) -> Current {
-        self.0
+    fn current(&self, _: Position, _: f64) -> Option<Current> {
+        Some(self.0)
     }
 
     fn strongest_kn(&self) -> f64 {
@@ -86,7 +87,12 @@ fn boat() -> Boat {
         row(20.0, 14.5),
         row(25.0, 15.5),
     ];
-    Boat { speeds: BoatSpeeds::new(rows).unwrap(), tack_cost_s: TACK_COST_S, gybe_cost_s: GYBE_COST_S }
+    Boat {
+        speeds: BoatSpeeds::new(rows).unwrap(),
+        tack_cost_s: TACK_COST_S,
+        gybe_cost_s: GYBE_COST_S,
+        wave_drag: None,
+    }
 }
 
 struct Case<'a> {
@@ -113,7 +119,9 @@ impl<'a> Case<'a> {
             boat: &boat,
             wind: self.wind,
             current: self.current,
-            land: &self.land,
+            waves: None,
+            barriers: Barriers { land: &self.land, closed: &[] },
+            limits: &Limits::NONE,
         };
         let main_h = find_route(&passage).unwrap().duration_s() / HOUR_S;
         let second = fastest_route(&passage, cells).unwrap();

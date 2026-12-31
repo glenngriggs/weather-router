@@ -27,6 +27,9 @@ const ROUNDING_S: f64 = 0.1;
 /// A first guess that is worse by this share of a step is dropped at once.
 const CLEARLY_WORSE_SHARE: f64 = 0.02;
 const BEAM_DEG: f64 = 90.0;
+/// How close together the limits are checked along a step. The finest forecast we use has
+/// 1.6 miles between its points, and is read in straight lines between them.
+const LIMIT_CHECK_NM: f64 = 0.5;
 const NO_PARENT: u32 = u32::MAX;
 
 /// Step lengths in time, and the cell size that goes with them.
@@ -361,7 +364,7 @@ impl<'a> Search<'a> {
 
     fn add(&mut self, from: &Departure, landing: Landing) {
         let Landing { position, round, key, slope, score_s } = landing;
-        if self.passage.land.is_crossed(from.sea.middle, position) {
+        if self.is_blocked(from, position, self.elapsed_s(round) - self.elapsed_s(from.round)) {
             return;
         }
         let node = self.nodes.len() as u32;
@@ -373,6 +376,31 @@ impl<'a> Search<'a> {
             self.rounds.resize_with(round + 1, Vec::new);
         }
         self.rounds[round].push(node);
+    }
+
+    /// Whether land, a closed area or a limit is in the way anywhere along a straight leg.
+    fn is_blocked(&self, from: &Departure, to: Position, leg_s: f64) -> bool {
+        if self.passage.barriers.is_crossed(from.sea.middle, to) {
+            return true;
+        }
+        if !self.passage.limits.are_set() {
+            return false;
+        }
+        let way = from.sea.way_to(&FlatSea::around(to));
+        let hours = self.direction * leg_s / HOUR_S;
+        let (east_kn, north_kn) = (way[0] / hours, way[1] / hours);
+        let checks = (length_nm(way) / LIMIT_CHECK_NM).ceil().max(1.0) as u32;
+        (1..=checks).any(|check| {
+            let share = f64::from(check) / f64::from(checks);
+            let place = from.sea.offset(way[0] * share, way[1] * share);
+            let time_unix_s = from.time_unix_s + self.direction * leg_s * share;
+            Conditions::at(self.passage, place, time_unix_s).is_none_or(|there| {
+                // In a current the bow does not point the way the boat goes.
+                let (east_kn, north_kn) =
+                    (east_kn - there.current.east_kn, north_kn - there.current.north_kn);
+                !there.may_head(east_kn.atan2(north_kn).to_degrees())
+            })
+        })
     }
 
     /// Sails one step with the conditions halfway. The first guess uses the conditions
@@ -515,7 +543,7 @@ impl<'a> Search<'a> {
             return;
         };
         let time_s = self.elapsed_s(from.round) + leg_s;
-        if time_s < self.time_limit_s && !self.passage.land.is_crossed(from.sea.middle, self.goal.middle) {
+        if time_s < self.time_limit_s && !self.is_blocked(from, self.goal.middle, leg_s) {
             self.time_limit_s = time_s;
             self.arrival = Some(Arrival { time_s, parent: from.node, tack });
         }

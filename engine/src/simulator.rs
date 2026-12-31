@@ -6,11 +6,18 @@
 
 use thiserror::Error;
 
+use crate::conditions::{Current, Waves, wind_over_water};
+use crate::limits::{BrokenLimit, Limits, UncheckedLimit};
 use crate::route::{Passage, Route, Tack};
 use crate::sphere::{Position, distance_nm, initial_bearing_deg, normalize_lon_deg, offset};
 use crate::wind::Wind;
 
 const STEP_S: f64 = 60.0;
+/// Steps between the headings to try when there is a rock ahead.
+const CLEAR_STEP_DEG: i32 = 10;
+/// In a bay a boat could look for clear water for ever. After this many times the planned
+/// duration it sails on, and the plan says that the route touches land.
+const LOOKOUT_SHARE: f64 = 1.2;
 const HOUR_S: f64 = 3600.0;
 /// Headings are tried in steps this fine when steering across a current.
 const STEER_STEP_DEG: f64 = 0.25;
@@ -26,6 +33,9 @@ pub struct SailedPoint {
     pub heading_deg: f64,
     pub speed_kn: f64,
     pub wind: Wind,
+    /// Nothing where the current or the waves are not known.
+    pub current: Option<Current>,
+    pub waves: Option<Waves>,
 }
 
 #[derive(Debug)]
@@ -38,6 +48,41 @@ pub struct SailedRoute {
 impl SailedRoute {
     pub fn duration_s(&self) -> f64 {
         self.finish_unix_s - self.departure_unix_s
+    }
+
+    /// The first time the boat goes past each limit, in the order of the route.
+    pub fn broken_limits(&self, limits: &Limits) -> Vec<BrokenLimit> {
+        let mut broken: Vec<BrokenLimit> = Vec::new();
+        for point in &self.points {
+            let from_bow_deg = |from_deg: f64| normalize_lon_deg(from_deg - point.heading_deg).abs();
+            let waves = point.waves.map(|waves| {
+                let from_deg = (-waves.to_east).atan2(-waves.to_north).to_degrees();
+                (waves, from_bow_deg(from_deg))
+            });
+            let over_water = wind_over_water(point.wind, point.current.unwrap_or_default());
+            let wind_angle_deg = from_bow_deg(over_water.from_deg);
+            let on_heading = limits.broken_on_heading(point.wind.speed_kn, wind_angle_deg, waves);
+            for (limit, value, allowed) in limits.broken_here(point.wind, point.waves).chain(on_heading) {
+                if broken.iter().all(|earlier| earlier.limit != limit) {
+                    let SailedPoint { position, time_unix_s, .. } = *point;
+                    broken.push(BrokenLimit { limit, position, time_unix_s, value, allowed });
+                }
+            }
+        }
+        broken
+    }
+
+    /// The first place where each limit could not be checked, in the order of the route.
+    pub fn unchecked_limits(&self, limits: &Limits) -> Vec<UncheckedLimit> {
+        let mut unchecked: Vec<UncheckedLimit> = Vec::new();
+        for &SailedPoint { position, time_unix_s, wind, waves, .. } in &self.points {
+            for limit in limits.unchecked(wind, waves) {
+                if unchecked.iter().all(|earlier| earlier.limit != limit) {
+                    unchecked.push(UncheckedLimit { limit, position, time_unix_s });
+                }
+            }
+        }
+        unchecked
     }
 }
 
@@ -54,12 +99,14 @@ pub fn sail(passage: &Passage, route: &Route) -> Result<SailedRoute, SailError> 
         time_unix_s: passage.departure_unix_s,
         tack: route.points[0].tack,
         points: Vec::new(),
+        lookout_until_unix_s: passage.departure_unix_s + LOOKOUT_SHARE * route.duration_s(),
     };
     let last = route.points.len() - 1;
     for (number, leg) in route.points.windows(2).enumerate() {
         let is_last = number + 1 == last;
         boat.sail_leg(leg[0].position, leg[1].position, leg[1].tack, is_last)?;
     }
+    boat.arrive()?;
     Ok(SailedRoute {
         points: boat.points,
         finish_unix_s: boat.time_unix_s,
@@ -73,6 +120,13 @@ struct BoatUnderWay<'a> {
     time_unix_s: f64,
     tack: Tack,
     points: Vec<SailedPoint>,
+    lookout_until_unix_s: f64,
+}
+
+#[derive(Clone, Copy)]
+struct Sea {
+    current: Current,
+    waves: Option<Waves>,
 }
 
 /// A heading with the speed it gives over the ground.
@@ -97,13 +151,12 @@ impl BoatUnderWay<'_> {
             if to_go_nm < ARRIVED_NM {
                 return Ok(());
             }
-            let wind =
-                self.passage.wind.wind(self.position, self.time_unix_s).ok_or(SailError::ForecastEnds)?;
-            let mut steering = self.steer(wind, bearing_deg, self.tack);
+            let (wind, sea, current) = self.weather()?;
+            let mut steering = self.steer(wind, sea, bearing_deg, self.tack);
             // Hold the planned tack as long as it gets the boat along the leg. On the last
             // leg, tack as soon as the other side points better at the finish.
             let wanted_deg = if is_last { bearing_deg } else { leg_deg };
-            let other = self.steer(wind, bearing_deg, self.tack.other());
+            let other = self.steer(wind, sea, bearing_deg, self.tack.other());
             let now_kn = made_good_kn(steering, wanted_deg);
             let other_kn = made_good_kn(other, wanted_deg);
             let must_tack =
@@ -113,18 +166,68 @@ impl BoatUnderWay<'_> {
                 steering = other;
             }
             let closing_kn = made_good_kn(steering, wanted_deg);
-            let step_s = if closing_kn > 0.0 { (to_go_nm / closing_kn * HOUR_S).min(STEP_S) } else { STEP_S };
+            let mut step_s =
+                if closing_kn > 0.0 { (to_go_nm / closing_kn * HOUR_S).min(STEP_S) } else { STEP_S };
+            if self.runs_ashore(steering, step_s)
+                && let Some((tack, clear)) = self.steer_clear(wind, sea, wanted_deg)
+            {
+                self.turn_to(tack);
+                (steering, step_s) = (clear, STEP_S);
+            }
             self.points.push(SailedPoint {
                 position: self.position,
                 time_unix_s: self.time_unix_s,
                 heading_deg: steering.heading_deg,
                 speed_kn: steering.boat_kn,
                 wind,
+                current,
+                waves: sea.waves,
             });
-            let hours = step_s / HOUR_S;
-            self.position = offset(self.position, steering.east_kn * hours, steering.north_kn * hours);
+            self.position = self.after(steering, step_s);
             self.time_unix_s += step_s;
         }
+    }
+
+    /// Ends the track at the finish, so that its last minute is checked like all others.
+    fn arrive(&mut self) -> Result<(), SailError> {
+        let Some(&last) = self.points.last() else { return Ok(()) };
+        let (wind, sea, current) = self.weather()?;
+        let (position, time_unix_s) = (self.position, self.time_unix_s);
+        self.points.push(SailedPoint { position, time_unix_s, wind, current, waves: sea.waves, ..last });
+        Ok(())
+    }
+
+    /// The current is also given as it is known. The boat is sailed without one if it is not.
+    fn weather(&self) -> Result<(Wind, Sea, Option<Current>), SailError> {
+        let Passage { wind, current, waves, .. } = *self.passage;
+        let wind = wind.wind(self.position, self.time_unix_s).ok_or(SailError::ForecastEnds)?;
+        let current = current.and_then(|field| field.current(self.position, self.time_unix_s));
+        let waves = waves.and_then(|field| field.waves(self.position, self.time_unix_s));
+        Ok((wind, Sea { current: current.unwrap_or_default(), waves }, current))
+    }
+
+    fn after(&self, steering: Steering, time_s: f64) -> Position {
+        let hours = time_s / HOUR_S;
+        offset(self.position, steering.east_kn * hours, steering.north_kn * hours)
+    }
+
+    /// Whether land or a closed area is right ahead. The search keeps every leg clear, but
+    /// the boat is never exactly on the leg.
+    fn runs_ashore(&self, steering: Steering, step_s: f64) -> bool {
+        self.time_unix_s < self.lookout_until_unix_s
+            && self.passage.barriers.is_crossed(self.position, self.after(steering, step_s))
+    }
+
+    /// What a crew does when it sees a rock ahead: the heading that keeps clear and still
+    /// brings the boat furthest along.
+    fn steer_clear(&self, wind: Wind, sea: Sea, wanted_deg: f64) -> Option<(Tack, Steering)> {
+        let turns = (0..360 / CLEAR_STEP_DEG).map(|step| wanted_deg + f64::from(step * CLEAR_STEP_DEG));
+        let headings = turns.flat_map(|track_deg| {
+            [Tack::Port, Tack::Starboard].map(|tack| (tack, self.steer(wind, sea, track_deg, tack)))
+        });
+        headings
+            .filter(|&(_, steering)| !self.runs_ashore(steering, STEP_S))
+            .max_by(|a, b| made_good_kn(a.1, wanted_deg).total_cmp(&made_good_kn(b.1, wanted_deg)))
     }
 
     fn turn_to(&mut self, tack: Tack) {
@@ -142,10 +245,8 @@ impl BoatUnderWay<'_> {
 
     /// The heading whose track over the ground is closest to the wanted one, without
     /// changing tack or pointing higher than the boat can.
-    fn steer(&self, wind: Wind, track_deg: f64, tack: Tack) -> Steering {
-        let current = self.passage.current.map(|field| field.current(self.position, self.time_unix_s));
-        let (current_east, current_north) =
-            current.map_or((0.0, 0.0), |current| (current.east_kn, current.north_kn));
+    fn steer(&self, wind: Wind, sea: Sea, track_deg: f64, tack: Tack) -> Steering {
+        let (current_east, current_north) = (sea.current.east_kn, sea.current.north_kn);
         let from = wind.from_deg.to_radians();
         let over_water =
             (wind.speed_kn * from.sin() + current_east, wind.speed_kn * from.cos() + current_north);
@@ -155,8 +256,11 @@ impl BoatUnderWay<'_> {
         let side = if tack == Tack::Starboard { -1.0 } else { 1.0 };
         let on_angle = |angle_deg: f64| {
             let heading_deg = from_deg + side * angle_deg;
-            let boat_kn = speeds.speed_kn(angle_deg);
             let (sin, cos) = heading_deg.to_radians().sin_cos();
+            let mut boat_kn = speeds.speed_kn(angle_deg);
+            if let (Some(waves), Some(drag)) = (sea.waves, &self.passage.boat.wave_drag) {
+                boat_kn *= drag.speed_share(waves, -(waves.to_east * sin + waves.to_north * cos));
+            }
             Steering {
                 heading_deg,
                 boat_kn,

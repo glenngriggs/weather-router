@@ -6,7 +6,8 @@ use std::time::Instant;
 
 use weather_router_engine::boat::{Boat, BoatSpeeds, WindRow};
 use weather_router_engine::conditions::{Current, CurrentField, WindField};
-use weather_router_engine::land::Land;
+use weather_router_engine::land::{Barriers, Land};
+use weather_router_engine::limits::Limits;
 use weather_router_engine::route::{Passage, Route, RouteError, find_route, way_over_water};
 use weather_router_engine::simulator::sail;
 use weather_router_engine::sphere::{Position, distance_nm, offset};
@@ -34,8 +35,8 @@ impl<F: Fn(Position, f64) -> (f64, f64)> WindField for MadeUpWind<F> {
 struct SteadyCurrent(Current);
 
 impl CurrentField for SteadyCurrent {
-    fn current(&self, _: Position, _: f64) -> Current {
-        self.0
+    fn current(&self, _: Position, _: f64) -> Option<Current> {
+        Some(self.0)
     }
 
     fn strongest_kn(&self) -> f64 {
@@ -69,7 +70,12 @@ fn boat() -> Boat {
         row(20.0, 14.5),
         row(25.0, 15.5),
     ];
-    Boat { speeds: BoatSpeeds::new(rows).unwrap(), tack_cost_s: TACK_COST_S, gybe_cost_s: 90.0 }
+    Boat {
+        speeds: BoatSpeeds::new(rows).unwrap(),
+        tack_cost_s: TACK_COST_S,
+        gybe_cost_s: 90.0,
+        wave_drag: None,
+    }
 }
 
 struct Case<'a> {
@@ -104,7 +110,9 @@ impl<'a> Case<'a> {
             boat,
             wind: self.wind,
             current: self.current,
-            land: &self.land,
+            waves: None,
+            barriers: Barriers { land: &self.land, closed: &[] },
+            limits: &Limits::NONE,
         }
     }
 }
@@ -542,7 +550,7 @@ fn a_way_into_a_bay_and_out_of_it_begins_at_the_start() {
     let land = Land::new(vec![bay.to_vec()]);
     let (outside, inside) = (at(0.0, 0.0), at(0.0, 1.0));
     for (start, finish) in [(outside, inside), (inside, outside)] {
-        let way = way_over_water(&land, start, finish).unwrap();
+        let way = way_over_water(Barriers { land: &land, closed: &[] }, start, finish).unwrap();
         assert_eq!((way[0], way[way.len() - 1]), (start, finish));
     }
 }

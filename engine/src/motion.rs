@@ -1,9 +1,10 @@
 //! One step of the boat, forward or backward in time. Only the search uses it.
 //! The simulator does this in its own way, so that each can check the other.
 
-use crate::boat::SpeedsInWind;
+use crate::boat::{SpeedsInWind, WaveDrag};
 use crate::cells::Miles;
-use crate::conditions::{Current, wind_over_water};
+use crate::conditions::{Current, Waves, wind_over_water};
+use crate::limits::Limits;
 use crate::route::{Passage, Tack};
 use crate::sphere::{Position, normalize_lon_deg};
 
@@ -22,6 +23,11 @@ pub struct Conditions<'a> {
     wind_from: Direction,
     pub speeds: SpeedsInWind<'a>,
     pub current: Current,
+    /// Over the ground, as in a forecast.
+    wind_kn: f64,
+    waves: Option<Waves>,
+    wave_drag: Option<&'a WaveDrag>,
+    limits: &'a Limits,
 }
 
 /// An angle with its sine and cosine worked out once.
@@ -84,16 +90,26 @@ impl Direction {
 }
 
 impl<'a> Conditions<'a> {
+    /// Nothing outside the forecast, and where a limit is broken on any heading.
     pub fn at(passage: &Passage<'a>, position: Position, time_unix_s: f64) -> Option<Self> {
-        let wind = passage.wind.wind(position, time_unix_s)?;
-        let current =
-            passage.current.map_or_else(Current::default, |field| field.current(position, time_unix_s));
-        let wind = wind_over_water(wind, current);
+        let forecast = passage.wind.wind(position, time_unix_s)?;
+        let waves = passage.waves.and_then(|field| field.waves(position, time_unix_s));
+        if passage.limits.broken_here(forecast, waves).next().is_some() {
+            return None;
+        }
+        // Where the current is not known, it is taken as none. The caller has to say so.
+        let current = passage.current.and_then(|field| field.current(position, time_unix_s));
+        let current = current.unwrap_or_default();
+        let wind = wind_over_water(forecast, current);
         Some(Self {
             wind_from_deg: wind.from_deg,
             wind_from: Direction::new(wind.from_deg),
             speeds: passage.boat.speeds.in_wind(wind.speed_kn),
             current,
+            wind_kn: forecast.speed_kn,
+            waves,
+            wave_drag: passage.boat.wave_drag.as_ref(),
+            limits: passage.limits,
         })
     }
 
@@ -105,7 +121,7 @@ impl<'a> Conditions<'a> {
                     Tack::Starboard => self.wind_from.turned_left(angle.direction),
                     Tack::Port => self.wind_from.turned_right(angle.direction),
                 };
-                Some(self.motion_on(heading, tack, angle.deg))
+                self.motion_on(heading, tack, angle.deg)
             }
             Course::Track { bearing_deg } => self.motion_on_track(bearing_deg),
         }
@@ -118,14 +134,44 @@ impl<'a> Conditions<'a> {
         (tack, wind_on_bow_deg.abs())
     }
 
-    fn motion_on(&self, heading: Direction, tack: Tack, angle_deg: f64) -> Motion {
-        let speed_kn = self.speeds.speed_kn(angle_deg);
-        Motion {
+    fn motion_on(&self, heading: Direction, tack: Tack, angle_deg: f64) -> Option<Motion> {
+        if self.is_limited(heading, angle_deg) {
+            return None;
+        }
+        let speed_kn = self.speed_kn(heading, angle_deg);
+        Some(Motion {
             east_kn: speed_kn * heading.sin + self.current.east_kn,
             north_kn: speed_kn * heading.cos + self.current.north_kn,
             tack,
             angle_deg,
+        })
+    }
+
+    /// Whether the limits for wind and waves on the bow or from behind allow a heading.
+    pub fn may_head(&self, heading_deg: f64) -> bool {
+        let (_, angle_deg) = self.wind_angle(heading_deg);
+        !self.is_limited(Direction::new(heading_deg), angle_deg)
+    }
+
+    fn is_limited(&self, heading: Direction, angle_deg: f64) -> bool {
+        let waves = self.waves.map(|waves| (waves, self.cos_to_waves(waves, heading).acos().to_degrees()));
+        self.limits.broken_on_heading(self.wind_kn, angle_deg, waves).next().is_some()
+    }
+
+    /// The speed through the water, with what the waves take away.
+    fn speed_kn(&self, heading: Direction, angle_deg: f64) -> f64 {
+        let speed_kn = self.speeds.speed_kn(angle_deg);
+        match (self.wave_drag, self.waves) {
+            (Some(drag), Some(waves)) => {
+                speed_kn * drag.speed_share(waves, self.cos_to_waves(waves, heading))
+            }
+            _ => speed_kn,
         }
+    }
+
+    /// 1 when the waves come from dead ahead and -1 when they come from dead astern.
+    fn cos_to_waves(&self, waves: Waves, heading: Direction) -> f64 {
+        (-(waves.to_east * heading.sin + waves.to_north * heading.cos)).clamp(-1.0, 1.0)
     }
 
     fn motion_on_track(&self, bearing_deg: f64) -> Option<Motion> {
@@ -135,7 +181,7 @@ impl<'a> Conditions<'a> {
         if side_current_kn != 0.0 {
             for _ in 0..CURRENT_ROUNDS {
                 let (_, angle_deg) = self.wind_angle(heading_deg);
-                let speed_kn = self.speeds.speed_kn(angle_deg);
+                let speed_kn = self.speed_kn(Direction::new(heading_deg), angle_deg);
                 if speed_kn <= side_current_kn.abs() {
                     return None;
                 }
@@ -143,7 +189,7 @@ impl<'a> Conditions<'a> {
             }
         }
         let (tack, angle_deg) = self.wind_angle(heading_deg);
-        let motion = self.motion_on(Direction::new(heading_deg), tack, angle_deg);
+        let motion = self.motion_on(Direction::new(heading_deg), tack, angle_deg)?;
         let ahead_kn = motion.east_kn * sin + motion.north_kn * cos;
         let drift_kn = motion.east_kn * cos - motion.north_kn * sin;
         (ahead_kn > 0.0 && drift_kn.abs() <= MOST_DRIFT_SHARE * ahead_kn).then_some(motion)
