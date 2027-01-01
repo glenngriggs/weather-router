@@ -4,13 +4,13 @@ A free web page that finds the fastest route for a sailboat through the forecast
 
 [Open the weather router](https://glenngriggs.github.io/weather-router/)
 
-> This is a planning tool and not for navigation. The map leaves out rocks and shoals that are always under water, so a route can go right over them. No trimaran has passed our own accuracy test yet: predicted race times were 14 to 17 percent off on average, and our bar is 10.
-
 ![The page with a route from Chicago to Mackinac Island. The chart on the left shows the track over Lake Michigan with wind barbs. The logbook on the right shows the arrival time, the worst wind and a table of other routes.](docs/images/race.webp)
 
 ## What it does
 
 You give it a start, a finish, a boat and a time to leave. It reads the newest forecasts, tries the useful courses for every stretch of the way, and draws the fastest route that stays off the land on its map. Next to it you see when you arrive, how strong the wind gets and where, when to change sails, when to turn the bow through the wind (tack) or the stern (gybe), and the official US warnings on the way. It also shows how much the answer changes with another forecast, with more or less wind, or with a slower boat. The track can be saved as a GPX file for a chart plotter. It all runs in your browser. There is no account, and your settings stay on your computer.
+
+Use it to plan, not to navigate. It knows the coast but not the depth, so check the route on a proper chart before you go.
 
 ## How to use it
 
