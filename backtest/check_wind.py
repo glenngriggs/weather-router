@@ -56,7 +56,7 @@ from weather_router_wind.correction import (
 from weather_router_wind.observations import factor_to_10_m
 
 from weather_router_backtest.forecast_jobs import forecast_path
-from weather_router_backtest.past_weather import came_path
+from weather_router_backtest.past_weather import came_models, came_path
 from weather_router_backtest.plan import WEATHER, Group, Region, departure, read_plan
 from weather_router_backtest.run import PROGRAM, REPO
 
@@ -67,13 +67,10 @@ from ndbc_stations import DIRECTIONS, SHORE_NM, Station
 FloatArray = NDArray[np.float64]
 BoolArray = NDArray[np.bool_]
 
-CAME = ("HRRR", "ECMWF")
-FORECASTS = ("HRRR", "RRFS", "ECMWF")
-"""In the order in which the site fades one into the next for Best."""
 # These are looked at too, but do not sort an hour into a class. Best is made of the forecasts, and
 # the wind that came would count its model twice.
 BEST = "Best"
-CAME_IN_THE_SAME_HOURS = {"HRRR came": "HRRR", "ECMWF came": "ECMWF"}
+CAME_ENDING = " came"
 HOURS_AHEAD = (6, 12, 24, 36, 48)
 HOURS_AHEAD_AT_DEPARTURE = 6
 CORRECTED = "HRRR corrected"
@@ -86,6 +83,8 @@ ROUNDING_KN = 0.01
 """Wind files keep the wind in whole steps, so a turn changes the speed by a hair."""
 MIDDLE_BUOY = "45002"
 CRIB = "chii2"
+AROUND_HAWAII = ("51000", "51002", "51003", "51004")
+"""The other buoys in the box of the ocean are off California."""
 # In the box of the lake, but on Green Bay, Lake Huron and the St. Marys River.
 NOT_ON_THE_LAKE = (
     *("45014", "45184", "45185", "cbrw3", "gblw3", "gbww3", "mnmm4"),
@@ -165,11 +164,12 @@ def main() -> None:
 
 def _check_came(program: Path, region: Region, weeks: list[Group], stations: list[Station]) -> None:
     parts = []
+    came = came_models(region)
     for week in weeks:
         # Where HRRR ends, ECMWF takes over, as in the wind that the boat sails in.
         files = {
-            model: [came_path(region, week, other) for other in CAME[index:]]
-            for index, model in enumerate(CAME)
+            model: [came_path(region, week, other) for other in came[index:]]
+            for index, model in enumerate(came)
         }
         if not _all_exist(files):
             continue
@@ -185,6 +185,7 @@ def _check_came(program: Path, region: Region, weeks: list[Group], stations: lis
     _report("Buoy 45002, middle of the lake", hours.only(hours.station == MIDDLE_BUOY))
     _report("Harrison-Dever Crib, off Chicago", hours.only(hours.station == CRIB))
     _report("Other buoys", hours.only(is_buoy & (hours.station != MIDDLE_BUOY)))
+    _report("Buoys around Hawaii", hours.only(np.isin(hours.station, AROUND_HAWAII)))
     _report("All on the water", hours.only(hours.on_the_water()))
     _report("On the shore, wind from the water", hours.only(~hours.on_the_water()))
     _report_each_station(hours)
@@ -194,15 +195,15 @@ def _check_forecasts(
     program: Path, region: Region, weeks: list[Group], stations: list[Station]
 ) -> None:
     def files_of(week: Group, day: date) -> dict[str, list[Path]]:
-        files = {model: [forecast_path(region, day, model)] for model in FORECASTS}
+        files = {model: [forecast_path(region, day, model)] for model in region.models}
         missing = [model for model, [file] in files.items() if not file.exists()]
         if missing:
             print(f"{day} has no {', '.join(missing)}")
         if len(missing) == len(files):
             return {}
         files[BEST] = [file for [file] in files.values() if file.exists()]
-        for name, model in CAME_IN_THE_SAME_HOURS.items():
-            files[name] = [came_path(region, week, model)]
+        for model in came_models(region):
+            files[model + CAME_ENDING] = [came_path(region, week, model)]
         return files
 
     hours = _read_forecasts(program, weeks, stations, files_of)
@@ -211,9 +212,12 @@ def _check_forecasts(
     _report("Harrison-Dever Crib, off Chicago", hours.only(hours.station == CRIB))
     for title, wanted in (
         ("All on the water", is_on_water),
+        ("Buoys around Hawaii", np.isin(hours.station, AROUND_HAWAII)),
         ("On the shore, wind from the water", ~is_on_water),
     ):
         group = hours.only(wanted)
+        if not len(group.station):
+            continue
         _report(title, group)
         for ahead_h in HOURS_AHEAD:
             _report_line(f"{ahead_h} h ahead", group.only(group.hours_ahead == ahead_h))
@@ -412,8 +416,11 @@ def _report(title: str, hours: Hours) -> None:
     names = ", ".join(np.unique(hours.station))
     print(f"\n{title} ({names})")
     _report_line("all", hours)
-    others = (BEST, *CAME_IN_THE_SAME_HOURS)
-    models = [wind for model, wind in hours.models.items() if model not in others]
+    models = [
+        wind
+        for model, wind in hours.models.items()
+        if model != BEST and not model.endswith(CAME_ENDING)
+    ]
     speeds = [np.hypot(*wind) for wind in (hours.measured, *models)]
     middle_kn = np.mean(speeds, axis=0)
     for low_kn, high_kn in pairwise(SPEED_CLASSES_KN):

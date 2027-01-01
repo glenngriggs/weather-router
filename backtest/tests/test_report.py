@@ -96,6 +96,20 @@ def test_a_region_without_results_says_so(results: Path) -> None:
     assert f"### {NEW_ENGLAND.title}\n\nNo results yet." in text
 
 
+def test_best_is_not_compared_with_itself(results: Path) -> None:
+    """On the ocean it is made of one model only."""
+    (results / LAKE.name).mkdir()
+    lines = "".join(f"{json.dumps(one)}\n" for one in passage())
+    (results / LAKE.name / "day.jsonl").write_text(lines)
+
+    text = report(Plan(("f-27",), (replace(LAKE, models=("ECMWF",)),), ()), is_held_back=False)
+
+    assert "Best is ECMWF alone here" in text
+    assert "##### Best, where it has an answer" in text
+    assert "Best and ECMWF" not in text
+    assert not rows(text, "Best minus ECMWF")
+
+
 def test_a_passage_without_an_answer_is_left_out_for_both_and_counted(results: Path) -> None:
     first, second = passage(), passage(week=1, best=80)
     about = {name: second[1][name] for name in list(second[1])[:8]}

@@ -86,7 +86,7 @@ What you should know about these numbers:
 
 ### Against old forecasts
 
-The next test asks how wrong the arrival time would have been if you had used the router on a past day. It plans on the forecast of that day and then sails in the wind that came. Five regions are done so far, each with 24 days in autumn 2026 and four boats. The other waters are still being worked on.
+The next test asks how wrong the arrival time would have been if you had used the router on a past day. It plans on the forecast of that day and then sails in the wind that came. It covers five weeks of autumn 2026 and four boats: 24 days on each trip, and 14 on the Caribbean loop.
 
 | Trip | Leaving after the forecast | Average error of the time | Within 10 percent |
 | --- | --- | --- | --- |
@@ -105,14 +105,18 @@ The next test asks how wrong the arrival time would have been if you had used th
 | San Francisco to Santa Barbara, about 39 hours | right away | 4.1 to 6.7 hours | 48 to 58% |
 | | 1 day | 4.2 to 6.6 hours | 49 to 54% |
 | | 2 days | 3.3 to 5.1 hours | 53 to 72% |
+| Caribbean loop from Antigua, about 73 hours | right away | 3.2 to 3.3 hours | 91% |
+| Los Angeles to Honolulu, about 10 days | right away | 14 to 16 hours | 76 to 82% |
+| | 1 day | 15 to 20 hours | 65 to 76% |
+| | 2 days | 15 to 20 hours | 63 to 81% |
 
-Each pair of numbers covers two ways to tell which wind came, and two kinds of crew: one that adapts to the wind and one that keeps close to the planned track.
+Each pair of numbers covers two ways to tell which wind came, and two kinds of crew: one that adapts to the wind and one that keeps close to the planned track. The last two trips have only one such wind, from ECMWF, which also made the forecast. So do not compare them with the others.
 
 - This only shows the error of the forecast. The same table plans and sails, so the error of the boat comes on top.
-- On the way to Santa Barbara the planned route was faster than the straight way, by 3 to 129 minutes on average. Elsewhere it was not clearly faster.
-- The page mixes several models, called Best. On the way to Halifax and to Bermuda, ECMWF alone was mostly 1 to 3 percentage points closer. On the way to Santa Barbara it was up to 7 points closer in the first two days. On Lake Michigan and to Nassau neither was clearly better. The page shows both.
-- The wind that came is from a model too. It was about 15 percent too light on Lake Michigan and up to 4 percent too light on the way to Halifax and Bermuda, and 5 to 7 percent too light on the way to Santa Barbara, which makes the sailed times too long. Near the way to Nassau there is no station to check it.
-- Trips where the boat did not get through in the test are left out. That was 16 of 288 on the way to Nassau, where the Gulf Stream pushes hard, and at most 2 in the others.
+- On the way to Santa Barbara the planned route was faster than the straight way, by 3 to 129 minutes on average. To Honolulu it was 1 to 5 hours faster on average, but this is only clear when leaving 2 days later. Elsewhere it was not clearly faster.
+- The page mixes several models, called Best. On the way to Halifax and to Bermuda, ECMWF alone was mostly 1 to 3 percentage points closer. On the way to Santa Barbara it was up to 7 points closer in the first two days. On Lake Michigan and to Nassau neither was clearly better. On the Caribbean loop ECMWF was 2 points closer, but in its own wind. To Honolulu Best is ECMWF. The page shows both.
+- The wind that came is from a model too. It was about 15 percent too light on Lake Michigan and up to 4 percent too light on the way to Halifax and Bermuda, and 5 to 7 percent too light on the way to Santa Barbara, which makes the sailed times too long. Near the way to Nassau there is no station to check it. It was about 3 percent too light at the one buoy near the Caribbean loop and at four buoys around Hawaii. Nothing measures it on most of the ocean.
+- Trips where the boat did not get through in the test are left out. That was 16 of 288 on the way to Nassau, where the Gulf Stream pushes hard, and at most 2 in the others. To Honolulu 42 of 288 are missing, nearly all of the slow J/109, because the forecast or the wind that came ended before the boat arrived.
 - The plans on Lake Michigan and on the way to Santa Barbara did not have the correction of HRRR that the page uses now. In 20 trips to Santa Barbara planned again with it, the average error fell from 14 to 16 percent to 10 to 12 percent.
 
 We also compared the forecasts alone with buoys and other stations, here on Lake Michigan in five weeks of autumn 2026, 6 to 48 hours ahead. The vector error also counts wrong directions and wrong times.

@@ -4,7 +4,7 @@ This test asks one question. If you had used the router on a past day, how wrong
 
 For each day we plan a route on the forecast that existed then. Then the boat sails in the wind that really came, close to the planned track and past the same marks, and we compare the two times.
 
-This plan was written on December 31, 2026, before any route was run on real weather. Later changes are listed under "Changes to this plan", with the reason. There are results for Lake Michigan, New England, Newport to Bermuda, Florida and the Bahamas, and the US West Coast. The other regions are still missing.
+This plan was written on December 31, 2026, before any route was run on real weather. Later changes are listed under "Changes to this plan", with the reason. There are results for all seven regions, for the open weeks of autumn 2026. The older days have not been run, and the held back days are still closed.
 
 ## What this test cannot show
 
@@ -308,6 +308,49 @@ The forecasts, in the hours 6 to 48, at the buoys:
 
 **HRRR is too strong here as a forecast and too light as the wind that came.** The same model is 9 percent above the buoys 6 to 48 hours ahead and 7 percent below them at hour 0. So a plan with HRRR has about 15 percent more wind than the boat then gets. What that does to the results stands with the results below.
 
+### The Caribbean loop and the ocean
+
+The rule was written down on January 1, 2027, before any result of these two regions was looked at, and before their winds were compared with any station. Eight of the buoys off California had already been used for San Francisco to Santa Barbara.
+
+**These two regions have other winds than the rest, so their numbers can not be set next to the others:**
+
+| Region | "Best" is made of | Wind that came |
+| --- | --- | --- |
+| Caribbean loop | RRFS 13 km, then ECMWF 9 km. HRRR does not reach there | ECMWF 9 km only |
+| Los Angeles to Honolulu | ECMWF at 0.25 degree only, so "Best" and ECMWF are the same | ECMWF at 0.25 degree only, every 3 hours |
+
+- **Stations in the Caribbean:** the same rule as for New England leaves one, the buoy 42060 west of Guadeloupe and Montserrat.
+- **Stations on the ocean:** the same rule leaves 14 buoys and 5 shore stations. Ten of the buoys and all the shore stations are off California, and most of them are not near the course. So the four buoys around Hawaii, 51000, 51002, 51003 and 51004, are also reported apart. Nothing measures the wind on the long way in between.
+- **Hours:** as before, and the forecasts 6 to 48 hours ahead. The trip to Honolulu takes many days more than that, so this check says nothing about most of its forecast.
+- **What follows:** the error at the buoy, and on the ocean at the four buoys around Hawaii, becomes the note next to the results. Nothing is corrected.
+- **"Best" against ECMWF:** our rule asks for a win in both versions of the wind that came. Here there is only one, and it is ECMWF's own. So in the Caribbean the rule can not be met for ECMWF, whatever comes out, and one buoy is too few to carry a change. A win of "Best" there would count for more, because it would be a win in the wind of the other model. On the ocean there is nothing to compare.
+
+The wind that came, compared on January 1, 2027 in all hours of the five weeks:
+
+| Stations | Hours | Measured | Speed of the wind that came | Vector error |
+| --- | --- | --- | --- | --- |
+| 42060, the only buoy near the loop | 719 | 12.4 kn | -0.4 kn (-0.5 to -0.3), -3 % | 3.2 kn |
+| 4 buoys around Hawaii | 2877 | 13.8 kn | -0.4 kn (-0.5 to -0.3), -3 % | 3.0 kn |
+| all 14 buoys in the box of the ocean | 9793 | 11.7 kn | -0.7 kn (-0.8 to -0.6), -6 % | 3.9 kn |
+| icac1, ljac1 and ntbc1, shore of California | 793 | 6.0 kn | -0.7 kn (-1.0 to -0.4), -12 % | 5.0 kn |
+
+The shore stations ljpc1 and mlsc1 had no usable hour.
+
+The forecasts, in the hours 6 to 48:
+
+| | Hours | RRFS | ECMWF | Best |
+| --- | --- | --- | --- | --- |
+| 42060, speed | 945 | -0.1 kn, -1 % | -0.9 kn, -7 % | -0.1 kn, -1 % |
+| 42060, vector error | | 5.5 kn | 4.4 kn | 5.5 kn |
+| Hawaii, speed | 4125 | | -0.6 kn, -5 % | the same |
+| Hawaii, vector error | | | 5.2 kn | the same |
+| All buoys of the ocean, speed | 14,017 | | -0.8 kn, -7 % | the same |
+| All buoys of the ocean, vector error | | | 5.6 kn | the same |
+
+**In the Caribbean the one buoy does not point to ECMWF by our rule.** ECMWF had the lower vector error, in all 5 weeks, but "Best" had the smaller speed error. That small number hides a lot: RRFS was 5 to 13 percent too light in three of the weeks and 16 percent too strong in the other two. For two days up to 48 hours ahead "Best" and RRFS are the same there, because RRFS comes first.
+
+**The small errors of the wind that came do not prove that it is good on the whole way.** ECMWF takes in the readings of such buoys, so it must be good next to them. Behind the high islands of the Caribbean and on more than 1500 miles of ocean nothing was measured.
+
 ## How the boat sails in the real wind
 
 The boat cannot follow the plan point by point. In another wind it cannot hold the same angles, and it would tack to and fro for hours to get back to the line. A crew would not do that. They would keep to the route they chose and sail the angles that fit the wind they get.
@@ -354,7 +397,7 @@ By region, by days ahead, for each source and "Best", and always for both strips
 5. **Passages without an answer:** how many, and why. Sources are only compared on passages where all of them have an answer. HRRR ends after 48 hours, so alone it has none for long passages.
 6. **Passages that no crew would sail:** how many touch land, pass a mark on the wrong side, or need a course in a gale that the boat has no sails for. This is counted for the plan and for each sailing in the real wind.
 
-**This note stands next to every result for Lake Michigan that uses the wind that came:** "On the water both versions of the wind that came are about 15 percent too light. So the sailed times are too long, and plans look too hopeful." The other regions get their own note once their stations have been compared.
+**This note stands next to every result for Lake Michigan that uses the wind that came:** "On the water both versions of the wind that came are about 15 percent too light. So the sailed times are too long, and plans look too hopeful." The other regions have their own notes.
 
 We do not correct for it. A correction chosen now would be chosen after seeing data. The difference between two sources that are sailed in the same wind should suffer less, because the missing wind makes both slower. That is a reason and not a proof. It does not hold for the error in arrival, which compares a planned time with a sailed one.
 
@@ -448,7 +491,7 @@ The numbers are for "Best". Each pair covers both crews and both versions of the
 | | 1 day later | +1.5 to +2.8 | 4 |
 | | 2 days later | +0.5 to +1.0 | 2 |
 
-The stations say the same (see "New England and Newport to Bermuda" above). So our rule is met: a win in both versions of the wind, and in the check with stations. By the rule, "Best" is to be changed in these two regions. On the lake it is not met. **But nobody changes "Best" before all regions are in.** The win is clear right after the forecast in New England and 1 day later to Bermuda. In the other rows most ranges include zero.
+The stations say the same (see "New England and Newport to Bermuda" above). So our rule is met: a win in both versions of the wind, and in the check with stations. By the rule, "Best" is to be changed in these two regions. On the lake it is not met. What follows from that stands under "Best against ECMWF in all regions" below. The win is clear right after the forecast in New England and 1 day later to Bermuda. In the other rows most ranges include zero.
 
 Three things to keep in mind. It is one autumn, and the two regions had the same weather. HRRR and RRFS show more small detail than ECMWF, and detail at the wrong time or place costs them in the vector error. And the held back weeks are still closed, so they can test a change.
 
@@ -492,7 +535,7 @@ The numbers are for "Best". Each pair covers both crews and both versions of the
 | 1 day later | -5.1 and -1.5 | 0.0 and +2.1 | 1, for "Best" |
 | 2 days later | +0.8 and +2.9 | +1.0 and +2.4 | 0 |
 
-Right after the forecast and 2 days later ECMWF had the smaller error in both winds. 1 day later "Best" was better in the HRRR wind. The stations do not point to ECMWF by our rule, and they are too few to carry a change. So nothing here asks for a change of "Best", and nobody changes it before all regions are in.
+Right after the forecast and 2 days later ECMWF had the smaller error in both winds. 1 day later "Best" was better in the HRRR wind. The stations do not point to ECMWF by our rule, and they are too few to carry a change. So nothing here asks for a change of "Best".
 
 "Best" had a smaller error than RRFS alone, by 2.6 to 3.8 points right after the forecast (79 passages) and 1.7 to 4.1 a day later (86). HRRR alone gives nearly the same numbers as "Best" right after the forecast.
 
@@ -545,7 +588,7 @@ How much does the correction change? We planned the Wednesdays of the five weeks
 | 1 day later | +1.2 and +2.9 | +5.8 and +6.0 | 3 |
 | 2 days later | -1.9 and -1.2 | +1.0 and +1.0 | 2, for "Best" |
 
-ECMWF won in both winds on those two days, and the stations point the same way. So the rule is met here for the old "Best", as in New England and on the way to Bermuda. It is not shown for the "Best" that the site has now. The light wind that came also helps ECMWF, which has the least wind of all. **Nobody changes "Best" before all regions are in.**
+ECMWF won in both winds on those two days, and the stations point the same way. So the rule is met here for the old "Best", as in New England and on the way to Bermuda. It is not shown for the "Best" that the site has now. The light wind that came also helps ECMWF, which has the least wind of all.
 
 RRFS alone had a slightly smaller error than "Best", by 0.3 to 1.1 points right after the forecast (88 passages) and by 1.4 to 2.1 a day later (71). Most of these ranges include zero.
 
@@ -561,9 +604,133 @@ RRFS alone had a slightly smaller error than "Best", by 0.3 to 1.1 points right 
 
 No plan and no sailing touched land, passed a mark on the wrong side or needed sails that the boat does not have. One passage of "Best" was lost, because the strict crew never got away from the start on November 13. HRRR alone had no answer for 33, 96 and 96 of 96 passages, and RRFS for 8, 24 and 90.
 
+## Results: the Caribbean loop, recent days
+
+These results are from January 1, 2027, for the same five weeks and boats. The boat only leaves on Mondays, Wednesdays and Fridays and only right after the forecast. That is 15 days. On September 28 the files were already gone, so 14 days and 56 passages are left. The loop takes about 73 hours, between 54 and 100.
+
+**Do not compare these numbers with the other regions.** HRRR does not reach there, so "Best" is RRFS at 13 km and then ECMWF. The boat sails only in ECMWF's wind, so ECMWF is judged by its own model. In the other regions there is a second wind that came, from HRRR.
+
+### How wrong is the arrival time on the loop?
+
+| | Average size of the error | In minutes | Within 10 percent |
+| --- | --- | --- | --- |
+| "Best" | 4.6 % (3.8 to 5.5) | 195 to 196 | 91 % of passages |
+| ECMWF alone | 2.5 % (1.9 to 3.2) | 108 | 100 % |
+
+**With "Best" the arrival was wrong by a little more than 3 hours.** The boats were mostly slower than planned, by 3 percent in the middle. Both crews have nearly the same numbers, because the 13 marks of the course leave little room for another way. This looks better than in the other regions, and two reasons have nothing to do with a better forecast: the trade wind is steady, and the truth comes from a model that is also part of the forecast.
+
+### Is "Best" better than ECMWF alone on the loop?
+
+**ECMWF was better by 2.0 and 2.1 points, and both ranges leave out zero. But the truth here is ECMWF's own wind, so this proves little.** The buoy does not point to ECMWF by our rule either. "Best" and RRFS alone are the same here, within 0.1 points.
+
+### What else came out on the loop
+
+- **Route:** the same as the straight way from mark to mark, within 2 minutes on average.
+- **8 in 10 time:** it held in 11 of 14 passages.
+- **Counted apart:** every boat with a forecast arrived, and nothing touched land. On October 19 RRFS was too old, so "Best" is only ECMWF on that day. RRFS alone ended too soon for 16 of 56 passages.
+
+## Results: Los Angeles to Honolulu, recent days
+
+These results are from January 1, 2027, for the same five weeks and boats: 24 days, 96 passages for each day ahead. The trip takes about 10 days, between 7 and 15.
+
+**Do not compare these numbers with the other regions either.** There is one source, ECMWF at 0.25 degree, so "Best" is ECMWF. The wind that came is from the same model, every 3 hours. There are no waves and no current in this test, and no ensemble, so there is no 8 in 10 time.
+
+### How wrong is the arrival time on the ocean?
+
+| Leaving | Passages | Average size of the error | In hours | Within 10 percent |
+| --- | --- | --- | --- | --- |
+| right after the forecast | 91 | 5.8 to 6.1 % | 14 to 16 | 76 to 82 % of passages |
+| 1 day later | 82 | 6.1 to 8.0 % | 15 to 20 | 65 to 76 % |
+| 2 days later | 73 | 6.4 to 8.4 % | 15 to 20 | 63 to 81 % |
+
+Each pair covers the two crews, and only one wind that came. **On a trip of about 10 days the arrival was wrong by 14 to 20 hours on average.** The middle error goes from about zero to between -3 and -8 percent when the boat leaves later, so late starts were mostly slower than planned.
+
+Three things make these numbers look better or surer than they are:
+
+- **The slow boat is missing.** The forecast ends after 15 days, and 42 of 288 passages were left out because a boat, or a route that we compare with, did not arrive before that. 40 of them are the J/109. So the rows do not hold the same boats. For the other three boats the error was 6.2 to 6.5 percent on all three days if the crew adapts, and 6.7, 8.3 and 8.4 percent with the strict crew.
+- **The trips overlap.** A trip of 10 days sails into the weather of the next week. So these are more like three pieces of weather than five, and the ranges in the tables are too narrow.
+- **The model is compared with itself.** Only the buoys near the two ends can check it.
+
+### Did the route help on the ocean?
+
+**On average yes, but it is only clear 2 days later.** The planned route was faster than the straight way by 3 and 5 hours right after the forecast, by less than 1 hour when leaving 1 day later, and by about 2 hours when leaving 2 days later. Only in the last case do the ranges leave out zero. Against a route planned on the wind that came it lost at least 2 to 4 hours, and 10 to 13 with the strict crew.
+
+### What was counted apart on the ocean
+
+No plan and no sailing touched land or needed sails that the boat does not have, and no boat got stuck at the start. "Best" had no plan for 1, 11 and 20 of 96 passages, and 1 and 2 more did not arrive, all because the forecast or the wind that came ended too soon.
+
+## "Best" against ECMWF in all regions
+
+On December 31, 2026 we said that one source is only called better if it wins in both versions of the wind that came. A change of "Best" also needs the stations to point the same way. Here are all regions together. The points are the average size of the error of "Best" minus that of ECMWF alone, so above zero ECMWF was closer. Each cell has the crew that adapts and then the strict crew. "Clear" counts how many of the four ranges leave out zero on the side of ECMWF, and how many on the side of "Best".
+
+| Region | Leaving | In the HRRR wind | In the ECMWF wind | Clear for ECMWF / for "Best" | Wins in both winds | Stations point to | Rule met |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Lake Michigan, old "Best" | right away | -2.0, -1.6 | +0.8, +0.6 | 0 / 2 | neither | neither | no |
+| | 1 day later | +0.5, +1.1 | +2.1, +2.2 | 0 / 0 | ECMWF | neither | no |
+| | 2 days later | -0.6, +0.4 | -0.2, +0.2 | 0 / 0 | neither | neither | no |
+| New England | right away | +1.4, +1.2 | +2.3, +2.1 | 3 / 0 | ECMWF | ECMWF | **for ECMWF** |
+| | 1 day later | +1.1, +0.9 | +0.9, +0.6 | 0 / 0 | ECMWF | ECMWF | for ECMWF |
+| | 2 days later | +1.0, +2.0 | +0.3, +1.1 | 1 / 0 | ECMWF | ECMWF | for ECMWF |
+| Newport to Bermuda | right away | +0.8, +0.8 | +1.2, +0.8 | 0 / 0 | ECMWF | ECMWF | for ECMWF |
+| | 1 day later | +2.3, +2.8 | +1.5, +2.5 | 4 / 0 | ECMWF | ECMWF | **for ECMWF** |
+| | 2 days later | +0.9, +0.6 | +1.0, +0.5 | 2 / 0 | ECMWF | ECMWF | for ECMWF |
+| Florida and Bahamas | right away | +0.4, +1.3 | +2.8, +3.4 | 2 / 0 | ECMWF | neither | no |
+| | 1 day later | -5.1, -1.5 | -0.0, +2.1 | 0 / 1 | neither | neither | no |
+| | 2 days later | +0.8, +2.9 | +1.0, +2.4 | 0 / 0 | ECMWF | neither | no |
+| US West Coast, old "Best" | right away | +0.3, +2.0 | +5.0, +7.0 | 2 / 0 | ECMWF | ECMWF | for ECMWF |
+| | 1 day later | +1.2, +2.9 | +5.8, +6.0 | 3 / 0 | ECMWF | ECMWF | **for ECMWF** |
+| | 2 days later | -1.9, -1.2 | +1.0, +1.0 | 0 / 2 | neither | ECMWF | no |
+| Caribbean loop | right away | none | +2.0, +2.1 | 2 of 2 / 0 | can not be said | neither | no |
+| Ocean | all | none | "Best" is ECMWF | | | | nothing to compare |
+
+What the stations said about the forecasts, 6 to 48 hours ahead:
+
+| Region | On the water | ECMWF, speed and vector error | "Best", speed and vector error | Weeks with a lower vector error of ECMWF |
+| --- | --- | --- | --- | --- |
+| Lake Michigan, old "Best" | buoys and stations over the lake | -15 %, 6.7 kn | -2 %, 7.1 kn | 5 of 5 |
+| New England | buoys | -2 %, 5.0 kn | +6 %, 5.8 kn | 4 of 5 |
+| Newport to Bermuda | buoys | 0 %, 6.1 kn | +6 %, 7.3 kn | 5 of 5 |
+| Florida and Bahamas | 3 stations, all far from the course | -17 %, 7.0 kn | -10 %, 7.3 kn | 4 of 5 |
+| US West Coast, old "Best" | 11 buoys | -3 %, 5.5 kn | +9 %, 6.6 kn | 5 of 5 |
+| Caribbean loop | 1 buoy | -7 %, 4.4 kn | -1 %, 5.5 kn | 5 of 5 |
+
+**The rule is met in New England, on the way to Bermuda, and on the first two days on the West Coast. Each time it is met for ECMWF. "Best" did not win in both winds anywhere.** On Lake Michigan, off Florida and in the Caribbean the rule is not met, and "Best" stays there.
+
+This is less than it looks. In the 8 rows where the rule is met the differences outside the West Coast are between 0.3 and 2.8 points, and in 3 of these rows most ranges hold zero. New England and the way to Bermuda had the same weather and share a buoy, so they are not two separate proofs. All of it is five weeks of one autumn.
+
+### Two things that blur this
+
+- **The site has another "Best" now.** It turns the wind of HRRR by -8.4 degrees on the Great Lakes and multiplies its speed by 0.936 on the West Coast. No plan in these tables has that. So the rows of Lake Michigan and the West Coast judge a "Best" that is gone. In our side look at 20 passages on the West Coast the correction took away part of the gap to ECMWF, but not all. New England, Bermuda, Florida and the Caribbean have no correction, so there it is the "Best" of the site.
+- **The wind that came is a model too.** The HRRR version favors "Best", which starts with HRRR, and the ECMWF version favors ECMWF. That is why we ask for both. But both versions are too light in every region where they could be checked, and a light truth favors the source with the least wind. At the stations that was always ECMWF. So a win in both winds alone is not enough, and the stations have to agree. Even they are not neutral: a smooth forecast gets a smaller vector error than one with much detail at the wrong time or place.
+
+### The question for the held back weeks
+
+This was written on January 1, 2027, before any result of a held back day was looked at. The four weeks of October 12, November 2, November 23 and December 14 can be opened once, and only if the owner decides to. They have 20 days, so 240 passages in each region.
+
+**The question: in this region, was the arrival time of ECMWF alone closer than the one of the "Best" that the site uses today?**
+
+- **Where:** New England, Newport to Bermuda, and San Francisco to Santa Barbara. Each gets its own answer. The other regions are reported too, but change nothing, whatever comes out.
+- **Which "Best":** the one of the site on the day the weeks are opened, with the HRRR correction on the West Coast and on Lake Michigan. So those plans have to be made with it first. The wind that came stays raw. The held back months of the older days do not count here, because "Best" has no RRFS there.
+- **One number in each region:** the average size of the error over all passages that both sources answer, with the departures 0, 1 and 2 days after the forecast together. The site makes one "Best" for a place and not one for each day of leaving, so there is one answer.
+- **Yes means:** ECMWF has the smaller number in all four cases, for both crews and in both versions of the wind that came. And over all buoys of the region together, 6 to 48 hours ahead, it has the lower vector error and the smaller mean speed error, and the lower vector error in at least 3 of the 4 weeks. The stations are the ones in this document.
+- **Anything else means no,** and "Best" stays in that region. No other source, mix, day or boat is tried on these weeks afterwards.
+- **The numbers of both sources are published,** whatever the answer is. The ranges are given too, but they do not decide, because four weeks are too few for them.
+
+What the open weeks would have answered to the part about the arrival, with the old "Best":
+
+| Region | Passages | Four cases, in points: HRRR wind, then ECMWF wind | How often 4 weeks drawn from the 5 say yes |
+| --- | --- | --- | --- |
+| New England | 285 | +1.2, +1.4, +1.2, +1.3 | 97 in 100 |
+| Newport to Bermuda | 287 | +1.3, +1.4, +1.2, +1.2 | 89 in 100 |
+| US West Coast | 287 | -0.1, +1.2, +3.9, +4.6 | 43 in 100 |
+
+So on the West Coast a no is likely even if ECMWF is a little better, and the correction makes the gap smaller still. A no does not prove that "Best" is better. A yes alone would not prove much either, because the four cases are not independent and can agree by chance. It counts because the open weeks said the same before.
+
+**The owner decides two things: whether to open the weeks for this question, and then whether to change "Best".** Until then it stays as it is everywhere. If all other changes are not done yet, it is better to wait, because the weeks also give the final numbers.
+
 ## Boats that never got away from the start
 
-The program then says "the boat cannot get out of the narrow water around the start in this wind". In all these cases the narrow water is not a harbor. It is our own strip. This is how many passages it took out of the tables of "Best" and ECMWF, each out of 288:
+The program then says "the boat cannot get out of the narrow water around the start in this wind". In all these cases the narrow water is not a harbor. It is our own strip. This is how many passages it took out of the tables of "Best" and ECMWF, each out of 288, and out of 56 for the Caribbean loop:
 
 | Region | Left out for this reason | Left out for other reasons |
 | --- | --- | --- |
@@ -572,10 +739,12 @@ The program then says "the boat cannot get out of the narrow water around the st
 | Newport to Bermuda | 1 | 0 |
 | Florida and Bahamas | 16 | 2, the boat touched land |
 | US West Coast | 1 | 0 |
+| Caribbean loop | 0 | 0 |
+| Los Angeles to Honolulu | 0 | 42, the forecast or the wind that came ended too soon |
 
 **Why so many off Miami? The Gulf Stream.** The strict strip is less than 5 miles wide to each side. In a light or foul wind the Stream carries the boat north out of it. We planned five of these trips again without the current, and every one got through. A real crew would let itself be carried and would not fight to stay in the strip. In New England and on the way to Bermuda the boat had to beat to windward. There it stayed stuck without the current too, but a strip of 5 percent was enough.
 
-**Do the results look better without these passages? No.** Most of them have a sailed time in the wide strip, and many in the narrow one. With all of these put back, the average error of "Best" in Florida moves by 0.4 points or less, up in some rows and down in others. In the other regions it moves by 0.1 or less. Three things stay open:
+**Do the results look better without these passages? No.** Most of them have a sailed time in the wide strip, and many in the narrow one. With all of these put back, the average error of "Best" in Florida moves by 0.4 points or less, up in some rows and down in others. In New England, to Bermuda and on the West Coast it moves by 0.1 or less. Three things stay open:
 
 - The stuck sailings themselves have no time, so they are missing even then. For "Best" these are 2 in Florida, 2 in New England, 1 to Bermuda and 1 on the West Coast.
 - The comparison with the straight way lacks 11 trips in Florida in which the straight way was hardest. So it probably shows too little gain for the route.
@@ -585,21 +754,24 @@ The site has the same strip of 3 percent around the straight way, so it can give
 
 ## The largest errors, one by one
 
-For the 5 largest errors of "Best" in each region, counting each day and departure once, we planned the route again and looked at the track and the wind along it. We also sailed each in strips of 3 to 20 percent and without a strip.
+For the 5 largest errors of "Best" in each region, counting each day and departure once, we planned the route again and looked at the track and the wind along it. We also sailed each in strips of 3 to 20 percent and without a strip. On the ocean we did that for two of the five. On the Caribbean loop it was not needed, because both crews took the same time.
 
-**All 25 come from the weather, but in one of them most of it comes from the narrow strip.** The track is sensible in each, and the forecast wind was clearly different from the wind that came, or a small delay ran into a calm:
+**All 35 come from the weather, but in three of them most of it comes from the narrow strip.** The track is sensible in each, and the forecast wind was clearly different from the wind that came, or a small delay ran into a calm:
 
 - **Lake Michigan:** on October 28 and 29 the forecast had 2 to 7 knots in the northern half, and 10 to 14 came. So 46 hours became 30. On November 9 the forecast had 17 to 21 knots and 10 to 14 came, so 23 hours became 41 for the strict crew. On October 19 and 20 the boat met 2 to 8 knots where 8 to 13 were forecast.
 - **New England:** on October 8 and 9 and November 9 the wind died off Halifax, and a boat that was a little late got caught in it. So 34 hours became 46. On November 9 most of the error comes from the narrow strip: 25 hours became 27 for the crew that adapts and 36 for the strict one. On September 29 there were only 2 to 5 knots at Halifax for more than half a day. On October 29 there was more wind than forecast, so 30 hours became 25.
 - **Newport to Bermuda:** on October 22, 23 and 26 a good northeast wind was blowing 100 miles south of Newport, with light air in between for more than a day. The plan got through in time. The real start was lighter, the boat was some hours late, and it was caught there. So 49 hours became 84, and on October 26 even 98. For October 23 and 26 we checked this by planning to places on the way: no other way was faster. On October 7 the forecast had 17 to 20 knots and 10 to 13 came. There 56 hours became 64 to 68 for the crew that adapts and 88 for the strict one. On October 2 the forecast had 6 to 11 knots before Bermuda and 12 to 24 came, so 70 hours became 48.
 - **Florida and the Bahamas:** "Best" takes HRRR first, and on October 22 and 23 HRRR had a hole with 5 to 9 knots before Nassau, where 13 to 17 came. So 21 hours became 14, and 16 became 11. On October 27 HRRR had 6 to 12 knots after the first hours, and 13 to 26 came over the first 70 miles. There 33 hours became 21. On October 26 the forecast had 10 to 13 knots in the middle of the trip and 1 to 5 came, so 21 hours became 37 to 40. On October 7 the plan went south first. The wind came from the south-southeast and not from the east, so this became a beat in the Gulf Stream. There 19 hours became 24 for the crew that adapts and 42 for the strict one, mostly because of the Gulf Stream.
 - **San Francisco to Santa Barbara:** on November 13 HRRR had 18 to 22 knots over the first 80 miles, and 8 to 14 came. So 21 hours became 29 for the crew that adapts and 39 for the strict one. On October 19 HRRR had 10 to 16 knots from the south over the last 200 miles and 3 to 5 came, so 38 hours became 52 to 62. On October 28 HRRR was too strong again: 12 knots at the end of one trip, where 2 to 8 came, and 14 to 18 at the start of the next, where 9 to 12 came. There 33 and 34 hours became 52 to 54. On October 22 the plan had almost no wind before Santa Barbara and 4 to 9 knots came, so 41 hours became 30.
+- **Caribbean loop:** RRFS, which "Best" uses first there, had another strength of the trade wind than ECMWF. On October 2 it had about 3 knots more on the first 100 miles, and 9 knots behind Guadeloupe where ECMWF had almost calm. So 54 hours became 63. On October 7 RRFS had 17 knots behind Guadeloupe and 6 came, which cost about half of the 6 hours. On November 9 the boat lost nearly all of its 10 hours before Guadeloupe, with mostly 6 to 10 knots forecast and 3 to 7 that came. On October 28 it lost 10 hours, spread over the whole loop. On October 5 it was the other way round: RRFS had 11 to 12 knots in the northwest of the loop and 14 to 15 came, so 74 hours became 68. Nobody measured the wind behind Guadeloupe, so we do not know which model is right there.
+- **Los Angeles to Honolulu:** four of the five are the Corsair 36 on trips that began between October 28 and 30. The plan went to the north to use a front. Between about 1100 and 1800 miles it had 16 to 25 knots, and 5 to 15 came. So 183 to 208 hours became 222 to 257 if the crew adapts and 245 to 296 with the strict crew. **On these four trips the straight way was 3 to 21 hours faster than the planned route if the crew adapts.** The fifth is the F-31R that left on November 14. The last 600 miles had 12 to 17 knots in the plan. Only 5 to 14 came, for the strict crew partly from ahead, so 206 hours became 232 and 265.
 
 Such errors matter to a sailor: when the plan just gets through a gap before the wind dies, a small delay can cost a day. The arrival time alone does not show that.
 
 **But the search itself has a fault in narrow strips.** We found it by asking for something impossible: a boat in a strip of 3 percent can not be faster than one in a strip of 10 percent, because the wide strip contains the narrow one.
 
-- In 9 of 21,671 sailings in the five regions the narrow strip was faster by more than 2 percent. The worst is New England, October 20, F-31R with ECMWF's route: 55.7 hours in the strip of 10 percent, 47.8 in the one of 3 percent and 46.0 without a strip.
+- In 9 of 23,080 sailings in the seven regions the narrow strip was faster by more than 2 percent. The worst is New England, October 20, F-31R with ECMWF's route: 55.7 hours in the strip of 10 percent, 47.8 in the one of 3 percent and 46.0 without a strip.
+- On the ocean the search in the narrow strip is not exact. We asked for one of the largest errors again in a slightly different way, and the strict crew took 279 hours and not 288. In a strip of 5 percent it took 248.
 - In New England and on the way to Bermuda 3 sailings of the strict crew "cannot get out of the narrow water around the start", although a wider strip gives a normal time. Two are from October 20 in New England and one from October 9 on the way to Bermuda. In all three the boat had to beat to windward from the start.
 
 The fault is rare and hardly moves the averages: the worst case adds about 6 minutes to one average of ECMWF. But it can only be seen when the narrow strip wins, so there may be more such cases. The site uses strips too, for the straight way and for the 8 in 10 time.
@@ -661,6 +833,10 @@ Every step skips what is already there, so it can be stopped and started again. 
   - Ranges come from drawing whole weeks 1000 times, and hold 9 of 10 draws. With fewer than 3 weeks there is no range.
   - Nothing can be said about 3 days ahead. The plan only has departures 0, 1 and 2 days after the forecast.
 - January 1, 2027: "Best" is not changed in any region before all regions are in, whatever the rule says for a single one.
+- January 1, 2027, when all regions were in:
+  - In the Caribbean there is only one version of the wind that came, so the rule "wins in both versions" can not be used there. On the ocean "Best" is one model, so there is nothing to compare. The tables there show "Best" alone.
+  - There is no 8 in 10 time on the ocean, because we have no ensemble for it.
+  - "Best" stays as it is until the owner decides. The question for the held back weeks was fixed before they were opened. It stands at the end of "Best against ECMWF in all regions".
 - January 1, 2027, after the results of New England and Newport to Bermuda were read: the forecasts were compared with stations there too, because our rule about "Best" asks for it. What counts as pointing the same way was written down before those stations were looked at.
 
 ## All tables
@@ -1678,3 +1854,145 @@ It should be 80%.
 | 2 | RRFS | no answer: the boat does not reach the finish before the forecast ends | 81 of 100 |
 | 2 | RRFS | no answer: the forecast ends before the boat has sailed the route | 1 of 100 |
 | 2 | Straight | no answer: There is no file HRRR.wind. | 4 of 100 |
+
+### Caribbean, a loop from Antigua like the Caribbean 600
+
+**Do not compare these numbers with the other regions. The wind that came is only ECMWF's, and Best has no HRRR here. At the one buoy, west of Guadeloupe, the wind that came is about 3 percent too light.**
+
+#### Caribbean, a loop from Antigua like the Caribbean 600: Recent days
+
+15 days in 5 weeks or months.
+
+RRFS was too old on 1 of these days, so the boat was planned without it.
+
+##### Best, RRFS and ECMWF, where all of them have an answer
+
+| Days ahead | Source | Sailed in | Passages | Error, crew adapts (10 %) | Error, strict crew (3 %) | Time lost in minutes, crew adapts (10 %): **at least this much** | Time lost in minutes, strict crew (3 %) | Minutes gained against the straight way, a bit too few (10 % / 3 %) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 0 | Best | ECMWF | 36 | -4.1% (-5.7% to -1.1%) | -4.2% (-5.7% to -1.1%) | +0 (+0 to +0) | +5 (+3 to +8) | +0 (+0 to +0) / -2 (-4 to -1) |
+| 0 | RRFS | ECMWF | 36 | -4.1% (-5.7% to -1.1%) | -4.1% (-5.7% to -1.1%) | +0 (+0 to +0) | +5 (+3 to +8) | +0 (+0 to +0) / -2 (-4 to -1) |
+| 0 | ECMWF | ECMWF | 36 | +0.6% (-0.9% to +2.6%) | +0.5% (-1.4% to +2.6%) | +0 (+0 to +0) | +4 (+3 to +5) | +0 (+0 to +0) / -1 (-3 to +2) |
+
+| Days ahead | Source | Sailed in | Average size of the error, crew adapts (10 %) | Average size of the error, strict crew (3 %) | The same in minutes, crew adapts (10 %) | The same in minutes, strict crew (3 %) | Within 10 percent, crew adapts (10 %) | Within 10 percent, strict crew (3 %) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 0 | Best | ECMWF | 5.3% (4.4% to 6.3%) | 5.4% (4.5% to 6.4%) | 211 (170 to 254) | 217 (174 to 261) | 86% (76% to 95%) | 86% (76% to 95%) |
+| 0 | RRFS | ECMWF | 5.3% (4.5% to 6.3%) | 5.5% (4.5% to 6.5%) | 212 (171 to 255) | 218 (175 to 262) | 86% (76% to 95%) | 86% (76% to 95%) |
+| 0 | ECMWF | ECMWF | 2.7% (2.0% to 3.6%) | 2.7% (2.0% to 3.5%) | 108 (78 to 141) | 108 (77 to 140) | 100% (100% to 100%) | 100% (100% to 100%) |
+
+##### Best and RRFS, where all of them have an answer
+
+| Days ahead | Source | Sailed in | Passages | Error, crew adapts (10 %) | Error, strict crew (3 %) | Time lost in minutes, crew adapts (10 %): **at least this much** | Time lost in minutes, strict crew (3 %) | Minutes gained against the straight way, a bit too few (10 % / 3 %) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 0 | Best | ECMWF | 36 | -4.1% (-5.7% to -1.1%) | -4.2% (-5.7% to -1.1%) | +0 (+0 to +0) | +5 (+3 to +8) | +0 (+0 to +0) / -2 (-4 to -1) |
+| 0 | RRFS | ECMWF | 36 | -4.1% (-5.7% to -1.1%) | -4.1% (-5.7% to -1.1%) | +0 (+0 to +0) | +5 (+3 to +8) | +0 (+0 to +0) / -2 (-4 to -1) |
+| 0 | Best minus RRFS | ECMWF | 36 | -0.0% (-0.1% to +0.1%) | -0.0% (-0.1% to +0.1%) | +0 (+0 to +0) | +0 (+0 to +0) | +0 (+0 to +0) / +0 (+0 to +0) |
+
+| Days ahead | Source | Sailed in | Average size of the error, crew adapts (10 %) | Average size of the error, strict crew (3 %) | The same in minutes, crew adapts (10 %) | The same in minutes, strict crew (3 %) | Within 10 percent, crew adapts (10 %) | Within 10 percent, strict crew (3 %) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 0 | Best | ECMWF | 5.3% (4.4% to 6.3%) | 5.4% (4.5% to 6.4%) | 211 (170 to 254) | 217 (174 to 261) | 86% (76% to 95%) | 86% (76% to 95%) |
+| 0 | RRFS | ECMWF | 5.3% (4.5% to 6.3%) | 5.5% (4.5% to 6.5%) | 212 (171 to 255) | 218 (175 to 262) | 86% (76% to 95%) | 86% (76% to 95%) |
+| 0 | Best minus RRFS | ECMWF | -0.0% (-0.0% to +0.0%) | -0.0% (-0.0% to +0.0%) | -1 (-1 to +0) | -1 (-1 to +0) | +0% (+0% to +0%) | +0% (+0% to +0%) |
+
+##### Best and ECMWF, where all of them have an answer
+
+| Days ahead | Source | Sailed in | Passages | Error, crew adapts (10 %) | Error, strict crew (3 %) | Time lost in minutes, crew adapts (10 %): **at least this much** | Time lost in minutes, strict crew (3 %) | Minutes gained against the straight way, a bit too few (10 % / 3 %) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 0 | Best | ECMWF | 56 | -3.1% (-4.4% to -1.1%) | -3.3% (-4.4% to -1.2%) | +0 (+0 to +0) | +4 (+1 to +6) | +0 (+0 to +0) / -0 (-2 to +2) |
+| 0 | ECMWF | ECMWF | 56 | +0.6% (-0.8% to +1.9%) | +0.4% (-1.0% to +1.8%) | +0 (+0 to +0) | +3 (+2 to +3) | +0 (+0 to +0) / +1 (-1 to +2) |
+| 0 | Best minus ECMWF | ECMWF | 56 | -3.7% (-5.3% to -1.8%) | -3.7% (-5.1% to -1.8%) | +0 (+0 to +0) | +1 (-1 to +2) | +0 (+0 to +0) / -1 (-2 to +1) |
+
+| Days ahead | Source | Sailed in | Average size of the error, crew adapts (10 %) | Average size of the error, strict crew (3 %) | The same in minutes, crew adapts (10 %) | The same in minutes, strict crew (3 %) | Within 10 percent, crew adapts (10 %) | Within 10 percent, strict crew (3 %) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 0 | Best | ECMWF | 4.6% (3.8% to 5.4%) | 4.6% (3.8% to 5.5%) | 195 (167 to 228) | 196 (166 to 231) | 91% (83% to 97%) | 91% (83% to 97%) |
+| 0 | ECMWF | ECMWF | 2.5% (1.9% to 3.2%) | 2.5% (1.9% to 3.2%) | 108 (85 to 135) | 108 (85 to 135) | 100% (100% to 100%) | 100% (100% to 100%) |
+| 0 | Best minus ECMWF | ECMWF | +2.0% (+1.0% to +3.2%) | +2.1% (+1.0% to +3.3%) | +86 (+42 to +134) | +89 (+44 to +138) | -9% (-17% to -3%) | -9% (-17% to -3%) |
+
+##### How often the boat arrived within the 8 in 10 time
+
+It should be 80%.
+
+| Days after the forecast | Sailed in | crew adapts (10 %) | strict crew (3 %) |
+| --- | --- | --- | --- |
+| 0 | ECMWF | 11 of 14, 79% (60% to 100%) | 11 of 14, 79% (60% to 100%) |
+| all | ECMWF | 11 of 14, 79% (60% to 100%) | 11 of 14, 79% (60% to 100%) |
+
+##### Counted apart
+
+| Days after the forecast | Source | What happened | Passages |
+| --- | --- | --- | --- |
+| 0 | Best | no answer: There is no file RRFS.wind. | 4 of 60 |
+| 0 | ECMWF | no answer: There is no file ECMWF.wind. | 4 of 60 |
+| 0 | Perfect ECMWF | no answer: There is no file ECMWF waves.wind. | 4 of 60 |
+| 0 | RRFS | no answer: The newest RRFS 13 km run is 103 hours old. There should be a newer one by now. | 4 of 60 |
+| 0 | RRFS | no answer: There is no file RRFS.wind. | 4 of 60 |
+| 0 | RRFS | no answer: leg 12: the boat does not reach the finish before the forecast ends | 11 of 60 |
+| 0 | RRFS | no answer: leg 13: the boat does not reach the finish before the forecast ends | 3 of 60 |
+| 0 | RRFS | no answer: leg 14: the boat does not reach the finish before the forecast ends | 2 of 60 |
+| 0 | Straight | no answer: There is no file RRFS.wind. | 4 of 60 |
+
+### Ocean, Los Angeles to Honolulu
+
+**Do not compare these numbers with the other regions. The plans and the wind that came are both from ECMWF at 0.25 degree. At four buoys around Hawaii the wind that came is about 3 percent too light. Nothing measured the wind on most of the way.**
+
+#### Ocean, Los Angeles to Honolulu: Recent days
+
+25 days in 5 weeks or months.
+
+Best is ECMWF 0.25 alone here, so there is nothing to compare it with.
+
+##### Best, where it has an answer
+
+| Days ahead | Source | Sailed in | Passages | Error, crew adapts (10 %) | Error, strict crew (3 %) | Time lost in minutes, crew adapts (10 %): **at least this much** | Time lost in minutes, strict crew (3 %) | Minutes gained against the straight way, a bit too few (10 % / 3 %) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 0 | Best | ECMWF 0.25 | 91 | +0.2% (-3.5% to +2.5%) | -1.0% (-5.1% to +0.2%) | +147 (+62 to +275) | +573 (+379 to +785) | +173 (-30 to +429) / +309 (-3 to +614) |
+| 1 | Best | ECMWF 0.25 | 82 | -3.0% (-7.3% to +0.3%) | -6.1% (-10.3% to -1.9%) | +230 (+163 to +301) | +759 (+501 to +1031) | +38 (-95 to +240) / +52 (-100 to +202) |
+| 2 | Best | ECMWF 0.25 | 73 | -3.5% (-7.8% to +0.7%) | -7.5% (-10.6% to -2.2%) | +169 (+82 to +247) | +699 (+474 to +934) | +103 (+6 to +244) / +141 (+58 to +235) |
+
+| Days ahead | Source | Sailed in | Average size of the error, crew adapts (10 %) | Average size of the error, strict crew (3 %) | The same in minutes, crew adapts (10 %) | The same in minutes, strict crew (3 %) | Within 10 percent, crew adapts (10 %) | Within 10 percent, strict crew (3 %) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 0 | Best | ECMWF 0.25 | 5.8% (4.4% to 7.5%) | 6.1% (3.9% to 8.4%) | 836 (616 to 1124) | 940 (584 to 1345) | 82% (73% to 91%) | 76% (57% to 90%) |
+| 1 | Best | ECMWF 0.25 | 6.1% (4.2% to 8.1%) | 8.0% (5.5% to 10.7%) | 873 (560 to 1192) | 1212 (791 to 1669) | 76% (60% to 90%) | 65% (47% to 80%) |
+| 2 | Best | ECMWF 0.25 | 6.4% (4.8% to 8.1%) | 8.4% (5.9% to 10.9%) | 879 (627 to 1134) | 1210 (833 to 1579) | 81% (72% to 90%) | 63% (43% to 81%) |
+
+##### How often the boat arrived within the 8 in 10 time
+
+It should be 80%.
+
+| Days after the forecast | Sailed in | crew adapts (10 %) | strict crew (3 %) |
+| --- | --- | --- | --- |
+| 0 | ECMWF 0.25 | none | none |
+| 1 | ECMWF 0.25 | none | none |
+| 2 | ECMWF 0.25 | none | none |
+| all | ECMWF 0.25 | none | none |
+
+##### Counted apart
+
+| Days after the forecast | Source | What happened | Passages |
+| --- | --- | --- | --- |
+| 0 | Best | no answer: There is no file ECMWF 0.25.wind. | 4 of 100 |
+| 0 | Best | no answer: the boat does not reach the finish before the forecast ends | 1 of 100 |
+| 0 | ECMWF 0.25 | no answer: There is no file ECMWF 0.25.wind. | 4 of 100 |
+| 0 | ECMWF 0.25 | no answer: the boat does not reach the finish before the forecast ends | 1 of 100 |
+| 0 | Straight | no answer: There is no file ECMWF 0.25.wind. | 4 of 100 |
+| 0 | Straight | no answer: the boat does not reach the finish before the forecast ends | 5 of 100 |
+| 1 | Best | did not arrive, strict crew (3 %), ECMWF 0.25 | 1 of 100 |
+| 1 | Best | no answer: There is no file ECMWF 0.25.wind. | 4 of 100 |
+| 1 | Best | no answer: the boat does not reach the finish before the forecast ends | 11 of 100 |
+| 1 | ECMWF 0.25 | did not arrive, strict crew (3 %), ECMWF 0.25 | 1 of 100 |
+| 1 | ECMWF 0.25 | no answer: There is no file ECMWF 0.25.wind. | 4 of 100 |
+| 1 | ECMWF 0.25 | no answer: the boat does not reach the finish before the forecast ends | 11 of 100 |
+| 1 | Perfect ECMWF 0.25 | no answer: the boat does not reach the finish before the forecast ends | 1 of 100 |
+| 1 | Straight | did not arrive, strict crew (3 %), ECMWF 0.25 | 2 of 100 |
+| 1 | Straight | no answer: There is no file ECMWF 0.25.wind. | 4 of 100 |
+| 1 | Straight | no answer: the boat does not reach the finish before the forecast ends | 12 of 100 |
+| 2 | Best | did not arrive, crew adapts (10 %), ECMWF 0.25 | 2 of 100 |
+| 2 | Best | did not arrive, strict crew (3 %), ECMWF 0.25 | 2 of 100 |
+| 2 | Best | no answer: There is no file ECMWF 0.25.wind. | 4 of 100 |
+| 2 | Best | no answer: the boat does not reach the finish before the forecast ends | 20 of 100 |
+| 2 | ECMWF 0.25 | did not arrive, crew adapts (10 %), ECMWF 0.25 | 2 of 100 |
+| 2 | ECMWF 0.25 | did not arrive, strict crew (3 %), ECMWF 0.25 | 2 of 100 |
+| 2 | ECMWF 0.25 | no answer: There is no file ECMWF 0.25.wind. | 4 of 100 |
+| 2 | ECMWF 0.25 | no answer: the boat does not reach the finish before the forecast ends | 20 of 100 |
+| 2 | Perfect ECMWF 0.25 | no answer: the boat does not reach the finish before the forecast ends | 5 of 100 |
+| 2 | Straight | no answer: There is no file ECMWF 0.25.wind. | 4 of 100 |
+| 2 | Straight | no answer: the boat does not reach the finish before the forecast ends | 23 of 100 |

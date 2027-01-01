@@ -43,6 +43,12 @@ NOTES = {
     "light and the ECMWF version 5 percent. The plans use HRRR without the correction that the "
     "site has here now, and its forecast was 9 percent too strong. Both make plans look too "
     "hopeful.",
+    "caribbean": "Do not compare these numbers with the other regions. The wind that came is only "
+    "ECMWF's, and Best has no HRRR here. At the one buoy, west of Guadeloupe, the wind that came "
+    "is about 3 percent too light.",
+    "pacific": "Do not compare these numbers with the other regions. The plans and the wind that "
+    "came are both from ECMWF at 0.25 degree. At four buoys around Hawaii the wind that came is "
+    "about 3 percent too light. Nothing measured the wind on most of the way.",
 }
 FAULTS = {
     "touches_land": "touches land",
@@ -135,7 +141,11 @@ def _report_days(region: Region, lines: list[Line]) -> Iterator[str]:
     truths = came_models(region)
     sources = {line["source"] for line in lines}
     models = [model for model in region.models if model in sources]
-    yield from _compare_sources(passages, [BEST, *models], truths)
+    if len(region.models) == 1:
+        yield f"Best is {region.models[0]} alone here, so there is nothing to compare it with."
+        yield from _compare_sources(passages, [BEST], truths)
+    else:
+        yield from _compare_sources(passages, [BEST, *models], truths)
     if len(models) > 1:
         for model in models:
             yield from _compare_sources(passages, [BEST, model], truths)
@@ -162,7 +172,12 @@ def _compare_sources(
     The straight way and the routes on the wind that came have to be there too, because the time
     gained and the time lost are measured from them.
     """
-    yield f"##### {', '.join(sources[:-1])} and {sources[-1]}, where all of them have an answer"
+    first_names, last_name = ", ".join(sources[:-1]), sources[-1]
+    yield (
+        f"##### {first_names} and {last_name}, where all of them have an answer"
+        if first_names
+        else f"##### {last_name}, where it has an answer"
+    )
     rows: list[Row] = []
     for days_ahead in sorted({passage.days_ahead for passage in passages}):
         leaving = [passage for passage in passages if passage.days_ahead == days_ahead]
