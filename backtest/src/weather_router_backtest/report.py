@@ -39,6 +39,10 @@ NOTES = {
     "florida-bahamas": "At three stations, all more than 50 miles from the course, the HRRR "
     "version of the wind that came is about 6 percent too light and the ECMWF version 18 percent. "
     "Nothing measured the wind on the way.",
+    "california": "At the buoys the HRRR version of the wind that came is about 7 percent too "
+    "light and the ECMWF version 5 percent. The plans use HRRR without the correction that the "
+    "site has here now, and its forecast was 9 percent too strong. Both make plans look too "
+    "hopeful.",
 }
 FAULTS = {
     "touches_land": "touches land",
