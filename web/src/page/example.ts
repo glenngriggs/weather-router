@@ -14,7 +14,7 @@ export async function loadExample(): Promise<Example> {
   const basis: Basis = {
     ...example.basis,
     boat,
-    plan: { ...plan, question: { ...plan.question, boatJson } },
+    plan: { ...plan, question: { ...plan.question, boatJson, leastDepth: 'off' } },
   };
   return { basis, madeUnixS, comparison, wind };
 }

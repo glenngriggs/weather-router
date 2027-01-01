@@ -12,12 +12,18 @@ const track = sailLegs([
 ]);
 const changes = courseChanges(track);
 const make = (touches = [] as { latDeg: number; lonDeg: number }[]) =>
-  makeRouteFile('Here to there', { track, touches }, changes, []);
+  makeRouteFile('Here to there', { track, touches }, changes, {
+    closedAreas: [],
+    leastDepth: '6ft',
+  });
 
 test('names the points that keep the route off the land', async () => {
   vi.mocked(callOnce).mockResolvedValue([0, 30, 60, track.length - 1]);
   const { gpx, notice } = await make();
-  expect(vi.mocked(callOnce).mock.lastCall?.[1]).toMatchObject({ corners: [0, 60, 120] });
+  expect(vi.mocked(callOnce).mock.lastCall?.[1]).toMatchObject({
+    corners: [0, 60, 120],
+    leastDepth: '6ft',
+  });
   expect([...gpx.matchAll(/<name>(.*?)<\/name><\/rtept>/g)].map(([, name]) => name)).toEqual([
     'Leave',
     'Bend',

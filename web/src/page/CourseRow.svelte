@@ -3,14 +3,14 @@
   import type { Session } from './session.svelte';
 
   const { session }: { session: Session } = $props();
-  const { form } = $derived(session);
+  const { form, settings } = $derived(session);
 </script>
 
 <!-- What only a race has: marks to round and areas to keep out of. -->
 <div class="fields marks">
   {#each form.marks as mark, i (mark.id)}
     <div class="group" role="group" aria-label="Mark {i + 1}">
-      <PlaceField field={mark} label="Mark {i + 1}" />
+      <PlaceField field={mark} leastDepth={settings.leastDepth} label="Mark {i + 1}" />
       <select bind:value={mark.side} aria-label="Side of the boat">
         <option value="port">to port</option>
         <option value="starboard">to starboard</option>

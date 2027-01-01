@@ -10,7 +10,7 @@
   import TimeField from './TimeField.svelte';
 
   const { session }: { session: Session } = $props();
-  const { form } = $derived(session);
+  const { form, settings } = $derived(session);
 
   const zoneName = $derived(
     formatZone(unixTimeOf(form.leave.day, '12:00', session.zone).unixS, session.zone),
@@ -36,6 +36,7 @@
     <PlaceField
       field={form.from}
       label="From"
+      leastDepth={settings.leastDepth}
       onsettled={() => {
         session.followZone();
       }}
@@ -43,6 +44,7 @@
     <PlaceField
       field={form.to}
       label="To"
+      leastDepth={settings.leastDepth}
       placeholder={form.mode === 'daySail' ? 'can be empty' : ''}
     />
     <label>

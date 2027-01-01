@@ -5,7 +5,9 @@ import { isInside } from '../geometry';
 import { looksLikePosition, readPosition } from '../places/coordinates';
 import { performanceOf, type Mode } from '../planning/boats';
 import type { Question } from '../planning/plan';
+import { DEPTH_NAMES } from '../depth/depthNames';
 import { formatSpan } from '../planning/reasons';
+import type { LeastDepth } from '../land/landFolder';
 import type { Position } from '../position';
 import type { Storm } from '../warnings/storms';
 import { limitsFor, type Boat } from './boats';
@@ -16,8 +18,12 @@ import { NO_OWN_LIMITS, type Settings } from './settings';
 export interface PlaceField {
   text: string;
   place: Place | null;
-  /** How far the place was moved to get it off the land. */
+  /** The place before it was moved, to start from if another least depth is chosen. */
+  asked: Place | null;
+  /** How far the place was moved to get it off the land and out of shallow water. */
   movedNm: number;
+  /** What counted as shallow when the place was found. */
+  leastDepth: LeastDepth;
   /** Why the place was not found. */
   message: string | null;
 }
@@ -85,7 +91,7 @@ const FEWEST_CORNERS = 3;
 const WHERE = 'Type a name or a position, or click on the chart.';
 
 export function emptyField(): PlaceField {
-  return { text: '', place: null, movedNm: 0, message: null };
+  return { text: '', place: null, asked: null, movedNm: 0, leastDepth: 'off', message: null };
 }
 
 export function emptyMark(id: number): MarkField {
@@ -160,6 +166,7 @@ export function toPlan(
       closedAreas: drawnAreas,
       windSource: settings.windSource,
       correctsHabits: settings.correctsHabits,
+      leastDepth: settings.leastDepth,
     },
     daySail: backBy && {
       backByUnixS: backBy.unixS,
@@ -220,12 +227,19 @@ function marksOf({ marks }: Form) {
 }
 
 /** What the boat does at a mark where a sailor could expect something else. */
-export function describeMark({ place, side, isOnLand }: MarkField, number: number): string {
+export function describeMark(
+  { place, side, isOnLand, leastDepth }: MarkField,
+  number: number,
+): string {
   if (!place) return '';
   if (isOnLand) {
+    const isDepthOn = leastDepth !== 'off';
+    const where = isDepthOn
+      ? `is on land or in water that is less than ${DEPTH_NAMES[leastDepth]} deep`
+      : 'is on land';
     return side === 'any'
-      ? `Mark ${number} is on land, so the boat cannot go through it. Choose a side, or a place on the water.`
-      : `Mark ${number} is on land. If that is an island, the boat passes it and leaves it to ${side}.`;
+      ? `Mark ${number} ${where}, so the boat cannot go through it. Choose a side, or a place on ${isDepthOn ? 'deeper' : 'the'} water.`
+      : `Mark ${number} ${where}. If that is an island${isDepthOn ? ' or a shoal' : ''}, the boat passes it and leaves it to ${side}.`;
   }
   // The list of places has some islands next to where they are.
   return side === 'any' || looksLikePosition(place.label)

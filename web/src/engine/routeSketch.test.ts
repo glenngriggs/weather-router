@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest';
 import type { EngineRouteAnswer, TrackPoint } from './engine';
+import { distanceToWayNm } from '../geometry';
 import { averagesOf, sketchOf } from './routeSketch';
 
 /** A boat that sails north along the equator's end of a meridian, one minute of latitude a time. */
@@ -37,10 +38,25 @@ test('a current across the course is no help', () => {
   expect(averagesOf(track).currentHelpKn).toBeCloseTo(0);
 });
 
-test('keeps both ends of a long track and leaves out the weather', () => {
-  const track = Array.from({ length: 1000 }, (_, i) => point(i, i * 60));
+test('keeps the ends and the corners of a long track, and leaves out the weather', () => {
+  const track = Array.from({ length: 1001 }, (_, i) =>
+    point(Math.min(i, 501), i * 60, { lonDeg: Math.max(0, i - 501) / 60 }),
+  );
   const { line } = sketchOf({ track } as EngineRouteAnswer);
-  expect(line.length).toBeLessThanOrEqual(301);
-  expect(line[0]).toEqual({ latDeg: 0, lonDeg: 0 });
-  expect(line.at(-1)).toEqual({ latDeg: 999 / 60, lonDeg: 0 });
+  expect(line).toEqual([
+    { latDeg: 0, lonDeg: 0 },
+    { latDeg: 501 / 60, lonDeg: 0 },
+    { latDeg: 501 / 60, lonDeg: 499 / 60 },
+  ]);
+});
+
+test('stays close to a track with many bends, also if it comes back to its start', () => {
+  const track = Array.from({ length: 3001 }, (_, i) => {
+    const angle = (i / 3000) * 2 * Math.PI;
+    return point(50 * Math.sin(angle), i * 60, { lonDeg: (1 - Math.cos(angle)) * (50 / 60) });
+  });
+  const { line } = sketchOf({ track } as EngineRouteAnswer);
+  const furthestNm = Math.max(...track.map((place) => distanceToWayNm(place, line)));
+  expect(furthestNm).toBeLessThanOrEqual(0.01);
+  expect(line.length).toBeLessThan(300);
 });

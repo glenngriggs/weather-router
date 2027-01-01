@@ -1,25 +1,30 @@
-/** Keeps the straight lines between the course changes of a route off the land. */
+/** Keeps the straight lines between the course changes of a route off the land and the shallows. */
 
 import { crossesArea, furthestFromLeg, sampleRoute } from '../geometry';
-import { LAND_FOLDER } from '../land/landFolder';
-import { LandTiles } from '../land/landTiles';
+import { landTiles } from '../land/landFolder';
 import { boxAround } from '../passageArea';
-import type { Position } from '../position';
+import { distanceNm, normalizeLonDeg, type Position } from '../position';
 import type { ClearCourseRequest, TrackPoint } from './engine';
 import { Coastline } from './pkg/weather_router_web.js';
 
 /** Up to 3 miles, a way over water has corners only if something is in the way. */
 const PIECE_NM = 2.9;
 const LAND_AROUND_NM = 1;
+/** Twice SAME_PLACE_NM in engine/src/route.rs, about 40 meters. */
+const SHORTEST_LEG_NM = 0.02;
+/** Less than a foot has no direction that could be trusted. */
+const NO_LEG_NM = 0.0001;
+const NM_PER_DEGREE = 60;
 
 /** The track points to steer for, in order: those that were asked for, and more where it takes them. */
 export async function clearCourse({
   track,
   corners,
   closedAreas,
+  leastDepth,
 }: ClearCourseRequest): Promise<number[]> {
   const coastline = new Coastline(
-    await new LandTiles(LAND_FOLDER).load(boxAround(track, LAND_AROUND_NM)),
+    await landTiles(leastDepth).load(boxAround(track, LAND_AROUND_NM)),
   );
   try {
     return splitLegs(track, corners, (from, to) => {
@@ -34,16 +39,29 @@ export async function clearCourse({
   }
 }
 
-function isOverWater(start: Position, finish: Position, coastline: Coastline): boolean {
+/** For up to 3 miles. Both ends can be the same. */
+export function isOverWater(start: Position, finish: Position, coastline: Coastline): boolean {
   try {
-    const way = JSON.parse(
-      coastline.way_over_water(JSON.stringify({ start, finish })),
-    ) as unknown[];
+    const ends = JSON.stringify({ start, finish: atLeastApart(start, finish) });
+    const way = JSON.parse(coastline.way_over_water(ends)) as unknown[];
     return way.length === 2;
   } catch {
     // One of the ends is on land, or no way leads to the other.
     return false;
   }
+}
+
+/** The engine finds no way between two ends that are so close, so a short step is made longer. */
+function atLeastApart(start: Position, finish: Position): Position {
+  const apartNm = distanceNm(start, finish);
+  if (apartNm >= SHORTEST_LEG_NM) return finish;
+  if (apartNm < NO_LEG_NM)
+    return { ...start, latDeg: start.latDeg + SHORTEST_LEG_NM / NM_PER_DEGREE };
+  const longer = SHORTEST_LEG_NM / apartNm;
+  return {
+    latDeg: start.latDeg + longer * (finish.latDeg - start.latDeg),
+    lonDeg: normalizeLonDeg(start.lonDeg + longer * normalizeLonDeg(finish.lonDeg - start.lonDeg)),
+  };
 }
 
 /**

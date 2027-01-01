@@ -9,6 +9,7 @@
   --ink: #1b1b1b;
   --gray: #4a4a4a;
   --line: #7a766b;
+  --shallow: #cfe3ee;
   --route: #b0127b;
   /* Around labels on the chart. */
   --halo: #e9dfc3;
@@ -44,6 +45,7 @@
   --ink: #ee4a34;
   --gray: #dc3f2b;
   --line: #b63828;
+  --shallow: #45160d;
   --route: #ff8f7e;
   --halo: #000000;
 
@@ -423,7 +425,8 @@ button.plain {
   font-size: var(--text-small);
 }
 
-.legend li::before {
+.legend li::before,
+.depth-key::before {
   content: '';
   display: inline-block;
   width: 16px;
@@ -433,10 +436,32 @@ button.plain {
   background: var(--step, var(--water));
 }
 
+/* Without square corners, because Chromium without a graphics card can leave a hole in the chart
+   between this and the credit. */
+.depth-key {
+  --step: var(--shallow);
+
+  position: absolute;
+  top: 0;
+  right: 0;
+  max-width: 50%;
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--line);
+  border-width: 0 0 1px 1px;
+  border-radius: 1px;
+  background: var(--paper);
+  font-size: var(--text-small);
+}
+
+.depth-key.missing::before {
+  content: none;
+}
+
 .example {
   position: absolute;
   top: 0;
   left: 0;
+  max-width: 50%; /* The other half is for the depth key. */
   padding: var(--space-1) var(--space-2);
   border: 1px solid var(--line);
   border-width: 0 1px 1px 0;
@@ -655,6 +680,34 @@ tr.best > * {
   width: 215px;
   height: 26px;
   margin-left: auto;
+}
+
+.settings select.short {
+  width: 80px;
+}
+
+.agreement {
+  width: 640px;
+  max-width: 100vw;
+  padding: var(--space-4);
+  border: 1px solid var(--ink);
+  background: var(--paper);
+  color: var(--ink);
+  font-size: var(--text-small);
+}
+
+.agreement[open] {
+  display: grid;
+  gap: var(--space-3);
+}
+
+/* The lines are those of the agreement. */
+.agreement-text {
+  max-height: 50vh;
+  overflow: auto;
+  padding: var(--space-2);
+  border: 1px solid var(--line);
+  white-space: pre-line;
 }
 
 /* Layout B: the logbook. Chart and time on the left, the logbook on the right. */

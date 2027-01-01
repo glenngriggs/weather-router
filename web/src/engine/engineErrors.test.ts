@@ -20,6 +20,21 @@ test('says that the way around an island may be closed on the map', () => {
   expect(explainProblem(new Error(ends))).not.toContain('our map');
 });
 
+test('says that the water may be too shallow, and what to choose instead', () => {
+  const closed = new Error('there is no way over water from the start to the finish');
+  expect(explainProblem(closed)).not.toContain('ft');
+  expect(explainProblem(closed, '12ft')).toContain(
+    'The charts may leave no way that is 12 ft deep. Or set the depth to 6 ft or off in the settings.',
+  );
+  expect(explainProblem(closed, '6ft')).toContain('Or switch the depth off in the settings.');
+  expect(explainProblem(new Error('leg 2: the start is on land'), '6ft')).toContain(
+    'shallower than 6 ft',
+  );
+  expect(
+    explainProblem(new Error('the start and the finish are the same place'), '6ft'),
+  ).not.toContain('ft');
+});
+
 test('has advice for every reason that the engine gives for no route', () => {
   const read = (name: string) => readFileSync(`../engine/src/${name}.rs`, 'utf8');
   const reasons = ['route', 'plan', 'simulator'].flatMap((name) =>

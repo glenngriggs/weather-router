@@ -23,6 +23,7 @@ import type {
   WeatherFiles,
   Work,
 } from '../engine/engine';
+import type { LeastDepth } from '../land/landFolder';
 import type { Position } from '../position';
 import type { WindChoice } from '../weather/bestWind';
 import {
@@ -63,6 +64,8 @@ export interface Question extends WindChoice {
   motoring: Motoring | null;
   /** Areas to keep out of, each as a list of corners: those the sailor drew and those of storms. */
   closedAreas: Position[][];
+  /** The route keeps out of water that is shallower on the charts. */
+  leastDepth: LeastDepth;
 }
 
 export interface Course {
@@ -204,6 +207,8 @@ export type Departure = { departureUnixS: number } & (
       'finishUnixS' | 'brokenLimits' | 'uncheckedLimits' | 'summary' | 'notices' | keyof Dangers
     > & {
       averages: Averages;
+      /** Few points, to look up what is under it. */
+      line: Position[];
       problem: null;
     })
   | { problem: string }
@@ -353,12 +358,13 @@ export class Planner {
     // A question about an old route must not throw out the weather of a new one.
     work.signal?.throwIfAborted();
     checkQuestion(question);
-    const { course, departureUnixS, window, windSource, correctsHabits } = question;
+    const { course, departureUnixS, window, windSource, correctsHabits, leastDepth } = question;
     const weather = await this.#courses.get(
       {
         points: [course.start, ...course.marks, course.finish],
         windSource,
         correctsHabits,
+        leastDepth,
         firstDepartureUnixS: window?.firstUnixS ?? departureUnixS,
         lastDepartureUnixS: window?.lastUnixS ?? departureUnixS,
         ...trips,

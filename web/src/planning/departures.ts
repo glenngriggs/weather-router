@@ -38,7 +38,7 @@ async function tryDeparture(job: Job, departureUnixS: number): Promise<Departure
   const request = routeRequest(question, { isQuick: true });
   const result = only(await ask(job, 'sketchRoutes', [request]));
   if (result.problem !== null) return { departureUnixS, problem: result.problem };
-  const { finishUnixS, summary, averages } = result.answer;
+  const { finishUnixS, summary, averages, line } = result.answer;
   return {
     departureUnixS,
     finishUnixS,
@@ -47,6 +47,7 @@ async function tryDeparture(job: Job, departureUnixS: number): Promise<Departure
     ...dangersOf(result.answer),
     summary,
     averages,
+    line,
     notices: noticesOf(result.answer, departureUnixS),
     problem: null,
   };

@@ -8,6 +8,7 @@ import {
   type Mark,
   type Work,
 } from '../engine/engine';
+import type { LeastDepth } from '../land/landFolder';
 import { chooseRun, modelsFor, type WindChoice } from '../weather/bestWind';
 import type { ModelRun } from './plan';
 
@@ -20,6 +21,7 @@ export interface Trips extends WindChoice {
   firstDepartureUnixS: number;
   lastDepartureUnixS: number;
   daySail?: CourseRequest['daySail'];
+  leastDepth: LeastDepth;
 }
 
 interface Loaded {
@@ -103,8 +105,8 @@ function toRequest({ daySail = null, ...trips }: Trips): CourseRequest {
 }
 
 function covers(loaded: CourseRequest, asked: CourseRequest): boolean {
-  const place = ({ points, windSource, correctsHabits, daySail }: CourseRequest) =>
-    JSON.stringify([points, windSource, correctsHabits, daySail]);
+  const place = ({ points, windSource, correctsHabits, daySail, leastDepth }: CourseRequest) =>
+    JSON.stringify([points, windSource, correctsHabits, daySail, leastDepth]);
   return (
     place(loaded) === place(asked) &&
     loaded.firstDepartureUnixS <= asked.firstDepartureUnixS &&

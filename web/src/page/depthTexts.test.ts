@@ -1,0 +1,87 @@
+import { expect, test } from 'vitest';
+import type { DepthReport, PartOfRoute } from '../depth/checkDepths';
+import type { LeastDepth } from '../land/landFolder';
+import { describeBanks, describeDepth, describeLegs, nameDepth } from './depthTexts';
+
+const HOUR_S = 3600;
+const NONE: PartOfRoute = { share: 0, stretches: [] };
+const part = (share: number, fromHour: number, untilHour: number): PartOfRoute => ({
+  share,
+  stretches: [
+    {
+      from: { latDeg: 0, lonDeg: 0, timeUnixS: fromHour * HOUR_S },
+      until: { latDeg: 0, lonDeg: 0, timeUnixS: untilHour * HOUR_S },
+    },
+  ],
+});
+const CLEAR: DepthReport = { noChart: NONE, coarseChart: NONE, banks: NONE, passesBermuda: false };
+const ROUTE = { leastDepth: '6ft' as const, lengthNm: 100, zone: 'UTC' };
+const describe = (value: DepthReport, more = {}) =>
+  describeDepth({ kind: 'done', value }, { ...ROUTE, ...more });
+
+test('a route counts as checked only if all of it was', () => {
+  expect(describe(CLEAR).title).toBe(
+    'The whole route keeps out of water that NOAA’s charts show as shallower than 6 ft at low water.',
+  );
+  const some = describe({ ...CLEAR, noChart: part(0.1, 2, 4), coarseChart: part(0.2, 5, 6) });
+  expect(some.title).toBe('Depth was checked on only part of this route.');
+  expect(some.details).toContain('There is no chart for 10 nm: Thu 02:00 to 04:00 UTC.');
+  expect(some.details.join(' ')).toContain('shoals can be missing, for 20 nm: Thu 05:00 to 06:00');
+  expect(describe({ ...CLEAR, noChart: part(1, 0, 9) }).title).toBe(
+    'Depth was not checked on this route.',
+  );
+});
+
+test('nothing looks checked while the depth is off, or not looked up, or not known', () => {
+  const states = [
+    describeDepth({ kind: 'done', value: CLEAR }, { ...ROUTE, leastDepth: 'off' }),
+    describeDepth({ kind: 'idle' }, ROUTE),
+    describeDepth({ kind: 'loading', progress: { text: '', share: null } }, ROUTE),
+    describeDepth({ kind: 'failed', problem: 'No answer.' }, ROUTE),
+  ];
+  for (const { title } of states) expect(title).toContain('not checked');
+  expect(states[3]?.details.join(' ')).toContain('No answer.');
+});
+
+test('the legs of the saved file are only as well checked as the route', () => {
+  const legs = (value: DepthReport, leastDepth: LeastDepth = '12ft') =>
+    describeLegs({ kind: 'done', value }, { leastDepth, lengthNm: 100 });
+  const keep =
+    'Its legs keep off the land and out of water charted as shallower than 12 ft, so it has more points than the log.';
+  expect(legs(CLEAR)).toBe(`${keep} It was not checked for buoys or traffic.`);
+  expect(legs({ ...CLEAR, noChart: part(0.1, 2, 4), coarseChart: part(0.05, 5, 6) })).toBe(
+    `${keep} For 15 nm the depth was not checked. It was not checked for buoys or traffic.`,
+  );
+  expect(legs({ ...CLEAR, noChart: part(1, 0, 9) })).toContain('The depth was not checked.');
+  expect(legs(CLEAR, 'off')).toBe(
+    'Its legs keep off the land, so it has more points than the log. It was not checked for depth, buoys or traffic.',
+  );
+  const unknown = describeLegs({ kind: 'failed', problem: '' }, { leastDepth: '6ft', lengthNm: 9 });
+  expect(unknown).toContain('The depth was not checked.');
+});
+
+test('speaks of a share for the area of a day sail', () => {
+  const area = describe({ ...CLEAR, noChart: { ...NONE, share: 0.4 } }, { lengthNm: null });
+  expect(area.title).toContain('part of this area');
+  expect(area.details[0]).toBe('There is no chart in 40 percent of it.');
+});
+
+test('has a few words for tables', () => {
+  const on = { leastDepth: '6ft' as const, lengthNm: 100 };
+  const gap = { ...CLEAR, noChart: part(0.1, 0, 1), banks: part(0.1, 0, 1) };
+  expect(nameDepth(CLEAR, on)).toEqual([]);
+  expect(nameDepth(gap, on)).toEqual(['crosses shallow banks', 'depth not checked for 10 nm']);
+  expect(nameDepth(undefined, on)).toEqual(['depth not checked']);
+  expect(nameDepth(gap, { ...on, leastDepth: 'off' })).toEqual(['crosses shallow banks']);
+});
+
+test('warns of banks and of Bermuda, and that the map of the banks is coarse', () => {
+  const warn = (report: Partial<DepthReport>) =>
+    describeBanks({ ...CLEAR, ...report }, { zone: 'UTC', isArea: false });
+  expect(warn({})).toEqual([]);
+  const [banks] = warn({ banks: part(0.3, 1, 3) });
+  expect(banks).toContain('crosses shallow banks, Thu 01:00 to 03:00 UTC');
+  expect(banks).toContain('GEBCO');
+  expect(banks).toContain('too coarse near shore');
+  expect(warn({ passesBermuda: true })[0]).toContain('reefs of Bermuda');
+});

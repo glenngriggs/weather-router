@@ -81,7 +81,7 @@ export function describeStormDangers(
     const inside = samples.filter((place) => closedAreas.some((closed) => isInside(place, closed)));
     const [first, last] = [inside[0], inside.at(-1)];
     if (!first || !last) return [];
-    const span = formatSpan({ fromUnixS: first.timeUnixS, untilUnixS: last.timeUnixS }, zone);
+    const span = formatPeriod({ fromUnixS: first.timeUnixS, untilUnixS: last.timeUnixS }, zone);
     return [
       `${name}: the route goes through the area where its center or its gales may go, ${span}. Do not sail it.`,
     ];
@@ -91,7 +91,7 @@ export function describeStormDangers(
     ...met,
     ...dangers.map(({ kind, places, boatThere }) => {
       const where = places.length > 0 ? `: ${places.join('; ')}` : '';
-      return `${kind} ${area ? 'in this area' : 'on the route'} ${formatSpan(boatThere, zone)}${where}.`;
+      return `${kind} ${area ? 'in this area' : 'on the route'} ${formatPeriod(boatThere, zone)}${where}.`;
     }),
   ];
 }
@@ -174,7 +174,7 @@ function describeMarine(warning: MarineWarning, zone: string, isArea: boolean): 
     title: kind,
     text: [
       `from ${formatDayTime(fromUnixS, zone)}${until}${names ? `, ${names}` : ''}.`,
-      `${isArea ? 'The boat can be' : 'The route is'} there ${formatSpan(boatThere, zone)}.`,
+      `${isArea ? 'The boat can be' : 'The route is'} there ${formatPeriod(boatThere, zone)}.`,
       'From the National Weather Service.',
       text,
     ].join(' '),
@@ -213,7 +213,7 @@ function describeThunderstorms(
   const highest = chances.reduce((most, chance) => (chance.percent > most.percent ? chance : most));
   const chance = Math.round(highest.percent);
   if (chance === 0) return 'Thunderstorms: no chance in the forecast where it was checked.';
-  return `Thunderstorms: at most ${chance} percent chance ${isArea ? 'in the area' : 'along the route'}, ${formatSpan(highest, zone)}. They can come without any warning.`;
+  return `Thunderstorms: at most ${chance} percent chance ${isArea ? 'in the area' : 'along the route'}, ${formatPeriod(highest, zone)}. They can come without any warning.`;
 }
 
 /** The same reason for several parts of the route becomes one sentence. */
@@ -225,7 +225,7 @@ function describeGaps(gaps: Gap[], zone: string, isArea: boolean): string[] {
       .flatMap(({ stretch }) =>
         stretch
           ? [
-              formatSpan(
+              formatPeriod(
                 { fromUnixS: stretch.from.timeUnixS, untilUnixS: stretch.until.timeUnixS },
                 zone,
               ),
@@ -238,7 +238,7 @@ function describeGaps(gaps: Gap[], zone: string, isArea: boolean): string[] {
 }
 
 /** "Sat 23:19 to Sun 01:43 CDT", without the second day if it is the same. */
-function formatSpan(
+export function formatPeriod(
   { fromUnixS, untilUnixS }: { fromUnixS: number; untilUnixS: number },
   zone: string,
 ): string {

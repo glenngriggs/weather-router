@@ -3,16 +3,22 @@
 import os
 import shutil
 import sys
+from collections.abc import Collection
 from pathlib import Path
 
 
-def install(new: Path, out: Path, failures: int) -> None:
-    """Put the new folder in the place of the old one, which is deleted."""
+def install(new: Path, out: Path, failures: int, outdated: Collection[str] = ()) -> None:
+    """Put the new folder in the place of the old one, which is deleted.
+
+    What is outdated was made from the old files, and has to be made again.
+    """
     if failures:
         sys.exit(f"{failures} checks failed. {out} is unchanged, the new files are in {new}.")
     finish_last_install(out)
     made = {item.name for item in new.iterdir()}
-    others = sorted({item.name for item in out.iterdir()} - made) if out.exists() else []
+    others = (
+        sorted({item.name for item in out.iterdir()} - made - {*outdated}) if out.exists() else []
+    )
     if others:
         # Replacing the folder would delete these, and we did not make them.
         sys.exit(

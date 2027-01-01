@@ -5,13 +5,22 @@
   import { Protocol } from 'pmtiles';
   import type { FeatureCollection } from 'geojson';
   import { untrack, type Snippet } from 'svelte';
+  import { DEPTH_NAMES } from '../depth/depthNames';
   import type { AreaAnswer } from '../engine/engine';
+  import type { LeastDepth } from '../land/landFolder';
   import type { Colors } from '../page/settings';
   import { boxAround } from '../passageArea';
   import type { Position } from '../position';
   import { barbName, drawBarb } from './barbs';
   import { areaOf, collect, gridLines, lineOf, outlineOf } from './chartShapes';
-  import { chartLayers, chartStyle, pageColor, type ShapeName } from './chartStyle';
+  import {
+    chartLayers,
+    chartStyle,
+    SHALLOW,
+    drawShallow,
+    pageColor,
+    type ShapeName,
+  } from './chartStyle';
   import { shadeWind } from './shading';
   import { windAt, type WindGrid } from './windGrid';
 
@@ -25,6 +34,8 @@
     others: { track: Position[]; isDashed: boolean }[];
     laylines: Position[][];
     closedAreas: Position[][];
+    /** Water that is shallower on the charts is drawn in another color. */
+    leastDepth?: LeastDepth;
     /** Where the boat can be, drawn as one outline. */
     reach: AreaAnswer[];
     wind: WindGrid | null;
@@ -45,6 +56,7 @@
     others,
     laylines,
     closedAreas,
+    leastDepth = 'off',
     reach,
     wind,
     unixS,
@@ -69,6 +81,7 @@
 
   let map = $state.raw<maplibregl.Map>();
   let hasFailed = $state(false);
+  let isShallowMissing = $state(false);
   /** Where barbs stand: evenly on the screen, over water only. */
   let barbPlaces = $state.raw<Position[]>([]);
 
@@ -112,6 +125,10 @@
     });
     newMap.on('mouseout', () => {
       onhover(null);
+    });
+    newMap.on('error', (event) => {
+      if ('sourceId' in event && event.sourceId === SHALLOW) isShallowMissing = true;
+      else console.error(event.error);
     });
     newMap.on('load', () => (map = newMap));
     return () => {
@@ -186,6 +203,8 @@
 
   $effect(() => {
     paint(map, colors);
+    isShallowMissing = false;
+    if (map) drawShallow(map, leastDepth);
   });
 
   $effect(() => {
@@ -240,3 +259,12 @@
 {/if}
 <div class="map" {@attach (element: HTMLDivElement) => untrack(() => showMap(element))}></div>
 {#if map}{@render children(map)}{/if}
+{#if leastDepth !== 'off' && !hasFailed}
+  {#if isShallowMissing}
+    <p class="depth-key missing">The shallow water could not be drawn here.</p>
+  {:else}
+    <p class="depth-key">
+      shallower than {DEPTH_NAMES[leastDepth]} on a chart. Other water may have no chart.
+    </p>
+  {/if}
+{/if}

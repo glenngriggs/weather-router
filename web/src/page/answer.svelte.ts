@@ -1,7 +1,9 @@
 /** One finished answer and everything that is worked out about it afterwards. */
 
 import { makeWindGrid, type WindGrid } from '../chart/windGrid';
-import type { AreaAnswer, TrackPoint } from '../engine/engine';
+import type { DepthReport } from '../depth/checkDepths';
+import { callOnce, type AreaAnswer, type TrackPoint } from '../engine/engine';
+import type { RoutePoint } from '../geometry';
 import { checkModels, type ModelChecks } from '../measured/modelCheck';
 import { boxAround } from '../passageArea';
 import type {
@@ -55,6 +57,11 @@ export class Answer {
   readonly exampleOfUnixS: number | null;
 
   readonly wind = new Part<WindGrid>();
+  /** Where the route, or the area of a day sail, was checked for depth. */
+  readonly depth = new Part<DepthReport>();
+  /** The same for each departure in the table, and for each of the other routes. */
+  readonly departureDepths = new Part<(DepthReport | undefined)[]>();
+  readonly otherDepths = new Part<(DepthReport | undefined)[]>();
   readonly comparison = new Part<Comparison>();
   readonly trials = new Part<Trials>();
   readonly modelChecks = new Part<ModelChecks>();
@@ -124,6 +131,7 @@ export class Answer {
     void this.wind.load(signal, () =>
       makeWindGrid(windFiles, boxAround(places, marginAroundNm(places)), this.span),
     );
+    void this.#checkDepths(signal);
     const show = (warnings: RouteWarnings) => {
       this.warnings = warnings;
     };
@@ -160,6 +168,11 @@ export class Answer {
     const question = this.#question;
     if (!this.comparison.value)
       await this.comparison.load(signal, (work) => planner.compareRoutes(question, route, work));
+    const { others = [] } = this.comparison.value ?? {};
+    if (others.length > 0 && !this.otherDepths.value)
+      void this.otherDepths.load(signal, () =>
+        this.#reportDepths(others.map((other) => other.route?.track ?? [])),
+      );
     if (plan.question.mode === 'daySail' || signal.aborted || this.trials.value) return;
     await this.trials.load(signal, (work) => planner.tryChanges(question, route, work));
   }
@@ -188,6 +201,30 @@ export class Answer {
     const offer = this.offer.value;
     if (!offer) return;
     await this.ensemble.load(this.#stop.signal, (work) => planner.routeEnsemble(offer, work));
+  }
+
+  async #checkDepths(signal: AbortSignal): Promise<void> {
+    const { area, departures } = this.basis;
+    const cells = area?.cells.map((cell) => ({ ...cell, timeUnixS: cell.earliestArrivalUnixS }));
+    await this.depth.load(signal, async () => {
+      const [report] = await this.#reportDepths([cells ?? this.track], cells !== undefined);
+      if (!report) throw new Error('There is no route to look up.');
+      return report;
+    });
+    if (!departures) return;
+    // In this table only the distance counts and not the time.
+    const lines = departures.departures.map((one) =>
+      one.problem === null ? one.line.map((place) => ({ ...place, timeUnixS: 0 })) : [],
+    );
+    await this.departureDepths.load(signal, () => this.#reportDepths(lines));
+  }
+
+  /** Nothing for a route that is not there. */
+  async #reportDepths(routes: RoutePoint[][], isArea = false) {
+    const { leastDepth } = this.basis.plan.question;
+    const found = routes.filter((route) => route.length > 0);
+    const reports = await callOnce('checkDepths', { leastDepth, routes: found, isArea });
+    return routes.map((route) => reports[found.indexOf(route)]);
   }
 
   /** Stops the search for more routes. It would throw out the weather of a new course. */

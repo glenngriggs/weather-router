@@ -10,15 +10,12 @@ import {
   withStorms,
   type Form,
 } from './form';
+import { fieldOf } from './session.svelte';
 import { FIRST_SETTINGS } from './settings';
 
 const utcS = (text: string) => Date.parse(text) / 1000;
-const field = (label: string, latDeg: number, lonDeg: number, zone = 'America/Chicago') => ({
-  text: label,
-  place: { label, latDeg, lonDeg, zone },
-  movedNm: 0,
-  message: null,
-});
+const field = (label: string, latDeg: number, lonDeg: number, zone = 'America/Chicago') =>
+  fieldOf({ label, latDeg, lonDeg, zone });
 const CHICAGO = field('Chicago', 41.9, -87.5);
 const MACKINAC = field('Mackinac Island', 45.8, -84.6, 'America/Detroit');
 const F27 = boatOf('f-27');
@@ -125,6 +122,9 @@ test('an island is a mark to go around and not one to go through', () => {
   );
   const through = { ...island, side: 'any' as const };
   expect(() => plan({ marks: [through] })).toThrow('cannot go through it. Choose a side');
+  expect(describeMark({ ...island, leastDepth: '6ft' }, 1)).toBe(
+    'Mark 1 is on land or in water that is less than 6 ft deep. If that is an island or a shoal, the boat passes it and leaves it to port.',
+  );
 });
 
 test('says that a name on the water is only a point, and nothing about a buoy', () => {

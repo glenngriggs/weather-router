@@ -8,6 +8,8 @@ import type {
   Trip,
   WithoutSails,
 } from '../engine/engine';
+import { nameLand } from '../depth/depthNames';
+import type { LeastDepth } from '../land/landFolder';
 import { formatPosition } from '../places/coordinates';
 import { formatDayTimeZone } from '../format/times';
 import { formatWaves, formatWind, formatWindLimit, type HeightUnit } from '../format/units';
@@ -121,10 +123,13 @@ export function dangersOf({ touches, wrongSideMarks, withoutSails }: Dangers): D
 export function describeDangers(
   { touches: [touched], wrongSideMarks, withoutSails }: Dangers,
   zone: string,
+  leastDepth: LeastDepth = 'off',
 ): string[] {
   return [
     ...(touched
-      ? [`The route touches land or a closed area near ${formatPosition(touched)}. Do not sail it.`]
+      ? [
+          `The route touches ${nameLand(leastDepth)} or a closed area near ${formatPosition(touched)}. Do not sail it.`,
+        ]
       : []),
     ...(withoutSails ? [describeNoSails(withoutSails, zone)] : []),
     ...wrongSideMarks.map(

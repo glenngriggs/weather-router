@@ -10,7 +10,7 @@ A free web page that finds the fastest route for a sailboat through the forecast
 
 You give it a start, a finish, a boat and a time to leave. It reads the newest forecasts, tries the useful courses for every stretch of the way, and draws the fastest route that stays off the land on its map. Next to it you see when you arrive, how strong the wind gets and where, when to change sails, when to turn the bow through the wind (tack) or the stern (gybe), and the official US warnings on the way. It also shows how much the answer changes with another forecast, with more or less wind, or with a slower boat. The track can be saved as a GPX file for a chart plotter. It all runs in your browser. There is no account, and your settings stay on your computer.
 
-Use it to plan, not to navigate. It knows the coast but not the depth, so check the route on a proper chart before you go.
+Use it to plan, not to navigate. It can keep out of charted shallows in US waters, but check every route on a proper chart before you go.
 
 ## How to use it
 
@@ -86,23 +86,29 @@ What you should know about these numbers:
 
 ### Against old forecasts
 
-The next test asks how wrong the arrival time would have been if you had used the router on a past day. It plans on the forecast of that day and then sails in the wind that came. Only Lake Michigan is done so far, with 24 days in autumn 2026 and four boats from Chicago to Mackinac, a trip of about 36 hours. The other waters are still being worked on.
+The next test asks how wrong the arrival time would have been if you had used the router on a past day. It plans on the forecast of that day and then sails in the wind that came. Three regions are done so far, each with 24 days in autumn 2026 and four boats. The other waters are still being worked on.
 
-| Leaving | Average error of the time | In hours | Within 10 percent |
+| Trip | Leaving after the forecast | Average error of the time | Within 10 percent |
 | --- | --- | --- | --- |
-| right after the forecast | 5 to 7% | 2 to 3 | 75 to 83% of trips |
-| 1 day later | 8 to 10% | 3 to 4 | 59 to 77% |
-| 2 days later | 8 to 10% | 3 to 4 | 57 to 67% |
+| Chicago to Mackinac, about 36 hours | right away | 2 to 3 hours | 75 to 83% of trips |
+| | 1 day | 3 to 4 hours | 59 to 77% |
+| | 2 days | 3 to 4 hours | 57 to 67% |
+| Marblehead to Halifax, about 38 hours | right away | 2 to 2.3 hours | 85 to 89% |
+| | 1 day | 1.9 to 2.1 hours | 85 to 92% |
+| | 2 days | 2 to 2.7 hours | 71 to 85% |
+| Newport to Bermuda, about 64 hours | right away | 3.6 to 4.3 hours | 84 to 88% |
+| | 1 day | 6.6 to 8.2 hours | 55 to 68% |
+| | 2 days | 5.8 to 6.1 hours | 68 to 73% |
 
 Each pair of numbers covers two ways to tell which wind came, and two kinds of crew: one that adapts to the wind and one that keeps close to the planned track.
 
 - This only shows the error of the forecast. The same table plans and sails, so the error of the boat comes on top.
-- The planned route was not clearly faster than the straight way in these weeks. On average it was between 21 minutes faster and 13 minutes slower, depending on the day, the wind and the crew.
-- The mix of models that the page uses, called Best, was not clearly better or worse than ECMWF alone.
-- The wind that came is from a model too, and about 15 percent too light on the water. That makes the sailed times too long.
-- These plans did not have the correction of HRRR that the page uses now.
+- The planned route was not clearly faster than the straight way in these weeks.
+- The page mixes several models, called Best. On the way to Halifax and to Bermuda, ECMWF alone was mostly 1 to 3 percentage points closer. On Lake Michigan neither was clearly better. The page shows both.
+- The wind that came is from a model too. It was about 15 percent too light on Lake Michigan and up to 4 percent too light in the other two, which makes the sailed times too long.
+- The plans on Lake Michigan did not have the correction of HRRR that the page uses now.
 
-We also compared the forecasts alone with buoys and other stations on Lake Michigan, in five weeks of autumn 2026, 6 to 48 hours ahead. The vector error also counts wrong directions and wrong times.
+We also compared the forecasts alone with buoys and other stations, here on Lake Michigan in five weeks of autumn 2026, 6 to 48 hours ahead. The vector error also counts wrong directions and wrong times.
 
 | On the water, 9824 hours | HRRR | RRFS | ECMWF | Best |
 | --- | --- | --- | --- | --- |
@@ -113,7 +119,9 @@ So ECMWF had too little wind on the water, most of all off Chicago. At shore sta
 
 ### What it does not know
 
-- Depth is not checked at all. Rocks, wrecks, bars and shoals under water are not in the map.
+- Depth is only checked if you choose a least depth in the settings, and only in US waters with a good enough chart. Each route says where it was not checked.
+- Even there, rocks between the soundings, shoals that have moved and mistakes of old surveys are not known. There is no margin for tide, waves or the boat.
+- The shallow banks of the Bahamas and the Caribbean are only known roughly. The page warns if a route crosses them but does not keep off. The reefs of Bermuda are not known at all.
 - The coast is only detailed for the US, the Bahamas, the Caribbean, Bermuda, the Azores, the Canary Islands, and from the English Channel to Lisbon. Everywhere else it is rough, and rocks and piers off the shore are left out.
 - Buoys, traffic, fishing gear, cables and bridges are not checked either.
 - Forecasts miss squalls and thunderstorms, and those are what capsize multihulls.
@@ -152,7 +160,7 @@ You need [Git](https://git-scm.com/), [Node](https://nodejs.org/) 26 and [Rust](
 git clone https://github.com/glenngriggs/weather-router.git
 cd weather-router
 mkdir -p web/public/map
-curl -L https://github.com/glenngriggs/weather-router/releases/download/map-1/map.tar.gz | tar xz -C web/public/map
+curl -L https://github.com/glenngriggs/weather-router/releases/download/map-2/map.tar.gz | tar xz -C web/public/map
 rustup target add wasm32-unknown-unknown
 cargo install wasm-bindgen-cli --version 0.2.130 --locked
 cd web
@@ -162,6 +170,8 @@ npm run dev
 ```
 
 Then open http://localhost:5173/weather-router/.
+
+The map package holds files made from NOAA's charts. By using them you accept [NOAA's agreement](https://www.charts.noaa.gov/ENCs/ENC_Agreement.shtml), which is also in the package.
 
 The page works without buoy readings and without NOAA's waves for the Great Lakes. To have them too, install [uv](https://docs.astral.sh/uv/) and run this in the folder `weather`. Run it again when they get old.
 

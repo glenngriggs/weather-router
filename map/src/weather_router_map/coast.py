@@ -73,8 +73,8 @@ class Coast:
         if tile is None:
             return False
         lon, lat = lon_deg * UNITS_PER_DEG, place.lat_deg * UNITS_PER_DEG
-        going_north = _crossings(tile.coast, along=1, fixed=tile.west, start=tile.south, end=lat)
-        going_east = _crossings(tile.coast, along=0, fixed=lat, start=tile.west, end=lon)
+        going_north = crossings(tile.coast, along=1, fixed=tile.west, start=tile.south, end=lat)
+        going_east = crossings(tile.coast, along=0, fixed=lat, start=tile.west, end=lon)
         return tile.corner_is_land != ((going_north + going_east) % 2 == 1)
 
     def is_crossed(self, start: Place, finish: Place) -> bool:
@@ -175,7 +175,7 @@ def _tile_edge(deg: float) -> int:
     return math.floor(deg / TILE_DEG) * TILE_DEG
 
 
-def _crossings(coast: CoastPieces, along: int, fixed: float, start: float, end: float) -> int:
+def crossings(coast: CoastPieces, along: int, fixed: float, start: float, end: float) -> int:
     """How often a straight walk along one axis crosses a coastline."""
     across = 1 - along
     is_crossed = (coast.starts[:, across] > fixed) != (coast.ends[:, across] > fixed)

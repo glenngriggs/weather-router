@@ -7,6 +7,7 @@
   import { describeBoatSpeeds, describeDoubt, describeExample, describeRuns } from './answerTexts';
   import CourseLog from './CourseLog.svelte';
   import Credits from './Credits.svelte';
+  import { describeDepth, describeLegs } from './depthTexts';
   import Departures from './Departures.svelte';
   import HowSure from './HowSure.svelte';
   import PartStatus from './PartStatus.svelte';
@@ -21,7 +22,7 @@
   const { session, answer }: { session: Session; answer: Answer } = $props();
   const { basis } = $derived(answer);
   const { route, area, departures, plan, boat } = $derived(basis);
-  const { mode } = $derived(plan.question);
+  const { mode, leastDepth } = $derived(plan.question);
 
   const startZone = $derived(session.startZoneOf(answer));
   const lines = $derived(
@@ -43,6 +44,13 @@
   const waiting = $derived(answer.warnings && describeWaiting(answer.warnings));
   const dangers = $derived(listDangers(answer, startZone));
   const notices = $derived(listNotices(answer, startZone));
+  const depth = $derived(
+    describeDepth(answer.depth.state, {
+      leastDepth,
+      lengthNm: route?.summary.sailedNm ?? null,
+      zone: startZone,
+    }),
+  );
   const doubt = $derived(route && describeDoubt(route, comparison?.others ?? []));
 
   /** About the file that was saved last, and the answer that it was for. */
@@ -50,8 +58,7 @@
 
   async function saveRoute() {
     if (!route) return;
-    const { closedAreas } = plan.question;
-    const { gpx, notice } = await makeRouteFile(title, route, answer.changes, closedAreas);
+    const { gpx, notice } = await makeRouteFile(title, route, answer.changes, plan.question);
     saveFile('route.gpx', 'application/gpx+xml', gpx);
     saved = { answer, notice };
   }
@@ -111,6 +118,7 @@
   {/each}
 </dl>
 
+<p class="notice"><b>{depth.title}</b> {depth.details.join(' ')}</p>
 {#if doubt}<p class="notice"><b>{doubt}</b></p>{/if}
 {#if route}<RoutesTable {session} {answer} best={route} />{/if}
 <PartStatus state={answer.comparison.state} name="Other routes" />
@@ -143,8 +151,7 @@
 {#if route}
   <p class="small">
     <button type="button" onclick={saveRoute}>Save the route as GPX</button>
-    Its legs keep off the land, so it has more points than the log. It was not checked for depth, buoys
-    or traffic.
+    {describeLegs(answer.depth.state, { leastDepth, lengthNm: route.summary.sailedNm })}
   </p>
   <p class="small" role="status">
     {#if saved?.answer === answer && saved.notice}<b>{saved.notice}</b>{/if}

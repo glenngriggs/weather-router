@@ -66,7 +66,7 @@ def write_base_map(
     out: Path,
 ) -> None:
     work_folder.mkdir(parents=True, exist_ok=True)
-    earth = _earth_tiles(shores, work_folder)
+    earth = write_area_tiles(shores, work_folder)
     names = _name_tiles(world_names, region_names)
     with earth.open("rb") as earth_file, out.open("wb") as out_file:
         land_tiles = {
@@ -94,8 +94,8 @@ def write_base_map(
         )
 
 
-def _earth_tiles(shores: dict[Cell, CellShore], work_folder: Path) -> Path:
-    """Cut the simplified land into map tiles."""
+def write_area_tiles(shores: dict[Cell, CellShore], work_folder: Path) -> Path:
+    """Cut the land, or what counts as land in these files, into map tiles. The layer is `earth`."""
     blocks: dict[tuple[int, int], list[tuple[Cell, CellShore]]] = defaultdict(list)
     for cell, shore in shores.items():
         blocks[cell.south_deg // BLOCK_DEG, cell.west_deg // BLOCK_DEG].append((cell, shore))

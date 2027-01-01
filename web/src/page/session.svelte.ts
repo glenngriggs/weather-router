@@ -4,6 +4,7 @@ import type { Progress } from '../engine/engine';
 import { formatHeading } from '../format/headings';
 import { UTC, formatDayTimeZone, formatZone } from '../format/times';
 import { distanceToWayNm } from '../geometry';
+import type { LeastDepth } from '../land/landFolder';
 import { Planner, type ModelRun } from '../planning/plan';
 import type { Position } from '../position';
 import { messageOf } from '../warnings/checked';
@@ -144,7 +145,7 @@ export class Session {
     await this.#run(async (signal) => {
       const { form } = this;
       const fields = [form.from, form.to, ...(form.mode === 'race' ? form.marks : [])];
-      for (const field of fields) await settle(field);
+      for (const field of fields) await settle(field, this.settings.leastDepth);
       this.followZone();
       this.#searched = this.#fields();
       const [asked, settings] = [$state.snapshot(form), $state.snapshot(this.settings)];
@@ -236,7 +237,8 @@ export class Session {
     this.form.marks.push(emptyMark(++this.#lastId));
     const mark = this.form.marks.at(-1);
     // The field says what is wrong with the place.
-    if (mark && place) settle(mark, placeAt(place)).catch(() => undefined);
+    if (mark && place)
+      settle(mark, this.settings.leastDepth, placeAt(place)).catch(() => undefined);
   }
 
   addArea(): void {
@@ -275,6 +277,14 @@ export class Session {
     if (isOwnTime) this.#ownTimes = this.#times();
     if (!isOutdated) this.#asked = this.#fields();
     if (isSearched) this.#searched = this.#fields();
+  }
+
+  /** Looks for the places again, because a harbor can be too shallow now. */
+  changeLeastDepth(leastDepth: LeastDepth): void {
+    this.settings.leastDepth = leastDepth;
+    for (const field of [this.form.from, this.form.to, ...this.form.marks])
+      // The field says what is wrong with the place.
+      settle(field, leastDepth).catch(() => undefined);
   }
 
   changeOwnLimits(change: Partial<OwnLimits>): void {
@@ -361,7 +371,7 @@ export class Session {
   /** All that a route depends on, to see whether something was changed. */
   #fields(): string {
     const { from, to, marks, ...others } = this.form;
-    const { usesUtc, windSource, correctsHabits } = this.settings;
+    const { usesUtc, windSource, correctsHabits, leastDepth } = this.settings;
     const texts = [from, to, ...marks].map(({ text }) => text);
     return JSON.stringify([
       texts,
@@ -370,6 +380,7 @@ export class Session {
       usesUtc,
       windSource,
       correctsHabits,
+      leastDepth,
       this.ownLimits,
     ]);
   }
@@ -390,7 +401,7 @@ async function withStormsOfNow({ from, plan }: Basis): Promise<Plan> {
 }
 
 export function fieldOf(place: Place): PlaceField {
-  return { text: place.label, place, movedNm: 0, message: null };
+  return { ...emptyField(), text: place.label, place, asked: place };
 }
 
 /**
@@ -398,17 +409,23 @@ export function fieldOf(place: Place): PlaceField {
  * moved to the water, and the field then says how far. A mark stays where it is, because it can be
  * an island to go around. A field that was changed meanwhile keeps what the sailor typed.
  */
-export async function settle(field: PlaceField | MarkField, picked?: Place): Promise<void> {
+export async function settle(
+  field: PlaceField | MarkField,
+  leastDepth: LeastDepth,
+  picked?: Place,
+): Promise<void> {
   if (picked) Object.assign(field, { ...emptyField(), text: picked.label });
   const { text } = field;
-  if (field.place || text.trim() === '') return;
+  if ((field.place && field.leastDepth === leastDepth) || text.trim() === '') return;
   try {
-    const asked = picked ?? (await readPlace(text));
-    const found = await ('side' in field ? lookAtMark(asked) : moveToWater(asked));
+    const known = field.asked?.label === text ? field.asked : null;
+    const asked = picked ?? known ?? (await readPlace(text));
+    const look = 'side' in field ? lookAtMark : moveToWater;
+    const found = await look(asked, leastDepth);
     if (field.text === text)
-      Object.assign(field, { ...found, text: found.place.label, message: null });
+      Object.assign(field, { ...found, asked, leastDepth, text: asked.label, message: null });
   } catch (error) {
-    if (field.text === text) field.message = messageOf(error);
+    if (field.text === text) Object.assign(field, { place: null, message: messageOf(error) });
     throw error;
   }
 }

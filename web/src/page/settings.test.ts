@@ -1,5 +1,8 @@
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
 import {
+  AGREEMENT_DATE,
   FIRST_SETTINGS,
   STORAGE_KEY,
   readSettings,
@@ -58,6 +61,29 @@ test('takes no limit that is no limit, but the others of that boat', () => {
   expect(readSettings(JSON.stringify({ ownLimits })).ownLimits).toEqual({
     'f-27': { ...OWN, limits: { waveHeightM: 2 } },
   });
+});
+
+test('keeps the depth off until the agreement is accepted', () => {
+  const read = (saved: object) => readSettings(JSON.stringify(saved));
+  expect(read({ heightUnit: 'm' })).toMatchObject({
+    leastDepth: 'off',
+    acceptedAgreement: null,
+  });
+  expect(read({ leastDepth: '6ft' }).leastDepth).toBe('off');
+  const accepted = { leastDepth: '12ft', acceptedAgreement: AGREEMENT_DATE };
+  expect(read(accepted)).toMatchObject(accepted);
+  expect(read({ ...accepted, leastDepth: '9ft' }).leastDepth).toBe('off');
+  // NOAA has changed its words since then.
+  expect(read({ ...accepted, acceptedAgreement: '2020-01-01' })).toMatchObject({
+    leastDepth: 'off',
+    acceptedAgreement: null,
+  });
+});
+
+test('a new text of the agreement has a new date, so that everybody is asked again', () => {
+  const text = readFileSync(new URL('nauticalChartAgreement.txt', import.meta.url));
+  const hash = createHash('sha256').update(text).digest('hex').slice(0, 12);
+  expect([AGREEMENT_DATE, hash]).toEqual(['2026-12-31', 'f86f34f62aa7']);
 });
 
 test('takes over the limits that another tab has saved, and nothing else', () => {

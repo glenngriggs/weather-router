@@ -1,4 +1,5 @@
 <script lang="ts">
+  import DepthSetting from './DepthSetting.svelte';
   import type { Session } from './session.svelte';
   import type { Layer } from './settings';
 
@@ -83,5 +84,6 @@
       </select>
     </label>
   </fieldset>
+  <DepthSetting {session} />
   <p>Speeds are in knots and distances in nautical miles. The settings stay in this browser.</p>
 </section>

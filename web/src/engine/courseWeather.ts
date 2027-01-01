@@ -1,8 +1,8 @@
 /** Loads everything that a course needs: the land first, and the weather along the way. */
 
 import type { Mark, CourseRequest, CourseWeather, WeatherFiles } from './engine';
-import { LAND_FOLDER } from '../land/landFolder';
-import { LandTiles } from '../land/landTiles';
+import { landTiles } from '../land/landFolder';
+import type { LandTiles } from '../land/landTiles';
 import { areaAround, boxAround, longestHours } from '../passageArea';
 import type { Position } from '../position';
 import { loadCurrents } from '../water/currents';
@@ -14,17 +14,18 @@ import { Coastline } from './pkg/weather_router_web.js';
 const SECONDS_PER_HOUR = 3600;
 
 interface Passage {
-  landTiles: WeatherFiles;
+  tiles: WeatherFiles;
   area: LatLonBox;
   way: Position[];
   passesIsland: boolean;
 }
 
 export async function loadCourse(request: CourseRequest): Promise<CourseWeather> {
-  const { points, firstDepartureUnixS, lastDepartureUnixS, daySail } = request;
-  const { landTiles, area, way, passesIsland } = await (daySail
-    ? loadAround(points, daySail.reachNm)
-    : findWay(points));
+  const { points, firstDepartureUnixS, lastDepartureUnixS, daySail, leastDepth } = request;
+  const land = landTiles(leastDepth);
+  const { tiles, area, way, passesIsland } = await (daySail
+    ? loadAround(points, daySail.reachNm, land)
+    : findWay(points, land));
   const longestS = longestHours(way, passesIsland) * SECONDS_PER_HOUR;
   const untilUnixS = daySail?.untilUnixS ?? lastDepartureUnixS + longestS;
   const span: TimeSpan = { fromUnixS: firstDepartureUnixS, untilUnixS };
@@ -41,7 +42,7 @@ export async function loadCourse(request: CourseRequest): Promise<CourseWeather>
     orNothing('current', loadCurrents(area, span.fromUnixS, span.untilUnixS, waters)),
     orNothing('waves', loadWaves(area, span.fromUnixS, span.untilUnixS)),
   ]);
-  return { landTiles, area, way, span, wind, current, waves };
+  return { landTiles: tiles, leastDepth, area, way, span, wind, current, waves };
 }
 
 /** A passage can be planned without current or waves, but the person has to know. */
@@ -58,27 +59,26 @@ async function orNothing(what: string, loading: Promise<LoadedWind>): Promise<Lo
   }
 }
 
-async function loadAround(points: Position[], reachNm: number): Promise<Passage> {
+async function loadAround(points: Position[], reachNm: number, land: LandTiles): Promise<Passage> {
   const area = boxAround(points, reachNm);
-  const landTiles = await new LandTiles(LAND_FOLDER).load(area);
-  return { landTiles, area, way: points, passesIsland: false };
+  const tiles = await land.load(area);
+  return { tiles, area, way: points, passesIsland: false };
 }
 
 /**
  * The way around land decides which area to load. Land outside the area counts as water, so
  * the way is looked for again until all land around it is loaded.
  */
-async function findWay(points: Mark[]): Promise<Passage> {
-  const land = new LandTiles(LAND_FOLDER);
+async function findWay(points: Mark[], land: LandTiles): Promise<Passage> {
   let way: Position[] = points;
   let passesIsland: boolean;
   for (;;) {
-    const landTiles = await land.load(areaAround(way, points));
-    const coastline = new Coastline(landTiles);
+    const tiles = await land.load(areaAround(way, points));
+    const coastline = new Coastline(tiles);
     ({ way, passesIsland } = wayPast(points, coastline));
     coastline.free();
     const area = areaAround(way, points);
-    if (land.holds(area)) return { landTiles, area, way, passesIsland };
+    if (land.holds(area)) return { tiles, area, way, passesIsland };
   }
 }
 

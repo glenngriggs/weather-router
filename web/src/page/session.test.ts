@@ -5,7 +5,7 @@ import { WarningWatch, type RouteWarnings } from '../warnings/routeWarnings';
 import { findAnswer, loadStormAreas, type Findings } from './askPlanner';
 import { loadTable } from './boats';
 import { lookAtMark, moveToWater, readPlace } from './places';
-import { emptyMark } from './form';
+import { emptyField, emptyMark } from './form';
 import { Session, fieldOf, settle } from './session.svelte';
 import { sailLegs } from './testTrack';
 
@@ -196,13 +196,13 @@ test('a field keeps what was typed while its place was looked up', async () => {
   vi.mocked(moveToWater).mockImplementation((found) =>
     Promise.resolve({ place: found, movedNm: 0.6 }),
   );
-  const field = { text: 'Chicago', place: null, movedNm: 0, message: null };
-  const settled = settle(field);
+  const field = { ...emptyField(), text: 'Chicago' };
+  const settled = settle(field, 'off');
   field.text = 'Milwaukee';
   await settled;
-  expect(field).toEqual({ text: 'Milwaukee', place: null, movedNm: 0, message: null });
+  expect(field).toEqual({ ...emptyField(), text: 'Milwaukee' });
 
-  await settle(field);
+  await settle(field, 'off');
   expect(field).toMatchObject({ text: 'Chicago, Illinois', movedNm: 0.6 });
 });
 
@@ -211,16 +211,52 @@ test('a mark on land stays where it is', async () => {
   vi.mocked(moveToWater).mockClear();
   vi.mocked(lookAtMark).mockResolvedValue({ place: island, isOnLand: true });
   const mark = emptyMark(1);
-  await settle(mark, island);
+  await settle(mark, 'off', island);
   expect(mark).toMatchObject({ text: 'Block Island', place: island, movedNm: 0, isOnLand: true });
   expect(moveToWater).not.toHaveBeenCalled();
 });
 
 test('a place that is not found is an error in its field', async () => {
   vi.mocked(readPlace).mockRejectedValue(new Error('Not found.'));
-  const field = { text: 'Nowhere', place: null, movedNm: 0, message: null };
-  await expect(settle(field)).rejects.toThrow('Not found.');
-  expect(field).toEqual({ text: 'Nowhere', place: null, movedNm: 0, message: 'Not found.' });
+  const field = { ...emptyField(), text: 'Nowhere' };
+  await expect(settle(field, 'off')).rejects.toThrow('Not found.');
+  expect(field).toEqual({ ...emptyField(), text: 'Nowhere', message: 'Not found.' });
+});
+
+test('another least depth looks for the places again, from where they were asked for', async () => {
+  const { session } = newSession();
+  const [harbor, deep] = [place('Harbor'), { ...place('Harbor'), lonDeg: 0.01 }];
+  session.form.from = fieldOf(harbor);
+  await session.route();
+  vi.mocked(readPlace).mockClear();
+  vi.mocked(moveToWater).mockImplementation((found, leastDepth) =>
+    Promise.resolve(
+      leastDepth === 'off' ? { place: found, movedNm: 0 } : { place: deep, movedNm: 0.6 },
+    ),
+  );
+  session.changeLeastDepth('6ft');
+  expect(session.isOutdated).toBe(true);
+  await session.route();
+  expect(session.form.from).toMatchObject({ text: 'Harbor', place: deep, movedNm: 0.6 });
+  expect(vi.mocked(findAnswer).mock.lastCall?.[1].question).toMatchObject({
+    leastDepth: '6ft',
+    course: { start: { lonDeg: 0.01 } },
+  });
+  session.changeLeastDepth('off');
+  await session.route();
+  expect(session.form.from).toMatchObject({ place: harbor, movedNm: 0 });
+  // A name can stand for several places, so it is not looked up again.
+  expect(readPlace).not.toHaveBeenCalled();
+});
+
+test('a harbor that is too shallow keeps the chosen depth and says what to do', async () => {
+  const { session } = newSession();
+  vi.mocked(moveToWater).mockRejectedValue(new Error('No open water of 12 ft.'));
+  session.changeLeastDepth('12ft');
+  await session.route();
+  expect(session.problem).toBe('No open water of 12 ft.');
+  expect(session.settings.leastDepth).toBe('12ft');
+  session.settings.leastDepth = 'off';
 });
 
 test('UTC changes the clock and not the time to leave', async () => {
@@ -251,7 +287,7 @@ test('says only in the top row that a place was moved, not in the logbook too', 
   const { session } = newSession();
   vi.mocked(readPlace).mockResolvedValue(place('Chicago, Illinois'));
   vi.mocked(moveToWater).mockResolvedValue({ place: place('Chicago, Illinois'), movedNm: 0.6 });
-  session.form.from = { text: 'Chicago', place: null, movedNm: 0, message: null };
+  session.form.from = { ...emptyField(), text: 'Chicago' };
   await session.route();
   expect(session.form.from.movedNm).toBe(0.6);
   expect(session.shown?.basis.plan.notices).toEqual([]);
@@ -330,7 +366,8 @@ test('goes on with the first answer if the full search is stopped', async () => 
 test('works the table of Departure out again if the storms have changed', async () => {
   const { session } = newSession();
   session.form.mode = 'departure';
-  const table = (name: string) => ({ name, notices: [] }) as unknown as DepartureTable;
+  const table = (name: string) =>
+    ({ name, departures: [], notices: [] }) as unknown as DepartureTable;
   vi.mocked(findAnswer).mockResolvedValue({ ...FOUND, departures: table('before') });
   vi.spyOn(session.planner, 'findRoute').mockResolvedValue(route);
   const compare = vi

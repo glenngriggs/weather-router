@@ -1,17 +1,26 @@
 /** Makes a finished route small, for tables and ensembles that need hundreds of them. */
 
+import { furthestFromLeg } from '../geometry';
 import { distanceNm, normalizeLonDeg, toRadians, type Position } from '../position';
 import type { Averages, EngineRouteAnswer, RouteSketch, TrackPoint } from './engine';
 
-/** At this many points a bend of 5 miles still shows on a passage of a week. */
-const MOST_LINE_POINTS = 300;
+/** About 20 meters. The line can cut a corner of the land by this much where the boat does not. */
+const MOST_OFF_NM = 0.01;
 
 export function sketchOf({ track, ...answer }: EngineRouteAnswer): RouteSketch {
-  const step = Math.ceil(track.length / MOST_LINE_POINTS);
-  const line = track
-    .filter((_, i) => i % step === 0 || i === track.length - 1)
-    .map(({ latDeg, lonDeg }) => ({ latDeg, lonDeg }));
+  const last = track.length - 1;
+  const line = [0, ...bendsBetween(track, 0, last), last].flatMap((i) => {
+    const point = track[i];
+    return point ? [{ latDeg: point.latDeg, lonDeg: point.lonDeg }] : [];
+  });
   return { ...answer, line, averages: averagesOf(track) };
+}
+
+/** The points without which the line would be too far off. */
+function bendsBetween(track: Position[], first: number, last: number): number[] {
+  const { index, awayNm } = furthestFromLeg(track, first, last);
+  if (awayNm <= MOST_OFF_NM) return [];
+  return [...bendsBetween(track, first, index), index, ...bendsBetween(track, index, last)];
 }
 
 export function averagesOf(track: TrackPoint[]): Averages {

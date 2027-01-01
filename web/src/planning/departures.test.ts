@@ -17,6 +17,7 @@ function leaving(afterHours: number, hours: number, more: object = {}): SailedDe
     wrongSideMarks: [],
     withoutSails: null,
     notices: [],
+    line: [],
     problem: null,
     averages: { windKn: 12, currentHelpKn: 0 },
     summary: {

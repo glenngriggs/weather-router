@@ -76,7 +76,7 @@
   function put(field: PlaceField, place: Position) {
     picked = null;
     // The field says what is wrong with the place.
-    settle(field, placeAt(place)).then(
+    settle(field, settings.leastDepth, placeAt(place)).then(
       () => {
         session.followZone();
       },
@@ -117,6 +117,7 @@
     others={layers.otherRoutes ? others : []}
     laylines={shown?.laylines ?? []}
     closedAreas={[...drawnAreas, ...storms.flatMap(({ closedAreas }) => closedAreas)]}
+    leastDepth={settings.leastDepth}
     {reach}
     wind={shown?.wind.value ?? null}
     unixS={shown?.timeUnixS ?? 0}

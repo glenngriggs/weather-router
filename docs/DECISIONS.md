@@ -65,6 +65,12 @@ Each choice, with one line on why.
 - Learning that guess from the backward pass was tried and dropped. It was a little better on one passage and worse on three.
 - From 500 miles on, the page shows the route of a quick search while the full one runs, and marks it as the first answer. A shorter way is done before anyone could read it.
 - A start or a finish on land is moved to the water. A mark is not, because it can be an island, and the boat then passes all of it on the chosen side. Some islands in the list of places have their point on the water, and the page says that the boat then passes only that point.
+- Water that is too shallow counts as land, so nothing in the engine had to change. The land is put into the files of shallow water when they are made, and not in the browser. Without that a boat could start in the middle of Toronto, because NOAA's charts end there.
+- There are two depths, 6 and 12 feet, and off. They are where areas on NOAA's charts begin, so nothing has to be guessed in between. The drafts of the boat with its board up and down stand next to them, and the sailor chooses. The page never goes back to a smaller depth by itself.
+- At a chosen depth, a start or finish is not moved to the other side of a cape or a barrier island, even if that is the nearest deep water. The page says so instead. It compares the way over water with the straight line: more than a mile and more than twice as long means another side.
+- A chart coarser than 1:150,000 does not count as a check. NOAA made those for sailing outside the reefs and shoals. The route still keeps out of the shallow water on them.
+- For the many quick routes of the departure table and the ensemble the page keeps only the bends of each track. Such a line is at most about 20 meters off, so it can cut a corner of land or shallow water by that much where the boat does not. The engine checks the whole track.
+- The banks of the Bahamas and the Caribbean only give a warning. Their depths are from GEBCO, which is too coarse near shore to find a way.
 - Next to the full search, the page also tries the straight way, and takes it if it is clearly faster and nothing speaks against it. Between 35 N 74 W and Bermuda the full search once took 1h08 longer than the straight way. Near patchy calms the search is only good to about an hour, so this can also be chance, and the page says so.
 - The many small weather reads are not joined into larger ones. Joining those that are close together would cut 3,600 requests to 100, but more than double the download.
 

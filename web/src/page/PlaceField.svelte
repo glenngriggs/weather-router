@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { LeastDepth } from '../land/landFolder';
   import { findPlaces, type FoundPlace } from '../places/findPlaces';
   import { looksLikePosition } from '../places/coordinates';
   import type { PlaceField } from './form';
@@ -8,13 +9,22 @@
   interface Props {
     field: PlaceField;
     label: string;
+    /** A place in water that is less deep is moved. */
+    leastDepth: LeastDepth;
     /** Hides the label, for a field in a group that has one. */
     isLabelHidden?: boolean;
     placeholder?: string;
     /** Called when the place of the text is known. */
     onsettled?: () => void;
   }
-  const { field, label, isLabelHidden = false, placeholder = '', onsettled }: Props = $props();
+  const {
+    field,
+    label,
+    leastDepth,
+    isLabelHidden = false,
+    placeholder = '',
+    onsettled,
+  }: Props = $props();
 
   /** Room between the list and the edge of the page. */
   const EDGE_PX = 8;
@@ -50,7 +60,7 @@
   /** What went wrong stands under the fields. */
   async function check(picked?: Place) {
     isOpen = false;
-    await settle(field, picked).then(onsettled, () => undefined);
+    await settle(field, leastDepth, picked).then(onsettled, () => undefined);
   }
 
   function onkeydown(event: KeyboardEvent) {

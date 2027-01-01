@@ -36,7 +36,31 @@ test('tries again when the line fails once, and loads each tile only once', asyn
   expect(asked).toEqual(['map/tiles.json', 'map/tiles.json', 'map/-20_175.bin']);
 });
 
+test('takes a tile from the first folder that has it', async () => {
+  const lists: Record<string, string> = {
+    'shallow/tiles.json': '["-20_175"]',
+    'land/tiles.json': '["-20_175","-20_-180"]',
+  };
+  vi.stubGlobal('fetch', (url: string) => Promise.resolve(new Response(lists[url] ?? url)));
+  const tiles = await new LandTiles('shallow/', 'land/').load(FIJI);
+  expect(tiles.map((tile) => new TextDecoder().decode(tile)).sort()).toEqual([
+    'land/-20_-180.bin',
+    'shallow/-20_175.bin',
+  ]);
+});
+
 test('never treats a coastline that did not load as open water', async () => {
   serve(2);
   await expect(new LandTiles('map/').load(FIJI)).rejects.toThrow('coastline could not be loaded');
+});
+
+test('never takes the land alone when the shallow water did not load', async () => {
+  vi.stubGlobal('fetch', (url: string) =>
+    Promise.resolve(
+      url.startsWith('land/') || url.endsWith('.json')
+        ? new Response('["-20_175"]')
+        : new Response(null, { status: 404 }),
+    ),
+  );
+  await expect(new LandTiles('shallow/', 'land/').load(FIJI)).rejects.toThrow('could not');
 });

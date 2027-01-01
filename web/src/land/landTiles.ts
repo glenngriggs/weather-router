@@ -9,12 +9,14 @@ const TILE_DEG = 5;
 
 /** Keeps the tiles it has, so that a larger area only loads what is new. */
 export class LandTiles {
-  readonly #folderUrl: string;
+  readonly #folderUrls: string[];
   readonly #tiles = new Map<string, LandTile>();
-  #existing: Set<string> | null = null;
+  /** The address of each tile there is. */
+  #existing: Map<string, string> | null = null;
 
-  constructor(folderUrl: string) {
-    this.#folderUrl = folderUrl;
+  /** A tile comes from the first folder that has it. */
+  constructor(...folderUrls: string[]) {
+    this.#folderUrls = folderUrls;
   }
 
   /** Whether loading this area would add anything. */
@@ -26,19 +28,26 @@ export class LandTiles {
 
   /** All tiles so far, with those of the area. */
   async load(box: LatLonBox): Promise<LandTile[]> {
-    if (!this.#existing) {
-      const list = new TextDecoder().decode(await loadBytes(`${this.#folderUrl}tiles.json`));
-      this.#existing = new Set(JSON.parse(list) as string[]);
-    }
-    const missing = tilesIn(box).filter(
-      (tile) => this.#existing?.has(tile) && !this.#tiles.has(tile),
-    );
+    const existing = (this.#existing ??= await this.#loadLists());
     await Promise.all(
-      missing.map(async (tile) => {
-        this.#tiles.set(tile, await loadBytes(`${this.#folderUrl}${tile}.bin`));
+      tilesIn(box).map(async (tile) => {
+        const url = existing.get(tile);
+        if (url && !this.#tiles.has(tile)) this.#tiles.set(tile, await loadBytes(url));
       }),
     );
     return [...this.#tiles.values()];
+  }
+
+  async #loadLists(): Promise<Map<string, string>> {
+    const lists = await Promise.all(
+      this.#folderUrls.map(async (folderUrl) => {
+        const list = new TextDecoder().decode(await loadBytes(`${folderUrl}tiles.json`));
+        const tiles = JSON.parse(list) as string[];
+        return tiles.map((tile): [string, string] => [tile, `${folderUrl}${tile}.bin`]);
+      }),
+    );
+    // Of two with the same name a map keeps the last one.
+    return new Map(lists.reverse().flat());
   }
 }
 

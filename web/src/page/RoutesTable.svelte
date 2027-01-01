@@ -1,14 +1,17 @@
 <script lang="ts">
+  import type { DepthReport } from '../depth/checkDepths';
   import { formatDuration, timeColumn } from '../format/times';
   import { formatWind } from '../format/units';
   import type { Route } from '../planning/plan';
   import { nameDangers } from '../planning/routes';
   import type { Answer } from './answer.svelte';
+  import { nameDepth } from './depthTexts';
   import type { Session } from './session.svelte';
 
   const { session, answer, best }: { session: Session; answer: Answer; best: Route } = $props();
 
   const SECONDS_PER_HOUR = 3600;
+  const { leastDepth } = $derived(answer.basis.plan.question);
   const zone = $derived(session.finishZoneOf(answer));
   const others = $derived(answer.comparison.value?.others ?? []);
   const arrive = $derived(
@@ -26,10 +29,14 @@
   );
 </script>
 
-{#snippet cells(name: string, key: string, route: Route)}
+{#snippet cells(name: string, key: string, route: Route, depth: DepthReport | undefined)}
   {const { departureUnixS, finishUnixS, summary, brokenLimits } = $derived(route)}
   <th scope="row" class="text wrap">
-    <i class="key {key}"></i>{[name, ...nameDangers(route)].join(', ')}
+    <i class="key {key}"></i>{[
+      name,
+      ...nameDangers(route),
+      ...nameDepth(depth, { leastDepth, lengthNm: summary.sailedNm }),
+    ].join(', ')}
   </th>
   <td>{arrive.format(finishUnixS)}</td>
   <td>{formatDuration(finishUnixS - departureUnixS)}</td>
@@ -50,12 +57,12 @@
     </tr>
   </thead>
   <tbody>
-    <tr class="best">{@render cells('Best', 'route', best)}</tr>
+    <tr class="best">{@render cells('Best', 'route', best, answer.depth.value ?? undefined)}</tr>
     {#each others as { name, route, problem }, i (name)}
       {const key = $derived(i === 0 ? 'dashed' : '')}
       <tr>
         {#if route}
-          {@render cells(name, key, route)}
+          {@render cells(name, key, route, answer.otherDepths.value?.[i])}
         {:else}
           <th scope="row" class="text"><i class="key {key}"></i>{name}</th>
           <td colspan="5" class="text wrap">{problem}</td>

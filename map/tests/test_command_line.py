@@ -66,6 +66,49 @@ def test_files_are_installed_only_when_the_checks_pass(
         }
 
 
+def test_new_land_throws_out_the_depths_that_hold_the_old_one(
+    quick_steps: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    out = tmp_path / "out"
+    for folder in command_line.DEPTH_FOLDERS:
+        (out / folder).mkdir(parents=True)
+    quick_steps.setattr(command_line, "check_coast", lambda _: [])
+    quick_steps.setattr(
+        "sys.argv", ["map", "build", "--cache", str(tmp_path / "cache"), "--out", str(out)]
+    )
+    command_line.main()
+    assert not any((out / folder).exists() for folder in command_line.DEPTH_FOLDERS)
+
+
+def test_the_site_gets_the_depths_next_to_the_land(
+    quick_steps: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    shallow, out = tmp_path / "shallow", tmp_path / "out"
+    (shallow / "noaa-charts").mkdir(parents=True)
+    (shallow / "banks").mkdir()
+    for name in ("coverage.json", "source.json"):
+        (shallow / "noaa-charts" / name).write_text("{}")
+
+    def draw(_: object, work_folder: Path) -> Path:
+        (work_folder / "earth.pmtiles").write_text("tiles")
+        return work_folder / "earth.pmtiles"
+
+    quick_steps.setattr(command_line, "write_area_tiles", draw)
+    quick_steps.setattr(command_line, "write_with_land", lambda *folders: folders[-1].mkdir())
+    quick_steps.setattr("sys.argv", ["map", "depths", "--shallow", str(shallow), "--out", str(out)])
+    command_line.main()
+    assert {item.name for item in (out / "noaa-charts").iterdir()} == {
+        "LICENSE.txt",
+        "coverage.json",
+        "source.json",
+        "shallow-6ft",
+        "shallow-6ft.pmtiles",
+        "shallow-12ft",
+        "shallow-12ft.pmtiles",
+    }
+    assert (out / "banks").exists()
+
+
 def test_the_shallow_files_stay_out_of_the_site() -> None:
     web = Path(command_line.__file__).parents[3] / "web"
     assert MAP_FOLDER.is_relative_to(web)

@@ -1,13 +1,16 @@
 """The weather-router-map command."""
 
 import argparse
+import shutil
 import sys
 from datetime import UTC, datetime
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 from weather_router_map import licenses
 from weather_router_map.banks import GEBCO, write_banks_files
-from weather_router_map.base_map import write_base_map
+from weather_router_map.base_map import write_area_tiles, write_base_map
+from weather_router_map.charts import LEVELS_M
 from weather_router_map.check import check_coast
 from weather_router_map.check_shallow import check_shallow_files
 from weather_router_map.downloads import DownloadError, fetch, source_notes, write_notes
@@ -17,7 +20,7 @@ from weather_router_map.inland_water import join_extracts
 from weather_router_map.land import shores_of_the_world, write_land_files
 from weather_router_map.obstacles import fetch_obstacles
 from weather_router_map.protomaps import fetch_names, names_notes
-from weather_router_map.shallow import write_shallow_files
+from weather_router_map.shallow import COVERAGE_FILE, write_shallow_files
 from weather_router_map.sources import (
     B612_BOLD,
     B612_LICENSE,
@@ -27,14 +30,18 @@ from weather_router_map.sources import (
     NOAA_CHARTS,
     OSM_EXTRACTS,
 )
+from weather_router_map.with_land import write_with_land
 
 REPO = Path(__file__).parents[3]
 # The site is built with everything in this folder, and so is the release.
 MAP_FOLDER = REPO / "web" / "public" / "map"
-# The site does not use these files, and NOAA's agreement has to be settled before it may.
+# Without the land, as the charts have it.
 SHALLOW_FOLDER = REPO / "map" / "output"
 CACHE_FOLDER = Path.home() / ".cache" / "weather-router-map"
 LICENSE_FILE = "LICENSE.txt"
+NOTES_FILE = "source.json"
+# In the map folder, but made by a command of their own.
+DEPTH_FOLDERS = ("noaa-charts", "banks")
 
 
 def main() -> None:
@@ -45,6 +52,8 @@ def main() -> None:
             _build(arguments.cache, arguments.out)
         elif arguments.command == "shallow":
             _build_shallow_files(arguments.cache, arguments.out)
+        elif arguments.command == "depths":
+            _install_depths(arguments.shallow, arguments.out)
         else:
             failures = check_coast(arguments.out / "land")
             if failures:
@@ -79,7 +88,8 @@ def _build(cache: Path, out: Path) -> None:
         font_notes = source_notes((B612_REGULAR, B612_BOLD, B612_LICENSE), cache)
         write_notes([*land_notes, *names_notes(cache), *font_notes], new)
         (new / LICENSE_FILE).write_text(licenses.BASE_MAP)
-    install(new, out, len(failures))
+    install(new, out, len(failures), outdated=DEPTH_FOLDERS)
+    print("Now run `weather-router-map depths`, because the shallow water holds the land too.")
 
 
 def _build_shallow_files(cache: Path, out: Path) -> None:
@@ -100,6 +110,22 @@ def _build_shallow_files(cache: Path, out: Path) -> None:
     install(new, out, check_shallow_files(charts, catalog, from_charts))
 
 
+def _install_depths(shallow: Path, out: Path) -> None:
+    """Put what the site needs next to the land: the shallow water with the land in it."""
+    charts = shallow / "noaa-charts"
+    new = empty_folder(shallow / ".new-depths")
+    for level in LEVELS_M:
+        _say(level)
+        to_draw = write_with_land(charts / level, out / "land", new / level)
+        with TemporaryDirectory(dir=shallow) as work_folder:
+            shutil.move(write_area_tiles(to_draw, Path(work_folder)), new / f"{level}.pmtiles")
+    for name in (COVERAGE_FILE, NOTES_FILE):
+        shutil.copy(charts / name, new)
+    (new / LICENSE_FILE).write_text(licenses.NOAA_CHARTS)
+    install(new, out / charts.name, 0)
+    shutil.copytree(shallow / "banks", out / "banks", dirs_exist_ok=True)
+
+
 def _say(step: str) -> None:
     print(f"{datetime.now(UTC):%H:%M:%S} {step}", flush=True)
 
@@ -109,11 +135,21 @@ def _parse_arguments() -> argparse.Namespace:
     commands = parser.add_subparsers(dest="command", required=True)
     build = commands.add_parser("build", help="download the sources, build every file, check it")
     shallow = commands.add_parser("shallow", help="build the files of shallow water")
+    depths = commands.add_parser("depths", help="put the shallow water, with the land, in the site")
+    depths.add_argument(
+        "--shallow", type=Path, default=SHALLOW_FOLDER, help="what the shallow command made"
+    )
     for command in (build, shallow):
         command.add_argument(
             "--cache", type=Path, default=CACHE_FOLDER, help="where downloads are kept"
         )
     check = commands.add_parser("check", help="test the finished coastline on real places")
-    for command, out in ((build, MAP_FOLDER), (shallow, SHALLOW_FOLDER), (check, MAP_FOLDER)):
+    folders = (
+        (build, MAP_FOLDER),
+        (shallow, SHALLOW_FOLDER),
+        (depths, MAP_FOLDER),
+        (check, MAP_FOLDER),
+    )
+    for command, out in folders:
         command.add_argument("--out", type=Path, default=out, help="the finished files")
     return parser.parse_args()

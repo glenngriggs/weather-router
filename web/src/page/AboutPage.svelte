@@ -28,8 +28,20 @@
   <h2>What it does not check</h2>
   <ul class="list">
     <li>
-      <b>Depth is not checked at all.</b> Rocks, wrecks, bars and shoals that are always under water are
-      not in our map, so a route can go right over them. Check every leg on a chart.
+      <b>Depth is not checked unless you choose a least depth in the settings,</b> and then only in US
+      waters. Without it a route can go right over rocks, wrecks, bars and shoals that are always under
+      water. Check every leg on a chart.
+    </li>
+    <li>
+      <b>A least depth does not make a route safe.</b> It keeps out of water that NOAA’s charts show as
+      shallower at low water, without a margin for tide, waves or the boat. Rocks between the soundings,
+      shoals that have moved and mistakes of old surveys are not on the charts. Where there is no chart,
+      or only one coarser than 1:150,000, the depth is not checked, and the route says so.
+    </li>
+    <li>
+      <b>The banks of the Bahamas and the Caribbean are only known roughly.</b> The page warns if a route
+      crosses them but does not keep off. The depths are from GEBCO, which is too coarse near shore to
+      find a safe way. The reefs of Bermuda are in no file at all.
     </li>
     <li>
       <b>Rocks and islets can be missing.</b> Land comes from OpenStreetMap, and what is not drawn there
@@ -203,6 +215,19 @@
       tiles by
       <a href="https://protomaps.com/">Protomaps</a>. The land file we made from it is under the
       ODbL too.
+    </li>
+    <li>
+      Shallow water, if you choose a least depth:
+      <a href="https://nauticalcharts.noaa.gov/charts/noaa-enc.html">NOAA’s electronic charts</a>,
+      changed by us and used under NOAA’s agreement. These are not official charts and do not
+      replace them.
+    </li>
+    <li>
+      Banks of the Bahamas and the Caribbean: GEBCO Bathymetric Compilation Group 2026 (2026). The
+      GEBCO_2026 Grid - a continuous terrain model for oceans and land at 15 arc-second intervals.
+      <a href="https://doi.org/10.5285/4f68d5c7-45eb-f999-e063-7086abc036fa">
+        doi:10.5285/4f68d5c7-45eb-f999-e063-7086abc036fa
+      </a>. Not for navigation.
     </li>
     <li>
       Place names by <a href="https://www.geonames.org/">GeoNames</a>,

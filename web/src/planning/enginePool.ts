@@ -119,9 +119,10 @@ class PooledEngine {
     if (this.#hasCourse(weather, boatJson)) {
       this.#bytes = await this.#worker.call('replaceWind', wind, { signal });
     } else {
-      const { landTiles, area, current, waves } = weather;
+      const { landTiles, leastDepth, area, current, waves } = weather;
       const setup = {
         landTiles,
+        leastDepth,
         area,
         wind,
         current: current.files,

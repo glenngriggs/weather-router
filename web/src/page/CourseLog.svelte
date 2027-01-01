@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { nameLand } from '../depth/depthNames';
   import { formatDayTimeZone, timeColumn } from '../format/times';
   import { formatWind } from '../format/units';
   import type { Answer } from './answer.svelte';
@@ -55,6 +56,7 @@
     </tbody>
   </table>
   <p class="small">
-    The headings are averages up to the next change. Sailed as straight lines they can go over land.
+    The headings are averages up to the next change. Sailed as straight lines they can go over
+    {nameLand(basis.plan.question.leastDepth)}.
   </p>
 {/if}

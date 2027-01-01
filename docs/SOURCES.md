@@ -152,7 +152,7 @@ Only the year, boat type, sail or hull number, course, distance, start and finis
 
 Read the distance from each race page, since courses change. Swiftsure's Juan de Fuca course went from 78.7 to 75.2 miles in 2024. Class40 needs written permission to copy its content, so only single times are taken.
 
-Chicago to Mackinac times come from `https://cycracemanagement.com/results?year=2025`. The page blocks scripts, so they were copied through a normal browser. We did not check its terms of use.
+Chicago to Mackinac times come from `https://cycracemanagement.com/results?year=2025`. The page blocks scripts, so they were copied through a normal browser. The owner of this repo has confirmed that they may be used.
 
 Not used: YB Tracking's terms forbid it, and jibeset.net asks not to be crawled.
 
@@ -167,7 +167,7 @@ Not used: YB Tracking's terms forbid it, and jibeset.net asks not to be crawled.
 | NOAA's own HRRR files, for the races | public domain | as NOAA below |
 | Copernicus current | Copernicus Marine license, passed on by Open-Meteo under CC BY 4.0 | "Generated using E.U. Copernicus Marine Service Information", easy to see on the page that shows the data, with links to doi.org/10.48670/moi-00016 and doi.org/10.48670/moi-00017 |
 | NOAA | public domain or CC0 | Credit NOAA, and do not present changed data as the original |
-| NOAA charts (ENC), used for `map/output/noaa-charts` | free, under [NOAA's ENC user agreement](https://www.charts.noaa.gov/ENCs/ENC_Agreement.shtml) | see below |
+| NOAA charts (ENC), used for the folder `noaa-charts` | free, under [NOAA's ENC user agreement](https://www.charts.noaa.gov/ENCs/ENC_Agreement.shtml) | see below |
 | OpenStreetMap, also in the Protomaps map and the Geofabrik extracts | ODbL | "OpenStreetMap contributors" with a link to openstreetmap.org/copyright. The land file we make from it stays under ODbL and is labeled so |
 | Time zone borders inside `@photostructure/tz-lookup`, from timezone-boundary-builder | ODbL | made from OpenStreetMap, so the credit above covers them |
 | GeoNames, for `web/src/places/places.json` | CC BY 4.0 | "Place names by GeoNames" with a link to geonames.org, a link to the license, and a note that the data was changed |
@@ -178,8 +178,8 @@ Not used: YB Tracking's terms forbid it, and jibeset.net asks not to be crawled.
 
 ### NOAA charts
 
-The files in `map/output/noaa-charts` are made from NOAA ENC charts. They are not official charts and do not replace them. NOAA's agreement, read on December 31, 2026, says this about copies and about products made from the charts:
+The files in `noaa-charts` are made from NOAA ENC charts. They are not official charts and do not replace them. NOAA's agreement, read on December 31, 2026, says this about copies and about products made from the charts:
 
 > Copying of the NOAA ENCs to any other server or location for further distribution is discouraged unless the following guidelines are followed: 1) this User Agreement is displayed and accepted by anyone accessing the NOAA ENCs, and 2) a reference to this Web site is included so that anyone accessing the NOAA ENCs is advised of their origin. If these NOAA ENC's are incorporated into any other product in a form other than as provided by NOAA, the producer of that product assumes full liability and must adhere to conditions described in the paragraph above concerning copying.
 
-So before these files are published, someone has to decide whether to take on that liability, and the page has to show the agreement, ask the user to accept it, and link to [NOAA's chart site](https://nauticalcharts.noaa.gov/charts/noaa-enc.html). Without that, leave the folder out. Everything else works without it.
+The owner of this repo has accepted this agreement. The page keeps to it like this. Choosing a depth shows the whole agreement, which is word for word in `web/src/page/nauticalChartAgreement.txt`, with a link to [NOAA's chart site](https://nauticalcharts.noaa.gov/charts/noaa-enc.html). Nothing from the folder is loaded before the visitor has accepted it. The browser remembers the date of the text that was accepted. If NOAA changes its words, copy the new text and change `AGREEMENT_DATE` in `web/src/page/settings.ts`, and everybody is asked again. Whoever publishes a copy of this site takes on the same liability, or leaves the folder out.

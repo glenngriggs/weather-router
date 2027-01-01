@@ -3,6 +3,7 @@
 import type { Limits, Motoring } from '../engine/engine';
 import type { North } from '../format/headings';
 import type { HeightUnit } from '../format/units';
+import type { LeastDepth } from '../land/landFolder';
 import type { WindChoice } from '../weather/bestWind';
 
 export type Colors = 'day' | 'night';
@@ -23,9 +24,16 @@ export interface Settings extends WindChoice {
   layers: Record<Layer, boolean>;
   /** By the name of the boat's file. */
   ownLimits: Record<string, OwnLimits>;
+  /** Off until the sailor has accepted NOAA's agreement. */
+  leastDepth: LeastDepth;
+  /** The date of the text that was accepted. Null for none, or for an older one. */
+  acceptedAgreement: string | null;
 }
 
 export const NO_OWN_LIMITS: OwnLimits = { limits: {}, avoidsNightArrival: false, motoring: null };
+
+/** When nauticalChartAgreement.txt was copied from NOAA. A new date asks everybody again. */
+export const AGREEMENT_DATE = '2026-12-31';
 
 export const FIRST_SETTINGS: Settings = {
   heightUnit: 'ft',
@@ -36,6 +44,8 @@ export const FIRST_SETTINGS: Settings = {
   correctsHabits: true,
   layers: { barbs: true, shading: false, otherRoutes: true, warnings: true, spareArea: false },
   ownLimits: {},
+  leastDepth: 'off',
+  acceptedAgreement: null,
 };
 
 export const STORAGE_KEY = 'weather-router-settings';
@@ -45,6 +55,7 @@ const CHOICES = {
   north: ['true', 'magnetic'],
   colors: ['day', 'night'],
   windSource: ['best', 'HRRR', 'RRFS', 'ECMWF', 'GFS'],
+  leastDepth: ['off', '6ft', '12ft'],
 } satisfies { [Name in keyof Settings]?: Settings[Name][] };
 
 /** Whatever is missing or unknown, as after a change of the site, gets its first setting. */
@@ -54,6 +65,7 @@ export function readSettings(text: string | null): Settings {
   const choose = <Name extends keyof typeof CHOICES>(name: Name) =>
     (CHOICES[name] as Settings[Name][]).find((choice) => choice === saved[name]) ?? first[name];
   const layers = objectOf(saved.layers);
+  const acceptedAgreement = saved.acceptedAgreement === AGREEMENT_DATE ? AGREEMENT_DATE : null;
   return {
     heightUnit: choose('heightUnit'),
     north: choose('north'),
@@ -66,6 +78,8 @@ export function readSettings(text: string | null): Settings {
       return typeof own === 'boolean' ? own : isOn;
     }),
     ownLimits: mapValues(objectOf(saved.ownLimits), readOwnLimits),
+    leastDepth: acceptedAgreement ? choose('leastDepth') : 'off',
+    acceptedAgreement,
   };
 }
 

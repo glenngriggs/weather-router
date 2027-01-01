@@ -71,11 +71,17 @@ never lies on the land side, so no island disappears. Harbors and passages that 
 about 200 meters wide are closed there.
 
 The files are in `web/public/map`, and the release holds that folder as `map.tar.gz`. This packs
-it, from the top of the repo, without the folder itself:
+it, from the top of the repo, without the folder itself. NOAA's agreement has to go with the files
+made from its charts:
 
 ```sh
+cp web/src/page/nauticalChartAgreement.txt web/public/map/noaa-charts/AGREEMENT.txt
 tar czf map.tar.gz -C web/public/map .
 ```
+
+With the folders `noaa-charts` and `banks` in it, the site can check depths. Without them it works
+too, but choosing a depth then ends in an error, and it says for every route that it does not know
+if it crosses the banks.
 
 The folder has a `LICENSE.txt` and a
 `source.json` for the base map next to it, and `land` has its own two. `source.json` lists every
@@ -84,14 +90,22 @@ a whole, so for that one the checksums are those of the two parts that were take
 
 ## Shallow water
 
-The site does not use these files, and they are not in the release. `weather-router-map shallow`
-writes them to `map/output`, which is not in git. `banks` has a `LICENSE.txt`, and both folders
-have a `source.json`.
+`weather-router-map shallow` writes these files to `map/output`, which is not in git. They use the
+same format as the land. In them "land" means water that is too shallow, and land on the charts
+counts as too shallow too. Land without a chart does not: most of Toronto is open in them.
 
-They use the same format as the land. In them "land" means water that is too shallow, and
-real land counts as too shallow too. Otherwise the whole coast would be in each of them
-again. The land files already stop the boat there, so the engine does not need to tell
-the two apart. A page that draws these areas has to draw the land on top of them.
+So the site cannot use them in place of the land as they are. `weather-router-map depths` puts the
+land of `web/public/map/land` into them and writes them to `web/public/map`, next to the land. Run
+it again after every new build of the land. If a visitor has chosen a depth, the page takes each
+tile from there and only takes one of the land where there is none. The engine does not need to
+tell land and shallow water apart.
+
+`depths` also writes `shallow-6ft.pmtiles` and `shallow-12ft.pmtiles` to draw the shallow water. They
+leave the land out, because they have to lie above the rivers and lakes of the base map, which lie
+above its land.
+
+The agreement for NOAA's charts has to be accepted before the page may load anything from
+`noaa-charts`. See "NOAA charts" in [SOURCES.md](SOURCES.md). `banks` is free of that.
 
 | Folder | Holds | From |
 | --- | --- | --- |
@@ -117,7 +131,10 @@ Water without a chart is open in both folders, and so looks the same as deep wat
 `noaa-charts/coverage.json` tells them apart. It is GeoJSON with one shape per `scale`, where
 12000 means a chart of 1:12,000. Each shape is the water where that scale is the most
 detailed one, with outlines good to about 100 meters. A place in none of the shapes has no
-depth here, and a page should say so. A coarse scale, such as 350000, leaves many shoals out.
+depth here, and the page says so for every route. A coarse scale, such as 350000, leaves many
+shoals out. The page only counts charts of 1:150,000 or finer as a check. NOAA made its charts from
+1:50,001 to 1:150,000 for sailing along the coast inside the reefs and shoals, and those of smaller
+scale for sailing outside of them.
 
 The charts are those of the US side of the Great Lakes, the coasts of the lower 48 states,
 the south coast of Alaska with the Aleutians, Hawaii, Puerto Rico and the Virgin Islands.
@@ -130,4 +147,4 @@ meters wide, and small shoals and cays between them are missing, such as the Ped
 NOAA charts.
 
 Bermuda is in none of these folders. Its reefs reach miles out from the islands, most of all
-to the north, and nothing here warns of them.
+to the north. The page warns of them within 20 miles of the islands, without knowing where they are.

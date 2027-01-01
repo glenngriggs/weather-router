@@ -1,7 +1,9 @@
 /** The one way the interface talks to the routing engine. The work happens in a web worker. */
 
 import type { Position } from '../position';
+import type { DepthReport, DepthRequest } from '../depth/checkDepths';
 import type { LoadedEnsemble } from '../ensemble/ensembleWind';
+import type { LeastDepth } from '../land/landFolder';
 import type { LoadedWind, TimeSpan, WindChoice } from '../weather/bestWind';
 import type { LatLonBox } from '../weather/cropping';
 
@@ -173,6 +175,8 @@ export interface WorkerCalls {
   sketchRoutes: Call<EngineWork<EngineRouteRequest>, EngineResult<RouteSketch>[]>;
   findAreas: Call<EngineWork<AreaRequest>, EngineResult<AreaAnswer>[]>;
   clearCourse: Call<ClearCourseRequest, number[]>;
+  /** One report for each route. */
+  checkDepths: Call<DepthRequest, DepthReport[]>;
 }
 
 export interface ClearCourseRequest {
@@ -180,6 +184,7 @@ export interface ClearCourseRequest {
   /** Track points between which the boat is to sail straight, from the first to the last one. */
   corners: number[];
   closedAreas: Position[][];
+  leastDepth: LeastDepth;
 }
 
 interface Call<Input, Answer> {
@@ -199,11 +204,14 @@ export interface CourseRequest extends WindChoice {
   lastDepartureUnixS: number;
   /** Set for a day sail, which has only a start and stays within this distance of it. */
   daySail: { untilUnixS: number; reachNm: number } | null;
+  leastDepth: LeastDepth;
 }
 
 /** All that is loaded for a course. */
 export interface CourseWeather {
+  /** With the water that is shallower than the least depth. */
   landTiles: WeatherFiles;
+  leastDepth: LeastDepth;
   area: LatLonBox;
   /** A short way over water past all marks. */
   way: Position[];
@@ -237,6 +245,7 @@ export interface EnsembleSize {
 
 export interface EngineSetup {
   landTiles: WeatherFiles;
+  leastDepth: LeastDepth;
   area: LatLonBox;
   wind: WeatherFiles;
   current: WeatherFiles;

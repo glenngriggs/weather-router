@@ -1,6 +1,8 @@
 /** Runs in a web worker, so that the page never freezes. */
 
+import { checkDepths } from '../depth/checkDepths';
 import { findEnsemble, loadEnsemble } from '../ensemble/ensembleWind';
+import type { LeastDepth } from '../land/landFolder';
 import { loadWind } from '../weather/bestWind';
 import { clearCourse } from './clearCourse';
 import { loadCourse } from './courseWeather';
@@ -30,11 +32,17 @@ type Handlers = {
 };
 
 let engine: Engine | null = null;
+/** Of the course that this worker has loaded. */
+let leastDepth: LeastDepth = 'off';
 let memory: WebAssembly.Memory | null = null;
 
 const handlers: Handlers = {
-  loadCourse,
+  loadCourse: (request) => {
+    ({ leastDepth } = request);
+    return loadCourse(request);
+  },
   clearCourse,
+  checkDepths,
   loadWind: ({ area, span, beforeUnixS, ...choice }) => loadWind(choice, area, span, beforeUnixS),
   offerEnsemble,
   loadEnsemble: async ({ area, span }) =>
@@ -52,7 +60,8 @@ const handlers: Handlers = {
             },
       );
     }),
-  prepareEngine: ({ landTiles, area, wind, current, waves, boatJson }) => {
+  prepareEngine: ({ landTiles, area, wind, current, waves, boatJson, ...setup }) => {
+    ({ leastDepth } = setup);
     // The old one goes first, because both together may not fit in memory.
     engine?.free();
     engine = null;
@@ -90,7 +99,7 @@ function answerAll<Request, Answer>(
     } catch (error) {
       // After a fault inside the engine nothing it says can be trusted.
       if (error instanceof WebAssembly.RuntimeError) throw error;
-      return { problem: explainProblem(error) };
+      return { problem: explainProblem(error, leastDepth) };
     }
   });
 }
@@ -133,5 +142,5 @@ function messageFor(error: unknown): string {
   if (error instanceof WebAssembly.RuntimeError) {
     return `The router has a fault and stopped: ${error.message}. Change the course or the time a little and try again.`;
   }
-  return explainProblem(error);
+  return explainProblem(error, leastDepth);
 }

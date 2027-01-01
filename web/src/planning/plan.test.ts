@@ -101,6 +101,7 @@ function question(more: Partial<Question> = {}): Question {
     closedAreas: [],
     windSource: 'best',
     correctsHabits: true,
+    leastDepth: 'off',
     ...more,
   };
 }

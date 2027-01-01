@@ -1,4 +1,10 @@
-import type { ExpressionSpecification, LayerSpecification, StyleSpecification } from 'maplibre-gl';
+import type {
+  ExpressionSpecification,
+  LayerSpecification,
+  Map,
+  StyleSpecification,
+} from 'maplibre-gl';
+import { CHARTS_FOLDER, type LeastDepth } from '../land/landFolder';
 import { collect } from './chartShapes';
 import { WIND_STEPS_KN } from './shading';
 
@@ -11,6 +17,8 @@ const MAP_CREDIT =
 const LABEL_FONT = ['B612 Regular'];
 const LABEL_PX = 14;
 const EDGES: ExpressionSpecification = ['==', ['geometry-type'], 'LineString'];
+
+export const SHALLOW = 'shallow';
 
 /** The colors of the page are in styles.css and nowhere else. */
 export function pageColor(name: string): string {
@@ -31,6 +39,28 @@ export function chartStyle(): StyleSpecification {
     },
     layers: chartLayers(),
   };
+}
+
+/**
+ * Draws the water that is too shallow, or takes it away again. NOAA's agreement has to be accepted
+ * before. It lies above the land, because the rivers do, but there is no land in its file.
+ */
+export function drawShallow(map: Map, leastDepth: LeastDepth): void {
+  if (map.getLayer(SHALLOW)) map.removeLayer(SHALLOW);
+  if (map.getSource(SHALLOW)) map.removeSource(SHALLOW);
+  if (leastDepth === 'off') return;
+  const file = new URL(`${CHARTS_FOLDER}shallow-${leastDepth}.pmtiles`, window.location.href).href;
+  map.addSource(SHALLOW, { type: 'vector', url: `pmtiles://${file}`, attribution: 'NOAA charts' });
+  map.addLayer(
+    {
+      id: SHALLOW,
+      type: 'fill',
+      source: SHALLOW,
+      'source-layer': 'earth',
+      paint: { 'fill-color': pageColor(SHALLOW) },
+    },
+    'grid',
+  );
 }
 
 /** From the bottom up. Called again when the page changes between day and night. */

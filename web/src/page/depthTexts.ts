@@ -1,0 +1,157 @@
+/** Where a route was checked for depth and where not, in words. */
+
+import type { DepthReport, PartOfRoute } from '../depth/checkDepths';
+import { COARSEST_SCALE } from '../depth/chartCoverage';
+import { DEPTH_NAMES } from '../depth/depthNames';
+import { formatDistance } from '../format/units';
+import type { LeastDepth } from '../land/landFolder';
+import { percent } from '../planning/reasons';
+import type { PartState } from './part.svelte';
+import { formatPeriod } from './warningTexts';
+
+export interface DepthText {
+  title: string;
+  details: string[];
+}
+
+/** What the sentences are about. The length is null for the area of a day sail. */
+export interface Checked {
+  leastDepth: LeastDepth;
+  lengthNm: number | null;
+  zone: string;
+}
+
+const NOT_ON_MAP =
+  'Rocks, bars and shoals that are always under water are not on our map, so a route can go right over them.';
+const NOT_ON_CHARTS =
+  'There is no margin for tide, waves or the boat. Rocks between the soundings, shoals that have moved and mistakes of old surveys are not on the charts.';
+const COARSE_CHART = `a chart of 1:${COARSEST_SCALE.toLocaleString('en-US')} or finer`;
+
+/** Until it is known where there are charts, nothing counts as checked. */
+export function describeDepth(
+  state: PartState<DepthReport>,
+  { leastDepth, lengthNm, zone }: Checked,
+): DepthText {
+  if (leastDepth === 'off') {
+    return {
+      title: 'Depth was not checked.',
+      details: [NOT_ON_MAP, 'For US waters you can set a least depth in the settings.'],
+    };
+  }
+  if (state.kind === 'failed') {
+    return {
+      title: 'Take the depth as not checked.',
+      details: [`It is not known which waters have a chart. ${state.problem}`, NOT_ON_MAP],
+    };
+  }
+  if (state.kind !== 'done') {
+    return {
+      title: 'Take the depth as not checked yet.',
+      details: ['Looking up which waters have a chart.'],
+    };
+  }
+  const { noChart, coarseChart } = state.value;
+  const what = lengthNm === null ? 'area' : 'route';
+  const unchecked = noChart.share + coarseChart.share;
+  const gaps = [
+    ...describePart(noChart, 'There is no chart', lengthNm, zone),
+    ...describePart(
+      coarseChart,
+      `There is no chart fine enough, so shoals can be missing,`,
+      lengthNm,
+      zone,
+    ),
+  ];
+  const kept = `keeps out of water that NOAA’s charts show as shallower than ${DEPTH_NAMES[leastDepth]} at low water.`;
+  if (gaps.length === 0) return { title: `The whole ${what} ${kept}`, details: [NOT_ON_CHARTS] };
+  const limit = `We count only ${COARSE_CHART} as a check.`;
+  if (isAll(unchecked)) {
+    return {
+      title: `Depth was not checked on this ${what}.`,
+      details: [...gaps, limit, NOT_ON_MAP],
+    };
+  }
+  return {
+    title: `Depth was checked on only part of this ${what}.`,
+    details: [...gaps, limit, `The rest of the ${what} ${kept}`, NOT_ON_CHARTS],
+  };
+}
+
+/** About the legs of the saved file. They were cleared, but only where there are charts. */
+export function describeLegs(
+  state: PartState<DepthReport>,
+  { leastDepth, lengthNm }: { leastDepth: LeastDepth; lengthNm: number },
+): string {
+  if (leastDepth === 'off') {
+    return 'Its legs keep off the land, so it has more points than the log. It was not checked for depth, buoys or traffic.';
+  }
+  const share =
+    state.kind === 'done' ? state.value.noChart.share + state.value.coarseChart.share : 1;
+  const where = isAll(share) ? 'The' : `For ${formatDistance(share * lengthNm)} the`;
+  const gap = share > 0 ? ` ${where} depth was not checked.` : '';
+  return `Its legs keep off the land and out of water charted as shallower than ${DEPTH_NAMES[leastDepth]}, so it has more points than the log.${gap} It was not checked for buoys or traffic.`;
+}
+
+/** For a table with many routes. That depth is off stands above it. */
+export function nameDepth(
+  report: DepthReport | undefined,
+  { leastDepth, lengthNm }: { leastDepth: LeastDepth; lengthNm: number },
+): string[] {
+  const banks = report && report.banks.share > 0 ? ['crosses shallow banks'] : [];
+  if (leastDepth === 'off') return banks;
+  if (!report) return ['depth not checked'];
+  const share = report.noChart.share + report.coarseChart.share;
+  if (share === 0) return banks;
+  return [
+    ...banks,
+    isAll(share)
+      ? 'depth not checked'
+      : `depth not checked for ${formatDistance(share * lengthNm)}`,
+  ];
+}
+
+/** Why a route in the Bahamas, the Caribbean or at Bermuda needs a chart. For everybody. */
+export function describeBanks(
+  { banks, passesBermuda }: DepthReport,
+  { zone, isArea }: { zone: string; isArea: boolean },
+): string[] {
+  const where = isArea
+    ? 'Part of this area is over shallow banks.'
+    : `The route crosses shallow banks, ${listStretches(banks, zone)}.`;
+  return [
+    ...(banks.share > 0
+      ? [
+          `${where} GEBCO, a depth map of the world, has less than 10 m (33 ft) of water there, and it is too coarse near shore to find a safe way. The router does not keep off them. Check every leg on a chart.`,
+        ]
+      : []),
+    ...(passesBermuda
+      ? [
+          'The reefs of Bermuda reach miles out from the islands and are in none of our files. The router does not keep off them. Check every leg on a chart.',
+        ]
+      : []),
+  ];
+}
+
+function describePart(
+  part: PartOfRoute,
+  what: string,
+  lengthNm: number | null,
+  zone: string,
+): string[] {
+  if (part.share === 0) return [];
+  if (lengthNm === null)
+    return [`${what} in ${part.share < 0.01 ? 'less than 1 percent' : percent(part.share)} of it.`];
+  return [`${what} for ${formatDistance(part.share * lengthNm)}: ${listStretches(part, zone)}.`];
+}
+
+function listStretches({ stretches }: PartOfRoute, zone: string): string {
+  const periods = stretches.map(({ from, until }) =>
+    formatPeriod({ fromUnixS: from.timeUnixS, untilUnixS: until.timeUnixS }, zone),
+  );
+  return [...new Set(periods)].join(', ');
+}
+
+/** Rounding must not turn all of it into nearly all. */
+function isAll(share: number): boolean {
+  return share > 0.999;
+}

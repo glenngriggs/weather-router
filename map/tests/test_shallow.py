@@ -14,8 +14,11 @@ from weather_router_map.banks import GRID_AREA, PER_DEG, keep_corners_clear, sha
 from weather_router_map.cells import Box, Cell
 from weather_router_map.charts import LEVELS_M, Chart, active_charts, around_danger, close_dangers
 from weather_router_map.coast import Coast, Place
-from weather_router_map.land_file import UNITS_PER_DEG
+from weather_router_map.land import write_land_files
+from weather_router_map.land_file import UNITS_PER_DEG, decode_land_file
 from weather_router_map.shallow import shallow_in_cell as shallow_on_charts
+from weather_router_map.shore import shore_of_cell
+from weather_router_map.with_land import write_with_land
 
 NOTHING = shapely.Polygon()
 SIX_FEET = "shallow-6ft"
@@ -128,3 +131,53 @@ def test_cancelled_charts_are_left_out_and_the_most_detailed_comes_first(tmp_pat
     (tmp_path / "catalog.xml").write_text(f"<list>{cells}</list>")
     found = active_charts(tmp_path / "catalog.xml", tmp_path / "charts.zip")
     assert [chart.name for chart in found] == ["US5", "US1"]
+
+
+def test_the_land_is_in_the_shallow_water_where_the_charts_have_none(tmp_path: Path) -> None:
+    """Land in two cells, a shoal that overlaps it in one of them, and a lake in the land."""
+    island = shapely.difference(rectangle(0.5, 0.2, 1.5, 0.8), rectangle(0.6, 0.4, 0.7, 0.5))
+    shoal = rectangle(0.3, 0.1, 0.65, 0.45)
+    for name, closed in (("land", island), ("shallow", shoal)):
+        cells = [Cell(0, 0), Cell(0, 1)]
+        parts = {cell: shapely.intersection(closed, cell.square) for cell in cells}
+        shores = {
+            cell: shore_of_cell(cell, part) for cell, part in parts.items() if not part.is_empty
+        }
+        write_land_files(shores, tmp_path / name)
+    write_with_land(tmp_path / "shallow", tmp_path / "land", tmp_path / "both")
+    both = Coast(tmp_path / "both")
+    expected = {
+        (0.15, 0.4): True,  # Only shoal.
+        (0.3, 0.55): True,  # Both.
+        (0.7, 0.6): True,  # Only land.
+        (0.7, 1.4): True,  # Only land, in a cell without a shoal.
+        (0.42, 0.62): True,  # Shoal over the lake.
+        (0.42, 0.68): False,  # The rest of the lake.
+        (0.7, 0.4): False,
+        (0.9, 1.2): False,
+    }
+    for (lat_deg, lon_deg), is_closed_there in expected.items():
+        assert both.is_land(Place("", lat_deg, lon_deg)) == is_closed_there, (lat_deg, lon_deg)
+    assert both.is_crossed(Place("", 0.1, 0.05), Place("", 0.7, 0.35)) is False
+    assert both.is_crossed(Place("", 0.2, 0.2), Place("", 0.2, 0.9)) is True
+
+
+def test_a_tile_without_shallow_water_is_left_to_the_land(tmp_path: Path) -> None:
+    """The coast along the edge must not make a tile of the land next to it, without that land."""
+    write_land_files(
+        {
+            Cell(0, 4): shore_of_cell(Cell(0, 4), rectangle(4.5, 0.2, 5, 0.8)),
+            Cell(0, 5): shore_of_cell(Cell(0, 5), rectangle(5, 0.2, 5.5, 0.8)),
+        },
+        tmp_path / "land",
+    )
+    shoal = {Cell(0, 4): shore_of_cell(Cell(0, 4), rectangle(4.2, 0.2, 4.6, 0.8))}
+    write_land_files(shoal, tmp_path / "shallow")
+    write_with_land(tmp_path / "shallow", tmp_path / "land", tmp_path / "both")
+    assert [file.name for file in (tmp_path / "both").glob("*.bin")] == ["0_0.bin"]
+    both = Coast(tmp_path / "both")
+    # The land goes on in the other tile, so no coast runs along the edge.
+    tile = decode_land_file((tmp_path / "both" / "0_0.bin").read_bytes())
+    edge = 5 * UNITS_PER_DEG
+    assert not any((line[:, 0] == edge).all() for line in tile.lines)
+    assert both.is_land(Place("", 0.5, 4.9))

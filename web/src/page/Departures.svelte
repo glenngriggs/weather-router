@@ -4,6 +4,7 @@
   import type { DepartureTable } from '../planning/plan';
   import { nameDangers, nameLimits } from '../planning/routes';
   import type { Answer } from './answer.svelte';
+  import { nameDepth } from './depthTexts';
   import type { Session } from './session.svelte';
 
   interface Props {
@@ -28,6 +29,7 @@
     ),
   );
   const chosenUnixS = $derived(answer.basis.route?.departureUnixS);
+  const { leastDepth } = $derived(answer.basis.plan.question);
   const { heightUnit } = $derived(session.settings);
 </script>
 
@@ -49,7 +51,7 @@
     </tr>
   </thead>
   <tbody>
-    {#each table.departures as departure (departure.departureUnixS)}
+    {#each table.departures as departure, i (departure.departureUnixS)}
       {const { departureUnixS } = $derived(departure)}
       <tr class={{ best: departureUnixS === table.best?.departureUnixS }}>
         <th scope="row" class="text wrap">
@@ -66,7 +68,14 @@
         {#if departure.problem === null}
           {const { finishUnixS, summary } = $derived(departure)}
           <td class="text wrap">
-            {[nameLimits(departure), ...nameDangers(departure)].join(', ')}
+            {[
+              nameLimits(departure),
+              ...nameDangers(departure),
+              ...nameDepth(answer.departureDepths.value?.[i], {
+                leastDepth,
+                lengthNm: summary.sailedNm,
+              }),
+            ].join(', ')}
           </td>
           <td>{arrive.format(finishUnixS)}</td>
           <td>{formatDuration(finishUnixS - departureUnixS)}</td>

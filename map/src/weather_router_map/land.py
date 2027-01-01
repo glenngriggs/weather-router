@@ -72,7 +72,14 @@ def shores_of_the_world(
     return {cell: shore for cell, shore in sorted(shores.items()) if shore.has_land}
 
 
-def write_land_files(shores: dict[Cell, CellShore], folder: Path) -> None:
+def write_land_files(
+    shores: dict[Cell, CellShore], folder: Path, only: set[Tile] | None = None
+) -> None:
+    """Write the tiles of these cells, or only some of them.
+
+    A coast along the edge of a tile is in the tile next to it too, which may have land of its own
+    that is not in these cells.
+    """
     lines: list[Line] = [line for shore in shores.values() for line in shore.lines]
     lines_in_tiles = sort_into_tiles([*lines, *shore_on_sides(shores.values())])
     land_corners = {
@@ -83,7 +90,8 @@ def write_land_files(shores: dict[Cell, CellShore], folder: Path) -> None:
     folder.mkdir(parents=True, exist_ok=True)
     # A tile that is all land has no lines, but it needs a file to say so.
     names = []
-    for tile in sorted(lines_in_tiles.keys() | land_corners):
+    found = lines_in_tiles.keys() | land_corners
+    for tile in sorted(found if only is None else found & only):
         land_tile = LandTile(
             tile.south_deg, tile.west_deg, tile in land_corners, lines_in_tiles.get(tile, [])
         )

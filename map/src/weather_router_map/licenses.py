@@ -33,3 +33,18 @@ doi:10.5285/4f68d5c7-45eb-f999-e063-7086abc036fa
 
 Not for navigation, and not for any use where safety at sea depends on it.
 """
+
+NOAA_CHARTS = """\
+Shallow water made from NOAA ENC charts, together with the coastline of the land folder.
+
+The charts are used under NOAA's ENC user agreement. Whoever gets these files has to be shown the
+agreement and accept it first.
+https://www.charts.noaa.gov/ENCs/ENC_Agreement.shtml
+The charts themselves are at https://nauticalcharts.noaa.gov/charts/noaa-enc.html
+
+Coastline made from OpenStreetMap data, (c) OpenStreetMap contributors. The files are a database
+under the Open Database License (ODbL) 1.0.
+https://opendatacommons.org/licenses/odbl/1-0/
+
+These are not official charts, do not replace them, and are not for navigation.
+"""

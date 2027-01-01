@@ -2,8 +2,9 @@ import { readFileSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
 import { afterEach, beforeAll, expect, test, vi } from 'vitest';
 import { initSync } from '../engine/pkg/weather_router_web.js';
+import { LandTiles } from '../land/landTiles';
 import { distanceNm, type Position } from '../position';
-import { isOnLand, nearestWater } from './nearestWater';
+import { isOnLand, isSameWater, nearestWater } from './nearestWater';
 
 const WASM = new URL('../engine/pkg/weather_router_web_bg.wasm', import.meta.url);
 
@@ -72,7 +73,8 @@ const LAKE_COAST: TestTile = {
   ],
 };
 
-const from = (latDeg: number, lonDeg: number) => nearestWater({ latDeg, lonDeg }, 'land/');
+const from = (latDeg: number, lonDeg: number) =>
+  nearestWater({ latDeg, lonDeg }, new LandTiles('land/'));
 
 test('leaves a place on water where it is', async () => {
   serve([LAKE_COAST]);
@@ -82,7 +84,7 @@ test('leaves a place on water where it is', async () => {
 test('moves a place on land to the lake and not to the creek next to it', async () => {
   serve([LAKE_COAST]);
   const downtown: Position = { latDeg: 41.85, lonDeg: -87.63 };
-  const water = await nearestWater(downtown, 'land/');
+  const water = await nearestWater(downtown, new LandTiles('land/'));
   expect(water?.latDeg).toBeCloseTo(41.85, 5);
   const shore = { latDeg: 41.85, lonDeg: SHORE_DEG };
   expect(water?.lonDeg).toBeGreaterThan(SHORE_DEG);
@@ -109,11 +111,27 @@ test('says when there is no water within reach', async () => {
 
 test('tells land from water that is only too close to the shore', async () => {
   serve([LAKE_COAST]);
-  const isLand = (lonDeg: number) => isOnLand({ latDeg: 41.85, lonDeg }, 'land/');
+  const isLand = (lonDeg: number) => isOnLand({ latDeg: 41.85, lonDeg }, new LandTiles('land/'));
   expect(await isLand(-87.8)).toBe(true);
   expect(await isLand(-87.63)).toBe(true);
   expect(await isLand(SHORE_DEG + 0.0005)).toBe(false);
   expect(await isLand(-87.5)).toBe(false);
+});
+
+test('knows that the water behind a cape is not the same', async () => {
+  /** A cape a mile wide that reaches 30 miles south. */
+  const cape: Line = [
+    [45, -87.62],
+    [41.5, -87.62],
+    [41.5, -87.6],
+    [45, -87.6],
+  ];
+  serve([{ corner: [40, -90], cornerIsLand: false, lines: [cape] }]);
+  const is = (latDeg: number, lonDeg: number) =>
+    isSameWater({ latDeg: 42, lonDeg: -87.63 }, { latDeg, lonDeg }, new LandTiles('land/'));
+  expect(await is(42.02, -87.65)).toBe(true);
+  expect(await is(42, -87.63)).toBe(true);
+  expect(await is(42, -87.59)).toBe(false);
 });
 
 test('finds water past the shore in the next tile, across the date line', async () => {
