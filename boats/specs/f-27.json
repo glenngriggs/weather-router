@@ -6,7 +6,7 @@
         "light": {
             "low": 1400,
             "middle": 1500,
-            "high": 1630
+            "high": 1725
         },
         "loaded": 1680
     },
@@ -780,7 +780,7 @@
         },
         "gust_kn": {
             "chosen": 35,
-            "why": "Above this wind the manual asks for storm sails.",
+            "why": "Above this wind the manual asks for the main to be rolled down to the 4th batten. The storm jib goes up earlier, at 25 knots.",
             "source": "https://web.archive.org/web/20060311170438/http://www.corsairmarine.com/ClassAssns/F27Class/F-27%20Reefing%20Schedule.pdf"
         },
         "wave_height_m": {

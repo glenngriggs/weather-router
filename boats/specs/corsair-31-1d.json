@@ -24,28 +24,21 @@
             "max_wind_kn": 20
         },
         {
-            "name": "first reef and jib",
-            "main_m2": 29.9,
-            "headsail": "jib",
-            "headsail_m2": 18.6735,
-            "max_wind_kn": 25
-        },
-        {
-            "name": "second reef and jib",
+            "name": "reef and jib",
             "main_m2": 29.9,
             "headsail": "jib",
             "headsail_m2": 18.6735,
             "max_wind_kn": 35
         },
         {
-            "name": "second reef and storm jib",
+            "name": "reef and storm jib",
             "main_m2": 29.9,
             "headsail": "jib",
             "headsail_m2": 7.5,
             "max_wind_kn": 50
         },
         {
-            "name": "second reef alone",
+            "name": "reef alone",
             "main_m2": 29.9,
             "headsail": "none",
             "headsail_m2": 0,

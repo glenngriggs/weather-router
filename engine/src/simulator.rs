@@ -75,14 +75,6 @@ impl SailedPoint {
     pub fn wind_angle_deg(&self) -> f64 {
         self.off_bow_deg(self.wind_over_water().from_deg)
     }
-
-    /// The wind on deck: its speed, and its angle from the bow.
-    pub fn apparent_wind(&self) -> (f64, f64) {
-        let (sin, cos) = self.wind_angle_deg().to_radians().sin_cos();
-        let true_kn = self.wind_over_water().speed_kn;
-        let (from_ahead_kn, from_side_kn) = (true_kn * cos + self.speed_kn, true_kn * sin);
-        (length([from_ahead_kn, from_side_kn]), from_side_kn.atan2(from_ahead_kn).to_degrees())
-    }
 }
 
 /// Where the wind is strongest on a heading for which the boat has no sails.

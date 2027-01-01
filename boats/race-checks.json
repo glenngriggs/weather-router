@@ -41,7 +41,7 @@
  "corsair-37-cr": {
   "grade": null,
   "error": null,
-  "largest_change_without_source": 0.03704983348020896,
+  "largest_change_without_source": 0.11791962878004303,
   "races": [
    {
     "event": "chicago-mackinac",
@@ -101,7 +101,7 @@
  "f-27": {
   "grade": null,
   "error": 0.14137471844278854,
-  "largest_change_without_source": 0.06378013630017487,
+  "largest_change_without_source": 0.10813413949261119,
   "races": [
    {
     "event": "bayview-mackinac",
@@ -241,7 +241,7 @@
  "f-27-formula": {
   "grade": null,
   "error": null,
-  "largest_change_without_source": 0.06964131564439491,
+  "largest_change_without_source": 0.11844135147113555,
   "races": [
    {
     "event": "chicago-mackinac",
@@ -274,7 +274,7 @@
  },
  "f-28r": {
   "grade": null,
-  "error": 0.16189463494283363,
+  "error": 0.16215457359739263,
   "largest_change_without_source": 0.12379402237222137,
   "races": [
    {
@@ -310,7 +310,7 @@
     "year": 2014,
     "course": "sunday-clockwise-to-deer-point",
     "boats": 1,
-    "real_over_table_time": 0.834
+    "real_over_table_time": 0.83
    },
    {
     "event": "round-the-county",
@@ -373,7 +373,7 @@
     "year": 2022,
     "course": "saturday-clockwise",
     "boats": 1,
-    "real_over_table_time": 0.782
+    "real_over_table_time": 0.781
    },
    {
     "event": "round-the-county",
@@ -434,7 +434,7 @@
  },
  "f-31r": {
   "grade": null,
-  "error": 0.1686760383140786,
+  "error": 0.16875657309830822,
   "largest_change_without_source": 0.03316283107510065,
   "races": [
    {
@@ -505,7 +505,7 @@
     "year": 2015,
     "course": "saturday-counter-clockwise",
     "boats": 1,
-    "real_over_table_time": 1.039
+    "real_over_table_time": 1.037
    },
    {
     "event": "round-the-county",
@@ -554,7 +554,7 @@
     "year": 2018,
     "course": "sunday-clockwise-to-deer-point",
     "boats": 2,
-    "real_over_table_time": 0.884
+    "real_over_table_time": 0.883
    },
    {
     "event": "round-the-county",
@@ -665,8 +665,8 @@
  },
  "first-36.7": {
   "grade": null,
-  "error": 0.1415688540943675,
-  "largest_change_without_source": 0.015781613486889223,
+  "error": 0.14229689014812288,
+  "largest_change_without_source": 0.01589504058825353,
   "races": [
    {
     "event": "bayview-mackinac",
@@ -1121,7 +1121,7 @@
     "year": 2023,
     "course": "leg-9",
     "boats": 1,
-    "real_over_table_time": 1.186
+    "real_over_table_time": 1.266
    },
    {
     "event": "van-isle-360",
@@ -1197,7 +1197,7 @@
  },
  "j-109": {
   "grade": null,
-  "error": 0.10964698220378033,
+  "error": 0.10965028545358452,
   "largest_change_without_source": 0.00871152336048775,
   "races": [
    {

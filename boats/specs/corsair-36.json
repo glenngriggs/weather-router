@@ -6,9 +6,9 @@
         "light": {
             "low": 2900,
             "middle": 3114,
-            "high": 3500
+            "high": 3900
         },
-        "loaded": 3500
+        "loaded": 3900
     },
     "board_m2": {
         "low": 0.86,

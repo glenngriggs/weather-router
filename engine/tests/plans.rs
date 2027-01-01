@@ -15,7 +15,7 @@ use weather_router_engine::land::Land;
 use weather_router_engine::limits::Limits;
 use weather_router_engine::plan::{Plan, PlanError, plan};
 use weather_router_engine::route::{Effort, Passage, Route, RoutePoint, Tack, find_route, find_route_with};
-use weather_router_engine::simulator::{SailError, SailedPoint, sail};
+use weather_router_engine::simulator::{SailError, sail};
 use weather_router_engine::sphere::{Position, distance_nm};
 use weather_router_engine::wind::Wind;
 
@@ -223,30 +223,6 @@ fn a_summary_adds_up_the_track() {
 
     let run = plan_to(miles(-24.0, 0.0), &boat, &steady).sailed.summary();
     assert!(run.tacks == 0 && run.gybes >= 1);
-}
-
-/// Across 12 knots of wind at 11 knots the wind on deck has the length of the long side of a
-/// triangle with sides of 12 and 11. A current towards the wind makes 12 out of 8.
-#[test]
-fn the_wind_on_deck_comes_from_further_ahead() {
-    let point = |wind_kn: f64, current: Option<Current>| SailedPoint {
-        sails: None,
-        has_no_sails: false,
-        position: START,
-        time_unix_s: 0.0,
-        heading_deg: 90.0,
-        speed_kn: 11.0,
-        tack: Tack::Port,
-        is_motoring: false,
-        wind: Wind { speed_kn: wind_kn, from_deg: 0.0, gust_kn: None },
-        current,
-        waves: None,
-    };
-    for point in [point(12.0, None), point(8.0, Some(Current { east_kn: 0.0, north_kn: 4.0 }))] {
-        let (kn, angle_deg) = point.apparent_wind();
-        assert_close(kn, 16.279, 0.0001);
-        assert_close(angle_deg, 47.490, 0.0001);
-    }
 }
 
 /// The boat starts on port and goes east, which is sailed on port, or west, which is not.

@@ -15,7 +15,7 @@ Boat speeds are worked out from each boat's published specs and checked against 
 - **Reefs:** at the wind that the owner's manual names.
 - **Waves:** tables are for flat water. Each file also says how much time waves from ahead cost, and the router adds that.
 
-`light` is the racing weight and `loaded` the weight for a passage. The real speeds should lie between `low` and `high`: a heavy boat that the model makes too fast, and a light one that it makes too slow.
+`light` is the racing weight and `loaded` the weight for a passage. Only Race uses `light`. Passage, Departure and Day sail use `loaded`, which also keeps to the lower wind limits that the manuals give cruisers for each set of sails. The real speeds should lie between `low` and `high`: a heavy boat that the model makes too fast, and a light one that it makes too slow.
 
 ## Compared with published speeds
 
@@ -74,7 +74,7 @@ The answer is not the same in all waters. This is the last column again, in two 
 | F-27 | 13.5% (15 races) | 16.9% (3) |
 | F-28R | 15.2% (15) | 20.7% (4) |
 | F-31R | 18.5% (21) | 13.7% (10) |
-| First 36.7 | 17.3% (51) | 7.8% (23) |
+| First 36.7 | 17.4% (51) | 7.8% (23) |
 | J/109 | 13.0% (52) | 6.4% (22) |
 
 - **In the Salish Sea the weather is a large part of it.** Strong tide, hills and light wind make it hard to know what the boats had. The two monohulls miss there too, but in the same race they predict each other within 6.5 percent. The buoys do not prove that the wind is the cause: at stations that were left out, the corrected wind of the Salish Sea was no better than the archived one.
@@ -89,11 +89,11 @@ No source gives the weight with crew and gear or the size of the board. Both are
 
 | Boat | Largest change |
 | --- | --- |
-| F-27 | 6.4% |
-| F-27 Formula | 7.0% |
+| F-27 | 10.8% |
+| F-27 Formula | 11.8% |
 | F-28R | 12.4% |
 | F-31R | 3.3% |
-| Corsair 37 | 3.7% |
+| Corsair 37 | 11.8% |
 
 ## What changed after we saw race results
 

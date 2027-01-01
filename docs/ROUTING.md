@@ -163,6 +163,23 @@ it met other weather, and took 77.5 hours to Bermuda instead of 46.4. `tests/che
 looks for this: boats from 6 percent slower to 6 percent faster, in steps of 2, sail the saved cases there
 and back, and two neighbors may not differ by over 15 percent.
 
+Three weak points are left. All three were found with made up wind on real coasts:
+
+- A boat can still, rarely, get stuck beside land for hours. That happened in 1 of 4,725 quick plans, at
+  25.857 N, 77.189 W in the Bahamas. It took 19.4 hours, and two nearly equal boats took 11.2 and
+  11.5. A full search of the same passage did not get stuck.
+- Where the current is about as strong as the speed that the boat makes to windward, it can tack every
+  minute on the last leg. One boat then took 65.9 hours and the search 40.5. The site says so if the two
+  times differ by more than 1 percent.
+- The search can miss a narrow passage. From Nantucket Sound to Buzzards Bay 8 of 9 nearly equal boats
+  did not find Woods Hole. They went through the islands further west and took 4.4 to 4.8 hours. The ninth
+  went through and took 3.4. A mark in the passage helps: with one in Woods Hole all 9 went through and took
+  3.0 to 3.3 hours. The current in this test was weak and the same everywhere. The real one in Woods Hole is strong.
+
+The notice about the two times does not find every boat that was stuck. If the rest is planned again, the
+time of the search starts again from there. The boat in the Bahamas lost about 8 hours, and its two times were
+the same within a minute. The site warned only because the track also touched land.
+
 The tests also compare the search with a second solver that works in another way. It
 finds the earliest arrival at every point of a fixed grid. On 134 made up winds the
 search was at most 0.3 percent slower than the second solver.

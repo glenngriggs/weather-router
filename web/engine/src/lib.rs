@@ -206,9 +206,6 @@ struct TrackPoint<'a> {
     wind_kn: f64,
     wind_from_deg: f64,
     gust_kn: Option<f64>,
-    /// The wind on deck, and its angle from the bow.
-    apparent_wind_kn: f64,
-    apparent_wind_angle_deg: f64,
     /// Nothing where the current is not known. The boat is then sailed without one.
     current: Option<FlowPoint>,
     waves: Option<WavePoint>,
@@ -492,7 +489,6 @@ impl From<Place> for Position {
 impl<'a> TrackPoint<'a> {
     fn new(point: &SailedPoint, boat: &'a Boat) -> Self {
         let names = boat.sails.as_ref().map_or(&[][..], |table| &table.names);
-        let (apparent_wind_kn, apparent_wind_angle_deg) = point.apparent_wind();
         Self {
             place: point.position.into(),
             time_unix_s: point.time_unix_s,
@@ -503,8 +499,6 @@ impl<'a> TrackPoint<'a> {
             wind_kn: point.wind.speed_kn,
             wind_from_deg: point.wind.from_deg,
             gust_kn: point.wind.gust_kn,
-            apparent_wind_kn,
-            apparent_wind_angle_deg,
             current: point.current.map(|Current { east_kn, north_kn }| FlowPoint {
                 speed_kn: east_kn.hypot(north_kn),
                 to_deg: bearing_deg(east_kn, north_kn),
