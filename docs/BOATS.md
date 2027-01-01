@@ -113,7 +113,7 @@ These changes have reasons of their own, but we knew the first race results when
 
 - **Fast hulls.** The extra drag of two hulls was measured up to a Froude number of about 0.6. In faster tests it was smaller, so high speeds may be a little too low.
 - **Two limits are guesses.** The boat reefs when the wind lifts more than 70 percent of the weight off the main hull, and drops a sail when it presses the bows down by more than a tenth of weight times length.
-- **Broad reaching.** The second limit makes the speed of a trimaran jump by up to a third within 5 degrees. A real boat has no such step. The router blends between the points of the table, so the times do not jump: for five trimarans over 20 miles in steady wind, half a knot more wind changed the time by 1.7 percent in the middle case and by 17 percent at most, over 5,720 steps.
+- **Broad reaching.** The second limit makes the speed of a trimaran jump by up to a third within 5 degrees. A real boat has no such step. The router blends between the points of the table, so the times do not jump: for five trimarans over 20 miles in steady wind, half a knot more wind changed the time by 1.8 percent in the middle case and by 18 percent at most, over 5,720 steps.
 - **Above 20 knots of wind** speeds are less certain than below.
 - **Where a sail comes down** the speed can be too high for the first 2 to 5 knots of wind above its limit, because the engine blends the lines of the table. For loaded trimarans it is up to about 40 percent too high just above 20 knots, where the spinnaker comes down.
 - **Gales.** For some trimarans the model finds no sails that they can safely carry across the wind in 30 or 35 knots. The tables name these angles in `no_sails_deg`, and have no speed there.
