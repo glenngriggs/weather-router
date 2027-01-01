@@ -62,6 +62,9 @@ jobs:
       - run: uv run ruff format --check .
       - run: uv run ruff check .
       - run: uv run mypy
+      # Some tests run the router itself, far from any land. They are skipped without it.
+      - run: cargo build --locked --release -p weather-router && mkdir -p web/public/map/land
+        working-directory: .
       - run: uv run pytest
       - run: node --test
 
@@ -90,5 +93,7 @@ jobs:
       - run: npm run format:check
       - run: npm run lint
       - run: npm run typecheck
+      # It shares the compiler and the types with the site.
+      - run: npx tsc -p ../backtest
       - run: npm test
       - run: npm run build

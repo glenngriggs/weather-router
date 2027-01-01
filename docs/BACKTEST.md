@@ -183,6 +183,37 @@ By wind speed, all hours ahead together:
 
 **A trap for the backtest:** in the same hours the forecasts of HRRR had 2 percent too little wind on the water, but its hour 0, which we use as the wind that came, had 15 percent too little. The ECMWF wind that came had 16 percent too little, the same as the ECMWF forecast. So a plan with HRRR, RRFS or "Best" will look too hopeful in both versions, and a plan with ECMWF will look right, although the stations say the opposite. For the error in arrival it is therefore not enough that a source wins in both versions.
 
+#### Should HRRR be corrected?
+
+`weather/corrections/hrrr.json` holds steady corrections of HRRR that were learned from 2015 to 2025. The site uses the two that passed the test below. They had looked solid before it: on the Great Lakes the forecast wind is turned by -8.4 degrees, and on the West Coast its speed is multiplied by 0.936. The autumn of 2026 is new to them.
+
+This rule was written down on December 31, 2026, before the first result:
+
+- A correction goes into the site only if it lowers the vector error of HRRR over all stations together, and in at least 4 of the 5 open weeks. The speed factor must also make the size of the mean speed error smaller, over all stations and in the same 4 weeks.
+- The weeks are the five of the forecast check above, all their days with an HRRR forecast. Later open weeks are not added. HRRR without and with the correction is compared in the same hours at the same stations.
+- The rule is meant for 1 to 48 hours ahead. Our files begin 6 hours after the start of the forecast, so 6 to 48 hours are tested.
+- On the West Coast only the speed factor is tested, not the turn that the file also has there from 12 hours on.
+- The West Coast uses the HRRR forecasts for San Francisco to Santa Barbara. Its stations were fixed before any score was seen, and none is dropped afterwards. They follow the rules of the lake: inside the box of the region, a known height of the wind sensor, not on a hill, open water around them, and measured wind brought to 10 m. NDBC must list a file for September, October or November 2026. That gives 15: the buoys 46011, 46012, 46013, 46025, 46026, 46028, 46042, 46053, 46054, 46069 and 46092, and the shore stations mlsc1, ntbc1, pryc1 and tibc1. As on the lake, a shore station only counts in hours when its wind comes over 10 miles of open water.
+- With fewer than 5 weeks or 5 stations the answer is "cannot tell", and the correction stays out.
+- No other region, hours or numbers are tried afterwards.
+
+The result of December 31, 2026, with `backtest/check_wind.py correction`. Each pair is HRRR without and with the correction, in knots:
+
+| | Stations | Hours | Lake Michigan, turned by -8.4 degrees: vector error | Stations | Hours | California, speed times 0.936: vector error | California: mean speed error |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| **All stations** | 29 | 14,576 | **7.22, 6.90** | 12 | 11,279 | **7.28, 6.99** | **+0.92, +0.19** |
+| Week of September 28 | | 3,451 | 7.22, 6.93 | | 1,865 | 4.66, 4.49 | +0.31, -0.24 |
+| Week of October 5 | | 3,895 | 7.84, 7.37 | | 2,257 | 5.38, 5.20 | +0.45, -0.33 |
+| Week of October 19 | | 2,979 | 5.31, 5.14 | | 2,410 | 8.85, 8.54 | +0.66, -0.06 |
+| Week of October 26 | | 2,876 | 6.43, 6.05 | | 2,376 | 7.82, 7.42 | +1.99, +1.21 |
+| Week of November 9 | | 1,375 | 10.03, 9.87 | | 2,371 | 8.17, 7.85 | +1.03, +0.25 |
+| On the water, for information | | 10,888 | 6.98, 6.68 | | 10,939 | 7.32, 7.03 | +0.96, +0.22 |
+| On the shore, for information | | 3,688 | 7.89, 7.53 | | 340 | 5.85, 5.72 | -0.50, -0.83 |
+
+**Both corrections pass the rule**, in all 5 weeks. The gain is small, about 4 percent of the vector error. The turn leaves the mean speed error on the lake as it was, +0.18 knots. Of the 15 stations in California, mlsc1, pryc1 and tibc1 had no usable hour. September 28 has no HRRR forecast.
+
+What this does not show: only Lake Michigan and the coast from San Francisco to Santa Barbara were tested, in five weeks of one autumn. The corrections are meant for all the Great Lakes and the whole West Coast. The site lets them grow over the first 6 hours and fade near the edges of the regions, so that the wind does not jump (`docs/DECISIONS.md`). That fade was not part of this test. The backtest itself goes on with raw wind.
+
 ## How the boat sails in the real wind
 
 The boat cannot follow the plan point by point. In another wind it cannot hold the same angles, and it would tack to and fro for hours to get back to the line. A crew would not do that. They would keep to the route they chose and sail the angles that fit the wind they get.
@@ -264,10 +295,11 @@ uv run weather-router-backtest fetch-past older-hrrr
 uv run weather-router-backtest fetch-past came
 uv run --script check_wind.py came
 uv run --script check_wind.py forecasts
+uv run --script check_wind.py correction
 taskset -c 0-3 uv run weather-router-backtest run --processes 1
 ```
 
-Every step skips what is already there, so it can be stopped and started again. `check_wind.py` compares the wind that came and the forecasts with the stations on Lake Michigan. The last command writes one line for each passage and source to `backtest/results/`. It finishes one region after the other and starts with Lake Michigan, the recent days first.
+Every step skips what is already there, so it can be stopped and started again. `check_wind.py` compares the wind that came and the forecasts with the stations on Lake Michigan. Its last command tests the corrections of HRRR there and in California. The last command writes one line for each passage and source to `backtest/results/`. It finishes one region after the other and starts with Lake Michigan, the recent days first.
 
 `taskset` says how many processor cores it may use, and `--processes` how many days it works on side by side. Each process gets an equal part of the cores. For 20 cores use `taskset -c 0-19` and `--processes 2`, because one process never uses more than 16. One process took 0.4 GB of memory with 1 core and 0.65 GB with 4, so two with 10 cores each should stay near 2.5 GB. One recent day on Lake Michigan took 3700 seconds of processor time, on a computer that was busy with other work.
 

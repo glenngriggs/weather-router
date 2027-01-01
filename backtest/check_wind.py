@@ -12,11 +12,13 @@
 # weather-router-map = { path = "../map", editable = true }
 # weather-router-wind = { path = "../weather", editable = true }
 # ///
-"""Compares model wind over Lake Michigan with buoys and shore stations.
+"""Compares model wind with buoys and shore stations, mostly over Lake Michigan.
 
-Run it in backtest/ with: uv run --script check_wind.py {came,forecasts} [--program PATH]
-came       both versions of the wind that came
-forecasts  what HRRR, RRFS, ECMWF and Best had said 6 to 48 hours before, next to what came
+Run it in backtest/ with: uv run --script check_wind.py {came,forecasts,correction} [--program PATH]
+came        both versions of the wind that came
+forecasts   what HRRR, RRFS, ECMWF and Best had said 6 to 48 hours before, next to what came
+correction  what the steady corrections of HRRR change there and off California; its rule is in
+            docs/BACKTEST.md
 
 It takes the recent weeks that are not held back and have their files, each from its first departure
 until the next Monday. So no hour of a held back week is read. These rules were fixed before the
@@ -35,13 +37,21 @@ import argparse
 import math
 import subprocess
 import sys
-from collections.abc import Iterator
+import tempfile
+from collections.abc import Callable, Iterator
 from dataclasses import dataclass, replace
+from datetime import date
 from itertools import pairwise
 from pathlib import Path
 
 import numpy as np
 from numpy.typing import NDArray
+from weather_router_wind.correction import (
+    CORRECTIONS,
+    Corrections,
+    correct_wind_file,
+    read_corrections,
+)
 from weather_router_wind.observations import factor_to_10_m
 
 from weather_router_backtest.forecast_jobs import forecast_path
@@ -65,9 +75,16 @@ BEST = "Best"
 CAME_IN_THE_SAME_HOURS = {"HRRR came": "HRRR", "ECMWF came": "ECMWF"}
 HOURS_AHEAD = (6, 12, 24, 36, 48)
 HOURS_AHEAD_AT_DEPARTURE = 6
+CORRECTED = "HRRR corrected"
+CORRECTION_WEEKS = ("2026-09-28", "2026-10-05", "2026-10-19", "2026-10-26", "2026-11-09")
+"""Fixed before the first result, so weeks that are downloaded later do not change the answer."""
+WEST_COAST = "california"
+FEWEST_STATIONS = 5
+FEWEST_BETTER_WEEKS = 4
+ROUNDING_KN = 0.01
+"""Wind files keep the wind in whole steps, so a turn changes the speed by a hair."""
 MIDDLE_BUOY = "45002"
 CRIB = "chii2"
-BUOY_PREFIX = "45"
 # In the box of the lake, but on Green Bay, Lake Huron and the St. Marys River.
 NOT_ON_THE_LAKE = (
     *("45014", "45184", "45185", "cbrw3", "gblw3", "gbww3", "mnmm4"),
@@ -111,12 +128,13 @@ class Hours:
         return self.is_buoy() | (self.station == CRIB)
 
     def is_buoy(self) -> BoolArray:
-        return np.char.startswith(self.station, BUOY_PREFIX)
+        # The names of shore stations begin with letters.
+        return np.char.isdigit(self.station)
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=(__doc__ or "").partition("\n")[0])
-    parser.add_argument("command", choices=["came", "forecasts"])
+    parser.add_argument("command", choices=["came", "forecasts", "correction"])
     parser.add_argument("--program", type=Path, default=PROGRAM)
     arguments = parser.parse_args()
     ndbc_stations.DOWNLOADS = WEATHER / "ndbc"
@@ -126,8 +144,17 @@ def main() -> None:
     stations = list(_stations(lake))
     if arguments.command == "came":
         _check_came(arguments.program, lake, weeks, stations)
-    else:
+    elif arguments.command == "forecasts":
         _check_forecasts(arguments.program, lake, weeks, stations)
+    else:
+        weeks = [week for week in weeks if week.name in CORRECTION_WEEKS]
+        corrections = read_corrections(CORRECTIONS / "hrrr.json")
+        _check_correction(arguments.program, lake, weeks, stations, corrections)
+        west_coast = next(region for region in plan.regions if region.name == WEST_COAST)
+        speed_only = [replace(entry, turn_deg=0.0) for entry in corrections.corrections]
+        corrections = replace(corrections, corrections=speed_only)
+        stations = list(_stations(west_coast))
+        _check_correction(arguments.program, west_coast, weeks, stations, corrections)
 
 
 def _check_came(program: Path, lake: Region, weeks: list[Group], stations: list[Station]) -> None:
@@ -156,27 +183,19 @@ def _check_came(program: Path, lake: Region, weeks: list[Group], stations: list[
 def _check_forecasts(
     program: Path, lake: Region, weeks: list[Group], stations: list[Station]
 ) -> None:
-    parts = []
-    for number, week in enumerate(weeks):
-        for day in week.days:
-            files = {model: [forecast_path(lake, day, model)] for model in FORECASTS}
-            missing = [model for model, [file] in files.items() if not file.exists()]
-            if missing:
-                print(f"{day} has no {', '.join(missing)}")
-            if len(missing) == len(files):
-                continue
-            files[BEST] = [file for [file] in files.values() if file.exists()]
-            for name, model in CAME_IN_THE_SAME_HOURS.items():
-                files[name] = [came_path(lake, week, model)]
-            first = int(departure(day, 0).timestamp())
-            ahead = range(HOURS_AHEAD_AT_DEPARTURE, HOURS_AHEAD[-1] + 1)
-            times = range(first, first + len(ahead) * HOUR_S, HOUR_S)
-            for station in stations:
-                hours = _read_hours(program, files, station, times)
-                # Forecasts of one week follow the same weather, so whole weeks are drawn.
-                block = np.full(len(times), number)
-                parts.append(replace(hours, block=block, hours_ahead=np.array(ahead)))
-    hours = _same_hours(_join(parts))
+    def files_of(week: Group, day: date) -> dict[str, list[Path]]:
+        files = {model: [forecast_path(lake, day, model)] for model in FORECASTS}
+        missing = [model for model, [file] in files.items() if not file.exists()]
+        if missing:
+            print(f"{day} has no {', '.join(missing)}")
+        if len(missing) == len(files):
+            return {}
+        files[BEST] = [file for [file] in files.values() if file.exists()]
+        for name, model in CAME_IN_THE_SAME_HOURS.items():
+            files[name] = [came_path(lake, week, model)]
+        return files
+
+    hours = _read_forecasts(program, weeks, stations, files_of)
     is_on_water = hours.on_the_water()
     _report("Buoy 45002, middle of the lake", hours.only(hours.station == MIDDLE_BUOY))
     _report("Harrison-Dever Crib, off Chicago", hours.only(hours.station == CRIB))
@@ -193,6 +212,83 @@ def _check_forecasts(
             if len(in_week.station):
                 _report_line(week.name, in_week)
     _report_each_station(hours)
+
+
+def _check_correction(
+    program: Path,
+    region: Region,
+    weeks: list[Group],
+    stations: list[Station],
+    corrections: Corrections,
+) -> None:
+    print(f"\n{region.title}")
+    with tempfile.TemporaryDirectory() as folder:
+
+        def files_of(_week: Group, day: date) -> dict[str, list[Path]]:
+            raw = forecast_path(region, day, "HRRR")
+            if not raw.exists():
+                print(f"{day} has no HRRR")
+                return {}
+            corrected = Path(folder) / f"{day}.wind"
+            corrected.write_bytes(correct_wind_file(raw.read_bytes(), corrections, is_past=False))
+            return {"HRRR": [raw], CORRECTED: [corrected]}
+
+        hours = _read_forecasts(program, weeks, stations, files_of)
+    print()
+    is_lower = _report_correction("All stations", hours)
+    is_lower_in = [
+        _report_correction(week.name, hours.only(hours.block == number))
+        for number, week in enumerate(weeks)
+        if (hours.block == number).any()
+    ]
+    _report_correction("On the water", hours.only(hours.on_the_water()))
+    _report_correction("On the shore", hours.only(~hours.on_the_water()))
+    count = len(np.unique(hours.station))
+    if count < FEWEST_STATIONS or len(is_lower_in) < len(CORRECTION_WEEKS):
+        answer = "cannot tell"
+    else:
+        answer = "yes" if is_lower and sum(is_lower_in) >= FEWEST_BETTER_WEEKS else "no"
+    print(f"{count} stations, lower in {sum(is_lower_in)} of {len(is_lower_in)} weeks: {answer}")
+
+
+def _report_correction(title: str, hours: Hours) -> bool:
+    """Print the errors without and with the correction, and return whether they are lower."""
+    vector_kn, corrected_vector_kn = (_vector_error_kn(hours, name) for name in hours.models)
+    speed_kn, corrected_speed_kn = (_mean_speed_error_kn(hours, name) for name in hours.models)
+    print(
+        f"{title:12} {len(hours.station):6} hours, "
+        f"vector {vector_kn:.2f} kn, {corrected_vector_kn:.2f} corrected, "
+        f"speed {speed_kn:+.2f} kn, {corrected_speed_kn:+.2f} corrected"
+    )
+    # A correction that only turns the wind leaves its speed as it was, apart from rounding.
+    is_speed_fine = abs(corrected_speed_kn - speed_kn) < ROUNDING_KN or abs(
+        corrected_speed_kn
+    ) < abs(speed_kn)
+    return corrected_vector_kn < vector_kn and is_speed_fine
+
+
+def _read_forecasts(
+    program: Path,
+    weeks: list[Group],
+    stations: list[Station],
+    files_of: Callable[[Group, date], dict[str, list[Path]]],
+) -> Hours:
+    """Read the hours after each departure. A day for which files_of has no files is left out."""
+    parts = []
+    ahead = range(HOURS_AHEAD_AT_DEPARTURE, HOURS_AHEAD[-1] + 1)
+    for number, week in enumerate(weeks):
+        for day in week.days:
+            files = files_of(week, day)
+            if not files:
+                continue
+            first = int(departure(day, 0).timestamp())
+            times = range(first, first + len(ahead) * HOUR_S, HOUR_S)
+            for station in stations:
+                hours = _read_hours(program, files, station, times)
+                # Forecasts of one week follow the same weather, so whole weeks are drawn.
+                block = np.full(len(times), number)
+                parts.append(replace(hours, block=block, hours_ahead=np.array(ahead)))
+    return _same_hours(_join(parts))
 
 
 def _all_exist(files: dict[str, list[Path]]) -> bool:
@@ -216,7 +312,7 @@ def _read_hours(
 ) -> Hours:
     """Hours without a usable measurement are left out later, because their wind is NaN."""
     measured = _measured_kn(station, list(times))
-    if not station.name.startswith(BUOY_PREFIX) and station.name != CRIB:
+    if not station.name.isdigit() and station.name != CRIB:
         measured[:, ~_comes_over_water(station, measured)] = np.nan
     nothing = np.zeros(len(times), dtype=np.int64)
     models = {name: _model_kn(program, paths, station, times) for name, paths in files.items()}
@@ -331,12 +427,19 @@ def _report_line(title: str, hours: Hours) -> None:
     for model, wind in hours.models.items():
         errors_kn = np.hypot(*wind) - measured_kn
         percent = 100 * errors_kn.mean() / measured_kn.mean()
-        vector_kn = math.sqrt(np.mean(np.sum((wind - hours.measured) ** 2, axis=0)))
         line += (
             f" | {model} {errors_kn.mean():+.1f} kn{_range_of_mean(errors_kn, hours.block)}, "
-            f"{percent:+.0f} %, vector {vector_kn:.1f}"
+            f"{percent:+.0f} %, vector {_vector_error_kn(hours, model):.1f}"
         )
     print(line)
+
+
+def _vector_error_kn(hours: Hours, model: str) -> float:
+    return math.sqrt(np.mean(np.sum((hours.models[model] - hours.measured) ** 2, axis=0)))
+
+
+def _mean_speed_error_kn(hours: Hours, model: str) -> float:
+    return float(np.mean(np.hypot(*hours.models[model]) - np.hypot(*hours.measured)))
 
 
 def _range_of_mean(values: FloatArray, blocks: NDArray[np.int64]) -> str:
