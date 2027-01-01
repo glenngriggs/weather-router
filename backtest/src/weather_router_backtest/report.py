@@ -31,7 +31,11 @@ CREWS = {"10 percent": "crew adapts (10 %)", "3 percent": "strict crew (3 %)"}
 NOT_COMPARED_YET = "The wind that came has not been compared with stations here yet."
 NOTES = {
     "lake-michigan": "On the water both versions of the wind that came are about 15 percent too "
-    "light. So the sailed times are too long, and plans look too hopeful."
+    "light. So the sailed times are too long, and plans look too hopeful.",
+    "new-england": "At the buoys both versions of the wind that came are about 4 percent too "
+    "light. So plans look a little too hopeful.",
+    "newport-bermuda": "At the buoys the HRRR version of the wind that came is about 4 percent too "
+    "light and the ECMWF version 1 percent. So plans look a little too hopeful.",
 }
 FAULTS = {
     "touches_land": "touches land",

@@ -12,13 +12,14 @@
 # weather-router-map = { path = "../map", editable = true }
 # weather-router-wind = { path = "../weather", editable = true }
 # ///
-"""Compares model wind with buoys and shore stations, mostly over Lake Michigan.
+"""Compares model wind with buoys and shore stations.
 
-Run it in backtest/ with: uv run --script check_wind.py {came,forecasts,correction} [--program PATH]
+Run it in backtest/ with: uv run --script check_wind.py {came,forecasts,correction}
+[--region REGION] [--program PATH]. The region is Lake Michigan if there is no other.
 came        both versions of the wind that came
 forecasts   what HRRR, RRFS, ECMWF and Best had said 6 to 48 hours before, next to what came
-correction  what the steady corrections of HRRR change there and off California; its rule is in
-            docs/BACKTEST.md
+correction  what the steady corrections of HRRR change on the lake and off California; its rule
+            is in docs/BACKTEST.md
 
 It takes the recent weeks that are not held back and have their files, each from its first departure
 until the next Monday. So no hour of a held back week is read. These rules were fixed before the
@@ -76,8 +77,8 @@ CAME_IN_THE_SAME_HOURS = {"HRRR came": "HRRR", "ECMWF came": "ECMWF"}
 HOURS_AHEAD = (6, 12, 24, 36, 48)
 HOURS_AHEAD_AT_DEPARTURE = 6
 CORRECTED = "HRRR corrected"
-CORRECTION_WEEKS = ("2026-09-28", "2026-10-05", "2026-10-19", "2026-10-26", "2026-11-09")
-"""Fixed before the first result, so weeks that are downloaded later do not change the answer."""
+SAILED_WEEKS = ("2026-09-28", "2026-10-05", "2026-10-19", "2026-10-26", "2026-11-09")
+"""The weeks of the first results. Weeks that are downloaded later do not change the answers."""
 WEST_COAST = "california"
 FEWEST_STATIONS = 5
 FEWEST_BETTER_WEEKS = 4
@@ -136,31 +137,40 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=(__doc__ or "").partition("\n")[0])
     parser.add_argument("command", choices=["came", "forecasts", "correction"])
     parser.add_argument("--program", type=Path, default=PROGRAM)
-    arguments = parser.parse_args()
-    ndbc_stations.DOWNLOADS = WEATHER / "ndbc"
     plan = read_plan()
     lake = plan.regions[0]
-    weeks = [group for group in plan.groups if group.is_recent and not group.is_held_back]
-    stations = list(_stations(lake))
-    if arguments.command == "came":
-        _check_came(arguments.program, lake, weeks, stations)
-    elif arguments.command == "forecasts":
-        _check_forecasts(arguments.program, lake, weeks, stations)
-    else:
-        weeks = [week for week in weeks if week.name in CORRECTION_WEEKS]
+    regions = {region.name: region for region in plan.regions}
+    parser.add_argument("--region", choices=regions, default=lake.name, help="not for correction")
+    arguments = parser.parse_args()
+    ndbc_stations.DOWNLOADS = WEATHER / "ndbc"
+    weeks = [
+        group
+        for group in plan.groups
+        if group.is_recent and not group.is_held_back and group.name in SAILED_WEEKS
+    ]
+    if arguments.command == "correction":
         corrections = read_corrections(CORRECTIONS / "hrrr.json")
-        _check_correction(arguments.program, lake, weeks, stations, corrections)
-        west_coast = next(region for region in plan.regions if region.name == WEST_COAST)
         speed_only = [replace(entry, turn_deg=0.0) for entry in corrections.corrections]
-        corrections = replace(corrections, corrections=speed_only)
-        stations = list(_stations(west_coast))
-        _check_correction(arguments.program, west_coast, weeks, stations, corrections)
+        for region, tested in (
+            (lake, corrections),
+            (regions[WEST_COAST], replace(corrections, corrections=speed_only)),
+        ):
+            stations = list(_stations(region))
+            _check_correction(arguments.program, region, weeks, stations, tested)
+        return
+    region = regions[arguments.region]
+    check = _check_came if arguments.command == "came" else _check_forecasts
+    check(arguments.program, region, weeks, list(_stations(region)))
 
 
-def _check_came(program: Path, lake: Region, weeks: list[Group], stations: list[Station]) -> None:
+def _check_came(program: Path, region: Region, weeks: list[Group], stations: list[Station]) -> None:
     parts = []
     for week in weeks:
-        files = {model: [came_path(lake, week, model)] for model in CAME}
+        # Where HRRR ends, ECMWF takes over, as in the wind that the boat sails in.
+        files = {
+            model: [came_path(region, week, other) for other in CAME[index:]]
+            for index, model in enumerate(CAME)
+        }
         if not _all_exist(files):
             continue
         print(f"Week of {week.name}")
@@ -176,15 +186,15 @@ def _check_came(program: Path, lake: Region, weeks: list[Group], stations: list[
     _report("Harrison-Dever Crib, off Chicago", hours.only(hours.station == CRIB))
     _report("Other buoys", hours.only(is_buoy & (hours.station != MIDDLE_BUOY)))
     _report("All on the water", hours.only(hours.on_the_water()))
-    _report("On the shore, wind from the lake", hours.only(~hours.on_the_water()))
+    _report("On the shore, wind from the water", hours.only(~hours.on_the_water()))
     _report_each_station(hours)
 
 
 def _check_forecasts(
-    program: Path, lake: Region, weeks: list[Group], stations: list[Station]
+    program: Path, region: Region, weeks: list[Group], stations: list[Station]
 ) -> None:
     def files_of(week: Group, day: date) -> dict[str, list[Path]]:
-        files = {model: [forecast_path(lake, day, model)] for model in FORECASTS}
+        files = {model: [forecast_path(region, day, model)] for model in FORECASTS}
         missing = [model for model, [file] in files.items() if not file.exists()]
         if missing:
             print(f"{day} has no {', '.join(missing)}")
@@ -192,7 +202,7 @@ def _check_forecasts(
             return {}
         files[BEST] = [file for [file] in files.values() if file.exists()]
         for name, model in CAME_IN_THE_SAME_HOURS.items():
-            files[name] = [came_path(lake, week, model)]
+            files[name] = [came_path(region, week, model)]
         return files
 
     hours = _read_forecasts(program, weeks, stations, files_of)
@@ -201,7 +211,7 @@ def _check_forecasts(
     _report("Harrison-Dever Crib, off Chicago", hours.only(hours.station == CRIB))
     for title, wanted in (
         ("All on the water", is_on_water),
-        ("On the shore, wind from the lake", ~is_on_water),
+        ("On the shore, wind from the water", ~is_on_water),
     ):
         group = hours.only(wanted)
         _report(title, group)
@@ -244,7 +254,7 @@ def _check_correction(
     _report_correction("On the water", hours.only(hours.on_the_water()))
     _report_correction("On the shore", hours.only(~hours.on_the_water()))
     count = len(np.unique(hours.station))
-    if count < FEWEST_STATIONS or len(is_lower_in) < len(CORRECTION_WEEKS):
+    if count < FEWEST_STATIONS or len(is_lower_in) < len(SAILED_WEEKS):
         answer = "cannot tell"
     else:
         answer = "yes" if is_lower and sum(is_lower_in) >= FEWEST_BETTER_WEEKS else "no"
@@ -397,6 +407,8 @@ def _join(parts: list[Hours]) -> Hours:
 
 
 def _report(title: str, hours: Hours) -> None:
+    if not len(hours.station):
+        return
     names = ", ".join(np.unique(hours.station))
     print(f"\n{title} ({names})")
     _report_line("all", hours)
