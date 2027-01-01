@@ -78,6 +78,7 @@ async function takeRoute(
     throw new Error(`No route for ${name}: ${problems.join(' ')}`);
   }
   if (problems.length) console.log(name, problems);
+  await page.getByText('Warnings can still come.').waitFor({ state: 'detached' });
   await showMiddle(page);
   await hideCutLines(page);
   await page.waitForTimeout(MAP_WAIT_MS);
