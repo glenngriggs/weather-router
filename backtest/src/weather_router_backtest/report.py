@@ -36,6 +36,9 @@ NOTES = {
     "light. So plans look a little too hopeful.",
     "newport-bermuda": "At the buoys the HRRR version of the wind that came is about 4 percent too "
     "light and the ECMWF version 1 percent. So plans look a little too hopeful.",
+    "florida-bahamas": "At three stations, all more than 50 miles from the course, the HRRR "
+    "version of the wind that came is about 6 percent too light and the ECMWF version 18 percent. "
+    "Nothing measured the wind on the way.",
 }
 FAULTS = {
     "touches_land": "touches land",

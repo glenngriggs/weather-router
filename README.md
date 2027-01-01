@@ -86,7 +86,7 @@ What you should know about these numbers:
 
 ### Against old forecasts
 
-The next test asks how wrong the arrival time would have been if you had used the router on a past day. It plans on the forecast of that day and then sails in the wind that came. Three regions are done so far, each with 24 days in autumn 2026 and four boats. The other waters are still being worked on.
+The next test asks how wrong the arrival time would have been if you had used the router on a past day. It plans on the forecast of that day and then sails in the wind that came. Four regions are done so far, each with 24 days in autumn 2026 and four boats. The other waters are still being worked on.
 
 | Trip | Leaving after the forecast | Average error of the time | Within 10 percent |
 | --- | --- | --- | --- |
@@ -99,13 +99,17 @@ The next test asks how wrong the arrival time would have been if you had used th
 | Newport to Bermuda, about 64 hours | right away | 3.6 to 4.3 hours | 84 to 88% |
 | | 1 day | 6.6 to 8.2 hours | 55 to 68% |
 | | 2 days | 5.8 to 6.1 hours | 68 to 73% |
+| Miami to Nassau, about 23 hours | right away | 2.5 to 3.3 hours | 41 to 60% |
+| | 1 day | 2.3 to 3.5 hours | 42 to 60% |
+| | 2 days | 3 to 4.3 hours | 41 to 61% |
 
 Each pair of numbers covers two ways to tell which wind came, and two kinds of crew: one that adapts to the wind and one that keeps close to the planned track.
 
 - This only shows the error of the forecast. The same table plans and sails, so the error of the boat comes on top.
 - The planned route was not clearly faster than the straight way in these weeks.
-- The page mixes several models, called Best. On the way to Halifax and to Bermuda, ECMWF alone was mostly 1 to 3 percentage points closer. On Lake Michigan neither was clearly better. The page shows both.
-- The wind that came is from a model too. It was about 15 percent too light on Lake Michigan and up to 4 percent too light in the other two, which makes the sailed times too long.
+- The page mixes several models, called Best. On the way to Halifax and to Bermuda, ECMWF alone was mostly 1 to 3 percentage points closer. On Lake Michigan and to Nassau neither was clearly better. The page shows both.
+- The wind that came is from a model too. It was about 15 percent too light on Lake Michigan and up to 4 percent too light on the way to Halifax and Bermuda, which makes the sailed times too long. Near the way to Nassau there is no station to check it.
+- Trips where the boat did not get through in the test are left out. That was 16 of 288 on the way to Nassau, where the Gulf Stream pushes hard, and at most 2 in the others.
 - The plans on Lake Michigan did not have the correction of HRRR that the page uses now.
 
 We also compared the forecasts alone with buoys and other stations, here on Lake Michigan in five weeks of autumn 2026, 6 to 48 hours ahead. The vector error also counts wrong directions and wrong times.
