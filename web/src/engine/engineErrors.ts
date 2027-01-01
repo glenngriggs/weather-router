@@ -14,16 +14,22 @@ const ADVICE: [problem: RegExp, whatToDo: string][] = [
   [/took too long/, 'Try a shorter course.'],
   [
     /no water to pass on that side$/,
-    'No boat can go around a mark on the mainland: choose an island or a place on the water, or check the side.',
+    'It may be on the mainland, or other land is close behind it: check the side, or click on another part of the island.',
   ],
   [/cannot be left to one side$/, 'Move the mark, or let the boat pass it on either side.'],
 ];
+
+/** Around an island these can mean that there is no way on our map. */
+const MAY_BE_CLOSED = /forecast ends|no way over water|narrow water/;
+const CLOSED_ON_MAP =
+  'If a mark is an island, the way around it may be too narrow, or closed on our map as at some bridges and locks. Then try the other side, or leave the mark out.';
 
 export function explainProblem(error: unknown): string {
   const words = error instanceof Error ? error.message : String(error);
   // The engine counts legs from 1. Leg 2 starts at the first mark.
   const [, leg, problem = words] = /^leg (\d+): (.*)$/s.exec(words) ?? [];
   const advice = ADVICE.find(([pattern]) => pattern.test(problem))?.[1];
+  const hint = leg && MAY_BE_CLOSED.test(problem) ? CLOSED_ON_MAP : undefined;
   const sentence = `${problem.charAt(0).toUpperCase()}${problem.slice(1).replace(/\.$/, '')}.`;
-  return [leg && `On leg ${leg} of the course:`, sentence, advice].filter(Boolean).join(' ');
+  return [leg && `On leg ${leg} of the course:`, sentence, advice, hint].filter(Boolean).join(' ');
 }

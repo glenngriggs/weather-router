@@ -3,7 +3,7 @@
 import type { Mark, CourseRequest, CourseWeather, WeatherFiles } from './engine';
 import { LAND_FOLDER } from '../land/landFolder';
 import { LandTiles } from '../land/landTiles';
-import { areaAround, boxAround, lengthNm } from '../passageArea';
+import { areaAround, boxAround, longestHours } from '../passageArea';
 import type { Position } from '../position';
 import { loadCurrents } from '../water/currents';
 import { loadWaves } from '../water/waves';
@@ -12,22 +12,20 @@ import type { LatLonBox } from '../weather/cropping';
 import { Coastline } from './pkg/weather_router_web.js';
 
 const SECONDS_PER_HOUR = 3600;
-/** Wind is loaded for a passage at this speed, plus a day. Few passages take longer. */
-const SLOW_PASSAGE_KN = 4;
-const SPARE_HOURS = 24;
 
 interface Passage {
   landTiles: WeatherFiles;
   area: LatLonBox;
   way: Position[];
+  passesIsland: boolean;
 }
 
 export async function loadCourse(request: CourseRequest): Promise<CourseWeather> {
   const { points, firstDepartureUnixS, lastDepartureUnixS, daySail } = request;
-  const { landTiles, area, way } = await (daySail
+  const { landTiles, area, way, passesIsland } = await (daySail
     ? loadAround(points, daySail.reachNm)
     : findWay(points));
-  const longestS = (lengthNm(way) / SLOW_PASSAGE_KN + SPARE_HOURS) * SECONDS_PER_HOUR;
+  const longestS = longestHours(way, passesIsland) * SECONDS_PER_HOUR;
   const untilUnixS = daySail?.untilUnixS ?? lastDepartureUnixS + longestS;
   const span: TimeSpan = { fromUnixS: firstDepartureUnixS, untilUnixS };
   // On a day sail the boat can go anywhere in the area.
@@ -62,7 +60,8 @@ async function orNothing(what: string, loading: Promise<LoadedWind>): Promise<Lo
 
 async function loadAround(points: Position[], reachNm: number): Promise<Passage> {
   const area = boxAround(points, reachNm);
-  return { landTiles: await new LandTiles(LAND_FOLDER).load(area), area, way: points };
+  const landTiles = await new LandTiles(LAND_FOLDER).load(area);
+  return { landTiles, area, way: points, passesIsland: false };
 }
 
 /**
@@ -72,29 +71,36 @@ async function loadAround(points: Position[], reachNm: number): Promise<Passage>
 async function findWay(points: Mark[]): Promise<Passage> {
   const land = new LandTiles(LAND_FOLDER);
   let way: Position[] = points;
+  let passesIsland: boolean;
   for (;;) {
     const landTiles = await land.load(areaAround(way, points));
     const coastline = new Coastline(landTiles);
-    way = wayPast(points, coastline);
+    ({ way, passesIsland } = wayPast(points, coastline));
     coastline.free();
     const area = areaAround(way, points);
-    if (land.holds(area)) return { landTiles, area, way };
+    if (land.holds(area)) return { landTiles, area, way, passesIsland };
   }
 }
 
-function wayPast(points: Mark[], coastline: Coastline): Position[] {
-  const legs = points.slice(1).map((to, i) => legOverWater(points[i] ?? to, to, coastline));
-  return legs.flatMap((leg, i) => (i === 0 ? leg : leg.slice(1)));
+function wayPast(points: Mark[], coastline: Coastline) {
+  const legs = points.slice(1).map((to, i) => {
+    const from = points[i] ?? to;
+    return { from, to, water: legOverWater(from, to, coastline) };
+  });
+  const way = legs.flatMap(({ from, to, water }, i) => {
+    const leg = water ?? [from, to].map(({ latDeg, lonDeg }) => ({ latDeg, lonDeg }));
+    return i === 0 ? leg : leg.slice(1);
+  });
+  return { way, passesIsland: legs.some(({ water }) => water === null) };
 }
 
-function legOverWater(from: Mark, to: Mark, coastline: Coastline): Position[] {
+/** Null if a mark at one end is an island. The search itself finds out if the boat can get there. */
+function legOverWater(from: Mark, to: Mark, coastline: Coastline): Position[] | null {
   try {
     const ends = JSON.stringify({ start: from, finish: to });
     return JSON.parse(coastline.way_over_water(ends)) as Position[];
   } catch (error) {
-    // A mark to go around can be an island. The way only says what to load, so a straight line
-    // will do. The search itself finds out whether the boat can get there.
-    if (from.side ?? to.side) return [from, to].map(({ latDeg, lonDeg }) => ({ latDeg, lonDeg }));
+    if (from.side ?? to.side) return null;
     // The worker adds what to do about it.
     throw error instanceof Error ? error : new Error(String(error));
   }

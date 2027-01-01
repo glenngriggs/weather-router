@@ -114,7 +114,7 @@ export class Answer {
     this.step = Math.max(0, Math.min(step, this.lastStep));
   }
 
-  /** `before` are the warnings of another route for the same trip. */
+  /** `before` are the warnings of another route in the same waters. */
   async followUp(planner: Planner, before: RouteWarnings | null = null): Promise<void> {
     const { signal } = this.#stop;
     const { route, area } = this.basis;
@@ -143,8 +143,8 @@ export class Answer {
   }
 
   /** Works out what is still missing after a search for another route has ended without one. */
-  async goOn(planner: Planner): Promise<void> {
-    if (this.basis.isFirst && !this.warnings) await this.followUp(planner);
+  async goOn(planner: Planner, before: RouteWarnings | null): Promise<void> {
+    if (this.basis.isFirst && !this.warnings) await this.followUp(planner, before);
     else await this.findMoreRoutes(planner);
   }
 

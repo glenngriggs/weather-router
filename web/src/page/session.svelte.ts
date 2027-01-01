@@ -3,6 +3,7 @@
 import type { Progress } from '../engine/engine';
 import { formatHeading } from '../format/headings';
 import { UTC, formatDayTimeZone, formatZone } from '../format/times';
+import { distanceToWayNm } from '../geometry';
 import { Planner, type ModelRun } from '../planning/plan';
 import type { Position } from '../position';
 import { messageOf } from '../warnings/checked';
@@ -33,6 +34,9 @@ const LOOKING_UP: Progress = { text: 'Looking up the places and the storms', sha
 const OLD_STORMS =
   'The storms could not be looked up again, so this route keeps out of where they were expected before.';
 
+/** Another route whose start, marks and finish are all this close to the last one is in the same waters. */
+const SAME_WATERS_NM = 10;
+
 export class Session {
   readonly settings = $state(loadSettings());
   readonly form: Form;
@@ -58,6 +62,8 @@ export class Session {
   #lastId = 0;
   /** The zone in which the times of the fields stand. */
   #timesZone = UTC;
+  /** The last answer whose warnings were looked up. A first answer has none yet. */
+  #watched: Answer | null = null;
   /** The times that the page chose itself. The sailor has set others if they differ. */
   #ownTimes = '';
 
@@ -186,7 +192,7 @@ export class Session {
     const next = new Answer({ ...shown.basis, route, isFirst: false });
     next.offer.state = shown.offer.state;
     next.ensemble.state = shown.ensemble.state;
-    this.#show(next, shown.warnings);
+    this.#show(next);
   }
 
   /** Asks again for what is shown, because there is a newer forecast. */
@@ -211,7 +217,7 @@ export class Session {
         ...(isMoved ? ['It leaves at another time now.'] : []),
       ].join(' ');
       return { ...basis, ...findings, plan, newRun, isFirst: false };
-    }, true);
+    });
     if (this.shown !== shown) this.shown?.moveTo(sliderUnixS);
   }
 
@@ -223,7 +229,7 @@ export class Session {
   stop(): void {
     this.#stop.abort();
     this.progress = null;
-    void this.shown?.goOn(this.planner);
+    this.#goOn();
   }
 
   addMark(place: Position | null = null): void {
@@ -275,7 +281,7 @@ export class Session {
     this.settings.ownLimits[this.form.boatId] = { ...this.ownLimits, ...change };
   }
 
-  async #run(find: (signal: AbortSignal) => Promise<Basis>, keepsWarnings = false): Promise<void> {
+  async #run(find: (signal: AbortSignal) => Promise<Basis>): Promise<void> {
     this.#stop.abort();
     this.shown?.stop();
     const stop = new AbortController();
@@ -285,23 +291,39 @@ export class Session {
     try {
       const basis = await find(stop.signal);
       if (stop.signal.aborted) return;
-      this.#show(new Answer(basis), keepsWarnings ? (this.shown?.warnings ?? null) : null);
+      this.#show(new Answer(basis));
     } catch (error) {
       if (stop.signal.aborted) return;
       this.problem = messageOf(error);
-      void this.shown?.goOn(this.planner);
+      this.#goOn();
     } finally {
       if (this.#stop === stop) this.progress = null;
     }
   }
 
-  /** The old warnings are only for another route of the same trip. */
-  #show(answer: Answer, oldWarnings: RouteWarnings | null): void {
+  #show(answer: Answer): void {
     const { shown } = this;
     shown?.stop();
     if (shown?.basis.isFirst) answer.moveTo(shown.timeUnixS);
     this.shown = answer;
-    void answer.followUp(this.planner, oldWarnings);
+    void answer.followUp(this.planner, this.#warningsBefore(answer));
+    this.#watched = answer;
+  }
+
+  /** After a search has ended without a new answer. */
+  #goOn(): void {
+    const { shown } = this;
+    if (!shown) return;
+    void shown.goOn(this.planner, this.#warningsBefore(shown));
+    if (shown.warnings) this.#watched = shown;
+  }
+
+  /** If the warnings cannot be loaded now, those of the last route still count in the same waters. */
+  #warningsBefore({ basis }: Answer): RouteWarnings | null {
+    const before = this.#watched;
+    const way = before ? placesOf(before.basis) : [];
+    const isNear = placesOf(basis).every((place) => distanceToWayNm(place, way) <= SAME_WATERS_NM);
+    return isNear ? (before?.warnings ?? null) : null;
   }
 
   /** On a long way a quick search shows its route while the full one is still running. */
@@ -351,6 +373,11 @@ export class Session {
       this.ownLimits,
     ]);
   }
+}
+
+function placesOf({ plan: { question, daySail } }: Basis): Position[] {
+  const { start, marks, finish } = question.course;
+  return [start, ...marks, ...(daySail?.place ? [daySail.place] : []), finish];
 }
 
 /** Storms move, so another route for the same trip needs to know where they are now. */

@@ -56,7 +56,8 @@
   }: Props = $props();
 
   const BARB_EVERY_PX = 60;
-  const VIEW_PADDING_PX = 48;
+  /** Below is room for three warnings under a point of the route, above the credit of the map. */
+  const VIEW_PADDING_PX = { top: 48, right: 48, bottom: 96, left: 48 };
   const VIEW_MARGIN_NM = 2;
   const HOVER_PX = 12;
   const SPOT_PX = 60;

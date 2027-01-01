@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { areaAround, lengthNm } from './passageArea';
+import { areaAround, lengthNm, longestHours } from './passageArea';
 
 test('a short passage gets 60 miles of room on every side', () => {
   const area = areaAround([
@@ -38,4 +38,13 @@ test('a course back to its start gets room by its longest leg', () => {
   ];
   // 30 percent of 600 miles is 3 degrees.
   expect(areaAround([start, mark, start], [start, mark, start]).northDeg).toBeCloseTo(13);
+});
+
+test('loads more hours for a course around an island than the line to its middle takes', () => {
+  const newport = { latDeg: 41.49, lonDeg: -71.32 };
+  const longIsland = { latDeg: 40.8, lonDeg: -73 };
+  const way = [newport, longIsland, newport];
+  // The real route in the wind of January 1, 2027 took 53 hours.
+  expect(longestHours(way, false)).toBeLessThan(1.5 * 53);
+  expect(longestHours(way, true)).toBeGreaterThan(2 * 53);
 });

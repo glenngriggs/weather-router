@@ -28,7 +28,7 @@ export type MarkSide = 'port' | 'starboard' | 'any';
 export interface MarkField extends PlaceField {
   id: number;
   side: MarkSide;
-  /** Then the boat goes around the whole island. A mark is never moved to the water. */
+  /** Then the boat passes the whole island on that side. A mark is never moved to the water. */
   isOnLand: boolean;
 }
 
@@ -225,12 +225,12 @@ export function describeMark({ place, side, isOnLand }: MarkField, number: numbe
   if (isOnLand) {
     return side === 'any'
       ? `Mark ${number} is on land, so the boat cannot go through it. Choose a side, or a place on the water.`
-      : `Mark ${number} is on land. If that is an island, the boat goes all around it and leaves it to ${side}.`;
+      : `Mark ${number} is on land. If that is an island, the boat passes it and leaves it to ${side}.`;
   }
   // The list of places has some islands next to where they are.
   return side === 'any' || looksLikePosition(place.label)
     ? ''
-    : `Mark ${number} is on the water: the boat goes around that point only. To go around an island, click on its land.`;
+    : `Mark ${number} is on the water: the boat passes that point only, not an island next to it. For an island, click on its land.`;
 }
 
 function areasOf({ areas }: Form): Position[][] {

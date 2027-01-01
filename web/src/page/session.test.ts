@@ -388,7 +388,7 @@ test('looks for new warnings after 10 minutes, and sooner when the page comes ba
   expect(lookUp).toHaveBeenCalledTimes(3);
 });
 
-test('hands the warnings over to another route for the same trip, and to no other trip', async () => {
+test('hands the warnings over to another route in the same waters, and to no other', async () => {
   const olderOf = () => vi.mocked(WarningWatch).mock.lastCall?.[2];
   const WARNINGS = { marine: 'a squall' } as unknown as RouteWarnings;
   const { session } = newSession();
@@ -406,7 +406,34 @@ test('hands the warnings over to another route for the same trip, and to no othe
   session.showPicked();
   expect(olderOf()).toBe(WARNINGS);
 
+  // The warning server can be down when Route is pressed again.
   hasWarnings();
+  await session.route();
+  expect(olderOf()).toBe(WARNINGS);
+
+  hasWarnings();
+  vi.mocked(findAnswer).mockImplementationOnce((_, __, ___, onFirst) => {
+    onFirst(FOUND);
+    return Promise.resolve(FOUND);
+  });
+  await session.route();
+  expect(olderOf()).toBe(WARNINGS);
+
+  hasWarnings();
+  vi.mocked(findAnswer).mockImplementationOnce((_, __, { signal }, onFirst) => {
+    onFirst(FOUND);
+    return pending().find(signal);
+  });
+  const run = session.route();
+  await vi.waitFor(() => {
+    expect(session.shown?.basis.isFirst).toBe(true);
+  });
+  session.stop();
+  await run;
+  expect(olderOf()).toBe(WARNINGS);
+
+  hasWarnings();
+  session.form.to = fieldOf({ ...place('Far away'), latDeg: 1 });
   await session.route();
   expect(olderOf()).toBeNull();
 });

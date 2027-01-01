@@ -176,6 +176,11 @@ Three weak points are left. All three were found with made up wind on real coast
   went through and took 3.4. A mark in the passage helps: with one in Woods Hole all 9 went through and took
   3.0 to 3.3 hours. The current in this test was weak and the same everywhere. The real one in Woods Hole is strong.
 
+A very large island does not always work as a mark. From Newport around Long Island, a mark at 40.8 N,
+73.3 W left to port gave a route of 53 hours. The same mark to starboard, and marks at two other places
+on the island, gave no route. The site then says so and suggests the other side or another part of the
+island.
+
 The notice about the two times does not find every boat that was stuck. If the rest is planned again, the
 time of the search starts again from there. The boat in the Bahamas lost about 8 hours, and its two times were
 the same within a minute. The site warned only because the track also touched land.

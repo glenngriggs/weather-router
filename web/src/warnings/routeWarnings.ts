@@ -102,8 +102,8 @@ export class WarningWatch {
 
   /**
    * `show` is called at once and again for every part that answers, so that a slow server does
-   * not hide the warnings of another one. `before` are the warnings of another route for the same
-   * trip. They stay until the services have answered for this one, and longer if they do not.
+   * not hide the warnings of another one. `before` are the warnings of another route in the same
+   * waters. They stay until the services have answered for this one, and longer if they do not.
    */
   constructor(
     where: Whereabouts,

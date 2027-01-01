@@ -71,11 +71,13 @@ async function takeRoute(
   await page.getByRole('button', { name: 'Route', exact: true }).click();
   await page.getByText('Working').or(page.locator('.progress')).first().waitFor();
   // Other routes and the trials with more wind come one after the other.
-  await page.waitForFunction(() => !document.querySelector('.progress, .example'), null, {
-    polling: 1000,
-  });
-  const problem = page.locator('[role=alert]');
-  if (await problem.count()) console.log(name, await problem.allInnerTexts());
+  await page.waitForFunction(() => !document.querySelector('.progress'), null, { polling: 1000 });
+  const problems = await page.locator('[role=alert]').allInnerTexts();
+  // Without a route the page keeps its example, and that must not get into a picture.
+  if (await page.locator('.example').count()) {
+    throw new Error(`No route for ${name}: ${problems.join(' ')}`);
+  }
+  if (problems.length) console.log(name, problems);
   await showMiddle(page);
   await hideCutLines(page);
   await page.waitForTimeout(MAP_WAIT_MS);

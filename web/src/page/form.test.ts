@@ -121,7 +121,7 @@ test('an island is a mark to go around and not one to go through', () => {
     { latDeg: 41.17, lonDeg: -71.58, side: 'port' },
   ]);
   expect(describeMark(island, 1)).toBe(
-    'Mark 1 is on land. If that is an island, the boat goes all around it and leaves it to port.',
+    'Mark 1 is on land. If that is an island, the boat passes it and leaves it to port.',
   );
   const through = { ...island, side: 'any' as const };
   expect(() => plan({ marks: [through] })).toThrow('cannot go through it. Choose a side');

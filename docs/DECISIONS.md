@@ -64,7 +64,7 @@ Each choice, with one line on why.
 - Taking the guess from the heading the boat sailed was tried and dropped. It put 15 of the 134 winds more than 1 percent off instead of 4.
 - Learning that guess from the backward pass was tried and dropped. It was a little better on one passage and worse on three.
 - From 500 miles on, the page shows the route of a quick search while the full one runs, and marks it as the first answer. A shorter way is done before anyone could read it.
-- A start or a finish on land is moved to the water. A mark is not, because it can be an island, and the boat then goes around all of it. Some islands in the list of places have their point on the water, and the page says that the boat then goes around the point only.
+- A start or a finish on land is moved to the water. A mark is not, because it can be an island, and the boat then passes all of it on the chosen side. Some islands in the list of places have their point on the water, and the page says that the boat then passes only that point.
 - Next to the full search, the page also tries the straight way, and takes it if it is clearly faster and nothing speaks against it. Between 35 N 74 W and Bermuda the full search once took 1h08 longer than the straight way. Near patchy calms the search is only good to about an hour, so this can also be chance, and the page says so.
 - The many small weather reads are not joined into larger ones. Joining those that are close together would cut 3,600 requests to 100, but more than double the download.
 

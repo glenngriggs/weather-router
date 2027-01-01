@@ -399,8 +399,7 @@ button.plain {
   paint-order: stroke fill;
 }
 
-/* A warning often starts where the wind is worst, and must not hide those words. */
-/* Each on its own row, because two warnings often begin at the same place. */
+/* A warning often starts where the wind is worst, and must not hide those words. Each is on its own row, because two warnings often begin at the same place. */
 .chart .label.below {
   top: calc(8px + var(--row) * 1.4em);
 }

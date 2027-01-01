@@ -14,6 +14,12 @@ test('says what happened and what to do', () => {
   );
 });
 
+test('says that the way around an island may be closed on the map', () => {
+  const ends = 'the boat does not reach the finish before the forecast ends';
+  expect(explainProblem(new Error(`leg 1: ${ends}`))).toContain('closed on our map');
+  expect(explainProblem(new Error(ends))).not.toContain('our map');
+});
+
 test('has advice for every reason that the engine gives for no route', () => {
   const read = (name: string) => readFileSync(`../engine/src/${name}.rs`, 'utf8');
   const reasons = ['route', 'plan', 'simulator'].flatMap((name) =>
