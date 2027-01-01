@@ -2,9 +2,7 @@
 
 A free web page that finds the fastest route for a sailboat through the forecast wind, waves and current. It was made for light trimarans first.
 
-<!-- Live link, to switch on when the site is published:
 [Open the weather router](https://glenngriggs.github.io/weather-router/)
--->
 
 > This is a planning tool and not for navigation. The map leaves out rocks and shoals that are always under water, so a route can go right over them. No trimaran has passed our own accuracy test yet: predicted race times were 14 to 17 percent off on average, and our bar is 10.
 
@@ -182,7 +180,7 @@ npm run pictures
 
 ### If the buoy readings stop
 
-Once the site is published, a scheduled job on GitHub brings the buoy readings and the waves of the Great Lakes. GitHub switches such jobs off when a public repo has had no activity for 60 days. The page then says that the readings are old. To start the job again, open the Actions tab of the repo, choose Publish on the left, and press Enable workflow.
+A scheduled job on GitHub brings the buoy readings and the waves of the Great Lakes. GitHub switches such jobs off when a public repo has had no activity for 60 days. The page then says that the readings are old. To start the job again, open the Actions tab of the repo, choose Publish on the left, and press Enable workflow.
 
 ## Data sources
 

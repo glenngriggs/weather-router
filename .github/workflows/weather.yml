@@ -1,0 +1,78 @@
+# Puts the site, its map files and fresh weather files on GitHub Pages. Pages takes everything
+# in one piece, so a new weather file means publishing the whole site again.
+name: Publish
+
+on:
+  schedule:
+    # Lake wave runs start at 01, 07, 13 and 19 UTC and are ready about 27 minutes later.
+    - cron: "37 1-22/3 * * *"
+  workflow_dispatch:
+  workflow_run:
+    workflows: [Tests]
+    types: [completed]
+    branches: [main]
+
+permissions: {}
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      actions: read
+      contents: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      # The release that holds web/public/map, packed as map.tar.gz. That is the land and the base
+      # map. The shallow files in map/output are never in it, because of NOAA's agreement.
+      MAP_RELEASE: map-1
+    steps:
+      # A fork can also have a branch called main, so only runs for a push to this repo count.
+      - name: Find the newest commit that passed its tests
+        id: tested
+        run: |
+          commit=$(gh run list --workflow test.yml --branch main --event push --status success \
+            --limit 1 --json headSha --jq '.[].headSha')
+          test -n "$commit" || { echo "::error::No commit on main has passed its tests."; exit 1; }
+          echo "commit=$commit" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ steps.tested.outputs.commit }}
+      - uses: ./.github/actions/site-tools
+      - name: Get the map files
+        run: |
+          gh release download "$MAP_RELEASE" --pattern map.tar.gz --dir "$RUNNER_TEMP"
+          mkdir -p web/public/map
+          tar xzf "$RUNNER_TEMP/map.tar.gz" -C web/public/map
+          cd web/public/map
+          for file in land/tiles.json base.pmtiles "glyphs/B612 Regular/0-255.pbf"; do
+            test -s "$file" || { echo "::error::map.tar.gz has no $file."; exit 1; }
+          done
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - run: uv run --locked --no-dev weather-router-wind publish ../web/public/data
+        working-directory: weather
+      - run: npm run build
+        working-directory: web
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: web/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+        id: deployment
