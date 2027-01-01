@@ -16,10 +16,22 @@
   }
   const { field, label, isLabelHidden = false, placeholder = '', onsettled }: Props = $props();
 
+  /** Room between the list and the edge of the page. */
+  const EDGE_PX = 8;
+
   const id = $props.id();
   let found = $state.raw<FoundPlace[]>([]);
   let active = $state(-1);
   let isOpen = $state(false);
+  let list: HTMLUListElement;
+  let shiftPx = $state(0);
+
+  /** Long names would run off the page on the right, so the list moves left by what is missing. */
+  $effect(() => {
+    if (!isOpen || found.length === 0) return;
+    const rightPx = list.offsetWidth + (list.parentElement?.getBoundingClientRect().left ?? 0);
+    shiftPx = Math.min(0, document.documentElement.clientWidth - EDGE_PX - rightPx);
+  });
 
   async function search() {
     Object.assign(field, { place: null, movedNm: 0, message: null });
@@ -71,7 +83,14 @@
     onblur={() => check()}
     {onkeydown}
   />
-  <ul id="{id}-list" role="listbox" aria-label="Places" hidden={!isOpen}>
+  <ul
+    bind:this={list}
+    id="{id}-list"
+    role="listbox"
+    aria-label="Places"
+    hidden={!isOpen}
+    style:left="{shiftPx}px"
+  >
     {#each found as place, i (place)}
       <li
         id="{id}-{i}"

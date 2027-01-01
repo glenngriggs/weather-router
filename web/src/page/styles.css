@@ -260,11 +260,12 @@ button.plain {
   position: absolute;
   z-index: 3;
   top: 31px;
-  right: 0;
   min-width: 100%;
   border: 1px solid var(--ink);
   background: var(--paper);
-  white-space: nowrap;
+  width: max-content;
+  max-width: calc(100vw - 2 * var(--space-2));
+  white-space: normal;
 }
 
 .place-field li {
@@ -701,6 +702,10 @@ tr.best > * {
 
 .marks {
   margin-top: var(--space-2);
+}
+
+.marks .group {
+  flex-wrap: wrap;
 }
 
 .mark {
