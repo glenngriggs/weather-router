@@ -24,7 +24,7 @@ test('says which limit is broken, where, when and by how much', () => {
     firstTimeUnixS: at('2026-07-11T19:00Z'),
   };
   const text = describeBrokenLimit(gust, CHICAGO, 'ft');
-  expect(text).toMatch(/^It meets gusts of 38 kn near 43.*N 87.*W, Sat 14:00 CDT\./);
+  expect(text).toMatch(/^It meets gusts of 38\.4 kn near 43.*N 87.*W, Sat 14:00 CDT\./);
   expect(text).toMatch(/Your limit is 35 kn\.$/);
   const earlier = { ...gust, firstTimeUnixS: at('2026-07-11T16:30Z') };
   expect(describeBrokenLimit(earlier, CHICAGO, 'ft')).toMatch(
@@ -32,6 +32,10 @@ test('says which limit is broken, where, when and by how much', () => {
   );
   const waves: AnyBrokenLimit = { ...gust, limit: 'wavesFromBehind', value: 2.5, allowed: 1.83 };
   expect(describeBrokenLimit(waves, CHICAGO, 'ft')).toContain('waves from behind of 8');
+  const barely: AnyBrokenLimit = { ...gust, limit: 'wind', value: 22.54, allowed: 22.5 };
+  expect(describeBrokenLimit(barely, CHICAGO, 'ft')).toMatch(
+    /^It meets wind of just over 22\.5 kn .* Your limit is 22\.5 kn\.$/,
+  );
 });
 
 test('says when the night of an arrival ends', () => {

@@ -2,9 +2,11 @@
 
 import type { AreaAnswer, AreaRequest } from '../engine/engine';
 import type { Position } from '../position';
+import { GFS } from '../weather/openMeteoModels';
 import { ask, only, type Job } from './job';
 import type { Question, RouteAnswer } from './plan';
 import { tripOf } from './routes';
+import { isNight } from './sun';
 
 const SECONDS_PER_HOUR = 3600;
 /** The spare area holds every way that takes at most this much longer than the best one. */
@@ -40,6 +42,26 @@ export function findSpareArea(job: Job, best: RouteAnswer): Promise<AreaAnswer[]
 export function findDaySailArea(job: Job, backByUnixS: number): Promise<AreaAnswer> {
   const trip = tripOf(job.question);
   return findArea(job, { ...trip, finish: trip.start, latestFinishUnixS: backByUnixS });
+}
+
+/** An area has no arrival that could break this limit, so it has to be said. */
+export function describeDarkReturn(
+  { avoidsNightArrival, course }: Pick<Question, 'avoidsNightArrival' | 'course'>,
+  { latestFinishUnixS }: Pick<AreaAnswer, 'latestFinishUnixS'>,
+): string[] {
+  return avoidsNightArrival && isNight(course.start, latestFinishUnixS)
+    ? ['The time to be back is in the dark, and you asked to arrive in daylight only.']
+    : [];
+}
+
+/** The engine says so for a route, but not for an area. */
+export function describeUncheckedGusts({
+  limits,
+  windSource,
+}: Pick<Question, 'limits' | 'windSource'>): string[] {
+  return limits.gustKn !== null && windSource === GFS.name && GFS.gust === undefined
+    ? [`Your limit for gusts was not checked, because ${GFS.name} has no gusts here.`]
+    : [];
 }
 
 async function findArea(job: Job, request: AreaRequest): Promise<AreaAnswer> {

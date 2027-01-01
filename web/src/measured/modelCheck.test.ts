@@ -112,6 +112,12 @@ it('takes the run before it if that one is missing, and says so if both are', as
   expect(notices).toContain('There is no HRRR run from yesterday to compare with measured wind.');
 });
 
+it('gives a reason once if two models fail for the same one', async () => {
+  const DOWN = 'Could not reach the weather server.';
+  vi.mocked(findRunAt).mockRejectedValue(new Error(DOWN));
+  expect((await checkNear()).notices).toEqual([DOWN]);
+});
+
 it('gives no direction when the wind was light', async () => {
   measure(THREE_STATIONS.map((s) => ({ ...s, speedsKn: HOURS.map(() => 3) })));
   const { checks } = await checkNear();

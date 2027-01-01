@@ -2,6 +2,7 @@
 
 import { canCropGrid, holdsBox, type LatLonBox } from './cropping';
 import {
+  CORRECTED_HRRR,
   ECMWF,
   ECMWF_OCEAN,
   GFS,
@@ -38,15 +39,25 @@ const RUNS_TO_CHOOSE_FROM = 2;
 /** About 40 MB from the bucket, and 400 MB of memory while it is packed. */
 const MOST_VALUES_PER_MODEL = 60_000_000;
 
+/** Which wind a question is asked for. */
+export interface WindChoice {
+  windSource: WindSource;
+  /** Takes the steady habits of HRRR out of its wind, see habits.ts. */
+  correctsHabits: boolean;
+}
+
 /** Takes the newest runs that started before `nowUnixS`. */
 export async function loadWind(
-  source: WindSource,
+  { windSource, correctsHabits }: WindChoice,
   box: LatLonBox,
   span: TimeSpan,
   nowUnixS: number,
 ): Promise<LoadedWind> {
   const { done: loaded, failures } = await waitForAll(
-    modelsFor(source, box).map((models) => loadFirstThatFits(models, box, span, nowUnixS)),
+    modelsFor(windSource, box).map((models) => {
+      const wanted = models.map((one) => (one === HRRR && correctsHabits ? CORRECTED_HRRR : one));
+      return loadFirstThatFits(wanted, box, span, nowUnixS);
+    }),
   );
   const files = loaded.flatMap(({ file }) => (file ? [file] : []));
   if (files.length === 0) {
@@ -57,7 +68,8 @@ export async function loadWind(
     files: files.map(({ bytes }) => bytes),
     runs: files.map(({ run }) => ({ model: run.model.name, timeUnixS: run.timeUnixS })),
     notices: [
-      ...loaded.flatMap(({ notices }) => notices),
+      // HRRR and RRFS have the same one.
+      ...new Set(loaded.flatMap(({ notices }) => notices)),
       ...failures,
       ...(failures.length > 0 ? [`The wind comes from ${names.join(' and ')} instead.`] : []),
     ],

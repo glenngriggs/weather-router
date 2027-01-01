@@ -3,6 +3,7 @@ import { ECMWF, HRRR, RRFS, expectedHours, type OpenMeteoModel } from './openMet
 import { countValues, findCompleteRuns, readModelFile, toWindUV } from './openMeteoReader';
 import { FakeBucket } from './testFiles/fakeBucket';
 import { unpackWindFile } from './testFiles/unpackWindFile';
+import type { LambertGrid } from './windFile';
 
 const RUN_TIME = 1798632000;
 const HOUR_S = 3600;
@@ -89,6 +90,60 @@ describe('readModelFile', () => {
     const cells = expectedIntegers(0).length;
     expect(integers.slice(4 * cells, 5 * cells)).toEqual(Array(cells).fill(-32768));
     expect(integers.slice(5 * cells)).toEqual(expectedIntegers(1, 50));
+  });
+
+  it('raises gusts of one moment to what buoys measure, and never touches the wind', async () => {
+    uploadRun(NOON, RUN_TIME);
+    const factor = 3;
+    const raised = await readNewest(0, 2, { ...TEST_MODEL, leastGustFactor: factor });
+    const asStored = await readNewest(0, 2);
+    const cells = expectedIntegers(0).length;
+    const wind = asStored.integers.slice(0, 6 * cells);
+    expect(raised.integers.slice(0, 6 * cells)).toEqual(wind);
+    const gusts = raised.integers.slice(6 * cells);
+    // Hour 0 has none, and that must not look like a light one.
+    expect(gusts.slice(0, cells)).toEqual(Array(cells).fill(-32768));
+    asStored.integers.slice(7 * cells).forEach((stored, i) => {
+      const [u = 0, v = 0] = [wind[cells + i], wind[4 * cells + i]];
+      expect(gusts[cells + i]).toBe(Math.max(stored, Math.round(factor * Math.hypot(u, v))));
+    });
+    // Both cases are in the test files.
+    const isRaised = gusts
+      .slice(cells)
+      .map((gust, i) => gust > (asStored.integers[7 * cells + i] ?? 0));
+    expect(new Set(isRaised).size).toBe(2);
+  });
+
+  it('corrects the wind of HRRR before it raises the gusts', async () => {
+    uploadRun(NOON, RUN_TIME);
+    const offMonterey = { first_lat_deg: 35.5, first_lon_deg: -126, step_m: 20_000 };
+    const model: OpenMeteoModel = {
+      ...TEST_MODEL,
+      grid: { ...HRRR.grid, ...offMonterey, model_rows: 6, model_columns: 12 } as LambertGrid,
+    };
+    const { run } = await newestRun(model);
+    const box = { southDeg: 36, westDeg: -125.5, northDeg: 36.5, eastDeg: -124 };
+    const read = async (more: Partial<OpenMeteoModel>) => {
+      const changed = { ...run, model: { ...model, ...more } };
+      const file = await readModelFile(changed, box, { firstHour: 2, lastHour: 2 });
+      const { integers } = unpackWindFile(file);
+      const cells = integers.length / 3;
+      return [0, 1, 2].map((part) => integers.slice(part * cells, (part + 1) * cells));
+    };
+    const [rawU = [], , storedGusts = []] = await read({});
+    const factor = 2.35;
+    const [u = [], v = [], gusts = []] = await read({
+      correctsHabits: true,
+      leastGustFactor: factor,
+    });
+    // At hour 2 a third of the correction of the West Coast is used.
+    expect(u).toEqual(rawU.map((value) => Math.round(value * (1 - 0.064 / 3))));
+    gusts.forEach((gust, i) => {
+      const least = Math.round(factor * Math.hypot(u[i] ?? 0, v[i] ?? 0));
+      expect(gust).toBe(Math.max(storedGusts[i] ?? 0, least));
+    });
+    // Both cases are in the test files.
+    expect(new Set(gusts.map((gust, i) => gust === storedGusts[i])).size).toBe(2);
   });
 
   it('writes the end of the whole run, not of the part that was read', async () => {

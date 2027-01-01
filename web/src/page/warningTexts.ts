@@ -9,10 +9,11 @@ import {
   isoDay,
 } from '../format/times';
 import { formatWind } from '../format/units';
-import { isInside, sampleRoute, type RoutePoint } from '../geometry';
+import { isInside, sampleRoute } from '../geometry';
 import type { Position } from '../position';
-import type { Checked, Gap } from '../warnings/checked';
+import { foundIn, type Gap } from '../warnings/checked';
 import type { MarineWarning, RouteWarnings } from '../warnings/routeWarnings';
+import type { Whereabouts } from '../warnings/samples';
 import type { Storm } from '../warnings/storms';
 import type { ThunderstormChance } from '../warnings/thunderstorms';
 
@@ -34,9 +35,9 @@ export interface WarningTexts {
 
 /**
  * A Special Marine Warning is for sudden wind of 34 knots or more, or a waterspout. A Severe
- * Thunderstorm Warning is not in here, because it is for land.
+ * Thunderstorm Warning is not in here, because it is for land. Around Guam a hurricane is a typhoon.
  */
-const DANGER = /\b(gale|storm|hurricane|special marine)\b/i;
+const DANGER = /\b(gale|storm|hurricane|typhoon|special marine)\b/i;
 /** Small next to the area of any storm. */
 const SAMPLE_EVERY_NM = 5;
 
@@ -62,19 +63,15 @@ export function joinWarnings(marine: MarineWarning[]): JoinedWarning[] {
   return joined;
 }
 
-/** Where the boat goes. The area is that of a day sail without a route, else null. */
-export interface Whereabouts {
-  track: RoutePoint[];
-  area: Position[] | null;
-}
-
 /** What belongs at the top of the page: a warning of a gale or worse, or a storm on the way. */
 export function describeStormDangers(
   warnings: RouteWarnings,
-  { track, area }: Whereabouts,
+  where: Whereabouts,
   zone: string,
 ): string[] {
-  const samples = track.length > 0 ? sampleRoute(track, SAMPLE_EVERY_NM) : [];
+  const area = Array.isArray(where) ? null : where.places;
+  const samples =
+    Array.isArray(where) && where.length > 0 ? sampleRoute(where, SAMPLE_EVERY_NM) : [];
   const met = foundIn(warnings.storms).flatMap(({ name, closedAreas }) => {
     if (area?.some((place) => closedAreas.some((closed) => isInside(place, closed)))) {
       return [
@@ -102,32 +99,27 @@ export function describeStormDangers(
 /** The closed areas are those that the route was told to keep out of. */
 export function describeWarnings(
   warnings: RouteWarnings,
-  zone: string,
-  closedAreas: Position[][],
+  { zone, closedAreas, isArea }: { zone: string; closedAreas: Position[][]; isArea: boolean },
 ): WarningTexts {
   const marine = marineIn(warnings);
   const { storms, thunderstorms } = warnings;
   const notChecked = [warnings.marine, warnings.offshore, storms, thunderstorms].flatMap((part) =>
-    part?.state === 'incomplete' ? describeGaps(part.gaps, zone) : [],
+    part?.state === 'incomplete' ? describeGaps(part.gaps, zone, isArea) : [],
   );
   return {
     onRoute: [
       ...foundIn(storms).map((storm) => describeStorm(storm, closedAreas)),
-      ...marine.filter(({ meetsBoat }) => meetsBoat).map((one) => describeMarine(one, zone)),
+      ...marine
+        .filter(({ meetsBoat }) => meetsBoat)
+        .map((one) => describeMarine(one, zone, isArea)),
     ],
     atOtherTimes: marine
       .filter(({ meetsBoat }) => !meetsBoat)
-      .map((one) => describeMarine(one, zone)),
-    thunderstorms: describeThunderstorms(foundIn(thunderstorms), zone),
+      .map((one) => describeMarine(one, zone, isArea)),
+    thunderstorms: describeThunderstorms(foundIn(thunderstorms), zone, isArea),
     // Two parts can fail for the same reason.
     notChecked: [...new Set(notChecked)],
   };
-}
-
-/** Nothing yet if the part has not answered. */
-export function foundIn<T>(part: Checked<T> | null): T[] {
-  if (!part) return [];
-  return part.state === 'complete' ? part.found : part.foundSoFar;
 }
 
 /** From the list of warnings and from the offshore forecasts. */
@@ -142,17 +134,38 @@ const PART_NAMES: Record<keyof RouteWarnings, string> = {
   thunderstorms: 'the thunderstorm forecast',
 };
 
-/** The parts that have not answered yet. Empty if there are none. */
+/** The parts that have not answered for this route yet. Empty if there are none. */
 export function describeWaiting(warnings: RouteWarnings): string {
-  const names = (Object.keys(PART_NAMES) as (keyof RouteWarnings)[])
-    .filter((part) => warnings[part] === null)
-    .map((part) => PART_NAMES[part]);
-  if (names.length === 0) return '';
-  const last = names.slice(-2).join(' and ');
-  return `Still loading: ${[...names.slice(0, -2), last].join(', ')}.`;
+  const names = namePartsWhere(warnings, (part) => part?.isOfRouteBefore ?? part === null);
+  return names && `Still loading: ${names}.`;
 }
 
-function describeMarine(warning: MarineWarning, zone: string): WarningText {
+/** When the warnings are from, and which of them are older. Empty if none are there yet. */
+export function describeAge(warnings: RouteWarnings, zone: string): string {
+  const times = [
+    ...new Set(Object.values(warnings).flatMap((part: Part) => part?.lookedUpUnixS ?? [])),
+  ];
+  const [newest, ...older] = times.toSorted((a, b) => b - a);
+  if (newest === undefined) return '';
+  return [
+    `Looked up ${formatDayTimeZone(newest, zone)}.`,
+    ...older.map(
+      (time) =>
+        `Not looked up again since ${formatDayTimeZone(time, zone)}: ${namePartsWhere(warnings, (part) => part?.lookedUpUnixS === time)}.`,
+    ),
+  ].join(' ');
+}
+
+type Part = RouteWarnings[keyof RouteWarnings];
+
+function namePartsWhere(warnings: RouteWarnings, isMeant: (part: Part) => boolean): string {
+  const names = (Object.keys(PART_NAMES) as (keyof RouteWarnings)[])
+    .filter((part) => isMeant(warnings[part]))
+    .map((part) => PART_NAMES[part]);
+  return [...names.slice(0, -2), names.slice(-2).join(' and ')].join(', ');
+}
+
+function describeMarine(warning: MarineWarning, zone: string, isArea: boolean): WarningText {
   const { kind, zones, fromUnixS, untilUnixS, boatThere, text, url } = warning;
   const names = zones.map(({ name }) => name).join('; ');
   const until =
@@ -161,7 +174,7 @@ function describeMarine(warning: MarineWarning, zone: string): WarningText {
     title: kind,
     text: [
       `from ${formatDayTime(fromUnixS, zone)}${until}${names ? `, ${names}` : ''}.`,
-      `The route is there ${formatSpan(boatThere, zone)}.`,
+      `${isArea ? 'The boat can be' : 'The route is'} there ${formatSpan(boatThere, zone)}.`,
       'From the National Weather Service.',
       text,
     ].join(' '),
@@ -191,16 +204,20 @@ function describeStorm(
 }
 
 /** The highest chance on the way, also if it is low. */
-function describeThunderstorms(chances: ThunderstormChance[], zone: string): string {
+function describeThunderstorms(
+  chances: ThunderstormChance[],
+  zone: string,
+  isArea: boolean,
+): string {
   if (chances.length === 0) return '';
   const highest = chances.reduce((most, chance) => (chance.percent > most.percent ? chance : most));
   const chance = Math.round(highest.percent);
   if (chance === 0) return 'Thunderstorms: no chance in the forecast where it was checked.';
-  return `Thunderstorms: at most ${chance} percent chance along the route, ${formatSpan(highest, zone)}. They can come without any warning.`;
+  return `Thunderstorms: at most ${chance} percent chance ${isArea ? 'in the area' : 'along the route'}, ${formatSpan(highest, zone)}. They can come without any warning.`;
 }
 
 /** The same reason for several parts of the route becomes one sentence. */
-function describeGaps(gaps: Gap[], zone: string): string[] {
+function describeGaps(gaps: Gap[], zone: string, isArea: boolean): string[] {
   const reasons = [...new Set(gaps.map(({ reason }) => reason))];
   return reasons.map((reason) => {
     const parts = gaps
@@ -215,6 +232,7 @@ function describeGaps(gaps: Gap[], zone: string): string[] {
             ]
           : [],
       );
+    if (isArea && parts.length > 0) return `At least in part of the area: ${reason}`;
     return parts.length === 0 ? reason : `${capital(parts.join(' and '))}: ${reason}`;
   });
 }

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { formatDayTime, formatDuration, formatZone } from '../format/times';
+  import { formatDuration, timeColumn } from '../format/times';
   import { formatWaves, formatWind } from '../format/units';
   import type { DepartureTable } from '../planning/plan';
   import { nameDangers, nameLimits } from '../planning/routes';
@@ -13,10 +13,20 @@
   }
   const { session, answer, table }: Props = $props();
 
-  const [startZone, finishZone] = $derived([
-    session.startZoneOf(answer),
-    session.finishZoneOf(answer),
-  ]);
+  const leave = $derived(
+    timeColumn(
+      'Leave',
+      table.departures.map(({ departureUnixS }) => departureUnixS),
+      session.startZoneOf(answer),
+    ),
+  );
+  const arrive = $derived(
+    timeColumn(
+      'Arrive',
+      table.departures.flatMap((one) => (one.problem === null ? [one.finishUnixS] : [])),
+      session.finishZoneOf(answer),
+    ),
+  );
   const chosenUnixS = $derived(answer.basis.route?.departureUnixS);
   const { heightUnit } = $derived(session.settings);
 </script>
@@ -29,9 +39,9 @@
 <table aria-label="Times to leave">
   <thead>
     <tr>
-      <th scope="col" class="text">Leave, {formatZone(answer.span.fromUnixS, startZone)}</th>
+      <th scope="col" class="text">{leave.heading}</th>
       <th scope="col" class="text">Limits</th>
-      <th scope="col">Arrive, {formatZone(answer.span.untilUnixS, finishZone)}</th>
+      <th scope="col">{arrive.heading}</th>
       <th scope="col">Time</th>
       <th scope="col">Max wind</th>
       <th scope="col">Waves</th>
@@ -42,14 +52,14 @@
     {#each table.departures as departure (departure.departureUnixS)}
       {const { departureUnixS } = $derived(departure)}
       <tr class={{ best: departureUnixS === table.best?.departureUnixS }}>
-        <th scope="row" class="text">
+        <th scope="row" class="text wrap">
           <button
             type="button"
             class="plain"
             aria-pressed={departureUnixS === chosenUnixS}
             onclick={() => session.showDeparture(departureUnixS)}
           >
-            {formatDayTime(departureUnixS, startZone)}
+            {leave.format(departureUnixS)}
           </button>
           {departureUnixS === chosenUnixS ? '(on the chart)' : ''}
         </th>
@@ -58,7 +68,7 @@
           <td class="text wrap">
             {[nameLimits(departure), ...nameDangers(departure)].join(', ')}
           </td>
-          <td>{formatDayTime(finishUnixS, finishZone)}</td>
+          <td>{arrive.format(finishUnixS)}</td>
           <td>{formatDuration(finishUnixS - departureUnixS)}</td>
           <td>{formatWind(summary.strongestWindKn)}</td>
           <td>

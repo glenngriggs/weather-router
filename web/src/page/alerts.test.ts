@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import type { DaySailArea, RouteAnswer } from '../planning/plan';
-import { checked } from '../warnings/checked';
+import { lookedUp } from '../warnings/testFiles/lookedUp';
 import type { MarineWarning, RouteWarnings } from '../warnings/routeWarnings';
 import { listDangers, listNotices, listReasons } from './alerts';
 import { Answer, type Basis } from './answer.svelte';
@@ -39,10 +39,10 @@ const GALE = {
   meetsBoat: true,
 } as unknown as MarineWarning;
 const WARNINGS: RouteWarnings = {
-  marine: checked([GALE], []),
-  offshore: checked([], []),
-  storms: checked([], []),
-  thunderstorms: checked([], []),
+  marine: lookedUp([GALE], []),
+  offshore: lookedUp([]),
+  storms: lookedUp([]),
+  thunderstorms: lookedUp([]),
 };
 
 test('names every danger of the route, and then the warnings once they are there', () => {

@@ -47,6 +47,10 @@ test('Departure draws the route of the best time to leave', async () => {
   show?.('quick' as never);
   expect(onFirst).toHaveBeenCalledWith({ ...found, route: 'quick' });
   expect(found).toEqual({ route: 'route', departures: table, area: null, spareS: null });
+
+  const question = { ...QUESTION, window };
+  await findAnswer(planner as unknown as Planner, plan({ question }), {}, onFirst, 300);
+  expect(findRoute.mock.lastCall?.[0]).toMatchObject({ departureUnixS: 300 });
 });
 
 test('takes the closest departure if none keeps the limits', () => {

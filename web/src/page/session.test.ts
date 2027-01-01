@@ -1,10 +1,11 @@
 import { beforeEach, expect, test, vi } from 'vitest';
 import type { DepartureTable, RouteAnswer } from '../planning/plan';
 import { checkModels } from '../measured/modelCheck';
-import { loadRouteWarnings } from '../warnings/routeWarnings';
+import { WarningWatch, type RouteWarnings } from '../warnings/routeWarnings';
 import { findAnswer, loadStormAreas, type Findings } from './askPlanner';
 import { loadTable } from './boats';
-import { moveToWater, readPlace } from './places';
+import { lookAtMark, moveToWater, readPlace } from './places';
+import { emptyMark } from './form';
 import { Session, fieldOf, settle } from './session.svelte';
 import { sailLegs } from './testTrack';
 
@@ -19,6 +20,7 @@ vi.mock('./places', async (original) => ({
   ...(await original<typeof import('./places')>()),
   readPlace: vi.fn(),
   moveToWater: vi.fn(),
+  lookAtMark: vi.fn(),
 }));
 
 const place = (label: string) => ({ label, latDeg: 0, lonDeg: 0, zone: 'America/New_York' });
@@ -63,7 +65,6 @@ beforeEach(() => {
   vi.mocked(loadTable).mockResolvedValue(TABLE);
   vi.mocked(loadStormAreas).mockResolvedValue({ storms: [], notices: [] });
   vi.mocked(findAnswer).mockReset().mockResolvedValue(FOUND);
-  vi.mocked(loadRouteWarnings).mockResolvedValue();
   vi.mocked(checkModels).mockResolvedValue({} as never);
 });
 
@@ -97,6 +98,61 @@ test('keeps the last answer and says why if the next one fails', async () => {
   expect(session.shown).toBe(first);
   expect(session.problem).toBe('No wind could be loaded.');
   expect(session.progress).toBeNull();
+});
+
+test('calls an answer outdated until the fields have an answer of their own', async () => {
+  const { session } = newSession();
+  const findRoute = vi.spyOn(session.planner, 'findRoute').mockResolvedValue(route);
+  await session.route();
+  session.form.to = fieldOf(place('Elsewhere'));
+  vi.mocked(findAnswer).mockImplementationOnce((_, __, { signal }) => pending().find(signal));
+  const run = session.route();
+  await vi.waitFor(() => {
+    expect(findAnswer).toHaveBeenCalledTimes(2);
+  });
+  expect(session.isOutdated).toBe(true);
+  session.stop();
+  await run;
+  expect(session.isOutdated).toBe(true);
+
+  vi.mocked(findAnswer).mockRejectedValueOnce(new Error('No wind could be loaded.'));
+  await session.route();
+  expect(session.isOutdated).toBe(true);
+  await session.showDeparture(7200);
+  expect(findRoute).toHaveBeenCalledOnce();
+  expect(session.problem).toBeNull();
+  expect(session.isOutdated).toBe(true);
+
+  const next = pending();
+  vi.mocked(findAnswer).mockImplementationOnce(() => next.find());
+  const last = session.route();
+  await vi.waitFor(() => {
+    expect(findAnswer).toHaveBeenCalledTimes(4);
+  });
+  session.changeToUtc(true);
+  next.resolve(FOUND);
+  await last;
+  expect(session.isOutdated).toBe(false);
+});
+
+test('a new forecast keeps the time to leave that the sailor chose, and no other', async () => {
+  const { session } = newSession();
+  const leaving = (departureUnixS: number) => ({ ...FOUND, route: { ...route, departureUnixS } });
+  const chosenIn = () => vi.mocked(findAnswer).mock.lastCall?.[4];
+  vi.spyOn(session.planner, 'findRoute').mockResolvedValue(leaving(7200).route);
+  await session.route();
+  vi.mocked(findAnswer).mockResolvedValue(leaving(3600));
+  await session.useNewRun({ model: 'HRRR', timeUnixS: 0 });
+  expect(chosenIn()).toBeNull();
+  expect(session.shown?.basis.newRun).toContain('It leaves at another time now.');
+
+  await session.showDeparture(7200);
+  vi.mocked(findAnswer).mockResolvedValue(leaving(7200));
+  await session.useNewRun({ model: 'HRRR', timeUnixS: 0 });
+  expect(chosenIn()).toBe(7200);
+  expect(session.shown?.basis.newRun).not.toContain('another time');
+  await session.useNewRun({ model: 'HRRR', timeUnixS: 0 });
+  expect(chosenIn()).toBe(7200);
 });
 
 test('a second run replaces the first', async () => {
@@ -148,6 +204,16 @@ test('a field keeps what was typed while its place was looked up', async () => {
 
   await settle(field);
   expect(field).toMatchObject({ text: 'Chicago, Illinois', movedNm: 0.6 });
+});
+
+test('a mark on land stays where it is', async () => {
+  const island = place('Block Island');
+  vi.mocked(moveToWater).mockClear();
+  vi.mocked(lookAtMark).mockResolvedValue({ place: island, isOnLand: true });
+  const mark = emptyMark(1);
+  await settle(mark, island);
+  expect(mark).toMatchObject({ text: 'Block Island', place: island, movedNm: 0, isOnLand: true });
+  expect(moveToWater).not.toHaveBeenCalled();
 });
 
 test('a place that is not found is an error in its field', async () => {
@@ -257,7 +323,7 @@ test('goes on with the first answer if the full search is stopped', async () => 
   session.stop();
   await run;
   expect(session.shown?.basis.isFirst).toBe(true);
-  expect(loadRouteWarnings).toHaveBeenCalled();
+  expect(WarningWatch).toHaveBeenCalled();
   expect(compare).toHaveBeenCalledOnce();
 });
 
@@ -294,6 +360,55 @@ test('keeps out of the storms of before if they cannot be looked up again', asyn
     ],
     question: { closedAreas: MILTON.closedAreas },
   });
+});
+
+test('looks for new warnings after 10 minutes, and sooner when the page comes back', async () => {
+  const lookUp = vi.fn((nowUnixS: number) => {
+    watch.startedUnixS = nowUnixS;
+    return Promise.resolve();
+  });
+  const watch = { startedUnixS: 0, lookUp };
+  vi.mocked(WarningWatch).mockImplementation(function () {
+    return watch as unknown as WarningWatch;
+  });
+  const { session } = newSession();
+  session.refreshWarnings(false);
+  await session.route();
+  expect(lookUp).toHaveBeenCalledTimes(1);
+  session.refreshWarnings(false);
+  session.refreshWarnings(true);
+  expect(lookUp).toHaveBeenCalledTimes(1);
+  watch.startedUnixS -= 70;
+  session.refreshWarnings(false);
+  expect(lookUp).toHaveBeenCalledTimes(1);
+  session.refreshWarnings(true);
+  expect(lookUp).toHaveBeenCalledTimes(2);
+  watch.startedUnixS -= 600;
+  session.refreshWarnings(false);
+  expect(lookUp).toHaveBeenCalledTimes(3);
+});
+
+test('hands the warnings over to another route for the same trip, and to no other trip', async () => {
+  const olderOf = () => vi.mocked(WarningWatch).mock.lastCall?.[2];
+  const WARNINGS = { marine: 'a squall' } as unknown as RouteWarnings;
+  const { session } = newSession();
+  const hasWarnings = () => {
+    if (session.shown) session.shown.warnings = WARNINGS;
+  };
+  await session.route();
+  expect(olderOf()).toBeNull();
+  hasWarnings();
+  await session.useNewRun({ model: 'HRRR', timeUnixS: 0 });
+  expect(olderOf()).toBe(WARNINGS);
+
+  hasWarnings();
+  if (session.shown) session.shown.ensemble.state = { kind: 'done', value: { route } as never };
+  session.showPicked();
+  expect(olderOf()).toBe(WARNINGS);
+
+  hasWarnings();
+  await session.route();
+  expect(olderOf()).toBeNull();
 });
 
 const FIJI = { ...place('Suva'), zone: 'Pacific/Fiji' };

@@ -21,6 +21,10 @@ export interface OpenMeteoModel {
   gust?: string;
   /** Gusts end sooner than the wind in some models. */
   lastGustHour?: number;
+  /** Set if the gusts are for one moment. They are then raised to this many times the wind. */
+  leastGustFactor?: number;
+  /** Set to take the steady habits of HRRR out of its wind. */
+  correctsHabits?: boolean;
   /** What the sailor should know when this model is used. */
   notice?: string;
   windAxes: WindAxes;
@@ -58,6 +62,21 @@ const WAVES: StoredVariables = {
 };
 const GUST = 'wind_gusts_10m';
 
+/**
+ * Peak gust over mean wind on open water. Two sources agree:
+ * - 67 readings of NDBC buoys in 19 storms from 1991 to 2000 had 1.29 on average (Hsu, Mariners
+ *   Weather Log, fall 2002, https://vos.noaa.gov/MWL/fall_02/Gust.pdf).
+ * - 1.30 for the 3 second gust in an hour, more than 20 km offshore. Where the wind comes ashore
+ *   it is 1.45 (Harper, Kepert and Ginger, WMO/TD-No. 1555, 2010, table 1.1).
+ * On 2026-12-31 the buoys had 1.29 to 1.33, HRRR 1.08 to 1.14 and RRFS 1.10.
+ */
+const OPEN_WATER_GUST_FACTOR = 1.3;
+const RAISED_GUST_NOTICE = `HRRR and RRFS give the gust of one moment, which over water is often hardly more than the wind. We raise their gusts to at least ${OPEN_WATER_GUST_FACTOR} times the wind, as buoys measure them on open water. Near shore and in squalls they can be stronger.`;
+const RAISED_GUST = {
+  gust: GUST,
+  leastGustFactor: OPEN_WATER_GUST_FACTOR,
+  notice: RAISED_GUST_NOTICE,
+};
 /** The points around the box are enough to interpolate. One more covers rounding. */
 const ROUNDING_MARGIN_CELLS = 1;
 /**
@@ -167,7 +186,7 @@ export const HRRR: OpenMeteoModel = {
   name: 'HRRR',
   folder: 'ncep_hrrr_conus',
   variables: U_V,
-  gust: GUST,
+  ...RAISED_GUST,
   windAxes: 'grid',
   grid: CONUS_3_KM,
   marginCells: ROUNDING_MARGIN_CELLS,
@@ -175,12 +194,15 @@ export const HRRR: OpenMeteoModel = {
   hourBlocks: (runHourUtc) => [{ untilHour: runHourUtc % 6 === 0 ? 48 : 18, everyHours: 1 }],
 };
 
+/** The backtest and the check against buoys read `HRRR`, so they always get the raw wind. */
+export const CORRECTED_HRRR: OpenMeteoModel = { ...HRRR, correctsHabits: true };
+
 /** Open-Meteo has already turned RRFS wind to true north. Turning it again would be wrong. */
 export const RRFS: OpenMeteoModel = {
   name: 'RRFS',
   folder: 'ncep_rrfs_conus',
   variables: SPEED_DIRECTION,
-  gust: GUST,
+  ...RAISED_GUST,
   windAxes: 'true_north',
   grid: CONUS_3_KM,
   marginCells: ROUNDING_MARGIN_CELLS,
@@ -192,7 +214,7 @@ export const RRFS_13_KM: OpenMeteoModel = {
   name: 'RRFS 13 km',
   folder: 'ncep_rrfs_north_america',
   variables: SPEED_DIRECTION,
-  gust: GUST,
+  ...RAISED_GUST,
   windAxes: 'true_north',
   grid: NORTH_AMERICA_13_KM,
   marginCells: FADE_MARGIN_CELLS,

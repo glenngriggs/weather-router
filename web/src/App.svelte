@@ -9,11 +9,12 @@
   import RouteChart from './page/RouteChart.svelte';
   import RunStatus from './page/RunStatus.svelte';
   import { Session } from './page/session.svelte';
-  import { saveSettings } from './page/settings';
+  import { saveSettings, takeOwnLimits } from './page/settings';
   import SettingsPanel from './page/SettingsPanel.svelte';
   import './page/styles.css';
   import Timeline from './page/Timeline.svelte';
   import TopRow from './page/TopRow.svelte';
+  import { whileVisible } from './page/whileVisible';
 
   const session = new Session();
   let page = $state(window.location.hash);
@@ -31,7 +32,15 @@
     void loadExample().then((example) => {
       session.showExample(example);
     });
-    return session.planner.watchForNewRuns((run) => void session.useNewRun(run));
+    const stops = [
+      session.planner.watchForNewRuns((run) => void session.useNewRun(run)),
+      whileVisible((isReturn) => {
+        session.refreshWarnings(isReturn);
+      }),
+    ];
+    return () => {
+      for (const stop of stops) stop();
+    };
   });
 
   async function changePage() {
@@ -42,7 +51,12 @@
   }
 </script>
 
-<svelte:window onhashchange={changePage} />
+<svelte:window
+  onhashchange={changePage}
+  onstorage={(event: StorageEvent) => {
+    takeOwnLimits(session.settings, event);
+  }}
+/>
 
 {#if page === '#boat'}
   <BoatPage {session} />

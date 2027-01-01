@@ -3,7 +3,7 @@
 import type { Limit, UncheckedLimit } from '../engine/engine';
 import { averagesOf } from '../engine/routeSketch';
 import { UTC, formatDay, formatDayTimeZone, isoDay } from '../format/times';
-import { formatSpeed, formatWaves, formatWind, type HeightUnit } from '../format/units';
+import { formatSpeed, formatWaves, formatWindLimit, type HeightUnit } from '../format/units';
 import { performanceOf, type Mode, type PassageLimit } from '../planning/boats';
 import type { DaySailArea, ModelRun, OtherRoute, Route, RouteChoice } from '../planning/plan';
 import { formatSpan } from '../planning/reasons';
@@ -30,7 +30,7 @@ export function describeRuns(runs: ModelRun[]): string {
 /** The table, the grade with the real error, and the share of the table that was used. */
 export function describeBoatSpeeds(boat: Boat, mode: Mode): string {
   const { factor, isGuessed } = performanceOf(boat.check, mode);
-  const weight = isLight(mode) ? 'racing weight' : 'weight for a passage';
+  const weight = isLight(mode) ? 'racing weight' : 'loaded weight';
   const share = `${Math.round(factor * 100)} percent of it`;
   // A margin for a small crew is a guess too, even if the race results set the rest.
   const origin = isGuessed
@@ -95,7 +95,7 @@ export function describeLimits(boat: Boat, own: OwnLimits, unit: HeightUnit): st
   const from = (name: PassageLimit) => {
     if (limits[name] === null) return 'none, the manual gives none';
     const value =
-      name === 'waveHeightM' ? formatWaves(limits[name], unit) : formatWind(limits[name]);
+      name === 'waveHeightM' ? formatWaves(limits[name], unit) : formatWindLimit(limits[name]);
     if (own.limits[name] === undefined) return `${value} (from the owner's manual)`;
     const isMissing = boat.startingLimits[name].value === null;
     return `${value} (set by you${isMissing ? ', the manual gives none' : ''})`;
@@ -106,7 +106,7 @@ export function describeLimits(boat: Boat, own: OwnLimits, unit: HeightUnit): st
     `wind ${from('windKn')}`,
     `gusts ${from('gustKn')}`,
     `waves ${from('waveHeightM')}`,
-    windOnTheBowKn !== null && `wind on the bow ${formatWind(windOnTheBowKn)} (set by you)`,
+    windOnTheBowKn !== null && `wind on the bow ${formatWindLimit(windOnTheBowKn)} (set by you)`,
     wavesOnTheBowM !== null && `waves on the bow ${formatWaves(wavesOnTheBowM, unit)} (set by you)`,
     wavesFromBehindM !== null &&
       `waves from behind ${formatWaves(wavesFromBehindM, unit)} (set by you)`,

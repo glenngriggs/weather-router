@@ -34,6 +34,19 @@ export function formatDayTimeZone(unixS: number, zone: string): string {
   return `${formatDayTime(unixS, zone)} ${formatZone(unixS, zone)}`;
 }
 
+/**
+ * The times of one column of a table. The zone stands in the heading, such as "Arrive, EST". If the
+ * clocks change between two of the times, it stands in each row instead.
+ */
+export function timeColumn(name: string, timesUnixS: number[], zone: string) {
+  const [zoneName, ...others] = new Set(timesUnixS.map((unixS) => formatZone(unixS, zone)));
+  const isOneZone = others.length === 0;
+  return {
+    heading: isOneZone && zoneName ? `${name}, ${zoneName}` : name,
+    format: (unixS: number) => (isOneZone ? formatDayTime : formatDayTimeZone)(unixS, zone),
+  };
+}
+
 /** "Sat 11 Jul" */
 export function formatDay(unixS: number, zone: string): string {
   // The language fixes this form: "Sat, 11 Jul 2026 14:49:00 GMT".

@@ -4,6 +4,7 @@
  */
 
 import { fetchJson } from '../fetchJson';
+import type { Gap } from './checked';
 import type { IssuedWarning } from './marineAlerts';
 import type { MarineZone } from './marineZones';
 import { nextUtcTime } from './utcTime';
@@ -39,11 +40,11 @@ const HEADLINE = /^\.\.\.([^.].*?)\.\.\.\s*$/gms;
 const WARNING_WORDS =
   /\b(?:warning|watch)\b|\b(?:gale|storm|hurricane) force winds? (?:possible|expected)\b/i;
 
-/** Warnings for these zones, and a sentence for every zone without a current forecast. */
+/** Warnings for these zones, and a gap for every zone without a current forecast. */
 export async function loadOffshoreWarnings(
   zones: MarineZone[],
   nowUnixS: number,
-): Promise<{ warnings: IssuedWarning[]; problems: string[] }> {
+): Promise<{ warnings: IssuedWarning[]; gaps: Gap[] }> {
   const wanted = zones.filter(({ id, isOffshore }) => isOffshore && !id.startsWith(ALASKA));
   const codes = new Set(wanted.flatMap(({ id }) => FORECASTS_BY_SEA[id.slice(0, 2)] ?? []));
   const texts = await Promise.allSettled([...codes].map(loadForecast));
@@ -52,24 +53,27 @@ export async function loadOffshoreWarnings(
       .flatMap((text) => (text.status === 'fulfilled' ? text.value : []))
       .map((forecast) => [forecast.zoneId, forecast]),
   );
-  const problems: string[] = [];
+  const gaps: Gap[] = [];
   const warnings = wanted.flatMap(({ id, name }) => {
     const forecast = forecasts.get(id);
     if (!forecast) {
-      problems.push(`The offshore forecast for ${name} could not be loaded.`);
+      gaps.push({
+        reason: `The offshore forecast for ${name} could not be loaded.`,
+        isOutage: true,
+      });
       return [];
     }
     if (forecast.expiresUnixS < nowUnixS) {
-      problems.push(`The offshore forecast for ${name} is out of date.`);
+      gaps.push({ reason: `The offshore forecast for ${name} is out of date.` });
     }
     if (!forecast.isLayoutKnown) {
-      problems.push(
-        `The offshore forecast for ${name} has an unknown layout. Read it yourself too.`,
-      );
+      gaps.push({
+        reason: `The offshore forecast for ${name} has an unknown layout. Read it yourself too.`,
+      });
     }
     return forecast.headlines.map((headline) => toWarning(forecast, headline));
   });
-  return { warnings, problems };
+  return { warnings, gaps };
 }
 
 async function loadForecast(code: string): Promise<ZoneForecast[]> {

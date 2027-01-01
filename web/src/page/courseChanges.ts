@@ -2,6 +2,7 @@
 
 import type { TrackPoint } from '../engine/engine';
 import { lengthNm } from '../passageArea';
+import { furthestFromLeg } from '../geometry';
 import { normalizeLonDeg, toRadians, type Position } from '../position';
 import { windAngleDeg } from './trackPoints';
 
@@ -14,7 +15,6 @@ export interface CourseChange extends Position {
   action: string;
 }
 
-const NM_PER_DEGREE = 60;
 /** A leg may bend this much, as a share of the route, before it counts as two. */
 const BEND_SHARE = 0.005;
 const SMALLEST_BEND_NM = 0.1;
@@ -127,30 +127,12 @@ function cutBoard(track: TrackPoint[], board: Board, stops: number[]): Piece[] {
 
 /** The points that are needed to stay this close to the track (Douglas and Peucker). */
 function bendsBetween(track: TrackPoint[], from: number, to: number, mostNm: number): number[] {
-  const [start, end] = [track[from], track[to]];
-  if (!start || !end) return [];
-  const [endEast, endNorth] = milesFrom(start, end);
-  const legNm = Math.hypot(endEast, endNorth);
-  let [furthest, furthestNm] = [from, mostNm];
-  for (let i = from + 1; i < to; i++) {
-    const [east, north] = milesFrom(start, track[i] ?? start);
-    const awayNm =
-      legNm === 0 ? Math.hypot(east, north) : Math.abs(east * endNorth - north * endEast) / legNm;
-    if (awayNm > furthestNm) [furthest, furthestNm] = [i, awayNm];
-  }
-  if (furthest === from) return [];
+  const { index: furthest, awayNm } = furthestFromLeg(track, from, to);
+  if (awayNm <= mostNm) return [];
   return [
     ...bendsBetween(track, from, furthest, mostNm),
     furthest,
     ...bendsBetween(track, furthest, to, mostNm),
-  ];
-}
-
-function milesFrom(origin: Position, place: Position): [eastNm: number, northNm: number] {
-  const eastDeg = normalizeLonDeg(place.lonDeg - origin.lonDeg);
-  return [
-    eastDeg * NM_PER_DEGREE * Math.cos(toRadians(origin.latDeg)),
-    (place.latDeg - origin.latDeg) * NM_PER_DEGREE,
   ];
 }
 

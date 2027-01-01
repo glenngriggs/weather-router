@@ -9,10 +9,12 @@ import {
   type ArrayPiece,
   type LatLonBox,
 } from './cropping';
+import { correctHabits } from './habits';
 import { expectedHours, type OpenMeteoModel } from './openMeteoModels';
 import { RemoteOmFile } from './remoteOmFile';
 import { oldRunNotice } from './runAge';
 import {
+  MISSING,
   countCells,
   fileVariable,
   fromFileInteger,
@@ -212,7 +214,8 @@ async function readVariables(
   grid: CroppedGrid,
   validTimesUnixS: number[],
 ): Promise<FileVariable[]> {
-  const { variables, gust } = run.model;
+  const { variables, gust, leastGustFactor, correctsHabits } = run.model;
+  const hoursAhead = validTimesUnixS.map((time) => (time - run.timeUnixS) / SECONDS_PER_HOUR);
   const stop = new AbortController();
   const read = (name: string, unit: StoredUnit) =>
     readVariable(run, name, unit, grid, validTimesUnixS, stop);
@@ -230,6 +233,11 @@ async function readVariables(
         stop,
       );
       if (isTurned) turnIntoUV(windU, windV);
+      // Before the gusts are raised, so that they fit the wind that the boat is sailed in.
+      if (correctsHabits && grid.kind === 'lambert') {
+        correctHabits(windU, windV, grid, hoursAhead);
+      }
+      if (gusts && leastGustFactor) raiseGusts(gusts, windU, windV, leastGustFactor);
       return [
         fileVariable('wind_u', 'm/s', windU),
         fileVariable('wind_v', 'm/s', windV),
@@ -291,6 +299,18 @@ function turnIntoUV(speeds: Integers, directions: Integers): void {
     const [u, v] = toWindUV(fromFileInteger(speed), directionDeg);
     speeds[i] = toFileInteger(u);
     directions[i] = toFileInteger(v);
+  });
+}
+
+/** A gust that is missing stays missing, so that a limit for gusts is not called checked. */
+function raiseGusts(gusts: Integers, windU: Integers, windV: Integers, factor: number): void {
+  gusts.forEach((gust, i) => {
+    const wind = Math.hypot(
+      fromFileInteger(windU[i] ?? MISSING),
+      fromFileInteger(windV[i] ?? MISSING),
+    );
+    if (gust !== MISSING && !Number.isNaN(wind))
+      gusts[i] = Math.max(gust, toFileInteger(factor * wind));
   });
 }
 

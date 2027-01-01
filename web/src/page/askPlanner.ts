@@ -32,12 +32,16 @@ const NO_FINDINGS: Findings = { route: null, departures: null, area: null, spare
 /** The route should not wait longer for a server that does not answer. */
 const LONGEST_STORM_WAIT_MS = 10_000;
 
-/** `onFirst` gets what a quick search finds, if the full one takes long. */
+/**
+ * `onFirst` gets what a quick search finds, if the full one takes long. Departure takes the best time
+ * to leave, unless the sailor has chosen one.
+ */
 export async function findAnswer(
   planner: Planner,
   { question, daySail }: Plan,
   work: Work,
   onFirst: (findings: Findings) => void,
+  chosenDepartureUnixS: number | null = null,
 ): Promise<Findings> {
   if (daySail?.place) {
     const { place, backByUnixS } = daySail;
@@ -52,7 +56,9 @@ export async function findAnswer(
   }
   if (question.window) {
     const departures = await planner.compareDepartures(question, question.window, work);
-    const { departureUnixS } = departures.best ?? closestToLimits(departures.departures);
+    const departureUnixS =
+      chosenDepartureUnixS ??
+      (departures.best ?? closestToLimits(departures.departures)).departureUnixS;
     return findFull({ ...question, departureUnixS }, { ...NO_FINDINGS, departures });
   }
   return findFull(question, NO_FINDINGS);

@@ -103,7 +103,7 @@
       <p><b>{explainGrade(boat)}</b></p>
       <label class="small stack">
         <input type="checkbox" bind:checked={isLoaded} />
-        Loaded for a passage, not at racing weight
+        Loaded for cruising, as in Passage, Departure and Day sail, not at racing weight
       </label>
       <PolarChart {table} name={boat.name} />
       <p class="small">

@@ -10,7 +10,7 @@ import type {
 } from '../engine/engine';
 import { formatPosition } from '../places/coordinates';
 import { formatDayTimeZone } from '../format/times';
-import { formatWaves, formatWind, type HeightUnit } from '../format/units';
+import { formatWaves, formatWind, formatWindLimit, type HeightUnit } from '../format/units';
 import { missingPassageLimits, type PassageLimit } from './boats';
 import type { AnyBrokenLimit, Dangers, NightArrival, Question, Route } from './plan';
 import { isNight, nextSunrise } from './sun';
@@ -212,10 +212,12 @@ export function describeBrokenLimit(
     return `It arrives at night, ${time}. ${wait}`;
   }
   const { name, isWind } = LIMIT_WORDS[broken.limit];
-  const format = (value: number) => (isWind ? formatWind(value) : formatWaves(value, heightUnit));
+  const format = (value: number) =>
+    isWind ? formatWindLimit(value) : formatWaves(value, heightUnit);
+  const [value, allowed] = [format(broken.value), format(broken.allowed)];
   const first =
     broken.firstTimeUnixS < broken.timeUnixS
       ? `, and it first goes past that ${formatDayTimeZone(broken.firstTimeUnixS, zone)}`
       : '';
-  return `It meets ${name} of ${format(broken.value)} near ${formatPosition(broken)}, ${time}. Your limit is ${format(broken.allowed)}${first}.`;
+  return `It meets ${name} of ${value === allowed ? 'just over ' : ''}${value} near ${formatPosition(broken)}, ${time}. Your limit is ${allowed}${first}.`;
 }

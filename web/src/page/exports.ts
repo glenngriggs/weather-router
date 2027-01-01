@@ -1,22 +1,28 @@
 /** Files to save: a route as GPX, and a boat table as CSV and .pol. */
 
 import type { TrackPoint } from '../engine/engine';
-import type { CourseChange } from './courseChanges';
+import type { Position } from '../position';
 import { speedAt, type SpeedTable } from './laylines';
 
 /** A position to about 10 centimeters. */
 const DECIMALS = 6;
 
-/** A route of the course changes for a chart plotter, and a track with all points and times. */
-export function toGpx(name: string, changes: CourseChange[], track: TrackPoint[]): string {
-  const finish = track.at(-1);
-  const place = ({ latDeg, lonDeg }: { latDeg: number; lonDeg: number }) =>
+/** A point to steer for. */
+export interface RoutePoint extends Position {
+  timeUnixS: number;
+  /** What to do there. */
+  action: string;
+}
+
+/** A route for a chart plotter, if there is one, and a track with all points and times. */
+export function toGpx(name: string, route: RoutePoint[] | null, track: TrackPoint[]): string {
+  const place = ({ latDeg, lonDeg }: Position) =>
     `lat="${latDeg.toFixed(DECIMALS)}" lon="${lonDeg.toFixed(DECIMALS)}"`;
   const time = (unixS: number) =>
     `<time>${new Date(Math.round(unixS) * 1000).toISOString().replace('.000Z', 'Z')}</time>`;
-  const routePoints = [...changes, ...(finish ? [{ ...finish, action: 'Arrive' }] : [])].map(
+  const routePoints = (route ?? []).map(
     (point) =>
-      `    <rtept ${place(point)}>${time(point.timeUnixS)}<name>${point.action}</name></rtept>`,
+      `    <rtept ${place(point)}>${time(point.timeUnixS)}<name>${escapeXml(point.action)}</name></rtept>`,
   );
   const trackPoints = track.map(
     (point) => `      <trkpt ${place(point)}>${time(point.timeUnixS)}</trkpt>`,
@@ -24,10 +30,9 @@ export function toGpx(name: string, changes: CourseChange[], track: TrackPoint[]
   return [
     '<?xml version="1.0" encoding="UTF-8"?>',
     '<gpx version="1.1" creator="Weather router" xmlns="http://www.topografix.com/GPX/1/1">',
-    '  <rte>',
-    `    <name>${escapeXml(name)}</name>`,
-    ...routePoints,
-    '  </rte>',
+    ...(route
+      ? ['  <rte>', `    <name>${escapeXml(name)}</name>`, ...routePoints, '  </rte>']
+      : []),
     '  <trk>',
     `    <name>${escapeXml(name)}</name>`,
     '    <trkseg>',

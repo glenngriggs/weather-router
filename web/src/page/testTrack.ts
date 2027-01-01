@@ -34,8 +34,6 @@ export function trackPoint(more: Partial<TrackPoint> = {}): TrackPoint {
     windKn: 12,
     windFromDeg: 0,
     gustKn: null,
-    apparentWindKn: 15,
-    apparentWindAngleDeg: 40,
     current: null,
     waves: null,
     ...more,

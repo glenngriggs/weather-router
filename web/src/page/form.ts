@@ -2,7 +2,7 @@
 
 import { UTC, isoDay, formatClock, unixTimeOf } from '../format/times';
 import { isInside } from '../geometry';
-import { readPosition } from '../places/coordinates';
+import { looksLikePosition, readPosition } from '../places/coordinates';
 import { performanceOf, type Mode } from '../planning/boats';
 import type { Question } from '../planning/plan';
 import { formatSpan } from '../planning/reasons';
@@ -28,6 +28,8 @@ export type MarkSide = 'port' | 'starboard' | 'any';
 export interface MarkField extends PlaceField {
   id: number;
   side: MarkSide;
+  /** Then the boat goes around the whole island. A mark is never moved to the water. */
+  isOnLand: boolean;
 }
 
 export interface AreaField {
@@ -84,6 +86,10 @@ const WHERE = 'Type a name or a position, or click on the chart.';
 
 export function emptyField(): PlaceField {
   return { text: '', place: null, movedNm: 0, message: null };
+}
+
+export function emptyMark(id: number): MarkField {
+  return { ...emptyField(), id, side: 'port', isOnLand: false };
 }
 
 /** The zone in which the times of the top row are typed. */
@@ -153,6 +159,7 @@ export function toPlan(
       motoring: isRace ? null : own.motoring,
       closedAreas: drawnAreas,
       windSource: settings.windSource,
+      correctsHabits: settings.correctsHabits,
     },
     daySail: backBy && {
       backByUnixS: backBy.unixS,
@@ -204,10 +211,26 @@ function placeOf({ place }: PlaceField, problem: string): Position {
 }
 
 function marksOf({ marks }: Form) {
-  return marks.map(({ side, ...field }, i) => ({
-    ...placeOf(field, `Mark ${i + 1} has no place. ${WHERE} Or remove it.`),
-    side: side === 'any' ? null : side,
-  }));
+  return marks.map((mark, i) => {
+    const place = placeOf(mark, `Mark ${i + 1} has no place. ${WHERE} Or remove it.`);
+    if (mark.side !== 'any') return { ...place, side: mark.side };
+    if (mark.isOnLand) throw new Error(describeMark(mark, i + 1));
+    return { ...place, side: null };
+  });
+}
+
+/** What the boat does at a mark where a sailor could expect something else. */
+export function describeMark({ place, side, isOnLand }: MarkField, number: number): string {
+  if (!place) return '';
+  if (isOnLand) {
+    return side === 'any'
+      ? `Mark ${number} is on land, so the boat cannot go through it. Choose a side, or a place on the water.`
+      : `Mark ${number} is on land. If that is an island, the boat goes all around it and leaves it to ${side}.`;
+  }
+  // The list of places has some islands next to where they are.
+  return side === 'any' || looksLikePosition(place.label)
+    ? ''
+    : `Mark ${number} is on the water: the boat goes around that point only. To go around an island, click on its land.`;
 }
 
 function areasOf({ areas }: Form): Position[][] {

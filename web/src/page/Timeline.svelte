@@ -3,6 +3,7 @@
   import { formatSpeed, formatWaves, formatWind } from '../format/units';
   import { windAt } from '../chart/windGrid';
   import type { Answer } from './answer.svelte';
+  import { describeWind } from './rawWind';
   import type { Session } from './session.svelte';
   import { ticksOf } from './timeScale';
   import { formatWindAngle, pointAt, windAngleDeg } from './trackPoints';
@@ -52,7 +53,7 @@
   <p class="readout">
     <b>{time}</b>
     {#if point}
-      <span>wind {formatWind(point.windKn)} from {heading(point.windFromDeg)}</span>
+      <span>wind {describeWind(point, answer.basis, heading)}</span>
       <span>gusts {point.gustKn === null ? 'not known' : formatWind(point.gustKn)}</span>
       <span>wind angle (TWA) {formatWindAngle(windAngleDeg(point))}</span>
       <span>boat {formatSpeed(point.speedKn)}{point.isMotoring ? ' under engine' : ''}</span>

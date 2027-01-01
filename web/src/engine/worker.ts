@@ -2,6 +2,7 @@
 
 import { findEnsemble, loadEnsemble } from '../ensemble/ensembleWind';
 import { loadWind } from '../weather/bestWind';
+import { clearCourse } from './clearCourse';
 import { loadCourse } from './courseWeather';
 import type {
   AreaAnswer,
@@ -33,7 +34,8 @@ let memory: WebAssembly.Memory | null = null;
 
 const handlers: Handlers = {
   loadCourse,
-  loadWind: ({ source, area, span, beforeUnixS }) => loadWind(source, area, span, beforeUnixS),
+  clearCourse,
+  loadWind: ({ area, span, beforeUnixS, ...choice }) => loadWind(choice, area, span, beforeUnixS),
   offerEnsemble,
   loadEnsemble: async ({ area, span }) =>
     loadEnsemble(await findEnsemble(area, span, Date.now() / 1000), ({ doneBytes, totalBytes }) => {

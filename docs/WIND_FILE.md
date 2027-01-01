@@ -2,7 +2,7 @@
 
 One file holds the wind of one model run, cropped to the area of a passage. The browser and the Python tools write these files. Only the Rust engine reads them.
 
-Values stay on the model's own grid. The writer does not move, turn or smooth anything. The engine does the map projection, the turn to true north and all interpolation, so that math exists in one place.
+Values stay on the model's own grid. The writer does not move or smooth anything, and it turns or scales the wind only to take out two steady habits of HRRR, if the sailor has not switched that off (`docs/DECISIONS.md`). The engine does the map projection, the turn to true north and all interpolation, so that math exists in one place.
 
 ## Layout
 
@@ -45,7 +45,7 @@ A real value is `integer * scale + offset`. The integer -32768 means the value i
 - `valid_times_unix_s` must rise. All variables share it. If a variable has no value for a time, such as a gust at hour 0, its values are missing there.
 - `wind_axes` is `grid` when u and v follow the model's own map grid, and `true_north` when u points east and v points north.
 - `wind_u` and `wind_v` are required and say where the wind goes. A point without wind must be without it at every time and in both variables. `gust` may be left out.
-- Gusts mean different things. In HRRR and RRFS the gust is for that moment. In ECMWF it is the peak over the last 1, 3 or 6 hours. The engine takes the larger of the two values around a time, so it never picks the lower one. The backup ECMWF files have a step every 3 hours up to hour 90, but their gust covers only the last hour of each step. Gusts in the other two hours are not in those files.
+- Gusts mean different things. In HRRR and RRFS the gust is for that moment, and the site writes at least 1.3 times the wind instead. In ECMWF it is the peak over the last 1, 3 or 6 hours. The engine takes the larger of the two values around a time, so it never picks the lower one. The backup ECMWF files have a step every 3 hours up to hour 90, but their gust covers only the last hour of each step. Gusts in the other two hours are not in those files.
 
 ## Grids
 

@@ -3,7 +3,7 @@ import { gzipSync } from 'node:zlib';
 import { afterEach, beforeAll, expect, test, vi } from 'vitest';
 import { initSync } from '../engine/pkg/weather_router_web.js';
 import { distanceNm, type Position } from '../position';
-import { nearestWater } from './nearestWater';
+import { isOnLand, nearestWater } from './nearestWater';
 
 const WASM = new URL('../engine/pkg/weather_router_web_bg.wasm', import.meta.url);
 
@@ -105,6 +105,15 @@ test('looks 4 miles far to the east too, where a degree is shorter', async () =>
 test('says when there is no water within reach', async () => {
   serve([LAKE_COAST]);
   expect(await from(41.85, -87.8)).toBeNull();
+});
+
+test('tells land from water that is only too close to the shore', async () => {
+  serve([LAKE_COAST]);
+  const isLand = (lonDeg: number) => isOnLand({ latDeg: 41.85, lonDeg }, 'land/');
+  expect(await isLand(-87.8)).toBe(true);
+  expect(await isLand(-87.63)).toBe(true);
+  expect(await isLand(SHORE_DEG + 0.0005)).toBe(false);
+  expect(await isLand(-87.5)).toBe(false);
 });
 
 test('finds water past the shore in the next tile, across the date line', async () => {

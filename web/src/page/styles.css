@@ -200,6 +200,7 @@ button.plain {
 .fields label,
 .fields .group {
   display: flex;
+  max-width: 100%;
   gap: 6px;
   align-items: center;
   white-space: nowrap;
@@ -208,6 +209,8 @@ button.plain {
 /* The closed list only has to fit the chosen boat. Open, it is as wide as the longest name. */
 .fields .boat {
   width: 312px;
+  min-width: 0;
+  max-width: 100%;
   font-size: var(--text-small);
 }
 
@@ -397,8 +400,9 @@ button.plain {
 }
 
 /* A warning often starts where the wind is worst, and must not hide those words. */
+/* Each on its own row, because two warnings often begin at the same place. */
 .chart .label.below {
-  top: 8px;
+  top: calc(8px + var(--row) * 1.4em);
 }
 
 .chart .label.left {
@@ -539,8 +543,11 @@ th {
   font-weight: 400;
 }
 
+/* The headings may take two lines, so that all columns fit next to the chart. */
 thead th {
   border-color: var(--ink);
+  white-space: normal;
+  vertical-align: bottom;
 }
 
 .text {
@@ -549,6 +556,10 @@ thead th {
 
 .wrap {
   white-space: normal;
+}
+
+.wrap button {
+  white-space: nowrap;
 }
 
 tr.best > * {
@@ -728,14 +739,13 @@ tr.best > * {
     border-bottom: 1px solid var(--line);
   }
 
-  thead th {
-    white-space: normal;
-    vertical-align: bottom;
-  }
-
   th,
   td {
     padding: var(--space-1) 2px;
+  }
+
+  .wrap button {
+    white-space: normal;
   }
 
   .key {

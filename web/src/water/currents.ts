@@ -34,7 +34,7 @@ const HOURS_PER_DAY = 24;
 const SLOWEST_RUN_HOURS = 5;
 
 const GLOBAL_NOTICE =
-  'Where NOAA has no coastal model, the current comes from a global model with a point every 5 nautical miles. It is weak near the shore and in bays, so do not trust it there.';
+  'Where NOAA has no coastal model, the current comes from a global model with a point every 5 nautical miles. It is weak near the shore and in bays, so do not trust it there. Its tides can turn one to two hours too early.';
 const AFTER_THE_END = 'After that the route is worked out as if there were no current.';
 const NOTHING_NOTICE =
   'No current is known for this area at that time. The route is worked out as if there were none.';

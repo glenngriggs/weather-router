@@ -69,6 +69,10 @@
       ahead.
     </li>
     <li>
+      The wind is that of the models as they are, but for two steady habits of HRRR, see below. What
+      else the models do wrong is not corrected.
+    </li>
+    <li>
       Surfing down waves is not in the boat speeds, and neither are waves from the side and from
       behind. Only waves from ahead slow the boat.
     </li>
@@ -128,6 +132,25 @@
     0.4 percent longer on average than the full search, and 4.4 percent at most.
   </p>
 
+  <h2>What we correct in the wind</h2>
+  <p>
+    HRRR has steady habits. On the Great Lakes its wind is turned too far clockwise, so we turn it
+    back by 8.4 degrees. On the West Coast it has too much wind, so we take off 6.4 percent. We
+    learned this from buoys and shore stations of past years. In five weeks of autumn 2026 that it
+    was not learned from, it made the error of the wind smaller in every week, by about 4 percent.
+  </p>
+  <p>
+    <b>That test was only on Lake Michigan and from San Francisco to Santa Barbara.</b> We also use it
+    on the other Great Lakes and the rest of the West Coast, where it is not proven. The correction grows
+    over the first 6 hours of a forecast and fades over the last 30 miles inside the edge of its region,
+    so that the wind does not jump. Gusts of the model are not lowered.
+  </p>
+  <p>
+    Point at the route, or move the time below the chart, to see the raw wind next to the corrected
+    one. You can switch the correction off in the settings. All other regions and models stay raw,
+    and so does the check of the forecast against buoys.
+  </p>
+
   <h2>Where the data comes from</h2>
   <ul class="list">
     <li>
@@ -145,9 +168,16 @@
     </li>
     <li>
       Ensemble: ECMWF IFS ENS forecast data processed by
-      <a href="https://dynamical.org/">dynamical.org</a> from ECMWF Open Data. The race checks used NOAA
-      NWS NCEP HRRR data processed by dynamical.org from NOAA Open Data Dissemination archives. CC BY
-      4.0, changed by us.
+      <a href="https://dynamical.org/">dynamical.org</a> from ECMWF Open Data. The backtest and the correction
+      of HRRR used NOAA NWS NCEP HRRR data processed by dynamical.org from NOAA Open Data Dissemination
+      archives. CC BY 4.0, changed by us.
+    </li>
+    <li>
+      The race checks used HRRR files from <a href="https://www.noaa.gov/">NOAA</a> itself. Their
+      waves come from ERA5: Generated using Copernicus Climate Change Service information 2026,
+      <a href="https://doi.org/10.24381/cds.adbb2d47">doi.org/10.24381/cds.adbb2d47</a>, through
+      Open-Meteo.com, CC BY 4.0, changed by us. Neither the European Commission nor ECMWF is
+      responsible for any use of this information.
     </li>
     <li>
       Ocean currents: Generated using E.U. Copernicus Marine Service Information,
@@ -186,6 +216,8 @@
     The code is free under the GPL, version 2:
     <a href="https://github.com/glenngriggs/weather-router">
       github.com/glenngriggs/weather-router
-    </a>. The notes there say how each part works and how it was tested.
+    </a>. The notes there say how each part works and how it was tested. The license texts of the
+    site and of the libraries inside it are in
+    <a href="{import.meta.env.BASE_URL}licenses.txt">one file</a>.
   </p>
 </main>

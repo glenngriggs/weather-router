@@ -7,6 +7,8 @@ export interface Gap {
   reason: string;
   /** The part of the route it is about. Left out if that is the whole route. */
   stretch?: Stretch;
+  /** Set if something did not come that is there at other times, such as from a server. */
+  isOutage?: boolean;
 }
 
 export interface Stretch {
@@ -30,7 +32,46 @@ export function checked<T>(found: T[], gaps: Gap[]): Checked<T> {
 }
 
 export function nothingChecked(error: unknown): Checked<never> {
-  return checked([], [{ reason: messageOf(error) }]);
+  return checked([], [{ reason: messageOf(error), isOutage: true }]);
+}
+
+/** Nothing if the part has not answered yet. */
+export function foundIn<T>(part: Checked<T> | null): T[] {
+  if (!part) return [];
+  return part.state === 'complete' ? part.found : part.foundSoFar;
+}
+
+export function gapsIn(part: Checked<unknown>): Gap[] {
+  return part.state === 'complete' ? [] : part.gaps;
+}
+
+export type LookedUp<T> = Checked<T> & {
+  /** If it holds older finds, the time is theirs. */
+  lookedUpUnixS: number;
+  /** Set if it was found for the route before this one, and nothing has answered for this one yet. */
+  isOfRouteBefore?: true;
+};
+
+/** After an outage, what was found before stays next to what is new. */
+export function withOlder<T>(
+  fresh: LookedUp<T>,
+  old: LookedUp<T> | null,
+  nameOf: (one: T) => string = (one) => JSON.stringify(one),
+): LookedUp<T> {
+  const gaps = gapsIn(fresh);
+  if (!old || !gaps.some(({ isOutage }) => isOutage)) return fresh;
+  const names = new Set(foundIn(fresh).map(nameOf));
+  const kept = foundIn(old).filter((one) => !names.has(nameOf(one)));
+  const reasons = new Set(gaps.map(({ reason }) => reason));
+  const oldGaps = gapsIn(old);
+  const hadOutage = oldGaps.some(({ isOutage }) => isOutage);
+  return {
+    ...checked(
+      [...foundIn(fresh), ...kept],
+      [...gaps, ...oldGaps.filter(({ reason, isOutage }) => !isOutage && !reasons.has(reason))],
+    ),
+    lookedUpUnixS: hadOutage && kept.length === 0 ? fresh.lookedUpUnixS : old.lookedUpUnixS,
+  };
 }
 
 export function messageOf(error: unknown): string {
@@ -54,9 +95,9 @@ export function inTime<T>(answer: Promise<T>, longestMs: number, what: string): 
 }
 
 /** The parts of the route where every sample has this in common. */
-export function stretchesWhere(
-  samples: RoutePoint[],
-  isPart: (sample: RoutePoint, i: number) => boolean,
+export function stretchesWhere<Place extends RoutePoint>(
+  samples: Place[],
+  isPart: (sample: Place, i: number) => boolean,
 ): Stretch[] {
   const stretches: Stretch[] = [];
   let open: Stretch | null = null;

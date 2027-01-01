@@ -48,6 +48,7 @@ export interface GridPosition {
 /** The engine needs two rows and two columns to find a value between them. */
 const FEWEST_GRID_LINES = 2;
 const FULL_CIRCLE_DEG = 360;
+const METERS_PER_NM = 1852;
 /**
  * On a bent grid the edge of the box is a curve. With this many points along each side,
  * the curve strays less than one cell between two of them, even for an ocean.
@@ -143,6 +144,34 @@ export function nearestPoint(grid: Grid, { latDeg, lonDeg }: Position): GridPosi
   const [row, column] = [Math.round(position.row), Math.round(position.column)];
   const isInside = row >= 0 && row < grid.model_rows && column >= 0 && column < grid.model_columns;
   return isInside ? { row, column } : null;
+}
+
+/** Where a point of a cone map lies on the earth. The other way around is `lambertPosition`. */
+export function placeOfNode(grid: LambertGrid, row: number, column: number): Position {
+  const tangentRad = toRadians(grid.tangent_lat_deg);
+  const cone = Math.sin(tangentRad);
+  const quarterCircle = Math.PI / 4;
+  const scale =
+    ((grid.earth_radius_m * Math.cos(tangentRad)) / cone) *
+    Math.tan(quarterCircle + tangentRad / 2) ** cone;
+  const first = {
+    distanceM: scale / Math.tan(quarterCircle + toRadians(grid.first_lat_deg) / 2) ** cone,
+    turnRad: cone * toRadians(signedDegrees(grid.first_lon_deg - grid.central_lon_deg)),
+  };
+  const eastM = first.distanceM * Math.sin(first.turnRad) + column * grid.step_m;
+  const northM = -first.distanceM * Math.cos(first.turnRad) + row * grid.step_m;
+  const onCone = (scale / Math.hypot(eastM, northM)) ** (1 / cone);
+  return {
+    latDeg: toDegrees(2 * (Math.atan(onCone) - quarterCircle)),
+    lonDeg: normalizeLonDeg(grid.central_lon_deg + toDegrees(Math.atan2(eastM, -northM)) / cone),
+  };
+}
+
+/** How far a place is inside the edge of a cone map. Below zero it is outside. */
+export function insideEdgeNm(grid: LambertGrid, { latDeg, lonDeg }: Position): number {
+  const { row, column } = positionIn(grid, latDeg, lonDeg);
+  const lines = Math.min(row, grid.model_rows - 1 - row, column, grid.model_columns - 1 - column);
+  return (lines * grid.step_m) / METERS_PER_NM;
 }
 
 /** How far the north of the wind arrows is turned clockwise from true north at this place. */

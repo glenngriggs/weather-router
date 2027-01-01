@@ -8,6 +8,7 @@ import {
   formatDuration,
   formatZone,
   isoDay,
+  timeColumn,
   unixTimeOf,
   zoneAt,
 } from './times';
@@ -141,4 +142,16 @@ test('names the hours from Greenwich far out at sea and where a zone has no shor
   const summerS = utcS(2026, 6, 11);
   expect(formatZone(summerS, zoneAt({ latDeg: 37, lonDeg: -50 }))).toBe('GMT-3');
   expect(formatZone(summerS, 'Europe/Paris')).toBe('GMT+2');
+});
+
+test('puts the zone in each row of a table if the clocks change within it', () => {
+  const zone = 'America/New_York';
+  const [before, after] = [utcS(2027, 2, 14, 6), utcS(2027, 2, 14, 11, 5)];
+  const night = timeColumn('Time', [before, after], zone);
+  expect(night.heading).toBe('Time');
+  expect([before, after].map(night.format)).toEqual(['Sun 01:00 EST', 'Sun 07:05 EDT']);
+  const day = timeColumn('Arrive', [after, after + 60], zone);
+  expect(day.heading).toBe('Arrive, EDT');
+  expect(day.format(after)).toBe('Sun 07:05');
+  expect(timeColumn('Arrive', [], zone).heading).toBe('Arrive');
 });

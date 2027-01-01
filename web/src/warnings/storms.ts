@@ -2,10 +2,11 @@
 
 import type { Feature, Geometry } from 'geojson';
 import { fetchJson } from '../fetchJson';
-import { areaOf, hullAround, sampleRoute, type Ring, type RoutePoint } from '../geometry';
+import { areaOf, hullAround, type Ring, type RoutePoint } from '../geometry';
 import { distanceNm, normalizeLonDeg, type Position } from '../position';
 import { checked, inTime, messageOf, stretchesWhere, type Checked, type Gap } from './checked';
 import { queryLayer } from './mapService';
+import { takeSamples, type Sample, type Whereabouts } from './samples';
 import { nextUtcTime } from './utcTime';
 
 export interface Storm {
@@ -115,7 +116,7 @@ const WIND_AREA_HOURS = 72;
  * Source: https://www.aoml.noaa.gov/hrd/tcfaq/E5.html
  */
 const WIDEST_STORM_NM = 600;
-const SAMPLE_EVERY_NM = 10;
+const STEPS = { routeNm: 10, areaNm: 7 };
 const SECONDS_PER_HOUR = 3600;
 
 const NOT_COVERED =
@@ -126,7 +127,7 @@ const NOT_ON_MAP =
   'There is a new hurricane advisory for a storm that is not on the storm map. See www.nhc.noaa.gov.';
 
 /** All active storms, also those far from the route. */
-export async function loadStorms(route: RoutePoint[], nowUnixS: number): Promise<Checked<Storm>> {
+export async function loadStorms(where: Whereabouts, nowUnixS: number): Promise<Checked<Storm>> {
   const what = 'The map of hurricanes and tropical storms';
   const oldestAllowedUnixS = nowUnixS - LATE_ADVISORY_HOURS * SECONDS_PER_HOUR;
   const [points, cones, winds, advisories] = await Promise.all([
@@ -142,7 +143,7 @@ export async function loadStorms(route: RoutePoint[], nowUnixS: number): Promise
       (error: unknown) => ({ newest: [], gaps: [{ reason: messageOf(error) }] }),
     ),
   ]);
-  const samples = sampleRoute(route, SAMPLE_EVERY_NM);
+  const samples = takeSamples(where, STEPS);
   const storms: Storm[] = [];
   const gaps: Gap[] = [...advisories.gaps];
   const keys = new Set([...points, ...cones, ...winds].map(stormKey));
@@ -153,7 +154,7 @@ export async function loadStorms(route: RoutePoint[], nowUnixS: number): Promise
       storms.push(storm);
       gaps.push(...findGaps(storm, samples, oldestAllowedUnixS));
     } catch (error) {
-      gaps.push({ reason: messageOf(error) });
+      gaps.push({ reason: messageOf(error), isOutage: true });
     }
   }
   const notOnMap = advisories.newest.filter(({ storm }) => !keys.has(storm));
@@ -166,7 +167,7 @@ export async function loadStorms(route: RoutePoint[], nowUnixS: number): Promise
     }
   }
   if (
-    route.some(
+    samples.some(
       (place) =>
         place.latDeg < 0 ||
         place.lonDeg > 0 ||
@@ -239,7 +240,7 @@ function isNear({ places }: EndedStorm, samples: RoutePoint[]): boolean {
 }
 
 /** What the map should show of a storm and does not. */
-function findGaps(storm: Storm, samples: RoutePoint[], oldestAllowedUnixS: number): Gap[] {
+function findGaps(storm: Storm, samples: Sample[], oldestAllowedUnixS: number): Gap[] {
   const { name, issuedUnixS, track, cone, windAreas } = storm;
   const gaps: Gap[] = [];
   if (issuedUnixS < oldestAllowedUnixS) {
@@ -270,7 +271,7 @@ function findGaps(storm: Storm, samples: RoutePoint[], oldestAllowedUnixS: numbe
     firstWithout > 0 ? track[firstWithout - 1] : isGale(lastPoint?.windKn) ? lastPoint : undefined;
   if (lastKnown) {
     const reason = `By this part of the route it is not known how far the strong wind of ${name} reaches. The forecast shows at most where its center may go, and strong wind reaches well outside that.`;
-    const isLater = ({ timeUnixS }: RoutePoint) => timeUnixS > lastKnown.timeUnixS;
+    const isLater = ({ untilUnixS }: Sample) => untilUnixS > lastKnown.timeUnixS;
     gaps.push(...stretchesWhere(samples, isLater).map((stretch) => ({ reason, stretch })));
   }
   return gaps;

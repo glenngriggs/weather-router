@@ -81,7 +81,7 @@ test('takes the limits of the manual and those of the sailor over them', () => {
   expect(Object.values(limitsFor(boatOf('f-31r'), own, 'race'))).toEqual(Array(6).fill(null));
 });
 
-test('loads the racing weight for a race and the loaded one for a passage', async () => {
+test('loads the racing weight for a race only', async () => {
   const f27 = boatOf('f-27');
   const [race, daySail, passage, departure] = await Promise.all([
     loadTable(f27, 'race'),
@@ -89,7 +89,7 @@ test('loads the racing weight for a race and the loaded one for a passage', asyn
     loadTable(f27, 'passage'),
     loadTable(f27, 'departure'),
   ]);
-  expect(race).toBe(daySail);
+  expect(daySail).toBe(passage);
   expect(passage).toBe(departure);
   expect(race).not.toBe(passage);
 });

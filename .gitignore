@@ -10,6 +10,7 @@ backtest/results/
 boats/races/weather/
 .*_cache/
 web/public/data/
+web/public/licenses.txt
 web/public/map/
 web/src/engine/pkg/
 tests/weather/

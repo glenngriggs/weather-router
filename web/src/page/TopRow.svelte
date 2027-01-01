@@ -4,6 +4,7 @@
   import CourseRow from './CourseRow.svelte';
   import LimitsLine from './LimitsLine.svelte';
   import PlaceField from './PlaceField.svelte';
+  import { describeMark } from './form';
   import { describeMoves } from './places';
   import type { Session } from './session.svelte';
   import TimeField from './TimeField.svelte';
@@ -15,11 +16,12 @@
     formatZone(unixTimeOf(form.leave.day, '12:00', session.zone).unixS, session.zone),
   );
 
-  const places = $derived([form.from, form.to, ...(form.mode === 'race' ? form.marks : [])]);
-  /** What was wrong with a place, and how far places were moved. */
+  const marks = $derived(form.mode === 'race' ? form.marks : []);
+  /** What was wrong with a place, how far places were moved, and what the boat does at marks. */
   const messages = $derived([
-    ...places.flatMap(({ message }) => message ?? []),
-    describeMoves(places),
+    ...[form.from, form.to, ...marks].flatMap(({ message }) => message ?? []),
+    describeMoves([form.from, form.to]),
+    ...marks.map((mark, i) => describeMark(mark, i + 1)),
     session.zoneNotice,
   ]);
 

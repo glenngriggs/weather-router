@@ -111,6 +111,41 @@ function distanceToLegNm([fromX, fromY]: Offset, [toX, toY]: Offset): number {
   return Math.hypot(fromX + nearest * alongX, fromY + nearest * alongY);
 }
 
+/** The place between two others of a line that is furthest from the straight way between them. */
+export function furthestFromLeg(
+  line: Position[],
+  first: number,
+  last: number,
+): { index: number; awayNm: number } {
+  const [from, to] = [line[first], line[last]];
+  // If all are on the leg, any of them will do.
+  let furthest = { index: Math.floor((first + last) / 2), awayNm: 0 };
+  if (!from || !to) return furthest;
+  for (let index = first + 1; index < last; index++) {
+    const place = line[index];
+    const awayNm = place ? distanceToWayNm(place, [from, to]) : 0;
+    if (awayNm > furthest.awayNm) furthest = { index, awayNm };
+  }
+  return furthest;
+}
+
+/** Whether a leg goes over the edge of an area that is given by its corners. */
+export function crossesArea(from: Position, to: Position, corners: Position[]): boolean {
+  const ring = [...corners, ...corners.slice(0, 1)].map(({ lonDeg, latDeg }): Ring[number] => [
+    lonDeg,
+    latDeg,
+  ]);
+  const [end = [0, 0]] = seenFrom(from, [[to.lonDeg, to.latDeg]]);
+  const edge = seenFrom(from, ring);
+  return edge.slice(1).some((corner, i) => {
+    const before = edge[i] ?? corner;
+    return (
+      turnsLeft([0, 0], end, before) !== turnsLeft([0, 0], end, corner) &&
+      turnsLeft(before, corner, [0, 0]) !== turnsLeft(before, corner, end)
+    );
+  });
+}
+
 /** The smallest area without dents around all these corners. */
 export function hullAround(corners: Ring): Ring {
   const sorted = followRing(corners).toSorted(

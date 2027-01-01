@@ -70,7 +70,14 @@ rough and lies up to 200 meters out on the water, or a little more at the corner
 never lies on the land side, so no island disappears. Harbors and passages that are less than
 about 200 meters wide are closed there.
 
-The files are in `web/public/map`, and the release holds that folder. It has a `LICENSE.txt` and a
+The files are in `web/public/map`, and the release holds that folder as `map.tar.gz`. This packs
+it, from the top of the repo, without the folder itself:
+
+```sh
+tar czf map.tar.gz -C web/public/map .
+```
+
+The folder has a `LICENSE.txt` and a
 `source.json` for the base map next to it, and `land` has its own two. `source.json` lists every
 source with its address, its date and its checksum. The Protomaps map is too large to download as
 a whole, so for that one the checksums are those of the two parts that were taken from it.

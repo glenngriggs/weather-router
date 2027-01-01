@@ -1,6 +1,7 @@
 /** Loads everything that a course needs: the land first, and the weather along the way. */
 
 import type { Mark, CourseRequest, CourseWeather, WeatherFiles } from './engine';
+import { LAND_FOLDER } from '../land/landFolder';
 import { LandTiles } from '../land/landTiles';
 import { areaAround, boxAround, lengthNm } from '../passageArea';
 import type { Position } from '../position';
@@ -10,7 +11,6 @@ import { loadWind, type LoadedWind, type TimeSpan } from '../weather/bestWind';
 import type { LatLonBox } from '../weather/cropping';
 import { Coastline } from './pkg/weather_router_web.js';
 
-const LAND_FOLDER = `${import.meta.env.BASE_URL}map/land/`;
 const SECONDS_PER_HOUR = 3600;
 /** Wind is loaded for a passage at this speed, plus a day. Few passages take longer. */
 const SLOW_PASSAGE_KN = 4;
@@ -23,7 +23,7 @@ interface Passage {
 }
 
 export async function loadCourse(request: CourseRequest): Promise<CourseWeather> {
-  const { points, windSource, firstDepartureUnixS, lastDepartureUnixS, daySail } = request;
+  const { points, firstDepartureUnixS, lastDepartureUnixS, daySail } = request;
   const { landTiles, area, way } = await (daySail
     ? loadAround(points, daySail.reachNm)
     : findWay(points));
@@ -39,7 +39,7 @@ export async function loadCourse(request: CourseRequest): Promise<CourseWeather>
       ]
     : way;
   const [wind, current, waves] = await Promise.all([
-    loadWind(windSource, area, span, Date.now() / 1000),
+    loadWind(request, area, span, Date.now() / 1000),
     orNothing('current', loadCurrents(area, span.fromUnixS, span.untilUnixS, waters)),
     orNothing('waves', loadWaves(area, span.fromUnixS, span.untilUnixS)),
   ]);

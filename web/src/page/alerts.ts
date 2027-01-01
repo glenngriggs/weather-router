@@ -4,16 +4,19 @@ import { explainDeparture } from '../planning/departures';
 import { describeDangers } from '../planning/routes';
 import type { Answer } from './answer.svelte';
 import { describeUncheckedLimit } from './answerTexts';
+import { describeHabits } from './rawWind';
 import { describeStormDangers } from './warningTexts';
 
-type Shown = Pick<Answer, 'basis' | 'track' | 'warnings' | 'comparison' | 'wind'>;
+type Shown = Pick<Answer, 'basis' | 'whereabouts' | 'warnings' | 'comparison' | 'wind'>;
 
 /** Why nobody should sail this, each in a line of its own. */
-export function listDangers({ basis, track, warnings }: Shown, zone: string): string[] {
-  const { route, area } = basis;
+export function listDangers(
+  { basis: { route }, whereabouts, warnings }: Shown,
+  zone: string,
+): string[] {
   return [
     ...(route ? describeDangers(route, zone) : []),
-    ...(warnings ? describeStormDangers(warnings, { track, area: area?.cells ?? null }, zone) : []),
+    ...(warnings ? describeStormDangers(warnings, whereabouts, zone) : []),
   ];
 }
 
@@ -39,6 +42,7 @@ export function listNotices({ basis, comparison, wind }: Shown, zone: string): s
       ...(route?.notices ?? []),
       ...(area?.notices ?? []),
       ...(departures?.notices ?? []),
+      ...describeHabits(basis),
       ...(route?.uncheckedLimits ?? []).map((one) => describeUncheckedLimit(one, zone)),
       ...(comparison.value?.notices ?? []),
       ...(wind.state.kind === 'failed'

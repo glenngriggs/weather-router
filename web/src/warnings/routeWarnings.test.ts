@@ -1,7 +1,8 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import type { RoutePoint } from '../geometry';
-import type { Checked, Gap } from './checked';
-import { loadRouteWarnings, type MarineWarning, type RouteWarnings } from './routeWarnings';
+import { foundIn, gapsIn, type Checked, type Gap } from './checked';
+import { WarningWatch, type MarineWarning, type RouteWarnings } from './routeWarnings';
+import type { Whereabouts } from './samples';
 import { loadThunderstormChances } from './thunderstorms';
 
 vi.mock('./thunderstorms');
@@ -93,29 +94,28 @@ function answerFor(url: string): unknown {
 }
 
 /** Every state that the page gets to show, one after the other. */
-function follow(route = ROUTE) {
+function follow(where: Whereabouts = ROUTE) {
   const shown: RouteWarnings[] = [];
-  const done = loadRouteWarnings(route, NOW, (warnings) => shown.push(warnings));
-  return { shown, done };
+  const watch = new WarningWatch(where, (warnings) => shown.push(warnings));
+  return { shown, watch, done: watch.lookUp(NOW) };
 }
 
 type AllWarnings = { [Name in keyof RouteWarnings]: NonNullable<RouteWarnings[Name]> };
 
-async function loadAll(route = ROUTE): Promise<AllWarnings> {
-  const { shown, done } = follow(route);
+async function loadAll(where: Whereabouts = ROUTE): Promise<AllWarnings> {
+  const { shown, done } = follow(where);
   await done;
   return shown.at(-1) as AllWarnings;
 }
 
-const gapsOf = (part: Checked<unknown>) => (part.state === 'complete' ? [] : part.gaps);
-const foundIn = <T>(part: Checked<T>) => (part.state === 'complete' ? part.found : part.foundSoFar);
-
 /** The list of warnings, and those of the offshore forecasts. */
-async function loadMarine(route = ROUTE): Promise<{ warnings: MarineWarning[]; gaps: Gap[] }> {
-  const { marine, offshore } = await loadAll(route);
+async function loadMarine(
+  where: Whereabouts = ROUTE,
+): Promise<{ warnings: MarineWarning[]; gaps: Gap[] }> {
+  const { marine, offshore } = await loadAll(where);
   return {
     warnings: [...foundIn(marine), ...foundIn(offshore)],
-    gaps: [...gapsOf(marine), ...gapsOf(offshore)],
+    gaps: [...gapsIn(marine), ...gapsIn(offshore)],
   };
 }
 
@@ -189,7 +189,7 @@ it('never shows a failed source as no warnings', async () => {
   });
   expect(offshore).toMatchObject({ state: 'complete', found: [{ kind: 'Gale Warning' }] });
   expect(storms).toMatchObject({ state: 'incomplete', foundSoFar: [] });
-  expect(thunderstorms).toEqual({
+  expect(thunderstorms).toMatchObject({
     state: 'incomplete',
     foundSoFar: [],
     gaps: [{ reason: 'No file.' }],
@@ -248,7 +248,7 @@ it.each([
   answers.alerts = feed(alert('Gale Warning', ['ANZ001'], change));
   const { warnings, gaps } = await loadMarine(IN_COASTAL_ZONE);
   expect(warnings).toHaveLength(shown);
-  expect(gaps).toEqual([{ reason: expect.stringContaining('unknown layout') as string }]);
+  expect(gaps).toMatchObject([{ reason: expect.stringContaining('unknown layout') as string }]);
 });
 
 it.each([
@@ -258,7 +258,9 @@ it.each([
 ])('says so if the list of warnings %s', async (_, change) => {
   answers.alerts = { ...feed(FAR_AWAY), ...change };
   const { gaps } = await loadMarine(IN_COASTAL_ZONE);
-  expect(gaps).toEqual([{ reason: expect.stringContaining('clock of this device') as string }]);
+  expect(gaps).toMatchObject([
+    { reason: expect.stringContaining('clock of this device') as string },
+  ]);
 });
 
 it.each(['coastal', 'offshore'] as const)(
@@ -266,7 +268,7 @@ it.each(['coastal', 'offshore'] as const)(
   async (layer) => {
     answers[layer] = { features: [] };
     const { marine } = await loadAll();
-    expect(gapsOf(marine)).toEqual([
+    expect(gapsIn(marine)).toMatchObject([
       { reason: expect.stringContaining('map of the warning zones') as string },
     ]);
   },
@@ -275,7 +277,7 @@ it.each(['coastal', 'offshore'] as const)(
 it('does not trust a map that is cut short', async () => {
   answers.coastal = { features: ZONES.coastal, exceededTransferLimit: true };
   const { marine } = await loadAll(IN_COASTAL_ZONE);
-  expect(gapsOf(marine)).toEqual([
+  expect(gapsIn(marine)).toMatchObject([
     { reason: expect.stringContaining('map of the warning zones') as string },
   ]);
 });
@@ -297,7 +299,7 @@ it('allows for a clock that is a little slow', async () => {
 it('does not trust an empty list of warnings', async () => {
   answers.alerts = feed();
   const { gaps } = await loadMarine(IN_COASTAL_ZONE);
-  expect(gaps).toEqual([{ reason: expect.stringContaining('came empty') as string }]);
+  expect(gaps).toMatchObject([{ reason: expect.stringContaining('came empty') as string }]);
 });
 
 /** Holds back what this part of an address asks for, until the test lets it go. */
@@ -340,15 +342,128 @@ it('calls a part not checked after 45 seconds, and still takes a late answer', a
     await vi.advanceTimersByTimeAsync(44_000);
     expect(shown.at(-1)?.thunderstorms).toBeNull();
     await vi.advanceTimersByTimeAsync(1_000);
-    expect(shown.at(-1)?.thunderstorms).toEqual({
+    expect(shown.at(-1)?.thunderstorms).toMatchObject({
       state: 'incomplete',
       foundSoFar: [],
       gaps: [{ reason: 'The thunderstorm forecast did not answer in time.' }],
     });
     answer({ state: 'complete', found: [] });
     await done;
-    expect(shown.at(-1)?.thunderstorms).toEqual({ state: 'complete', found: [] });
+    expect(shown.at(-1)?.thunderstorms).toMatchObject({ state: 'complete', found: [] });
   } finally {
     vi.useRealTimers();
   }
+});
+
+/** A day sail from the middle of the coastal zone, 30 miles in all directions. */
+const AREA = {
+  places: Array.from({ length: 31 * 31 }, (_, i) => ({
+    latDeg: 40 + Math.floor(i / 31) / 30,
+    lonDeg: -72 + (i % 31) / 30,
+  })),
+  fromUnixS: at('2026-12-31T01:00Z'),
+  untilUnixS: at('2026-12-31T07:00Z'),
+};
+
+it('finds a small squall anywhere in the area of a day sail', async () => {
+  const squall = (westDeg: number, southDeg: number) => ({
+    type: 'Polygon',
+    coordinates: [
+      [
+        [westDeg, southDeg],
+        [westDeg + 0.02, southDeg],
+        [westDeg + 0.02, southDeg + 0.02],
+        [westDeg, southDeg + 0.02],
+      ],
+    ],
+  });
+  const corners = [0.01, 0.35, 0.7, 0.97].flatMap((east) =>
+    [0.01, 0.35, 0.7, 0.97].map((north) => squall(-72 + east, 40 + north)),
+  );
+  answers.alerts = feed(
+    ...corners.map((corner) => alert('Special Marine Warning', ['ANZ001'], {}, corner)),
+  );
+  const { marine } = await loadAll(AREA);
+  expect(foundIn(marine)).toHaveLength(corners.length);
+  expect(foundIn(marine)[0]).toMatchObject({
+    boatThere: { fromUnixS: AREA.fromUnixS, untilUnixS: AREA.untilUnixS },
+    meetsBoat: true,
+  });
+});
+
+it('finds a warning that comes out later, and looks at the map of the zones only once', async () => {
+  const asked: string[] = [];
+  vi.stubGlobal('fetch', (url: string) => {
+    asked.push(url);
+    return Promise.resolve(Response.json(answerFor(url)));
+  });
+  const { shown, watch, done } = follow(IN_COASTAL_ZONE);
+  await done;
+  expect(shown.at(-1)?.marine).toMatchObject({ state: 'complete', found: [], lookedUpUnixS: NOW });
+  const ofZones = () => asked.filter((url) => url.includes('nws_reference_map')).length;
+  const before = ofZones();
+  answers.alerts = feed(alert('Gale Warning', ['ANZ001']));
+  await watch.lookUp(NOW + 600);
+  expect(shown.at(-1)?.marine).toMatchObject({
+    found: [{ kind: 'Gale Warning' }],
+    lookedUpUnixS: NOW + 600,
+  });
+  expect(ofZones()).toBe(before);
+});
+
+it('keeps the warnings and their time if they cannot be looked up again', async () => {
+  answers.alerts = feed(alert('Gale Warning', ['ANZ001']));
+  const { shown, watch, done } = follow();
+  await done;
+  answers.alerts = NEVER_LOADED;
+  answers.text = 'Nothing.';
+  for (const lookedUpUnixS of [NOW + 600, NOW + 1200]) {
+    await watch.lookUp(lookedUpUnixS);
+    const { marine, offshore, storms } = shown.at(-1) ?? {};
+    expect(marine).toMatchObject({ foundSoFar: [{ kind: 'Gale Warning' }], lookedUpUnixS: NOW });
+    expect(marine && gapsIn(marine).map(({ reason }) => reason)).toEqual([
+      'The list of marine warnings has an unknown layout.',
+      expect.stringContaining('gives no warnings'),
+      expect.stringContaining('Offshore'),
+    ]);
+    expect(offshore).toMatchObject({ foundSoFar: [{ kind: 'Gale Warning' }], lookedUpUnixS: NOW });
+    expect(storms).toMatchObject({ state: 'complete', lookedUpUnixS });
+  }
+  answers.alerts = feed(FAR_AWAY);
+  await watch.lookUp(NOW + 1800);
+  const { marine } = shown.at(-1) ?? {};
+  expect(marine).toMatchObject({ lookedUpUnixS: NOW + 1800 });
+  expect(marine && foundIn(marine)).toEqual([]);
+});
+
+it('keeps the warnings of the route before until the services answer, and if they do not', async () => {
+  answers.alerts = feed(alert('Special Marine Warning', ['ANZ001']));
+  const before = await loadAll();
+  answers.alerts = NEVER_LOADED;
+  const shown: RouteWarnings[] = [];
+  const watch = new WarningWatch(ROUTE, (warnings) => shown.push(warnings), before);
+  const first = shown[0]?.marine ?? null;
+  expect(foundIn(first)).toMatchObject([{ kind: 'Special Marine Warning' }]);
+  // Nobody has looked for this route yet, and the page has to say so.
+  expect(first?.isOfRouteBefore).toBe(true);
+  await watch.lookUp(NOW + 600);
+  const last = shown.at(-1)?.marine ?? null;
+  expect(foundIn(last)).toMatchObject([{ kind: 'Special Marine Warning' }]);
+  expect(last).toMatchObject({ state: 'incomplete', lookedUpUnixS: NOW });
+  expect(last?.isOfRouteBefore).toBeUndefined();
+  expect(shown.at(-1)?.storms).toEqual({ state: 'complete', found: [], lookedUpUnixS: NOW + 600 });
+});
+
+it('does not ask again while it still waits for the answers', async () => {
+  const { release } = holdBack('/alerts/');
+  const { shown, watch, done } = follow(IN_COASTAL_ZONE);
+  await new Promise((resolve) => setTimeout(resolve, 20));
+  const fetching = vi.spyOn(globalThis, 'fetch');
+  await watch.lookUp(NOW + 70);
+  expect(fetching).not.toHaveBeenCalled();
+  release();
+  await done;
+  expect(shown.at(-1)?.marine?.lookedUpUnixS).toBe(NOW);
+  await watch.lookUp(NOW + 600);
+  expect(shown.at(-1)?.marine?.lookedUpUnixS).toBe(NOW + 600);
 });

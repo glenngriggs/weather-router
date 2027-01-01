@@ -1,6 +1,15 @@
 import { expect, test } from 'vitest';
 import { boatOf } from './boats';
-import { emptyField, firstTimes, timesInZone, toPlan, withStorms, type Form } from './form';
+import {
+  describeMark,
+  emptyField,
+  emptyMark,
+  firstTimes,
+  timesInZone,
+  toPlan,
+  withStorms,
+  type Form,
+} from './form';
 import { FIRST_SETTINGS } from './settings';
 
 const utcS = (text: string) => Date.parse(text) / 1000;
@@ -49,8 +58,8 @@ test('a change of zone keeps the moments and changes the clock', () => {
 test('a race has marks and areas and no limits', () => {
   const { question, daySail } = plan({
     marks: [
-      { ...field('Buoy', 45, -85), id: 1, side: 'port' },
-      { ...field('Gap', 45.5, -85), id: 2, side: 'any' },
+      { ...emptyMark(1), ...field('Buoy', 45, -85) },
+      { ...emptyMark(2), ...field('Gap', 45.5, -85), side: 'any' },
     ],
     areas: [{ id: 3, text: '42 0 N 87 0 W; 42 10 N 87 0 W;42 10 N 87 10 W; ' }],
   });
@@ -76,7 +85,7 @@ test('a passage has the limits of the sailor and neither marks nor drawn areas',
   };
   const settings = { ...FIRST_SETTINGS, ownLimits: { 'f-27': own } };
   const more = {
-    marks: [{ ...field('Buoy', 45, -85), id: 1, side: 'port' as const }],
+    marks: [{ ...emptyMark(1), ...field('Buoy', 45, -85) }],
     areas: [{ id: 1, text: 'nonsense' }],
   };
   const { question } = plan({ mode: 'passage', ...more }, settings);
@@ -106,10 +115,30 @@ test('a day sail ends where it starts, with or without a place to go to', () => 
   );
 });
 
+test('an island is a mark to go around and not one to go through', () => {
+  const island = { ...emptyMark(1), ...field('Block Island', 41.17, -71.58), isOnLand: true };
+  expect(plan({ marks: [island] }).question.course.marks).toEqual([
+    { latDeg: 41.17, lonDeg: -71.58, side: 'port' },
+  ]);
+  expect(describeMark(island, 1)).toBe(
+    'Mark 1 is on land. If that is an island, the boat goes all around it and leaves it to port.',
+  );
+  const through = { ...island, side: 'any' as const };
+  expect(() => plan({ marks: [through] })).toThrow('cannot go through it. Choose a side');
+});
+
+test('says that a name on the water is only a point, and nothing about a buoy', () => {
+  const catalina = { ...emptyMark(2), ...field('Catalina Island', 33.346, -118.325) };
+  expect(describeMark(catalina, 2)).toContain('Mark 2 is on the water');
+  expect(describeMark({ ...catalina, side: 'any' }, 2)).toBe('');
+  expect(describeMark({ ...emptyMark(1), ...field('41 0.0 N 71 0.0 W', 41, -71) }, 1)).toBe('');
+  expect(describeMark(emptyMark(1), 1)).toBe('');
+});
+
 test('says what is missing', () => {
   expect(() => plan({ from: emptyField() })).toThrow('There is no start. Type a name');
   expect(() => plan({ to: emptyField() })).toThrow('There is no finish.');
-  expect(() => plan({ marks: [{ ...emptyField(), id: 1, side: 'port' }] })).toThrow('Mark 1 has');
+  expect(() => plan({ marks: [emptyMark(1)] })).toThrow('Mark 1 has');
   expect(() => plan({ areas: [{ id: 1, text: '42 0 N 87 0 W' }] })).toThrow('Area 1 needs');
   expect(() => plan({ leave: { day: '2026-07-11', clock: '6h' } })).toThrow('is not a time');
 });
@@ -153,7 +182,7 @@ test('names the storm if the start, the finish or a mark is in its area', () => 
   const why = 'is in the area where the center or the gales of Hurricane Milton may go';
   expect(() => inside(square(41, -88))).toThrow(`The start ${why}. The router looks for no route`);
   expect(() => inside(square(45, -85))).toThrow(`The finish ${why}`);
-  const marks = [{ ...field('Buoy', 43.5, -86.5), id: 1, side: 'any' as const }];
+  const marks = [{ ...emptyMark(1), ...field('Buoy', 43.5, -86.5), side: 'any' as const }];
   expect(() => inside(square(43, -87), { marks })).toThrow(`Mark 1 ${why}`);
   expect(() => inside(square(41, -88), { mode: 'daySail' })).toThrow(`The start ${why}`);
 });

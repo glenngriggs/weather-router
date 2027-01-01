@@ -50,8 +50,8 @@ it.each([
   vi.stubGlobal('fetch', () =>
     Promise.resolve(Response.json({ productText, issuanceTime: ISSUED })),
   );
-  const { problems } = await loadOffshoreWarnings([zone('AMZ063')], at(ISSUED));
-  expect(problems).toEqual([expect.stringContaining('unknown layout')]);
+  const { gaps } = await loadOffshoreWarnings([zone('AMZ063')], at(ISSUED));
+  expect(gaps).toEqual([{ reason: expect.stringContaining('unknown layout') as string }]);
 });
 
 it('knows the layout of a real forecast', () => {
@@ -60,8 +60,8 @@ it('knows the layout of a real forecast', () => {
 
 it('does not trust a forecast that does not say when it was written', async () => {
   vi.stubGlobal('fetch', () => Promise.resolve(Response.json({ productText: MILTON })));
-  const { problems } = await loadOffshoreWarnings([zone('AMZ063')], at(ISSUED));
-  expect(problems).toEqual(['The offshore forecast for AMZ063 could not be loaded.']);
+  const { gaps } = await loadOffshoreWarnings([zone('AMZ063')], at(ISSUED));
+  expect(gaps).toMatchObject([{ reason: 'The offshore forecast for AMZ063 could not be loaded.' }]);
 });
 
 it('names the zones whose forecast is missing or out of date', async () => {
@@ -83,8 +83,10 @@ it('names the zones whose forecast is missing or out of date', async () => {
       text: 'Hurricane warning',
     },
   ]);
-  expect(fresh.problems).toEqual(['The offshore forecast for AMZ040 could not be loaded.']);
+  expect(fresh.gaps).toEqual([
+    { reason: 'The offshore forecast for AMZ040 could not be loaded.', isOutage: true },
+  ]);
   const old = await loadOffshoreWarnings([zone('AMZ063')], at('2024-10-10T16:00Z'));
   expect(old.warnings).toHaveLength(1);
-  expect(old.problems).toEqual(['The offshore forecast for AMZ063 is out of date.']);
+  expect(old.gaps).toEqual([{ reason: 'The offshore forecast for AMZ063 is out of date.' }]);
 });

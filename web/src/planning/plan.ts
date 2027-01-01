@@ -24,8 +24,15 @@ import type {
   Work,
 } from '../engine/engine';
 import type { Position } from '../position';
-import type { WindSource } from '../weather/bestWind';
-import { daySailRange, findDaySailArea, findSpareArea, outAndBack } from './areas';
+import type { WindChoice } from '../weather/bestWind';
+import {
+  daySailRange,
+  describeDarkReturn,
+  describeUncheckedGusts,
+  findDaySailArea,
+  findSpareArea,
+  outAndBack,
+} from './areas';
 import type { Mode } from './boats';
 import type { ChoiceTimes } from './choices';
 import { compareRoutes, tryChanges } from './compareRoutes';
@@ -38,14 +45,14 @@ import { compareRuns } from './forecastRuns';
 import { sourcesOf, type Job } from './job';
 import { checkQuestion } from './routes';
 
-export interface Question {
+export interface Question extends WindChoice {
   /** Passage needs limits for wind, gusts and waves, and asks for those that are missing. */
   mode: Mode;
   course: Course;
   departureUnixS: number;
   /** The weather is loaded for all departures in it, so that each of them can be asked for. */
   window?: DepartureWindow | null;
-  /** A file from boats/data as text: the light table for Race and Day sail, else the loaded one. */
+  /** A file from boats/data as text: the light table for Race, else the loaded one. */
   boatJson: string;
   /** From `performanceOf`. */
   performanceFactor: number;
@@ -56,7 +63,6 @@ export interface Question {
   motoring: Motoring | null;
   /** Areas to keep out of, each as a list of corners: those the sailor drew and those of storms. */
   closedAreas: Position[][];
-  windSource: WindSource;
 }
 
 export interface Course {
@@ -293,7 +299,10 @@ export class Planner {
     const daySail = daySailRange(question, backByUnixS);
     const points = [question.course.start];
     const job = await this.#prepare(question, work, { points, daySail });
-    return { ...(await findDaySailArea(job, backByUnixS)), ...sourcesOf(job.weather) };
+    const area = await findDaySailArea(job, backByUnixS);
+    const { notices, ...sources } = sourcesOf(job.weather);
+    const own = [...describeDarkReturn(question, area), ...describeUncheckedGusts(question)];
+    return { ...area, ...sources, notices: [...own, ...notices] };
   }
 
   /** Out to a place and back to the start. The finish is not used. */
@@ -344,11 +353,12 @@ export class Planner {
     // A question about an old route must not throw out the weather of a new one.
     work.signal?.throwIfAborted();
     checkQuestion(question);
-    const { course, departureUnixS, window, windSource } = question;
+    const { course, departureUnixS, window, windSource, correctsHabits } = question;
     const weather = await this.#courses.get(
       {
         points: [course.start, ...course.marks, course.finish],
         windSource,
+        correctsHabits,
         firstDepartureUnixS: window?.firstUnixS ?? departureUnixS,
         lastDepartureUnixS: window?.lastUnixS ?? departureUnixS,
         ...trips,

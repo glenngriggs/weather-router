@@ -1,7 +1,16 @@
 import { describe, expect, it } from 'vitest';
-import { cropGrid, holdsBox, listArrayPieces, storedShape, type LatLonBox } from './cropping';
+import {
+  cropGrid,
+  holdsBox,
+  insideEdgeNm,
+  listArrayPieces,
+  nearestPoint,
+  placeOfNode,
+  storedShape,
+  type LatLonBox,
+} from './cropping';
 import { AIFS, ECMWF, HRRR, RRFS, RRFS_13_KM, type OpenMeteoModel } from './openMeteoModels';
-import type { Crop, RowCrop } from './windFile';
+import type { Crop, LambertGrid, RowCrop } from './windFile';
 
 const LAKE_MICHIGAN = { southDeg: 41.4, westDeg: -88.3, northDeg: 46.3, eastDeg: -84.4 };
 const FIJI = { southDeg: -20, westDeg: 175, northDeg: -14, eastDeg: -175 };
@@ -278,6 +287,17 @@ it('refuses an area that is upside down or empty', () => {
   const upsideDown = { southDeg: 46, westDeg: -88, northDeg: 41, eastDeg: -84 };
   expect(() => cropGrid(AIFS, upsideDown)).toThrow('not a valid area');
   expect(() => cropGrid(AIFS, { ...LAKE_MICHIGAN, eastDeg: -88.3 })).toThrow('not a valid area');
+});
+
+it('finds the place of a point of HRRR, and how far it is inside the model', () => {
+  const grid = HRRR.grid as LambertGrid;
+  // From node_places in weather/src/weather_router_wind/measured.py.
+  const offMilwaukee = placeOfNode(grid, 715, 1190);
+  expect(offMilwaukee.latDeg).toBeCloseTo(43.05265779, 6);
+  expect(offMilwaukee.lonDeg).toBeCloseTo(-86.77294064, 6);
+  expect(nearestPoint(grid, offMilwaukee)).toEqual({ row: 715, column: 1190 });
+  expect(insideEdgeNm(grid, placeOfNode(grid, 565, 20))).toBeCloseTo((20 * 3000) / 1852, 3);
+  expect(insideEdgeNm(grid, { latDeg: 36.5, lonDeg: -140 })).toBeLessThan(0);
 });
 
 it('knows whether a regional model reaches around the whole area', () => {

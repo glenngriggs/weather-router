@@ -100,6 +100,7 @@ function question(more: Partial<Question> = {}): Question {
     motoring: null,
     closedAreas: [],
     windSource: 'best',
+    correctsHabits: true,
     ...more,
   };
 }
@@ -339,7 +340,7 @@ describe('compareRoutes', () => {
     const best = await planner.findRoute(ask);
     const { others, reasons, isClose } = await planner.compareRoutes(ask, best);
     expect(others.map(({ name }) => name)).toEqual(['GFS only', 'Straight']);
-    expect(vi.mocked(loadWind).mock.calls.at(-1)?.[0]).toBe('GFS');
+    expect(vi.mocked(loadWind).mock.calls.at(-1)?.[0]).toMatchObject({ windSource: 'GFS' });
     const straight = others[1]?.route;
     expect(straight?.track.every(({ latDeg }) => Math.abs(latDeg) < 0.15)).toBe(true);
     expect(isClose).toBe(false);

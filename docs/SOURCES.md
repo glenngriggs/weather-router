@@ -25,7 +25,7 @@ Requests with a date in them stop working when that run is deleted, so change th
 
 HRRR and NOAA's own RRFS files give wind along their map grid, so it has to be turned to true north. RRFS from Open-Meteo is already true.
 
-Gusts have no value at hour 0 in the ECMWF files. The 13 km GFS set and AIFS have no gusts at all. HRRR and RRFS gusts are for that moment, not the peak over the hour. In the ensemble, gusts up to 90 hours cover only the last hour of each 3 hour step, so gust limits are weaker there. The ensemble has no gusts from April 1 to November 12, 2024.
+Gusts have no value at hour 0 in the ECMWF files. The 13 km GFS set and AIFS have no gusts at all. HRRR and RRFS gusts are for that moment, not the peak over the hour. Over water they are often hardly above the wind: on December 31, 2026 buoys measured gusts of 1.29 to 1.33 times the wind, HRRR had 1.08 to 1.14 and RRFS 1.10. So the site raises them to at least 1.3 times the wind, which is what buoys measured in 19 storms (https://vos.noaa.gov/MWL/fall_02/Gust.pdf) and what the WMO gives for the open sea (WMO/TD-No. 1555, table 1.1). In the ensemble, gusts up to 90 hours cover only the last hour of each 3 hour step, so gust limits are weaker there. The ensemble has no gusts from April 1 to November 12, 2024.
 
 ECMWF runs from 06 and 18 UTC stop at 144 hours. Only the 00 and 12 UTC runs reach 15 days.
 
@@ -94,7 +94,7 @@ The Gulf of Maine, northern Gulf and West Coast models have a plain grid file on
 
 SalishSeaCast (`https://salishsea.eos.ubc.ca/erddap`) has older currents, but its robots file closes all data addresses to programs, so it is not used. For races before 2025, the tide is fitted to two years of SSCOFS and predicted back (`boats/races/tools/predict_race_tide.py`). That leaves out what wind and rivers do on the day.
 
-No NOAA coastal model covers Long Island Sound, Block Island, Narragansett Bay, the Atlantic coast between the Chesapeake and Florida, the Florida Straits, the Bahamas, Puerto Rico or Hawaii. The global current is used there. It is too coarse for bays and matched current meters poorly at Miami and Port Everglades, so the site warns about it near shore. We found no past current for the Great Lakes or bays before 2016.
+No NOAA coastal model covers Long Island Sound, Block Island, Narragansett Bay, the Atlantic coast between the Chesapeake and Florida, the Florida Straits, the Bahamas, Puerto Rico or Hawaii. The global current is used there. It is too coarse for bays and matched current meters poorly at Miami and Port Everglades, so the site warns about it near shore. Its tides run early, by a different amount at each place. In late December 2026 it fitted NOAA's coastal models at five places best when moved 0.5 to 1 hour later, current meters off Cape Henry and in Delaware Bay 0.5 to 1.5 hours, and NOAA's tide predictions in eastern Long Island Sound 0.5 to 2.25 hours. We do not know why, so we move nothing, and the site says so. We found no past current for the Great Lakes or bays before 2016.
 
 ## Land, depth and map
 
@@ -163,6 +163,8 @@ Not used: YB Tracking's terms forbid it, and jibeset.net asks not to be crawled.
 | Open-Meteo | CC BY 4.0 | "Weather data by Open-Meteo.com" with a link, a link to the license, and a note that the data was changed |
 | ECMWF | CC BY 4.0 and ECMWF terms | "Based on data and products of the European Centre for Medium-Range Weather Forecasts (ECMWF)" |
 | dynamical.org | CC BY 4.0 | "ECMWF IFS ENS forecast data processed by dynamical.org from ECMWF Open Data." and "NOAA NWS NCEP HRRR data processed by dynamical.org from NOAA Open Data Dissemination archives." |
+| ERA5 waves, for the races | CC BY 4.0, through Open-Meteo | "Generated using Copernicus Climate Change Service information 2026", a link to doi.org/10.24381/cds.adbb2d47, and that neither the European Commission nor ECMWF is responsible for any use of it |
+| NOAA's own HRRR files, for the races | public domain | as NOAA below |
 | Copernicus current | Copernicus Marine license, passed on by Open-Meteo under CC BY 4.0 | "Generated using E.U. Copernicus Marine Service Information", easy to see on the page that shows the data, with links to doi.org/10.48670/moi-00016 and doi.org/10.48670/moi-00017 |
 | NOAA | public domain or CC0 | Credit NOAA, and do not present changed data as the original |
 | NOAA charts (ENC), used for `map/output/noaa-charts` | free, under [NOAA's ENC user agreement](https://www.charts.noaa.gov/ENCs/ENC_Agreement.shtml) | see below |

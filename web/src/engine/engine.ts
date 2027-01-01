@@ -2,7 +2,7 @@
 
 import type { Position } from '../position';
 import type { LoadedEnsemble } from '../ensemble/ensembleWind';
-import type { LoadedWind, TimeSpan, WindSource } from '../weather/bestWind';
+import type { LoadedWind, TimeSpan, WindChoice } from '../weather/bestWind';
 import type { LatLonBox } from '../weather/cropping';
 
 /** What the engine needs to know about a trip. The Rust side of it is web/engine/src/lib.rs. */
@@ -72,9 +72,6 @@ export interface Summary {
   /** From 0 to 1: the part of the time in which the boat sails within 60 degrees of the wind. */
   upwindShare: number;
   motoringHours: number;
-  tacks: number;
-  gybes: number;
-  sailChanges: number;
 }
 
 /**
@@ -156,9 +153,6 @@ export interface TrackPoint extends Position {
   windKn: number;
   windFromDeg: number;
   gustKn: number | null;
-  /** The wind on deck, and its angle from the bow, from 0 to 180. */
-  apparentWindKn: number;
-  apparentWindAngleDeg: number;
   /** Null where the current is not known. The boat is then sailed without one. */
   current: { speedKn: number; toDeg: number } | null;
   waves: { heightM: number; periodS: number; fromDeg: number } | null;
@@ -178,6 +172,14 @@ export interface WorkerCalls {
   findRoutes: Call<EngineWork<EngineRouteRequest>, EngineResult<TimedRouteAnswer>[]>;
   sketchRoutes: Call<EngineWork<EngineRouteRequest>, EngineResult<RouteSketch>[]>;
   findAreas: Call<EngineWork<AreaRequest>, EngineResult<AreaAnswer>[]>;
+  clearCourse: Call<ClearCourseRequest, number[]>;
+}
+
+export interface ClearCourseRequest {
+  track: TrackPoint[];
+  /** Track points between which the boat is to sail straight, from the first to the last one. */
+  corners: number[];
+  closedAreas: Position[][];
 }
 
 interface Call<Input, Answer> {
@@ -190,10 +192,9 @@ export type CallName = keyof WorkerCalls;
 /** Files of one kind, best model first. */
 export type WeatherFiles = Uint8Array<ArrayBuffer>[];
 
-export interface CourseRequest {
+export interface CourseRequest extends WindChoice {
   /** Start, marks and finish. */
   points: Mark[];
-  windSource: WindSource;
   firstDepartureUnixS: number;
   lastDepartureUnixS: number;
   /** Set for a day sail, which has only a start and stays within this distance of it. */
@@ -212,8 +213,7 @@ export interface CourseWeather {
   waves: LoadedWind;
 }
 
-export interface WindRequest {
-  source: WindSource;
+export interface WindRequest extends WindChoice {
   area: LatLonBox;
   span: TimeSpan;
   /** Only runs that started before this time count. */

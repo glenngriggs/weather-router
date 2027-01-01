@@ -72,6 +72,10 @@
       </select>
     </label>
     <label>
+      <input type="checkbox" bind:checked={settings.correctsHabits} />
+      Correct known habits of HRRR
+    </label>
+    <label>
       Colors
       <select bind:value={settings.colors}>
         <option value="day">day</option>

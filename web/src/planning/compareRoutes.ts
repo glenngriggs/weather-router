@@ -51,7 +51,13 @@ async function findSingleModelRoute(job: Job) {
   const model = last === 'ECMWF' ? 'GFS' : 'ECMWF';
   const name = `${model} only`;
   try {
-    const request = { source: model, area, span, beforeUnixS: Date.now() / 1000 } as const;
+    const request = {
+      windSource: model,
+      correctsHabits: false,
+      area,
+      span,
+      beforeUnixS: Date.now() / 1000,
+    } as const;
     const second = await callOnce('loadWind', request, job.work);
     return { model, other: await findOther(job, name, second), notices: second.notices };
   } catch (error) {
@@ -78,7 +84,10 @@ export function compareWithStraight(
   straight: Route | null,
 ) {
   if (!straight) {
-    return { reasons: ['The boat cannot sail the straight way in this wind.'], isClose: false };
+    return {
+      reasons: ['There is no straight way to compare with: land or the wind is against it.'],
+      isClose: false,
+    };
   }
   // Best is the straight way itself, and its origin has said so.
   if (best.origin && best.finishUnixS === straight.finishUnixS) {

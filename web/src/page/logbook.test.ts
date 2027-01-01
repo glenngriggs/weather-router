@@ -1,7 +1,7 @@
 import { render } from 'svelte/server';
 import { expect, test } from 'vitest';
 import type { RouteAnswer } from '../planning/plan';
-import { checked } from '../warnings/checked';
+import { lookedUp } from '../warnings/testFiles/lookedUp';
 import { Answer, type Basis } from './answer.svelte';
 import { boatOf } from './boats';
 import Logbook from './Logbook.svelte';
@@ -24,7 +24,13 @@ const route = {
   wrongSideMarks: [],
   withoutSails: null,
   notices: ['HRRR could not be loaded.'],
-  summary: { strongestGustKn: null, sailedNm: 9, strongestWindKn: 12, upwindShare: 0 },
+  summary: {
+    strongestGustKn: null,
+    sailedNm: 9,
+    strongestWindKn: 12,
+    upwindShare: 0,
+    motoringHours: 0,
+  },
 } as unknown as RouteAnswer;
 
 function newAnswer(more: Partial<Basis> = {}): Answer {
@@ -41,6 +47,7 @@ function newAnswer(more: Partial<Basis> = {}): Answer {
     boat: boatOf('f-27'),
     plan,
     newRun: null,
+    chosenDepartureUnixS: null,
     route,
     departures: null,
     area: null,
@@ -48,8 +55,8 @@ function newAnswer(more: Partial<Basis> = {}): Answer {
     ...more,
   };
   const answer = new Answer(basis as unknown as Basis);
-  const none = checked([], []);
-  const storms = checked([], [{ reason: 'The storm map did not answer.' }]);
+  const none = lookedUp<never>([]);
+  const storms = lookedUp([], [{ reason: 'The storm map did not answer.' }]);
   answer.warnings = { marine: none, offshore: none, storms, thunderstorms: none };
   return answer;
 }
@@ -65,6 +72,7 @@ test('puts dangers in an alert, and shows what was not checked and what is missi
   expect(part(/<h4>Not checked<\/h4>.*?<\/ul>/s)).toContain('The storm map did not answer.');
   expect(part(/aria-label="Notices".*?<\/ul>/s)).toContain('HRRR could not be loaded.');
   expect(page).toContain('No official warning was found in what could be checked.');
+  expect(page).toContain('Looked up Thu 00:00 UTC.');
 });
 
 test('does not call an old route free of warnings after a new one failed', () => {
@@ -72,12 +80,12 @@ test('does not call an old route free of warnings after a new one failed', () =>
   session.problem = 'The start is inside the area of Milton.';
   const page = show(newAnswer(), session);
   expect(page).not.toContain('No official warning was found');
-  expect(page).toContain('These are the warnings from before.');
+  expect(page).toContain('These are the warnings for the route shown here');
 });
 
 test('says at the top that warnings are still loading, and does not call the route free of them', () => {
   const answer = newAnswer();
-  const none = checked([], []);
+  const none = lookedUp<never>([]);
   answer.warnings = { marine: none, offshore: none, storms: null, thunderstorms: none };
   const page = show(answer);
   const top = page.slice(0, page.indexOf('<dl'));
@@ -111,4 +119,16 @@ test('says that the times to leave are from before if a new route failed', () =>
   expect(show(answer, session)).not.toContain('These times are from before');
   session.problem = 'The start is in the area of Milton.';
   expect(show(answer, session)).toContain('These times are from before');
+});
+
+test('says how long each route is under engine, if any is', () => {
+  const answer = newAnswer();
+  const motored = { ...route, summary: { ...route.summary, motoringHours: 1.5 } };
+  const others = [{ name: 'Straight', runs: [], route: motored, problem: null }];
+  expect(show(answer)).not.toContain('Under engine');
+  answer.comparison.state = {
+    kind: 'done',
+    value: { others, reasons: [], isClose: false, notices: [] },
+  };
+  expect(show(answer)).toContain('Under engine: Straight 1h30.');
 });

@@ -8,16 +8,15 @@ import {
   type Mark,
   type Work,
 } from '../engine/engine';
-import { chooseRun, modelsFor, type WindSource } from '../weather/bestWind';
+import { chooseRun, modelsFor, type WindChoice } from '../weather/bestWind';
 import type { ModelRun } from './plan';
 
 const SECONDS_PER_HOUR = 3600;
 /** HRRR has a new run every hour, and it is ready about an hour after it starts. */
 const LOOK_FOR_RUNS_EVERY_MS = 10 * 60 * 1000;
 
-export interface Trips {
+export interface Trips extends WindChoice {
   points: Mark[];
-  windSource: WindSource;
   firstDepartureUnixS: number;
   lastDepartureUnixS: number;
   daySail?: CourseRequest['daySail'];
@@ -104,8 +103,8 @@ function toRequest({ daySail = null, ...trips }: Trips): CourseRequest {
 }
 
 function covers(loaded: CourseRequest, asked: CourseRequest): boolean {
-  const place = ({ points, windSource, daySail }: CourseRequest) =>
-    JSON.stringify([points, windSource, daySail]);
+  const place = ({ points, windSource, correctsHabits, daySail }: CourseRequest) =>
+    JSON.stringify([points, windSource, correctsHabits, daySail]);
   return (
     place(loaded) === place(asked) &&
     loaded.firstDepartureUnixS <= asked.firstDepartureUnixS &&

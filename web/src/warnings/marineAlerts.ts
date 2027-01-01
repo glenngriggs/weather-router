@@ -3,6 +3,7 @@
 import type { Feature, Geometry } from 'geojson';
 import { fetchJson } from '../fetchJson';
 import { areaOf, type Area } from '../geometry';
+import type { Gap } from './checked';
 
 /** A warning before it is known whether it matters to the route. */
 export interface IssuedWarning {
@@ -50,10 +51,10 @@ const EMPTY =
 const UNKNOWN_LAYOUT =
   'A marine warning has an unknown layout, so one may be missing here. See www.weather.gov/marine.';
 
-/** All warnings of the country, and a sentence for whatever keeps the list from being whole. */
+/** All warnings of the country, and whatever keeps the list from being whole. */
 export async function loadMarineAlerts(
   nowUnixS: number,
-): Promise<{ warnings: IssuedWarning[]; problems: string[] }> {
+): Promise<{ warnings: IssuedWarning[]; gaps: Gap[] }> {
   const feed = (await fetchJson(ALERTS_URL, 'The list of marine warnings')) as {
     updated: string;
     features?: Feature<Geometry | null, AlertProperties>[];
@@ -80,10 +81,10 @@ export async function loadMarineAlerts(
   const isEmpty = warnings.length === 0 && isLayoutKnown;
   return {
     warnings,
-    problems: [
-      ...(isLayoutKnown ? [] : [UNKNOWN_LAYOUT]),
-      ...(isFromNow ? [] : [NOT_FROM_NOW]),
-      ...(isEmpty ? [EMPTY] : []),
+    gaps: [
+      ...(isLayoutKnown ? [] : [{ reason: UNKNOWN_LAYOUT, isOutage: true }]),
+      ...(isFromNow ? [] : [{ reason: NOT_FROM_NOW }]),
+      ...(isEmpty ? [{ reason: EMPTY, isOutage: true }] : []),
     ],
   };
 }

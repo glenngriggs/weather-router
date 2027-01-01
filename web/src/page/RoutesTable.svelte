@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { formatDayTime, formatDuration, formatZone } from '../format/times';
+  import { formatDuration, timeColumn } from '../format/times';
   import { formatWind } from '../format/units';
   import type { Route } from '../planning/plan';
   import { nameDangers } from '../planning/routes';
@@ -8,8 +8,22 @@
 
   const { session, answer, best }: { session: Session; answer: Answer; best: Route } = $props();
 
+  const SECONDS_PER_HOUR = 3600;
   const zone = $derived(session.finishZoneOf(answer));
   const others = $derived(answer.comparison.value?.others ?? []);
+  const arrive = $derived(
+    timeColumn(
+      'Arrive',
+      [best, ...others.map(({ route }) => route)].flatMap((route) => route?.finishUnixS ?? []),
+      zone,
+    ),
+  );
+  const engineHours = $derived(
+    [{ name: 'Best', route: best }, ...others].flatMap(({ name, route }) => {
+      const hours = route?.summary.motoringHours ?? 0;
+      return hours > 0 ? [`${name} ${formatDuration(hours * SECONDS_PER_HOUR)}`] : [];
+    }),
+  );
 </script>
 
 {#snippet cells(name: string, key: string, route: Route)}
@@ -17,7 +31,7 @@
   <th scope="row" class="text wrap">
     <i class="key {key}"></i>{[name, ...nameDangers(route)].join(', ')}
   </th>
-  <td>{formatDayTime(finishUnixS, zone)}</td>
+  <td>{arrive.format(finishUnixS)}</td>
   <td>{formatDuration(finishUnixS - departureUnixS)}</td>
   <td>{Math.round(summary.sailedNm)}</td>
   <td>{formatWind(summary.strongestWindKn)}{brokenLimits.length > 0 ? ', breaks limits' : ''}</td>
@@ -28,7 +42,7 @@
   <thead>
     <tr>
       <th scope="col" class="text">Route</th>
-      <th scope="col">Arrive, {formatZone(best.finishUnixS, zone)}</th>
+      <th scope="col">{arrive.heading}</th>
       <th scope="col">Time</th>
       <th scope="col">Miles</th>
       <th scope="col">Max wind</th>
@@ -50,3 +64,4 @@
     {/each}
   </tbody>
 </table>
+{#if engineHours.length > 0}<p class="small">Under engine: {engineHours.join(', ')}.</p>{/if}

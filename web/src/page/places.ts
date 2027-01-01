@@ -2,7 +2,8 @@
 
 import { formatPosition, looksLikePosition, readPosition } from '../places/coordinates';
 import { NOTHING_FOUND, findPlaces } from '../places/findPlaces';
-import { nearestWater } from '../places/nearestWater';
+import { LAND_FOLDER } from '../land/landFolder';
+import { isOnLand, nearestWater } from '../places/nearestWater';
 import { zoneAt } from '../format/times';
 import { formatDistance } from '../format/units';
 import type { Position } from '../position';
@@ -18,8 +19,6 @@ export interface FoundWater {
   /** Zero if it was on the water. */
   movedNm: number;
 }
-
-const LAND_FOLDER = `${import.meta.env.BASE_URL}map/land/`;
 
 /** Takes the best match. Throws a sentence if there is none. */
 export async function readPlace(text: string): Promise<Place> {
@@ -44,6 +43,10 @@ export async function moveToWater(place: Place): Promise<FoundWater> {
   }
   const { latDeg, lonDeg, movedNm } = water;
   return { place: { ...place, latDeg, lonDeg }, movedNm };
+}
+
+export async function lookAtMark(place: Place): Promise<{ place: Place; isOnLand: boolean }> {
+  return { place, isOnLand: await isOnLand(place, LAND_FOLDER) };
 }
 
 /** "Newport moved 0.5 nm to open water, Block Island 0.7 nm." Empty if none was moved. */

@@ -2,7 +2,6 @@
 
 import { makeWindGrid, type WindGrid } from '../chart/windGrid';
 import type { AreaAnswer, TrackPoint } from '../engine/engine';
-import type { RoutePoint } from '../geometry';
 import { checkModels, type ModelChecks } from '../measured/modelCheck';
 import { boxAround } from '../passageArea';
 import type {
@@ -14,7 +13,8 @@ import type {
   Trials,
 } from '../planning/plan';
 import { distanceNm, type Position } from '../position';
-import { loadRouteWarnings, type RouteWarnings } from '../warnings/routeWarnings';
+import { WarningWatch, type RouteWarnings } from '../warnings/routeWarnings';
+import type { Whereabouts } from '../warnings/samples';
 import type { Findings } from './askPlanner';
 import type { Boat } from './boats';
 import type { Plan } from './form';
@@ -31,7 +31,9 @@ export interface Basis extends Findings {
   to: Place | null;
   boat: Boat;
   plan: Plan;
-  /** Set if a new forecast run, and not the sailor, asked for this. */
+  /** Set if the sailor pressed a time in the table of Departure. A new forecast then keeps it. */
+  chosenDepartureUnixS: number | null;
+  /** What a new forecast run changed, if that and not the sailor asked for this. */
   newRun: string | null;
   /** Whether the route is from a quick search that comes before the full one. */
   isFirst: boolean;
@@ -40,9 +42,10 @@ export interface Basis extends Findings {
 /** Around the route, so that the chart has wind next to it too. */
 const WIND_MARGIN_SHARE = 0.3;
 const SMALLEST_WIND_MARGIN_NM = 10;
-/** Directions in which the way to the edge of a day sail is checked for warnings. */
-const SPOKES = 8;
-const LOOK_AGAIN_EVERY_S = 3 * 3600;
+/** Warnings for squalls often last no longer than an hour or two. */
+const LOOK_AGAIN_AFTER_S = 600;
+/** When the page comes back into sight, older ones are looked up at once. */
+const LOOK_AGAIN_ON_RETURN_AFTER_S = 60;
 
 export class Answer {
   readonly basis: Basis;
@@ -66,6 +69,7 @@ export class Answer {
   step = $state(0);
 
   #stop = new AbortController();
+  #warningWatch: WarningWatch | null = null;
 
   constructor(basis: Basis, exampleOfUnixS: number | null = null) {
     this.basis = basis;
@@ -89,6 +93,12 @@ export class Answer {
     return { fromUnixS: departureUnixS, untilUnixS };
   }
 
+  /** The route, or all of the area that the boat can sail in. */
+  get whereabouts(): Whereabouts {
+    const { area } = this.basis;
+    return area ? { places: area.cells, ...this.span } : this.track;
+  }
+
   get lastStep(): number {
     return stepCount(this.span.untilUnixS - this.span.fromUnixS);
   }
@@ -104,7 +114,8 @@ export class Answer {
     this.step = Math.max(0, Math.min(step, this.lastStep));
   }
 
-  async followUp(planner: Planner): Promise<void> {
+  /** `before` are the warnings of another route for the same trip. */
+  async followUp(planner: Planner, before: RouteWarnings | null = null): Promise<void> {
     const { signal } = this.#stop;
     const { route, area } = this.basis;
     const windFiles = route?.windFiles ?? area?.windFiles ?? [];
@@ -113,11 +124,22 @@ export class Answer {
     void this.wind.load(signal, () =>
       makeWindGrid(windFiles, boxAround(places, marginAroundNm(places)), this.span),
     );
-    void loadRouteWarnings(this.#wayToCheck(), nowUnixS(), (warnings) => {
+    const show = (warnings: RouteWarnings) => {
       this.warnings = warnings;
-    });
+    };
+    this.#warningWatch = new WarningWatch(this.whereabouts, show, before);
+    void this.#warningWatch.lookUp(nowUnixS());
     if (route) void this.modelChecks.load(signal, () => checkModels(route.way, nowUnixS()));
     await this.findMoreRoutes(planner);
+  }
+
+  /** Looks for new warnings if it is time. Nothing happens if nobody has asked for any. */
+  refreshWarnings(isReturn: boolean): void {
+    const watch = this.#warningWatch;
+    const ageS = nowUnixS() - (watch?.startedUnixS ?? Infinity);
+    if (ageS >= (isReturn ? LOOK_AGAIN_ON_RETURN_AFTER_S : LOOK_AGAIN_AFTER_S)) {
+      void watch?.lookUp(nowUnixS());
+    }
   }
 
   /** Works out what is still missing after a search for another route has ended without one. */
@@ -181,28 +203,6 @@ export class Answer {
     const marks = daySail?.place ? [daySail.place] : question.course.marks;
     return { ...question, departureUnixS, course: { ...question.course, marks } };
   }
-
-  /** The route itself, or lines from the start of a day sail to the edge of its area. */
-  #wayToCheck(): RoutePoint[] {
-    const { area, plan } = this.basis;
-    if (!area) return this.track;
-    const { fromUnixS, untilUnixS } = this.span;
-    const start = plan.question.course.start;
-    const edges = Array.from({ length: SPOKES }, (_, i) => {
-      const angle = (i / SPOKES) * 2 * Math.PI;
-      const out = ({ latDeg, lonDeg }: Position) =>
-        (latDeg - start.latDeg) * Math.cos(angle) +
-        (lonDeg - start.lonDeg) * Math.cos((latDeg * Math.PI) / 180) * Math.sin(angle);
-      return area.cells.reduce<Position>((far, cell) => (out(cell) > out(far) ? cell : far), start);
-    });
-    const spokes = [start, ...edges.flatMap((edge) => [edge, start])];
-    // The boat can be anywhere at any time, so all of it is looked at again every few hours.
-    const rounds = Math.ceil((untilUnixS - fromUnixS) / LOOK_AGAIN_EVERY_S);
-    return Array.from({ length: rounds + 1 }, (_, round) => {
-      const timeUnixS = fromUnixS + (round / rounds) * (untilUnixS - fromUnixS);
-      return spokes.map(({ latDeg, lonDeg }) => ({ latDeg, lonDeg, timeUnixS }));
-    }).flat();
-  }
 }
 
 function nowUnixS(): number {
@@ -217,6 +217,9 @@ function marginAroundNm([first, ...places]: Position[]): number {
   return Math.max(SMALLEST_WIND_MARGIN_NM, WIND_MARGIN_SHARE * furthestNm);
 }
 
+/** The boat passes a mark on the water at 0.05 nm, or a little further off next to a shore. */
+const PASSING_NM = 0.2;
+
 /** To each mark and to the finish, in the wind that the boat has when it gets there. */
 function findLaylines({ plan, route }: Basis, track: TrackPoint[]): [Position, Position][] {
   const { course, boatJson } = plan.question;
@@ -225,6 +228,8 @@ function findLaylines({ plan, route }: Basis, track: TrackPoint[]): [Position, P
   const arrivals = [...(route?.markPoints ?? []).map((point) => track[point]), track.at(-1)];
   return ends.flatMap((mark, i) => {
     const arrival = arrivals[i];
-    return arrival ? laylinesTo(mark, ends[i - 1] ?? course.start, arrival, table) : [];
+    // The boat goes around an island at many places, so there is not one to head for.
+    if (!arrival || distanceNm(mark, arrival) > PASSING_NM) return [];
+    return laylinesTo(mark, arrivals[i - 1] ?? course.start, arrival, table);
   });
 }

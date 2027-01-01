@@ -12,7 +12,10 @@ const ADVICE: [problem: RegExp, whatToDo: string][] = [
   [/narrow water around the start/, 'Leave at another time, or start further out.'],
   [/land file/, 'Reload the page.'],
   [/took too long/, 'Try a shorter course.'],
-  [/no water to pass on that side$/, 'Check the side of the mark.'],
+  [
+    /no water to pass on that side$/,
+    'No boat can go around a mark on the mainland: choose an island or a place on the water, or check the side.',
+  ],
   [/cannot be left to one side$/, 'Move the mark, or let the boat pass it on either side.'],
 ];
 

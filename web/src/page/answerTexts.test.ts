@@ -40,7 +40,7 @@ test('never leaves out the missing grade, the error or a guess', () => {
     'Boat speeds: F-31R table for racing weight, no grade, race times 17.2% off. We use 97 percent of it, from its race results.',
   );
   expect(describeBoatSpeeds(checkedBoat, 'passage')).toContain(
-    'weight for a passage, no grade, race times 17.2% off. We use 79 percent of it, from its race results less a guess',
+    'loaded weight, no grade, race times 17.2% off. We use 79 percent of it, from its race results less a guess',
   );
   const guessed = { ...checkedBoat, check: { ...checkedBoat.check, performance_is_guessed: true } };
   expect(describeBoatSpeeds(guessed, 'daySail')).toContain('We use 74 percent of it, a guess.');
@@ -58,6 +58,11 @@ test('says where every limit comes from', () => {
   expect(describeLimits(F31R, own, 'ft')).toBe(
     "wind 25 kn (from the owner's manual), gusts 30 kn (set by you), waves 6.0 ft (set by you, the manual gives none), waves from behind 3.3 ft (set by you), arrival in daylight only, engine at 5.5 kn where the boat sails under 3.0 kn",
   );
+});
+
+test('never rounds a wind limit up', () => {
+  const own = { ...NO_OWN_LIMITS, limits: { windKn: 22.5 } };
+  expect(describeLimits(F31R, own, 'ft')).toContain('wind 22.5 kn (set by you)');
 });
 
 test('names a limit that could not be checked', () => {

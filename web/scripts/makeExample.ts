@@ -69,6 +69,7 @@ const file: ExampleFile = {
     to,
     plan: { ...plan, question: { ...plan.question, boatJson: '' } },
     newRun: null,
+    chosenDepartureUnixS: null,
     isFirst: false,
     route: { ...thinRoute(route, 5), windFiles: [] },
     departures: null,

@@ -76,3 +76,34 @@ it('passes over a run that is still being uploaded, and says when the last one i
 it('fails if there is no forecast', async () => {
   await expect(loadThunderstormChances(routeAt(3), RUN)).rejects.toThrow('no thunderstorm');
 });
+
+it('reads the same run only once for a route', async () => {
+  const [folder, route] = ['data_run/ncep_nbm_conus/2026/12/30/1200Z/', routeAt(0.5)];
+  upload('1200Z', 'thunderstorm_probability.om', 'meta.json');
+  const values = { timesUnixS: [RUN + HOUR_S], places: [new Float32Array([10])] };
+  vi.mocked(readAtPlaces).mockReset().mockRejectedValueOnce(new Error('No answer.'));
+  await expect(loadThunderstormChances(route, RUN)).rejects.toThrow('No answer.');
+  answerWith(values);
+  const first = await loadThunderstormChances(route, RUN);
+  expect(await loadThunderstormChances(route, RUN)).toEqual(first);
+  expect(readAtPlaces).toHaveBeenCalledTimes(2);
+  bucket.upload(`${folder}thunderstorm_probability.om`, 'newer');
+  bucket.upload(`${folder}meta.json`, 'newer');
+  await loadThunderstormChances(route, RUN);
+  expect(readAtPlaces).toHaveBeenCalledTimes(3);
+});
+
+it('takes the highest chance while the boat can be in the area', async () => {
+  upload('1200Z', 'thunderstorm_probability.om', 'meta.json');
+  const timesUnixS = [1, 2, 3, 4, 5].map((hour) => RUN + hour * HOUR_S);
+  answerWith({ timesUnixS, places: [new Float32Array([90, 20, 40, 30, 80])] });
+  const area = {
+    places: [{ latDeg: 40, lonDeg: -70 }],
+    fromUnixS: RUN + 1.5 * HOUR_S,
+    untilUnixS: RUN + 3.5 * HOUR_S,
+  };
+  expect(await loadThunderstormChances(area, RUN)).toMatchObject({
+    state: 'complete',
+    found: [{ percent: 40, fromUnixS: RUN + 2 * HOUR_S, untilUnixS: RUN + 3 * HOUR_S }],
+  });
+});

@@ -98,14 +98,14 @@ export async function loadBoatFile({ id, name }: Boat): Promise<BoatFile> {
 async function load(file: (() => Promise<string>) | undefined, what: string): Promise<string> {
   const text = await file?.().catch(() => undefined);
   if (text === undefined) {
-    throw new Error(`${what} could not be loaded. Check the connection and try again.`);
+    throw new Error(`${what} could not be loaded. Check the connection and reload the page.`);
   }
   return text;
 }
 
-/** Race and Day sail use the racing weight. */
+/** Only Race. The other table also keeps to the lower sail limits that the manual has for cruising. */
 export function isLight(mode: Mode): boolean {
-  return mode === 'race' || mode === 'daySail';
+  return mode === 'race';
 }
 
 /** For the list of boats: "F-27, no grade, race times 13.8% off". */

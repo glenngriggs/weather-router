@@ -26,9 +26,6 @@ function leaving(afterHours: number, hours: number, more: object = {}): SailedDe
       highestWavesM: null,
       upwindShare: 0.1,
       motoringHours: 0,
-      tacks: 0,
-      gybes: 0,
-      sailChanges: 0,
     },
     ...more,
   };

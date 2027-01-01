@@ -15,7 +15,8 @@
   import PointInfo from './PointInfo.svelte';
   import { settle, type Session } from './session.svelte';
   import { nearestTrackPoint, pointAt, strongestWind } from './trackPoints';
-  import { foundIn, joinWarnings, marineIn } from './warningTexts';
+  import { foundIn } from '../warnings/checked';
+  import { joinWarnings, marineIn } from './warningTexts';
 
   const { session }: { session: Session } = $props();
   const { form, settings, shown } = $derived(session);
@@ -163,9 +164,9 @@
         {/if}
       {/each}
       {#if warnings && track.length > 0}
-        {#each joinWarnings(marineIn(warnings)) as one (one)}
+        {#each joinWarnings(marineIn(warnings)) as one, i (one)}
           <ChartMarker {map} place={pointAt(track, one.boatThere.fromUnixS)}>
-            <span class="label below">{one.kind}</span>
+            <span class="label below" style:--row={i}>{one.kind}</span>
           </ChartMarker>
         {/each}
       {/if}
@@ -188,9 +189,9 @@
           </svg>
         </ChartMarker>
       {/if}
-      {#if inspected}
+      {#if inspected && shown}
         <ChartPopup {map} place={inspected.point}>
-          <PointInfo {session} {...inspected} {zone} />
+          <PointInfo {session} answer={shown} {...inspected} {zone} />
         </ChartPopup>
       {/if}
       {#if picked}

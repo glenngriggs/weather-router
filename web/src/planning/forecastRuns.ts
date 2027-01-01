@@ -13,8 +13,8 @@ const SECONDS_PER_MINUTE = 60;
 
 export async function compareRuns(job: Job): Promise<RunComparison> {
   const { area, span, wind: newest } = job.weather;
-  const source = job.question.windSource;
-  const { work } = job;
+  const { work, question } = job;
+  const { windSource, correctsHabits } = question;
   const winds: LoadedWind[] = [newest];
   const problems: string[] = [];
   for (let older = 1; older <= OLDER_RUNS; older++) {
@@ -22,7 +22,9 @@ export async function compareRuns(job: Job): Promise<RunComparison> {
     // The last model reaches furthest and has the fewest runs. The others go back with it.
     const beforeUnixS = (winds.at(-1)?.runs.at(-1)?.timeUnixS ?? 0) - 1;
     try {
-      winds.push(await callOnce('loadWind', { source, area, span, beforeUnixS }, work));
+      winds.push(
+        await callOnce('loadWind', { windSource, correctsHabits, area, span, beforeUnixS }, work),
+      );
     } catch (error) {
       work.signal?.throwIfAborted();
       const reason = error instanceof Error ? error.message : String(error);

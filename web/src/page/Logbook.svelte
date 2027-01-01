@@ -8,9 +8,10 @@
   import CourseLog from './CourseLog.svelte';
   import Credits from './Credits.svelte';
   import Departures from './Departures.svelte';
-  import { toGpx } from './exports';
   import HowSure from './HowSure.svelte';
   import PartStatus from './PartStatus.svelte';
+  import { makeRouteFile } from './routeFile';
+  import { describeHabits } from './rawWind';
   import RoutesTable from './RoutesTable.svelte';
   import { saveFile } from './saveFile';
   import type { Session } from './session.svelte';
@@ -44,9 +45,15 @@
   const notices = $derived(listNotices(answer, startZone));
   const doubt = $derived(route && describeDoubt(route, comparison?.others ?? []));
 
-  function saveRoute() {
-    if (route)
-      saveFile('route.gpx', 'application/gpx+xml', toGpx(title, answer.changes, route.track));
+  /** About the file that was saved last, and the answer that it was for. */
+  let saved = $state.raw<{ answer: Answer; notice: string } | null>(null);
+
+  async function saveRoute() {
+    if (!route) return;
+    const { closedAreas } = plan.question;
+    const { gpx, notice } = await makeRouteFile(title, route, answer.changes, closedAreas);
+    saveFile('route.gpx', 'application/gpx+xml', gpx);
+    saved = { answer, notice };
   }
 </script>
 
@@ -57,11 +64,12 @@
   </p>
 {/if}
 {#if basis.newRun}
-  <p class="notice" role="status">{basis.newRun} The route was worked out again with it.</p>
+  <p class="notice" role="status">{basis.newRun}</p>
 {/if}
 {#if session.isOutdated}
   <p class="notice" role="status">
-    The fields have changed since this route. Press Route for a new one.
+    The fields have changed since this answer.
+    {session.progress ? '' : 'Press Route for a new one.'}
   </p>
 {/if}
 {#if basis.isFirst}
@@ -135,7 +143,11 @@
 {#if route}
   <p class="small">
     <button type="button" onclick={saveRoute}>Save the route as GPX</button>
-    It was not checked for depth, buoys or traffic.
+    Its legs keep off the land, so it has more points than the log. It was not checked for depth, buoys
+    or traffic.
+  </p>
+  <p class="small" role="status">
+    {#if saved?.answer === answer && saved.notice}<b>{saved.notice}</b>{/if}
   </p>
 {/if}
 
@@ -147,6 +159,12 @@
     <ul class="small list">
       {#each checks.checks as check (check.model)}<li>{describeCheck(check)}</li>{/each}
       {#each checks.notices as notice (notice)}<li>{notice}</li>{/each}
+      {#if describeHabits(basis).length > 0}
+        <li>
+          This checks the wind of HRRR as it comes. Your route uses it with our correction, see the
+          notices above.
+        </li>
+      {/if}
     </ul>
   {:else if area}
     <p class="small">Only compared for a route, not for an area.</p>

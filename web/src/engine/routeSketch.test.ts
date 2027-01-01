@@ -15,8 +15,6 @@ function point(minute: number, timeUnixS: number, more: Partial<TrackPoint> = {}
     windKn: 10,
     windFromDeg: 90,
     gustKn: null,
-    apparentWindKn: 12,
-    apparentWindAngleDeg: 60,
     current: null,
     waves: null,
     ...more,

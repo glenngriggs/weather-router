@@ -1,11 +1,12 @@
 /** The chance of thunderstorms along the route, from NOAA's National Blend of Models (NBM). */
 
-import { sampleRoute, type RoutePoint } from '../geometry';
+import type { RoutePoint } from '../geometry';
 import { openMeteoBucket, type FileVersion } from '../weather/bucket';
 import { dayFolder, runTimeOfFolder } from '../weather/openMeteoReader';
-import { readAtPlaces } from '../weather/pointReader';
+import { readAtPlaces, type PointValues } from '../weather/pointReader';
 import type { LambertGrid } from '../weather/windFile';
 import { checked, stretchesWhere, type Checked, type Gap } from './checked';
+import { takeSamples, type Sample, type Whereabouts } from './samples';
 
 /** The chance of a thunderstorm at one place, in a span of 1, 3 or 6 hours. */
 export interface ThunderstormChance extends RoutePoint {
@@ -32,8 +33,11 @@ const NBM_GRID: LambertGrid = {
 const NBM = { name: 'NBM', grid: NBM_GRID };
 const FOLDER = 'data_run/ncep_nbm_conus/';
 const VARIABLE = 'thunderstorm_probability';
-/** About an hour of sailing. The model is made for areas, not for single clouds. */
-const SAMPLE_EVERY_NM = 10;
+/**
+ * About an hour of sailing, and no place in an area is further than that from a sample. The model
+ * is made for areas, not for single clouds. Each place costs a request.
+ */
+const STEPS = { routeNm: 10, areaNm: 7 };
 /** Runs come every 3 hours and arrive after about 1.5. */
 const OLD_RUN_HOURS = 12;
 const SECONDS_PER_HOUR = 3600;
@@ -44,26 +48,35 @@ const NOT_COVERED =
 const TOO_LATE =
   'The thunderstorm forecast does not reach this part of the route, which is more than a week away.';
 
-/** The chance at places along the route, each at the time the boat is there. */
+/** What was read for each route. We look every 10 minutes, but a run stays the newest for hours. */
+const lastReads = new WeakMap<Whereabouts, { eTag: string; values: PointValues }>();
+
+/** The highest chance at places where the boat goes, each in the time the boat can be there. */
 export async function loadThunderstormChances(
-  route: RoutePoint[],
+  where: Whereabouts,
   nowUnixS: number,
 ): Promise<Checked<ThunderstormChance>> {
   const { version, runTimeUnixS } = await findNewestFile(nowUnixS);
-  const samples = sampleRoute(route, SAMPLE_EVERY_NM);
-  const { timesUnixS, places } = await readAtPlaces(NBM, version, VARIABLE, '%', samples);
+  const samples = takeSamples(where, STEPS);
+  const { timesUnixS, places } = await readOnce(where, version, samples);
   const lastUnixS = timesUnixS.at(-1) ?? -Infinity;
 
-  const chances = samples.map((sample, i) => {
-    // A value belongs to the hours that end at its time.
-    const hour = timesUnixS.findIndex((time) => time >= sample.timeUnixS);
-    const [percent, untilUnixS] = [places[i]?.[hour], timesUnixS[hour]];
-    if (percent === undefined || Number.isNaN(percent) || untilUnixS === undefined) return null;
-    return { ...sample, percent, fromUnixS: timesUnixS[hour - 1] ?? runTimeUnixS, untilUnixS };
+  const chances = samples.map(({ latDeg, lonDeg, timeUnixS, untilUnixS: leavesUnixS }, i) => {
+    let highest: ThunderstormChance | null = null;
+    for (const [hour, untilUnixS] of timesUnixS.entries()) {
+      // A value belongs to the hours that end at its time.
+      const fromUnixS = timesUnixS[hour - 1] ?? runTimeUnixS;
+      const isThere = untilUnixS >= timeUnixS && (fromUnixS < leavesUnixS || hour === 0);
+      const percent = places[i]?.[hour] ?? NaN;
+      if (isThere && percent > (highest?.percent ?? -1)) {
+        highest = { latDeg, lonDeg, timeUnixS, percent, fromUnixS, untilUnixS };
+      }
+    }
+    return highest;
   });
-  const missing = (reason: string, isPart: (sample: RoutePoint, i: number) => boolean) =>
+  const missing = (reason: string, isPart: (sample: Sample, i: number) => boolean) =>
     stretchesWhere(samples, isPart).map((stretch): Gap => ({ reason, stretch }));
-  const isTooLate = (sample: RoutePoint) => sample.timeUnixS > lastUnixS;
+  const isTooLate = (sample: Sample) => sample.untilUnixS > lastUnixS;
   const gaps = [
     ...missing(TOO_LATE, isTooLate),
     ...missing(NOT_COVERED, (sample, i) => chances[i] === null && !isTooLate(sample)),
@@ -75,6 +88,18 @@ export async function loadThunderstormChances(
     chances.flatMap((chance) => chance ?? []),
     gaps,
   );
+}
+
+async function readOnce(
+  where: Whereabouts,
+  version: FileVersion,
+  samples: Sample[],
+): Promise<PointValues> {
+  const last = lastReads.get(where);
+  if (last?.eTag === version.eTag) return last.values;
+  const values = await readAtPlaces(NBM, version, VARIABLE, '%', samples);
+  lastReads.set(where, { eTag: version.eTag, values });
+  return values;
 }
 
 async function findNewestFile(

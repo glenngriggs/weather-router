@@ -1,5 +1,4 @@
 import { expect, test } from 'vitest';
-import { courseChanges } from './courseChanges';
 import { toCsv, toGpx, toPol } from './exports';
 import { sailLegs } from './testTrack';
 
@@ -10,12 +9,16 @@ const TABLE = {
   ],
 };
 
-test('writes the course changes as a route and every point as a track', () => {
+test('writes the points to steer for as a route and every point as a track', () => {
   const track = sailLegs([
     { headingDeg: 45, minutes: 30 },
     { headingDeg: -45, minutes: 30 },
   ]);
-  const gpx = toGpx('Point <A> & B', courseChanges(track), track);
+  const route = ['Leave', 'Tack', 'Arrive'].map((action, i) => ({
+    ...(track[i * 30] ?? { latDeg: 0, lonDeg: 0, timeUnixS: 0 }),
+    action,
+  }));
+  const gpx = toGpx('Point <A> & B', route, track);
   expect(gpx).toContain('<name>Point &lt;A&gt; &amp; B</name>');
   expect(gpx.match(/<rtept /g)).toHaveLength(3);
   expect(gpx.match(/<trkpt /g)).toHaveLength(61);

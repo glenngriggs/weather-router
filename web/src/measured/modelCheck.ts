@@ -113,7 +113,8 @@ export async function checkModels(way: Position[], nowUnixS: number): Promise<Mo
     checks: done.flatMap((check) => check ?? []),
     notices: [
       ...observations.notices,
-      ...failures,
+      // Two models can fail for the same reason.
+      ...new Set(failures),
       ...(stations.length < FEWEST_STATIONS ? [FEW_STATIONS] : []),
       ...oldReadingNotice((nowUnixS - newestUnixS) / SECONDS_PER_HOUR),
       ...(stations.some(isBuoy) ? [] : [isOnGreatLakes(area) ? NO_LAKE_BUOYS : NO_BUOYS]),

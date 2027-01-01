@@ -17,10 +17,14 @@ Each choice, with one line on why.
 - The browser reads wind straight from the Open-Meteo bucket. It works in Chromium, Firefox and WebKit and needs no scheduled job.
 - Wind comes from the `data_run` folder, where one file holds every hour of one variable. Reading the same HRRR area from the hourly files in `data_spatial` cost about 3 times more per forecast hour, with the same block size.
 - Forecast hours are matched by the time written in each file, never by position. Gust files have no hour 0, so counting would put every gust an hour off.
+- Gusts of HRRR and RRFS are raised to at least 1.3 times the wind when the file is packed, because they are for one moment and too low over water. The engine and the page see the same number. The wind itself stays as it is, and gusts never change the speed of the boat.
 - HRRR wind from Open-Meteo is still turned to its own map grid and is rotated here. RRFS from Open-Meteo is already true north and is left alone.
 - The backup for ECMWF wind is ECMWF's own open data from the Google copy. The plan named the 0.1 degree files. We use 0.25 degree, because it arrives 2 hours sooner and is about a fifth of the size. The Amazon copy refused most requests when tested.
 - ECMWF runs from 06 and 18 UTC stop at 144 hours, so longer crossings use the 00 and 12 UTC runs.
 - Open-Meteo sometimes uploads a finished run again. Every piece we read is checked against the version tag of the file (its ETag), so two versions are never mixed.
+- The site corrects two steady habits of HRRR (`web/src/weather/habits.ts`, with the numbers of `weather/corrections/hrrr.json`): on the Great Lakes the wind is turned by -8.4 degrees, and on the West Coast its speed is multiplied by 0.936. Only these two passed the test on new data in `docs/BACKTEST.md`, in 5 of 5 weeks, and that test was on Lake Michigan and from San Francisco to Santa Barbara only. The turn that was learned for the West Coast was not tested, so it stays out, like every other region and model.
+- So that the wind does not jump, the correction grows from nothing at hour 0 to all of it at hour 6, and fades to nothing over the last 30 nm inside the edge of a region. Both numbers are our own choice. San Diego is 14 nm inside the east edge, so it gets about half. Where HRRR ends and the next model begins, the engine fades from the corrected wind to the raw wind of that model.
+- The raised gusts use the corrected wind. The model's own gusts stay, because no station was compared with them. The switch is on at first, the route shows both winds where they differ, and the comparison with buoys and the backtest read raw wind.
 - RRFS has only about 4.6 months of old forecasts, so it cannot get a yearly correction yet.
 - The ensemble comes from dynamical.org, read in the browser only when asked for, because an ocean crossing can cost about 190 MB.
 - Measured wind comes from NDBC through a scheduled job, since NDBC does not let other websites read it.
@@ -29,6 +33,9 @@ Each choice, with one line on why.
 - A storm closes its forecast cone and its gale wind areas for the whole passage, because closed areas in the engine have no times. That often closes more water than needed. After 72 hours it can close too little: the forecast then gives only the cone, and strong wind reaches well outside a cone.
 - If the storm map is empty while a storm advisory is less than 9 hours old, the site says that storms are not known.
 - The check of the models against stations is shown as information. It never changes a forecast.
+- Warnings, storms and thunderstorms are looked up again every 10 minutes while the page can be seen. If a look-up fails, the old ones stay with their time. For a day sail without a destination they are checked at places all over the area, none more than 10 miles from the next, and not along lines.
+- Day sail uses the loaded table, because its sail limits are the manual's for cruisers.
+- The route in the GPX file has more points than the log. Legs that would cross land or a closed area as straight lines are split at the track point furthest from them. The log keeps its few average headings and says so.
 - Offshore gale and storm warnings are read from the offshore text forecasts. The NWS alerts feed leaves them out and gives no hint that it does.
 
 ## Current
@@ -57,6 +64,7 @@ Each choice, with one line on why.
 - Taking the guess from the heading the boat sailed was tried and dropped. It put 15 of the 134 winds more than 1 percent off instead of 4.
 - Learning that guess from the backward pass was tried and dropped. It was a little better on one passage and worse on three.
 - From 500 miles on, the page shows the route of a quick search while the full one runs, and marks it as the first answer. A shorter way is done before anyone could read it.
+- A start or a finish on land is moved to the water. A mark is not, because it can be an island, and the boat then goes around all of it. Some islands in the list of places have their point on the water, and the page says that the boat then goes around the point only.
 - Next to the full search, the page also tries the straight way, and takes it if it is clearly faster and nothing speaks against it. Between 35 N 74 W and Bermuda the full search once took 1h08 longer than the straight way. Near patchy calms the search is only good to about an hour, so this can also be chance, and the page says so.
 - The many small weather reads are not joined into larger ones. Joining those that are close together would cut 3,600 requests to 100, but more than double the download.
 
@@ -73,6 +81,7 @@ Each choice, with one line on why.
 - `@fontsource/b612` (OFL-1.1, 34 KB for the two weights in use) has the font of the page as files, because the page may not ask a font server.
 - `d3-contour` (ISC, 4 KB) turns the grid of wind speeds into the flat shapes of the wind shading, because holes and edges of the forecast are hard to get right by hand. `@types/d3-contour` (MIT) has its types and is not shipped.
 - `npm run example` makes the example of the first visit with the real planner, so nobody writes its numbers by hand. It is run again when the format of a route changes.
+- `playwright-core` (Apache-2.0) opens the site in Chromium, so that `npm run pictures` can make the pictures of the README from the real page. It is a development package and is not shipped.
 - `@photostructure/tz-lookup` (CC0, 29 KB) finds the time zone of a point clicked on the chart. It is rough, and near borders it can give the zone of the neighbor, so places from the list use the zone that GeoNames has. `geo-tz` is exact but takes 74 MB.
 - Map: `shapely` cuts, joins and simplifies the coast. It can put every point on a fixed grid, so tiles next to each other fit without gaps.
 - Map: `pyogrio` reads the land polygons and the NOAA charts, because it brings a reader for both formats and needs nothing installed on the system.

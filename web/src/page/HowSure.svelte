@@ -1,11 +1,5 @@
 <script lang="ts">
-  import {
-    UTC,
-    formatDayTime,
-    formatDayTimeZone,
-    formatDuration,
-    formatZone,
-  } from '../format/times';
+  import { UTC, formatDayTimeZone, formatDuration, timeColumn } from '../format/times';
   import { percent } from '../planning/reasons';
   import type { Answer } from './answer.svelte';
   import { describeEnsembleWind, describeRuns, explainNone } from './answerTexts';
@@ -21,9 +15,17 @@
   const span = (seconds: number | null) => (seconds === null ? 'none' : formatDuration(seconds));
 
   const zone = $derived(session.finishZoneOf(answer));
-  const finishZoneName = $derived(formatZone(answer.span.untilUnixS, zone));
   const trials = $derived(answer.trials.value);
   const runs = $derived(answer.runs.value);
+  type Row = { problem: null; finishUnixS: number } | { problem: string };
+  const arrivalsOf = (rows: Row[]) =>
+    timeColumn(
+      'Arrive',
+      rows.flatMap((row) => (row.problem === null ? [row.finishUnixS] : [])),
+      zone,
+    );
+  const trialArrivals = $derived(arrivalsOf(trials?.trials ?? []));
+  const runArrivals = $derived(arrivalsOf(runs?.runs ?? []));
   const offer = $derived(answer.offer.value);
   const ensemble = $derived(answer.ensemble.value);
   const { mode } = $derived(answer.basis.plan.question);
@@ -51,7 +53,7 @@
     <thead>
       <tr>
         <th scope="col" class="text">If</th>
-        <th scope="col">Arrive, {finishZoneName}</th>
+        <th scope="col">{trialArrivals.heading}</th>
         <th scope="col" class="text">Best way</th>
       </tr>
     </thead>
@@ -60,7 +62,7 @@
         <tr>
           <th scope="row" class="text">{trial.name}</th>
           {#if trial.problem === null}
-            <td>{formatDayTime(trial.finishUnixS, zone)}</td>
+            <td>{trialArrivals.format(trial.finishUnixS)}</td>
             <td class="text wrap">
               {[trial.side, ...trial.faults].join(', ')}
             </td>
@@ -160,7 +162,7 @@
     <thead>
       <tr>
         <th scope="col" class="text">Wind</th>
-        <th scope="col">Arrive, {finishZoneName}</th>
+        <th scope="col">{runArrivals.heading}</th>
         <th scope="col" class="text">Best way</th>
       </tr>
     </thead>
@@ -169,7 +171,7 @@
         <tr>
           <th scope="row" class="text wrap">{describeRuns(run.runs)}</th>
           {#if run.problem === null}
-            <td>{formatDayTime(run.finishUnixS, zone)}</td>
+            <td>{runArrivals.format(run.finishUnixS)}</td>
             <td class="text wrap">{[run.side, ...run.faults].join(', ')}</td>
           {:else}
             <td colspan="2" class="text wrap">{run.problem}</td>
