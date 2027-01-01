@@ -9,6 +9,7 @@ from pathlib import Path
 from weather_router_backtest.forecast_jobs import coastal_current_jobs, forecast_jobs
 from weather_router_backtest.past_weather import came_files, older_hrrr_files, save_all
 from weather_router_backtest.plan import groups_named, read_plan
+from weather_router_backtest.report import report
 from weather_router_backtest.run import PROGRAM, HeldBackError, run_groups
 
 
@@ -46,6 +47,10 @@ def _run(arguments: argparse.Namespace) -> None:
         sys.exit(str(error))
 
 
+def _report(arguments: argparse.Namespace) -> None:
+    print(report(read_plan(), arguments.held_back), end="")
+
+
 def _parse_arguments() -> argparse.Namespace:
     parser = argparse.ArgumentParser(prog="weather-router-backtest")
     commands = parser.add_subparsers(required=True)
@@ -76,5 +81,10 @@ def _parse_arguments() -> argparse.Namespace:
     run.add_argument("--program", type=Path, default=PROGRAM)
     run.add_argument(
         "--processes", type=int, default=1, help="how many days to work on side by side"
+    )
+    tables = commands.add_parser("report", help="print the tables of all results so far")
+    tables.set_defaults(command=_report)
+    tables.add_argument(
+        "--held-back", action="store_true", help="only the days that are kept for the end"
     )
     return parser.parse_args()

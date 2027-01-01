@@ -4,7 +4,7 @@ This test asks one question. If you had used the router on a past day, how wrong
 
 For each day we plan a route on the forecast that existed then. Then the boat sails in the wind that really came, close to the planned track and past the same marks, and we compare the two times.
 
-This plan was written on December 31, 2026, before any route was run on real weather. Later changes are listed at the end, with the reason. There are no results yet.
+This plan was written on December 31, 2026, before any route was run on real weather. Later changes are listed at the end, with the reason. The first results are for Lake Michigan. The other regions are still missing.
 
 ## What this test cannot show
 
@@ -268,6 +268,133 @@ If a single model beats "Best" in a region, "Best" is changed there.
 
 The 8 in 10 time is made a bit simpler than on the site. The site first looks for different choices of route and sails each through all members. Here only the water around the best route is used. One of the four boats does it each day, in turn, because it takes 51 searches.
 
+## Results: Lake Michigan, recent days
+
+These are the first results, from January 1, 2027. They cover the open weeks of September 28, October 5, 19 and 26, and November 9, 2026: 24 days, 96 passages for each day ahead. On September 28 itself the files were already gone. The boats planned about 36 hours on average, and sailed between 19 and 62. All tables come from `weather-router-backtest report`.
+
+**On the water both versions of the wind that came are about 15 percent too light. So the sailed times are too long, and plans look too hopeful.**
+
+### How wrong is the arrival time?
+
+**With "Best" the arrival was wrong by about 2 to 3 hours on average when the boat left right after the forecast, and by 3 to 4 hours when it left 1 or 2 days later.** In percent that is 5 to 7, 8 to 10, and 8 to 10. Each pair covers both crews and both versions of the wind that came.
+
+| Leaving | Average size of the error | In minutes | Within 10 percent |
+| --- | --- | --- | --- |
+| right after the forecast | 5.4 to 7.4 % | 119 to 172 | 75 to 83 % of passages |
+| 1 day later | 8.2 to 9.8 % | 179 to 236 | 59 to 77 % |
+| 2 days later | 8.5 to 10.1 % | 188 to 237 | 57 to 67 % |
+
+There is nothing for 3 days ahead, because the plan has no such departures.
+
+The middle error of "Best" lies between -6 and +1 percent. Below zero the boat was slower than planned. That is what the light wind in both versions does, so it does not prove that "Best" is too hopeful.
+
+### Is "Best" better than ECMWF alone?
+
+**These weeks do not decide it.** In the first table an error below zero means that the boat was slower than planned. The numbers in brackets hold 9 of 10 draws of whole weeks. With five weeks they are themselves uncertain, and rather too narrow.
+
+| Days ahead | Source | Sailed in | Passages | Error, crew adapts (10 %) | Error, strict crew (3 %) | Time lost in minutes, crew adapts (10 %): **at least this much** | Time lost in minutes, strict crew (3 %) | Minutes gained against the straight way, a bit too few (10 % / 3 %) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 0 | Best | HRRR | 96 | -3.9% (-5.8% to -1.8%) | -6.2% (-7.3% to -4.2%) | +6 (+2 to +12) | +47 (+31 to +65) | +2 (-0 to +4) / +21 (+11 to +34) |
+| 0 | ECMWF | HRRR | 96 | -4.4% (-8.0% to -1.4%) | -6.2% (-9.8% to -2.5%) | +6 (+2 to +10) | +63 (+36 to +96) | +2 (-1 to +5) / +4 (-8 to +16) |
+| 0 | Best minus ECMWF | HRRR | 96 | +0.6% (-2.1% to +4.0%) | -0.0% (-3.1% to +3.4%) | +0 (-1 to +2) | -17 (-32 to -4) | -0 (-2 to +1) / +17 (+4 to +32) |
+| 0 | Best | ECMWF | 96 | -1.4% (-3.4% to +0.4%) | -2.6% (-5.2% to -0.1%) | +1 (+0 to +3) | +30 (+20 to +39) | -0 (-1 to +1) / +7 (-2 to +15) |
+| 0 | ECMWF | ECMWF | 96 | +0.3% (-1.8% to +2.1%) | -0.5% (-5.4% to +1.3%) | +1 (-1 to +2) | +31 (+12 to +53) | +1 (+0 to +2) / +6 (-7 to +18) |
+| 0 | Best minus ECMWF | ECMWF | 96 | -1.7% (-3.8% to +0.6%) | -2.1% (-4.4% to +1.7%) | +1 (+1 to +1) | -1 (-14 to +10) | -1 (-1 to -1) / +1 (-10 to +14) |
+| 1 | Best | HRRR | 96 | -4.0% (-7.6% to +0.4%) | -5.4% (-10.4% to -3.6%) | +9 (+4 to +15) | +76 (+55 to +97) | -0 (-2 to +1) / -12 (-19 to -6) |
+| 1 | ECMWF | HRRR | 96 | -4.2% (-6.6% to +1.3%) | -6.2% (-8.9% to -1.0%) | +7 (+2 to +12) | +58 (+40 to +75) | +3 (-1 to +6) / +7 (-5 to +18) |
+| 1 | Best minus ECMWF | HRRR | 96 | +0.2% (-2.3% to +2.2%) | +0.8% (-2.8% to +1.5%) | +3 (-1 to +7) | +18 (+9 to +27) | -3 (-7 to +1) / -18 (-27 to -9) |
+| 1 | Best | ECMWF | 96 | +0.1% (-5.8% to +3.6%) | -1.8% (-7.2% to +2.1%) | +1 (-0 to +4) | +39 (+21 to +57) | +1 (+0 to +1) / +2 (-6 to +11) |
+| 1 | ECMWF | ECMWF | 96 | +1.3% (-1.7% to +3.0%) | +0.8% (-3.1% to +2.4%) | +1 (-0 to +2) | +29 (+18 to +40) | +1 (-0 to +3) / +12 (+5 to +20) |
+| 1 | Best minus ECMWF | ECMWF | 96 | -1.2% (-4.7% to +0.8%) | -2.7% (-6.4% to +0.5%) | +0 (-1 to +2) | +10 (+2 to +18) | -0 (-2 to +1) / -10 (-18 to -2) |
+| 2 | Best | HRRR | 96 | -1.6% (-9.8% to +2.9%) | -4.2% (-12.2% to +1.2%) | +6 (+3 to +9) | +63 (+52 to +73) | +2 (-2 to +6) / -10 (-20 to +0) |
+| 2 | ECMWF | HRRR | 96 | +2.4% (-3.9% to +4.2%) | +1.0% (-4.2% to +3.0%) | +7 (+2 to +12) | +55 (+42 to +70) | +1 (-2 to +5) / -2 (-12 to +8) |
+| 2 | Best minus ECMWF | HRRR | 96 | -4.0% (-8.7% to -0.7%) | -5.2% (-8.5% to -1.6%) | -0 (-3 to +2) | +8 (-9 to +23) | +0 (-2 to +3) / -8 (-23 to +9) |
+| 2 | Best | ECMWF | 96 | +0.5% (-5.4% to +4.5%) | -0.2% (-6.7% to +2.3%) | +2 (+1 to +3) | +45 (+33 to +56) | -0 (-2 to +1) / -13 (-20 to -5) |
+| 2 | ECMWF | ECMWF | 96 | +2.8% (+0.1% to +4.7%) | +2.3% (+0.1% to +4.1%) | +1 (+0 to +4) | +32 (+22 to +44) | +0 (+0 to +1) / -0 (-12 to +13) |
+| 2 | Best minus ECMWF | ECMWF | 96 | -2.3% (-6.8% to -0.2%) | -2.5% (-7.1% to -1.6%) | +1 (-1 to +2) | +13 (+5 to +21) | -1 (-2 to +1) / -13 (-21 to -5) |
+
+| Days ahead | Source | Sailed in | Average size of the error, crew adapts (10 %) | Average size of the error, strict crew (3 %) | The same in minutes, crew adapts (10 %) | The same in minutes, strict crew (3 %) | Within 10 percent, crew adapts (10 %) | Within 10 percent, strict crew (3 %) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 0 | Best | HRRR | 6.1% (5.4% to 6.8%) | 7.4% (6.5% to 8.5%) | 136 (105 to 170) | 172 (129 to 220) | 79% (73% to 85%) | 75% (67% to 82%) |
+| 0 | ECMWF | HRRR | 8.1% (6.7% to 9.5%) | 9.0% (7.2% to 11.3%) | 185 (131 to 242) | 217 (142 to 309) | 71% (60% to 83%) | 61% (47% to 76%) |
+| 0 | Best minus ECMWF | HRRR | -2.0% (-3.3% to -0.5%) | -1.6% (-3.0% to -0.1%) | -49 (-80 to -12) | -45 (-87 to +1) | +8% (-3% to +19%) | +14% (-1% to +25%) |
+| 0 | Best | ECMWF | 5.4% (4.1% to 6.4%) | 5.7% (4.3% to 6.9%) | 119 (83 to 154) | 128 (89 to 165) | 83% (79% to 88%) | 82% (75% to 91%) |
+| 0 | ECMWF | ECMWF | 4.5% (3.6% to 5.4%) | 5.0% (3.6% to 6.6%) | 102 (70 to 140) | 120 (71 to 177) | 90% (81% to 98%) | 86% (75% to 98%) |
+| 0 | Best minus ECMWF | ECMWF | +0.8% (-0.3% to +2.0%) | +0.6% (-1.0% to +2.2%) | +17 (-6 to +41) | +8 (-28 to +43) | -6% (-12% to +1%) | -4% (-12% to +3%) |
+| 1 | Best | HRRR | 8.7% (6.5% to 10.7%) | 9.8% (8.1% to 11.4%) | 198 (133 to 266) | 236 (172 to 302) | 70% (57% to 83%) | 59% (48% to 71%) |
+| 1 | ECMWF | HRRR | 8.2% (5.8% to 11.3%) | 8.8% (6.1% to 12.0%) | 195 (126 to 310) | 217 (138 to 342) | 75% (54% to 90%) | 71% (59% to 82%) |
+| 1 | Best minus ECMWF | HRRR | +0.5% (-1.9% to +3.0%) | +1.1% (-1.1% to +3.1%) | +3 (-50 to +58) | +18 (-39 to +75) | -5% (-15% to +5%) | -11% (-20% to -3%) |
+| 1 | Best | ECMWF | 8.2% (6.4% to 9.9%) | 8.6% (6.7% to 10.4%) | 179 (132 to 223) | 197 (136 to 258) | 77% (73% to 82%) | 74% (65% to 83%) |
+| 1 | ECMWF | ECMWF | 6.1% (4.1% to 9.2%) | 6.4% (4.3% to 9.9%) | 151 (87 to 259) | 164 (87 to 283) | 88% (77% to 95%) | 85% (74% to 95%) |
+| 1 | Best minus ECMWF | ECMWF | +2.1% (-0.8% to +4.9%) | +2.2% (-0.6% to +4.9%) | +28 (-43 to +94) | +33 (-36 to +94) | -10% (-15% to -3%) | -11% (-18% to -5%) |
+| 2 | Best | HRRR | 10.0% (7.5% to 12.4%) | 10.1% (7.0% to 13.0%) | 225 (165 to 286) | 237 (162 to 313) | 57% (42% to 73%) | 58% (41% to 76%) |
+| 2 | ECMWF | HRRR | 10.6% (8.1% to 12.9%) | 9.7% (6.7% to 12.4%) | 238 (175 to 310) | 226 (150 to 303) | 52% (38% to 67%) | 61% (47% to 76%) |
+| 2 | Best minus ECMWF | HRRR | -0.6% (-1.5% to +0.3%) | +0.4% (-0.8% to +1.3%) | -13 (-31 to +4) | +11 (-6 to +31) | +5% (+0% to +10%) | -3% (-7% to +1%) |
+| 2 | Best | ECMWF | 8.5% (7.3% to 9.7%) | 8.5% (7.0% to 10.4%) | 188 (161 to 229) | 194 (152 to 255) | 67% (59% to 73%) | 66% (57% to 75%) |
+| 2 | ECMWF | ECMWF | 8.6% (5.8% to 11.0%) | 8.3% (5.5% to 10.7%) | 189 (131 to 243) | 189 (122 to 256) | 70% (56% to 85%) | 73% (62% to 85%) |
+| 2 | Best minus ECMWF | ECMWF | -0.2% (-1.9% to +1.9%) | +0.2% (-1.9% to +2.5%) | -1 (-35 to +44) | +5 (-37 to +56) | -3% (-14% to +6%) | -7% (-18% to +1%) |
+
+- **Leaving right after the forecast, each source wins in the wind of its own model.** In the HRRR wind the error of "Best" is smaller by 2.0 points if the crew adapts, in the ECMWF wind it is larger by 0.8. By our rule that proves nothing.
+- **1 and 2 days later the size of the error is about the same.** Every range of the difference includes zero. At 1 day, fewer passages of "Best" were within 10 percent, most clearly with the strict crew: 11 points fewer in both winds.
+- **The routes were about equally fast.** With the strict crew the route of "Best" was 17 and 1 minutes faster right after the forecast. Later ECMWF's was faster, by 18 and 10 minutes at 1 day and by 8 and 13 at 2 days. All of that is less than 1 percent of the trip, which is as small as the error of the method itself. If the crew adapts, the difference is at most 3 minutes.
+- **The stations do not point one way either.** ECMWF had 15 percent too little wind on the water and "Best" only 2 percent, but the vector error of ECMWF was a bit smaller, 6.7 against 7.1 knots. Because the wind that came is as light as the ECMWF forecast, ECMWF looks better here than it is.
+
+So "Best" stays as it is. A change needs a win in both versions of the wind and in the check with stations.
+
+Against RRFS alone "Best" had the smaller error, in both winds and with both crews: by 0.9 to 1.9 points right after the forecast (88 passages) and by 1.0 to 1.4 points a day later (79 passages). Most ranges only just leave out zero, and two of the eight touch it. HRRR alone gives nearly the same numbers as "Best", because "Best" starts with HRRR. It only has an answer for the faster passages right after the forecast. Those are the ones that all four sources can be compared on:
+
+| Days ahead | Source | Sailed in | Passages | Error, crew adapts (10 %) | Error, strict crew (3 %) | Time lost in minutes, crew adapts (10 %): **at least this much** | Time lost in minutes, strict crew (3 %) | Minutes gained against the straight way, a bit too few (10 % / 3 %) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 0 | Best | HRRR | 69 | -5.0% (-6.2% to -2.3%) | -6.4% (-7.1% to -5.4%) | +2 (+1 to +4) | +33 (+25 to +44) | -0 (-3 to +2) / +19 (+10 to +33) |
+| 0 | HRRR | HRRR | 69 | -5.0% (-6.2% to -3.0%) | -6.5% (-7.2% to -5.3%) | +2 (-0 to +5) | +33 (+24 to +45) | -0 (-3 to +2) / +18 (+10 to +32) |
+| 0 | RRFS | HRRR | 69 | -5.3% (-8.8% to -2.5%) | -5.7% (-10.4% to -3.7%) | +3 (+1 to +5) | +44 (+33 to +57) | -1 (-3 to +1) / +8 (-2 to +21) |
+| 0 | ECMWF | HRRR | 69 | -3.7% (-6.1% to +1.6%) | -5.6% (-9.2% to +0.5%) | +4 (+2 to +5) | +48 (+32 to +70) | -2 (-4 to +0) / +4 (-3 to +11) |
+| 0 | Best | ECMWF | 69 | -1.5% (-5.8% to +0.4%) | -2.7% (-7.1% to +0.3%) | +2 (+0 to +4) | +28 (+17 to +42) | -0 (-1 to +1) / +3 (-6 to +11) |
+| 0 | HRRR | ECMWF | 69 | -1.4% (-6.0% to +0.4%) | -2.7% (-7.1% to -0.1%) | +2 (+1 to +4) | +27 (+17 to +40) | -0 (-1 to +1) / +4 (-5 to +12) |
+| 0 | RRFS | ECMWF | 69 | -0.7% (-3.9% to +1.3%) | -0.9% (-5.3% to +1.1%) | +2 (+0 to +4) | +28 (+18 to +41) | -0 (-0 to +0) / +3 (-9 to +12) |
+| 0 | ECMWF | ECMWF | 69 | +1.2% (+0.7% to +3.0%) | +0.7% (-0.3% to +1.3%) | +1 (-0 to +2) | +19 (+9 to +35) | +1 (-0 to +2) / +12 (-8 to +25) |
+
+| Days ahead | Source | Sailed in | Average size of the error, crew adapts (10 %) | Average size of the error, strict crew (3 %) | The same in minutes, crew adapts (10 %) | The same in minutes, strict crew (3 %) | Within 10 percent, crew adapts (10 %) | Within 10 percent, strict crew (3 %) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 0 | Best | HRRR | 6.6% (5.7% to 7.8%) | 7.8% (6.6% to 9.5%) | 129 (102 to 158) | 155 (123 to 197) | 77% (66% to 84%) | 72% (61% to 80%) |
+| 0 | HRRR | HRRR | 6.7% (5.8% to 7.8%) | 7.9% (6.7% to 9.6%) | 131 (104 to 161) | 158 (125 to 200) | 77% (66% to 84%) | 72% (61% to 80%) |
+| 0 | RRFS | HRRR | 8.8% (7.6% to 10.6%) | 9.2% (7.6% to 11.4%) | 171 (136 to 221) | 184 (147 to 243) | 68% (52% to 78%) | 64% (48% to 74%) |
+| 0 | ECMWF | HRRR | 8.1% (6.9% to 9.6%) | 8.4% (7.4% to 9.7%) | 158 (131 to 193) | 166 (141 to 210) | 70% (53% to 82%) | 65% (49% to 80%) |
+| 0 | Best | ECMWF | 5.3% (3.6% to 7.1%) | 5.9% (3.8% to 8.0%) | 102 (66 to 142) | 116 (70 to 168) | 84% (75% to 91%) | 83% (70% to 93%) |
+| 0 | HRRR | ECMWF | 5.4% (3.7% to 7.2%) | 5.9% (3.9% to 8.1%) | 104 (66 to 146) | 118 (70 to 170) | 84% (75% to 91%) | 83% (70% to 93%) |
+| 0 | RRFS | ECMWF | 6.7% (4.4% to 9.0%) | 7.0% (4.7% to 9.4%) | 126 (79 to 172) | 136 (85 to 195) | 77% (60% to 89%) | 77% (60% to 89%) |
+| 0 | ECMWF | ECMWF | 4.1% (3.4% to 4.9%) | 4.2% (3.4% to 5.4%) | 76 (62 to 100) | 80 (60 to 116) | 91% (81% to 98%) | 91% (81% to 98%) |
+
+### Did the route help?
+
+**In these weeks the planned route was not clearly faster than the straight way.** If the crew adapts, the two differ by 2 minutes or less on average. With the strict crew "Best" gained 21 and 7 minutes right after the forecast, and was between 2 minutes faster and 13 slower a day or two later. Our method makes this gain a bit too small, and in the wide strip it hides most of it, because the boat there finds the good angles in the real wind by itself. Against a route planned on the wind that came, "Best" lost at least 1 to 9 minutes in the wide strip, and 30 to 76 in the narrow one.
+
+### Does the 8 in 10 time hold?
+
+**Partly. If the crew adapts, the boat arrived within it in 69 percent of passages in the HRRR wind and in 90 percent in the ECMWF wind.** It should be 80. There are only 42 passages with such a time, and the ranges include 80 or touch it. So we cannot say yet that the time is wrong, or that it is right. The light wind that came makes boats late, which lowers these numbers.
+
+| Days after the forecast | Sailed in | crew adapts (10 %) | strict crew (3 %) |
+| --- | --- | --- | --- |
+| 0 | HRRR | 9 of 14, 64% (43% to 87%) | 8 of 14, 57% (38% to 79%) |
+| 0 | ECMWF | 14 of 14, 100% (100% to 100%) | 14 of 14, 100% (100% to 100%) |
+| 1 | HRRR | 10 of 14, 71% (53% to 87%) | 8 of 14, 57% (33% to 85%) |
+| 1 | ECMWF | 11 of 14, 79% (57% to 100%) | 11 of 14, 79% (57% to 100%) |
+| 2 | HRRR | 10 of 14, 71% (47% to 100%) | 10 of 14, 71% (47% to 100%) |
+| 2 | ECMWF | 13 of 14, 93% (80% to 100%) | 12 of 14, 86% (73% to 100%) |
+| all | HRRR | 29 of 42, 69% (52% to 87%) | 26 of 42, 62% (42% to 83%) |
+| all | ECMWF | 38 of 42, 90% (80% to 100%) | 37 of 42, 88% (78% to 100%) |
+
+### What was counted apart
+
+No plan and no sailing touched land, passed a mark on the wrong side or needed sails that the boat does not have, and every boat arrived. HRRR alone had no answer for 27 of 96 passages right after the forecast and for all of them later, because it ends after 48 hours. RRFS alone had none for 8, 17 and 86 of 96. On October 19 and 20 its newest run was too old, and the other times its forecast ended too soon.
+
+### What these results do not show
+
+- **One lake, one course, five weeks of one autumn.** Nothing here is about summer, winter or other waters. The held back weeks are still closed.
+- **The real arrival.** The wind that came is from a model and too light on the water, and nobody measured the boats.
+- **The boat.** The same table plans and sails. None of the four boats has passed our bar of 10 percent, so a real boat can be wrong by more than this.
+- **The site as it is now.** These plans use the raw wind of HRRR. The site now turns it by -8.4 degrees on the Great Lakes, which was not in this run.
+
 ## Where the error comes from
 
 After the first results, one input at a time is replaced and everything is run again: measured wind, then measured current, then the high and low boat tables, then finer steps. Each gives a number of minutes by region and days ahead. The largest one is worked on first.
@@ -301,6 +428,8 @@ taskset -c 0-3 uv run weather-router-backtest run --processes 1
 
 Every step skips what is already there, so it can be stopped and started again. `check_wind.py` compares the wind that came and the forecasts with the stations on Lake Michigan. Its last command tests the corrections of HRRR there and in California. The last command writes one line for each passage and source to `backtest/results/`. It finishes one region after the other and starts with Lake Michigan, the recent days first.
 
+`uv run weather-router-backtest report` prints the tables of all results so far. With `--held-back` it prints only those of the held back days.
+
 `taskset` says how many processor cores it may use, and `--processes` how many days it works on side by side. Each process gets an equal part of the cores. For 20 cores use `taskset -c 0-19` and `--processes 2`, because one process never uses more than 16. One process took 0.4 GB of memory with 1 core and 0.65 GB with 4, so two with 10 cores each should stay near 2.5 GB. One recent day on Lake Michigan took 3700 seconds of processor time, on a computer that was busy with other work.
 
 ## Changes to this plan
@@ -314,3 +443,10 @@ Every step skips what is already there, so it can be stopped and started again. 
   - Lake Michigan is run first, together with a check against its buoy and shore stations.
   - A route planned on the wind that came is no longer sailed once more in that wind. Its own time is what we need.
 - **How "Best" is judged, decided on December 31, 2026, before any real run:** the error of the arrival time alone never decides which wind the site uses. On Lake Michigan the wind that came is about 15 percent too light on the water, and so are ECMWF's forecasts there. So ECMWF would look better than it is. A change needs the check against stations to point the same way.
+- January 1, 2027, while the real run was going. These choices were made before its errors were read for the tables, except that all days ahead now share one table. How the tables of `weather-router-backtest report` are built, where the plan had left it open:
+  - "Passages where all of them have an answer" means that each source in the table has a plan, arrives in both strips and both kinds of wind, and has no fault. The straight way and the routes on the wind that came must be there too.
+  - HRRR ends after 48 hours, so it almost never has an answer 1 or 2 days ahead. A table of all sources is then empty. So "Best" is also compared with each single model, on the passages where these two have an answer.
+  - Time lost and time gained are averages. The share of passages within 10 percent was added.
+  - A boat that does not arrive before the weather ends was too late for its 8 in 10 time. One with a fault does not count.
+  - Ranges come from drawing whole weeks 1000 times, and hold 9 of 10 draws. With fewer than 3 weeks there is no range.
+  - Nothing can be said about 3 days ahead. The plan only has departures 0, 1 and 2 days after the forecast.
