@@ -16,6 +16,9 @@ const ROOM_NM: f64 = 0.1;
 /// Between the squares that are tried. The way over water uses the same.
 const STEP_NM: f64 = 0.05;
 const SEARCH_STEPS: i32 = (SEARCH_NM / STEP_NM) as i32;
+/// With shallow water closed, St. Petersburg and Sarasota in Florida have pools up to 8 miles long that no
+/// boat can leave. Water that leads this far is none of them.
+const FAR_STEPS: i32 = (10.0 / STEP_NM) as i32;
 
 /// Steps north and east of the place that was asked for.
 type Square = (i32, i32);
@@ -23,8 +26,19 @@ type Square = (i32, i32);
 /// The place itself if a boat can sail away from it. Otherwise the nearest open water with some room
 /// around it. Nothing if there is none within 4 miles.
 pub fn nearest_water(land: &Land, place: Position) -> Option<Position> {
+    nearest_that_leads(land, place, SEARCH_STEPS)
+}
+
+/// The same, but only for water that leads 10 miles away. It is for a place from which there is no way to
+/// the other end of a passage. It is too strict for every place, because a bay can be shorter than that,
+/// and then this is the sea behind a barrier island.
+pub fn nearest_water_that_leads_far(land: &Land, place: Position) -> Option<Position> {
+    nearest_that_leads(land, place, FAR_STEPS)
+}
+
+fn nearest_that_leads(land: &Land, place: Position, open_steps: i32) -> Option<Position> {
     let is_on_land = land.is_on_land(place);
-    let mut near = Neighborhood { land, place, enclosed: FxHashSet::default() };
+    let mut near = Neighborhood { land, place, open_steps, enclosed: FxHashSet::default() };
     if !is_on_land && near.is_open((0, 0)) {
         return Some(place);
     }
@@ -40,7 +54,9 @@ pub fn nearest_water(land: &Land, place: Position) -> Option<Position> {
 struct Neighborhood<'a> {
     land: &'a Land,
     place: Position,
-    /// Water that leads nowhere.
+    /// Water that leads this far from the place is open.
+    open_steps: i32,
+    /// Water that does not.
     enclosed: FxHashSet<Square>,
 }
 
@@ -74,7 +90,7 @@ impl Neighborhood<'_> {
         })
     }
 
-    /// Whether water leads from here out of the searched circle. It goes for the edge first, so on
+    /// Whether water leads from here far enough away from the place. It goes for the edge first, so on
     /// open water it is soon there.
     fn is_open(&mut self, from: Square) -> bool {
         if self.enclosed.contains(&from) {
@@ -83,7 +99,7 @@ impl Neighborhood<'_> {
         let mut seen = FxHashSet::from_iter([from]);
         let mut next = BinaryHeap::from([(steps_squared(from), from)]);
         while let Some((_, here)) = next.pop() {
-            if steps_squared(here) > SEARCH_STEPS.pow(2) {
+            if steps_squared(here) > self.open_steps.pow(2) {
                 return true;
             }
             let (north, east) = here;

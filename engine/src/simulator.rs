@@ -6,11 +6,11 @@
 
 use thiserror::Error;
 
-use crate::boat::{Boat, Motoring, SpeedsInWind};
+use crate::boat::{Boat, Motoring, PINCH_RANGE_DEG, SpeedsInWind};
 use crate::conditions::{Current, WaterWind, Waves, wind_over_water};
 use crate::land::Barriers;
 use crate::limits::{BrokenLimit, Limits, UncheckedLimit};
-use crate::route::{Passage, Route, Tack};
+use crate::route::{Passage, Route, RoutePoint, Tack};
 use crate::sails::SailSet;
 use crate::sphere::{
     FlatSea, Position, distance_nm, initial_bearing_deg, length, normalize_lon_deg, offset, places_between,
@@ -31,6 +31,8 @@ const HOUR_S: f64 = 3600.0;
 const STEER_STEP_DEG: f64 = 0.25;
 /// Close enough to the end of a leg to call it reached. About 10 meters.
 const ARRIVED_NM: f64 = 0.005;
+/// The boat only points higher than is best if land is this close to an end of the leg.
+const PINCHING_NM: f64 = 0.1;
 /// Near the finish the other tack has to be this much better before the boat turns.
 const WORTH_TACKING: f64 = 1.02;
 
@@ -87,7 +89,7 @@ pub struct WithoutSails {
     pub first_time_unix_s: f64,
 }
 
-#[derive(Debug)]
+#[derive(Clone, Debug)]
 pub struct SailedRoute {
     pub points: Vec<SailedPoint>,
     pub finish_unix_s: f64,
@@ -189,6 +191,7 @@ pub(crate) fn sail_while_there_is_wind(
         tack: passage.tack.unwrap_or(route.points[0].tack),
         sails: passage.sails,
         next_place: passage.finish,
+        pinching: Pinching { tack: route.points[0].tack, deg: 0.0 },
         points: Vec::new(),
         lookout_until_unix_s: passage.departure_unix_s + LOOKOUT_SHARE * route.duration_s(),
     };
@@ -211,8 +214,18 @@ struct BoatUnderWay<'a> {
     sails: Option<SailSet>,
     /// Where the crew wants to go. Its engine depends on that.
     next_place: Position,
+    pinching: Pinching,
     points: Vec<SailedPoint>,
     lookout_until_unix_s: f64,
+}
+
+/// How far above its best upwind angle the search points the boat on this leg, and on which tack. It is the
+/// slower way upwind, but in narrow water it can save a tack, and a boat that did not do it would end up at the
+/// shore to leeward.
+#[derive(Clone, Copy)]
+struct Pinching {
+    tack: Tack,
+    deg: f64,
 }
 
 #[derive(Clone, Copy)]
@@ -243,10 +256,26 @@ impl BoatUnderWay<'_> {
             if boat.motoring.is_some() {
                 self.next_place = next_place(barriers, &route.corners, finish, leg[0].position);
             }
+            self.pinching = self.planned_pinching(leg[0], leg[1]);
             self.sail_leg(leg[0].position, leg[1].position, leg[1].tack, is_last)?;
             leg_ends.push(self.points.len());
         }
         self.arrive()
+    }
+
+    /// The search also pinches on legs straight to a corner far off. On open water the boat is there sooner if
+    /// it does not, and tacks a little later.
+    fn planned_pinching(&self, from: RoutePoint, to: RoutePoint) -> Pinching {
+        let is_in_narrows =
+            [from, to].iter().any(|end| self.passage.barriers.is_near(end.position, PINCHING_NM));
+        if !is_in_narrows {
+            return Pinching { tack: to.tack, deg: 0.0 };
+        }
+        let leg_deg = initial_bearing_deg(from.position, to.position);
+        let deg = self.weather_at(from.position, from.time_unix_s).map_or(0.0, |(wind, sea, _)| {
+            Sails::new(self.passage.boat, wind, sea).pinching_deg(leg_deg, to.tack)
+        });
+        Pinching { tack: to.tack, deg }
     }
 
     /// Sails until the end of the leg is abeam, or reached if it is the finish.
@@ -277,9 +306,14 @@ impl BoatUnderWay<'_> {
             let other_kn = made_good_kn(other, wanted_deg);
             let is_other_better = other_kn > WORTH_TACKING * now_kn;
             // The boat can be on the wrong tack because it had to keep clear of land.
-            let can_go_back = self.tack != tack && is_other_better && !self.runs_ashore(other, STEP_S);
-            let must_tack =
-                if is_last { is_other_better } else { (now_kn <= 0.0 && other_kn > 0.0) || can_go_back };
+            let can_go_back = self.tack != tack && is_other_better;
+            let loses_ground = now_kn <= 0.0 && other_kn > 0.0;
+            // Land right ahead would only turn the boat back again, and it would stay there for hours.
+            let must_tack = if is_last {
+                is_other_better
+            } else {
+                (loses_ground || can_go_back) && !self.runs_ashore(other, STEP_S)
+            };
             if must_tack {
                 self.turn_to(self.tack.other(), other);
                 steering = other;
@@ -323,10 +357,18 @@ impl BoatUnderWay<'_> {
 
     /// The current is also given as it is known. The boat is sailed without one if it is not.
     fn weather(&self) -> Result<(Wind, Sea, Option<Current>), SailError> {
+        self.weather_at(self.position, self.time_unix_s)
+    }
+
+    fn weather_at(
+        &self,
+        position: Position,
+        time_unix_s: f64,
+    ) -> Result<(Wind, Sea, Option<Current>), SailError> {
         let Passage { wind, current, waves, .. } = *self.passage;
-        let wind = wind.wind(self.position, self.time_unix_s).ok_or(SailError::ForecastEnds)?;
-        let current = current.and_then(|field| field.current(self.position, self.time_unix_s));
-        let waves = waves.and_then(|field| field.waves(self.position, self.time_unix_s));
+        let wind = wind.wind(position, time_unix_s).ok_or(SailError::ForecastEnds)?;
+        let current = current.and_then(|field| field.current(position, time_unix_s));
+        let waves = waves.and_then(|field| field.waves(position, time_unix_s));
         Ok((wind, Sea { current: current.unwrap_or_default(), waves }, current))
     }
 
@@ -414,7 +456,8 @@ impl BoatUnderWay<'_> {
     /// The best heading along a track, under sail on one tack or under engine.
     fn steer(&self, wind: Wind, sea: Sea, track_deg: f64, tack: Tack) -> Steering {
         let sails = Sails::new(self.passage.boat, wind, sea);
-        let sailing = sails.steer(track_deg, tack);
+        let pinching_deg = if tack == self.pinching.tack { self.pinching.deg } else { 0.0 };
+        let sailing = sails.steer(track_deg, tack, pinching_deg);
         let Some(motoring) = self.passage.boat.motoring else { return sailing };
         // The crew starts its engine if sailing to where it wants to go is too slow.
         let wanted_deg = initial_bearing_deg(self.position, self.next_place);
@@ -485,11 +528,30 @@ impl<'a> Sails<'a> {
         }
     }
 
+    /// How far above its best upwind angle the boat has to point to hold a track on one tack. 0 if it does
+    /// not have to, or if it cannot.
+    fn pinching_deg(&self, track_deg: f64, tack: Tack) -> f64 {
+        let off_track_deg = |deg: f64| {
+            let steering = self.on_side(side_of(tack), self.speeds.best_upwind_deg - deg);
+            normalize_lon_deg(steering.ground_deg() - track_deg)
+        };
+        let steps = (PINCH_RANGE_DEG / STEER_STEP_DEG) as usize;
+        let tries: Vec<(f64, f64)> = (0..steps)
+            .map(|step| step as f64 * STEER_STEP_DEG)
+            .map(|deg| (deg, off_track_deg(deg)))
+            .collect();
+        let crossing = tries.windows(2).find(|pair| {
+            let (a, b) = (pair[0].1, pair[1].1);
+            a * b <= 0.0 && a != 0.0 && (a - b).abs() < 90.0
+        });
+        crossing.map_or(0.0, |pair| pair[1].0)
+    }
+
     /// The heading whose track over the ground is closest to the wanted one, without
-    /// changing tack or pointing higher than the boat can.
-    fn steer(&self, track_deg: f64, tack: Tack) -> Steering {
+    /// changing tack or pointing higher than the boat can or should.
+    fn steer(&self, track_deg: f64, tack: Tack, pinching_deg: f64) -> Steering {
         let (from_deg, speeds) = (self.from_deg, self.speeds);
-        let side = if tack == Tack::Starboard { -1.0 } else { 1.0 };
+        let side = side_of(tack);
         let on_angle = |angle_deg: f64| self.on_side(side, angle_deg);
         let along_kn = |steering: &Steering| made_good_kn(*steering, track_deg);
         // At the edges of a gap the boat goes closer to the wind or further from it, whatever brings
@@ -499,17 +561,14 @@ impl<'a> Sails<'a> {
             let edges = edges_deg.into_iter().flatten().map(on_angle);
             edges.max_by(|a, b| along_kn(a).total_cmp(&along_kn(b)))
         };
-        let highest_deg = speeds.best_upwind_deg;
+        let highest_deg = speeds.best_upwind_deg - pinching_deg;
         // Without current the angle follows at once. With it, try the headings around that one.
         let wanted_deg = (side * normalize_lon_deg(track_deg - from_deg)).rem_euclid(360.0);
         let angle_deg = if wanted_deg > 270.0 { highest_deg } else { wanted_deg.clamp(highest_deg, 180.0) };
         if self.sea.current == Current::default() {
             return around_gap(angle_deg).unwrap_or_else(|| on_angle(angle_deg));
         }
-        let off_track_deg = |steering: Steering| {
-            let ground_deg = steering.east_kn.atan2(steering.north_kn).to_degrees();
-            normalize_lon_deg(ground_deg - track_deg)
-        };
+        let off_track_deg = |steering: Steering| normalize_lon_deg(steering.ground_deg() - track_deg);
         let steps = ((180.0 - highest_deg) / STEER_STEP_DEG) as usize;
         let tries: Vec<Steering> =
             (0..=steps).map(|step| on_angle(highest_deg + step as f64 * STEER_STEP_DEG)).collect();
@@ -553,6 +612,17 @@ fn motor(
         east_kn: speed_kn * sin + current.east_kn,
         north_kn: speed_kn * cos + current.north_kn,
     }
+}
+
+impl Steering {
+    fn ground_deg(self) -> f64 {
+        self.east_kn.atan2(self.north_kn).to_degrees()
+    }
+}
+
+/// 1 with the wind over port and -1 over starboard.
+fn side_of(tack: Tack) -> f64 {
+    if tack == Tack::Starboard { -1.0 } else { 1.0 }
 }
 
 fn made_good_kn(steering: Steering, bearing_deg: f64) -> f64 {

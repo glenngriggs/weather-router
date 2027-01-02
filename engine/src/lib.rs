@@ -17,6 +17,7 @@ pub mod land;
 pub mod land_file;
 pub mod limits;
 mod motion;
+mod narrow_water;
 pub mod nearest_water;
 pub mod plan;
 pub mod reach;

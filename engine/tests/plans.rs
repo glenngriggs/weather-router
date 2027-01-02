@@ -304,17 +304,26 @@ fn a_boat_that_would_outlast_the_forecast_plans_again() {
     ));
 }
 
+/// Strips of calm half a mile wide, this far apart, in a wind that turns and changes its strength.
+fn strips_of_calm(
+    apart_nm: f64,
+    first_nm: f64,
+    turn: f64,
+) -> MadeUpWind<impl Fn(Position, f64) -> (f64, f64)> {
+    MadeUpWind(move |place: Position, time_s: f64| {
+        let (east_nm, north_nm) = (place.lon_deg * 60.0, place.lat_deg * 60.0);
+        let is_strip = (east_nm + 0.4 * north_nm + first_nm).rem_euclid(apart_nm) < 0.5;
+        let phase = turn + 0.1 * east_nm - 0.07 * north_nm + 0.8 * time_s / HOUR_S;
+        (if is_strip { 1.0 } else { 11.0 + 4.0 * phase.sin() }, (70.0 * phase.cos()).rem_euclid(360.0))
+    })
+}
+
 /// Narrow strips of calm make the boat late again and again. A new plan is only taken if the boat
 /// gets there sooner, and a tack or gybe at its start costs as much as any other.
 #[test]
 fn new_plans_gain_time_and_count_their_first_turn() {
     let (boat, water) = (boat(), Land::default());
-    let wind = MadeUpWind(|place: Position, time_s: f64| {
-        let (east_nm, north_nm) = (place.lon_deg * 60.0, place.lat_deg * 60.0);
-        let is_strip = (east_nm + 0.4 * north_nm + 7.0).rem_euclid(9.0) < 0.5;
-        let phase = 7.0 + 0.1 * east_nm - 0.07 * north_nm + 0.8 * time_s / HOUR_S;
-        (if is_strip { 1.0 } else { 11.0 + 4.0 * phase.sin() }, (70.0 * phase.cos()).rem_euclid(360.0))
-    });
+    let wind = strips_of_calm(9.0, 7.0, 7.0);
     let passage = passage(&boat, &wind, &water, START, miles(29.996, 0.504));
     let mut has_gained = false;
     for effort in [Effort::Full, Effort::Quick] {
@@ -328,6 +337,18 @@ fn new_plans_gain_time_and_count_their_first_turn() {
         }
     }
     assert!(has_gained);
+}
+
+/// Here the first new plan gains nothing either, because the boat gets caught in the next strip, but the plan after
+/// it does. The boat must not give up in between.
+#[test]
+fn a_new_plan_that_gains_nothing_is_not_the_last() {
+    let (boat, water) = (boat(), Land::default());
+    let wind = strips_of_calm(6.0, 0.0, 0.0);
+    let passage = passage(&boat, &wind, &water, START, miles(29.996, 0.504));
+    let searched_s = find_route_with(&passage, Effort::Quick).unwrap().duration_s();
+    let planned_s = plan(&passage, Effort::Quick).unwrap().sailed.duration_s();
+    assert!(planned_s < 1.25 * searched_s, "{planned_s} s against {searched_s}");
 }
 
 /// Winds that turn and change their strength from place to place and from hour to hour.
@@ -410,6 +431,40 @@ fn a_boat_to_leeward_of_its_leg_beats_along_a_coast() {
     }
 }
 
+/// A leg of a tenth of a mile leads east, close to the north shore of an island, as at Cape Sable Island.
+/// The wind is 60 to 75 degrees off it. On starboard tack the boat gets away from the shore but not along the leg,
+/// and on port tack it runs into the island. It must not turn back to the island again and again. About
+/// 5.5 miles to windward at 4.8 knots take a little more than an hour, and the current adds to that.
+#[test]
+fn a_boat_does_not_tack_back_towards_an_island() {
+    let boat = boat();
+    let north_shore = [(-0.067, -0.057), (-0.016, -0.101), (-0.013, -0.068), (-0.002, 0.025), (-0.021, 0.08)];
+    let south = [(-0.288, 0.136), (-0.5, 0.2), (-0.9, 0.02), (-0.75, -0.22), (-0.55, -0.064)];
+    let west_bay = [(-0.35, 0.029), (-0.19, 0.0)];
+    let shore = [&north_shore[..], &south, &west_bay].concat();
+    let island = Land::new(vec![shore.iter().map(|&(north_nm, east_nm)| miles(north_nm, east_nm)).collect()]);
+    let places = [(0.48, -1.3), (0.0, 0.0), (0.0, 0.1), (-0.65, 1.05), (-1.0, 5.0)];
+    let places = places.map(|(north_nm, east_nm)| miles(north_nm, east_nm));
+    let points = places.iter().zip(0..).map(|(&position, leg)| {
+        let time_unix_s = f64::from(leg) * 0.5 * HOUR_S;
+        RoutePoint { position, time_unix_s, tack: Tack::Port }
+    });
+    let route = Route { points: points.collect(), corners: Vec::new() };
+    let steep = [(16.0, 59.0, 1.5), (12.0, 60.0, 0.5), (12.0, 63.0, 0.0)];
+    // Here the boat does not point higher than usual, so nothing else keeps it from tacking ashore.
+    let flat = [(20.0, 66.0, 0.7), (20.0, 68.0, 0.7), (16.0, 74.0, 0.0)];
+    for (wind_kn, from_deg, against_kn) in steep.into_iter().chain(flat) {
+        let wind = MadeUpWind(move |_, _| (wind_kn, from_deg));
+        let current = SteadyCurrent(Current { east_kn: -against_kn, north_kn: 0.0 });
+        let passage = passage(&boat, &wind, &island, places[0], places[4]);
+        let sailed = sail(&Passage { current: Some(&current), ..passage }, &route).unwrap();
+        let sailed_h = sailed.duration_s() / HOUR_S;
+        assert!(sailed_h < 2.0, "wind from {from_deg}: {sailed_h} h");
+        let legs = sailed.points.windows(2);
+        assert_eq!(legs.filter(|leg| island.is_crossed(leg[0].position, leg[1].position)).count(), 0);
+    }
+}
+
 /// A rock lies on the way, 10 miles downwind to the east at 149 degrees to the wind. The way around it is
 /// short and takes a few turns. After that the boat has to go back to the tack of its leg, because on the other one it can
 /// only go 31 degrees to the side.
@@ -477,6 +532,40 @@ fn a_quick_search_finds_the_way_out_of_a_narrow_channel() {
     let [full_s, quick_s] =
         [Effort::Full, Effort::Quick].map(|effort| find_route_with(&passage, effort).unwrap().duration_s());
     assert_close(quick_s, full_s, 0.1);
+}
+
+/// Two banks, this far on either side of a way that starts at the start and has this bearing.
+fn canal(length_nm: f64, half_nm: f64, bearing_deg: f64) -> Land {
+    let (sin, cos) = bearing_deg.to_radians().sin_cos();
+    let place = |along_nm: f64, right_nm: f64| {
+        miles(along_nm * cos - right_nm * sin, along_nm * sin + right_nm * cos)
+    };
+    let bank = |near_nm: f64, far_nm: f64| {
+        vec![place(-0.5, near_nm), place(length_nm, near_nm), place(length_nm, far_nm), place(-0.5, far_nm)]
+    };
+    Land::new(vec![bank(half_nm, 1.0), bank(-half_nm, -1.0)])
+}
+
+/// A canal of 90 meters leads 3 degrees closer to the wind than is best, and the route goes straight through
+/// it. At 3 of the 15 degrees to a standstill the boat has 4 fifths of its speed. If it did not point as high as
+/// the route, it would be at the bank to leeward after a mile, and would go back and forth there.
+#[test]
+fn a_boat_points_as_high_as_its_leg() {
+    let (boat, wind) = (boat(), MadeUpWind(|_, _| (12.0, 0.0)));
+    let speeds = boat.speeds.in_wind(12.0);
+    let canal_deg = speeds.best_upwind_deg - 3.0;
+    let banks = canal(5.0, 0.025, canal_deg);
+    let (sin, cos) = canal_deg.to_radians().sin_cos();
+    let (mouth, finish) = (miles(5.0 * cos, 5.0 * sin), miles(5.0 * cos, 5.0 * sin + 5.0));
+    let canal_h = 5.0 / (0.8 * speeds.speed_kn(speeds.best_upwind_deg));
+    let by_hand_h = canal_h + 5.0 / speeds.speed_kn(90.0);
+    let point = |position, hours: f64| RoutePoint { position, time_unix_s: hours * HOUR_S, tack: Tack::Port };
+    let points = vec![point(START, 0.0), point(mouth, canal_h), point(finish, by_hand_h)];
+    let route = Route { points, corners: Vec::new() };
+    let sailed = sail(&passage(&boat, &wind, &banks, START, finish), &route).unwrap();
+    assert_close(sailed.duration_s() / HOUR_S, by_hand_h, 0.01);
+    let legs = sailed.points.windows(2);
+    assert_eq!(legs.filter(|leg| banks.is_crossed(leg[0].position, leg[1].position)).count(), 0);
 }
 
 /// A leg passes the corner of some land, by less than a meter up to 180 meters, and the boat starts up to

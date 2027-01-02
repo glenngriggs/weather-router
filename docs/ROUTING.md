@@ -62,10 +62,27 @@ shift stays in the running as long as it is within 3 percent.
 
 The first pass looks ahead twice the expected time. If the boat does not arrive by
 then, it looks 4 times further with 4 times longer steps, up to the end of the
-forecast. A passage that cannot be sailed then still gets its answer soon. If every
-step ends on land, as when beating out of a narrow channel, it tries again with 3
-times shorter steps, up to twice. It then also takes small cells, because in large ones a tack can
-throw out the one before.
+forecast. A passage that cannot be sailed then still gets its answer soon.
+
+Steps grow with the distance from the start, so in a long narrow channel they get longer than the channel
+is wide, and a boat that has to beat cannot get through. If the first look finds no route, the engine
+measures how wide the water is all along the short path. Then it looks again with steps of at most half that
+width in the narrow places. They grow with the distance from there, and on open water they are as long as
+before. Only if every step still ends on land, it tries again with 3 times shorter steps everywhere, up to
+twice. It then also takes small cells, because in large ones a tack can throw out the one before. A passage
+that finds its route at the first look is not changed by this.
+
+A quick search stops there and keeps the route of that look. The second pass with such short steps would take 3
+times as long as all the rest. On 68 passages through narrow water the routes without it took 0.6 percent longer than those of the full
+search on average and 2.7 at most, and with it 0.2 and 1.4. The worst one found so far, from Woods Hole to Boston, took 6.2
+percent longer. If the crew has set limits, and the fastest route does not keep them, the quick search does make the second pass,
+because there the first route can be a long way around: with a limit of 16 knots on the bow that trip once took 27 hours
+in place of 11.
+
+A full search first takes short steps only where the boat has to beat, or nearly, if there are more than 100 narrow
+places on the way. If it still finds no route, it takes them at all of them. From Key West to Miami in a northwest
+wind only the harbors are upwind, and short steps along the whole way took 2 to 3 times as long for the
+same arrival. With limits it takes them everywhere at once.
 
 After a long calm the second pass sometimes finds no way, because the places it may
 use have holes. Then the route of the first pass is kept, and the simulator shows how
@@ -131,11 +148,27 @@ It once stopped when a tenth was left. On 371 real passages and races the 2 perc
 more than 1 percent faster, one by 2.1, and none slower. The new plans so close to the finish are
 short and cost next to no time.
 
+A boat that ends a leg more than 2 percent of the passage late is stuck, mostly beside land. Then the rest is planned again
+from the place where it first was late, and not from the end of the leg. It is also planned again from the last
+place before the boat would touch land, and a plan that stays clear of land is kept even if it takes longer.
+From Edgartown to Nantucket in 16 knots from the southeast that took one trip from 3.64 hours and a touch of land to
+3.34 hours without one.
+
 The boat can fall so far behind that the forecast ends before it arrives. Then the rest is planned
 again from the last place where it was still on time. Only if that does not lead to the finish
 either, there is no answer.
 
-The rest is planned again at most 10 times, and each new plan starts later than the one before.
+The rest is planned again at most 10 times, and each new plan starts later than the one before. A new plan can go
+wrong as well, so one that gains nothing is not the last: the boat plans once more from where that one goes
+wrong, and then keeps the best of all plans. In 6 of 96 made up winds with strips of calm this was 8 to 28 percent faster, and it was never
+slower.
+
+In narrow water the search sometimes points the boat higher than its best angle to the wind. That is slower,
+but it saves a tack. The simulator does the same on a leg that has land within 0.1 miles of one of its ends. It
+once did not, slid to the shore to leeward and went back and forth there. From Savannah to Charleston in 16
+knots from the southeast that took 13.1 hours, and now it takes 7.2, like the search. On open water the
+simulator still keeps to its best angle and tacks a little later, because there that is as fast or faster. The boat
+also no longer tacks when the other tack would take it ashore within a minute.
 
 The search is not to blame for most of the time that such a boat loses. On a passage of 105 hours the
 boat was 60 minutes late after 47 hours and 400 at the end. If it starts each leg of the same route on
@@ -256,7 +289,8 @@ on either side, even where the course turns away from it. Otherwise it only has 
 The area shows where a boat can be and still finish by some time. One search goes out from
 the start and one comes back from the finish. A place counts if the boat gets there before it
 would have to leave. What is left between the two is its spare time. If the start is also the
-finish, this is the water for a day sail.
+finish, this is the water for a day sail. If nothing is left, both searches look again with the short steps for
+narrow water that a route gets too.
 
 Time is noted in every cell along a step, for the middle of the cell. In steady wind and
 current nearly all cells are within 2 minutes of the times worked out by hand for a sail of

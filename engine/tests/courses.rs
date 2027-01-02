@@ -263,16 +263,16 @@ fn a_mark_at_an_end_of_the_course_has_no_side() {
     assert!(words.starts_with("mark 1 is in the same place as the"), "{words}");
 }
 
-/// A current of 2 knots sets to the south, in a narrow channel between two coasts. The search steps over a strip
+/// A current of 3 knots sets to the south, in a narrow channel between two coasts. The search steps over a strip
 /// without wind, but in it the boat drifts ashore.
 #[test]
 fn a_course_says_where_it_touches_land() {
     let boat = boat();
     let wind = MadeUpWind(|place: Position, _| {
-        (if (20.0..20.4).contains(&(place.lon_deg * 60.0)) { 0.0 } else { 12.0 }, 0.0)
+        (if (20.0..20.3).contains(&(place.lon_deg * 60.0)) { 0.0 } else { 12.0 }, 0.0)
     });
-    let current = SteadyCurrent(Current { east_kn: 0.0, north_kn: -2.0 });
-    let coast = Land::new(vec![land_box(-10.0, -5.0, 70.0, -0.1), land_box(-10.0, 0.1, 70.0, 5.0)]);
+    let current = SteadyCurrent(Current { east_kn: 0.0, north_kn: -3.0 });
+    let coast = Land::new(vec![land_box(-10.0, -5.0, 70.0, -0.2), land_box(-10.0, 0.2, 70.0, 5.0)]);
     let passage =
         Passage { current: Some(&current), ..passage(&boat, &wind, &coast, MARK, from_mark(90.0, 60.0)) };
     let mark = Mark { position: from_mark(90.0, 40.0), side: None };

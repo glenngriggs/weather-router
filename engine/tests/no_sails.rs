@@ -4,7 +4,7 @@
 
 mod made_up;
 
-use made_up::{HOUR_S, MadeUpWind, SteadyCurrent, assert_close, miles, passage};
+use made_up::{EndingWind, HOUR_S, MadeUpWind, SteadyCurrent, assert_close, miles, passage};
 use weather_router_engine::band::Band;
 use weather_router_engine::boat::{Boat, BoatSpeedError, BoatSpeeds, Motoring, WindRow};
 use weather_router_engine::boat_file::BoatFileError;
@@ -149,31 +149,21 @@ fn the_engine_needs_no_sails() {
     assert_close(duration_s(3.0), 20.0 / ON_THE_BEAM_KN * HOUR_S, 0.01);
 }
 
-/// In a canal of 0.03 miles there is no room to go up and down.
+/// Straight north the boat makes 9.5 knots and takes 2.1 hours. If it goes up and down in the gale, which begins
+/// after 5 miles, it takes 2.5, and the forecast ends before that.
 #[test]
 fn a_boat_without_another_way_says_where_the_wind_was_too_strong() {
-    let boat = boat();
-    // Closed at its south end, or the boat would go around.
-    let corners = [
-        (-1.0, -1.0),
-        (19.0, -1.0),
-        (19.0, -0.015),
-        (-0.5, -0.015),
-        (-0.5, 0.015),
-        (19.0, 0.015),
-        (19.0, 1.0),
-        (-1.0, 1.0),
-    ];
-    let canal = Land::new(vec![corners.map(|(north_nm, east_nm)| miles(north_nm, east_nm)).to_vec()]);
+    let (boat, water) = (boat(), Land::default());
     let wind = MadeUpWind(|place: Position, _| {
         let north_nm = place.lat_deg * 60.0;
         (if north_nm < 5.0 { 20.0 } else { GALE_KN + 0.2 * (north_nm - 5.0) }, 270.0)
     });
+    let wind = EndingWind { wind: &wind, end_unix_s: 2.3 * HOUR_S };
     for effort in [Effort::Full, Effort::Quick] {
-        let plan = plan(&north(&boat, &wind, &canal), effort).unwrap();
+        let plan = plan(&north(&boat, &wind, &water), effort).unwrap();
         assert!(plan.touches.is_empty());
         let without = plan.sailed.without_sails().unwrap();
-        // It starts where the gale does. The worst is at the end of the canal or a little later.
+        // It starts where the gale does. The worst is at the finish.
         let first = plan.sailed.points.iter().find(|point| point.time_unix_s >= without.first_time_unix_s);
         assert!((4.9..5.2).contains(&(first.unwrap().position.lat_deg * 60.0)));
         assert!((18.5..20.1).contains(&(without.position.lat_deg * 60.0)), "{without:?}");

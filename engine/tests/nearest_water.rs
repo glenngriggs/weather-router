@@ -6,7 +6,7 @@ mod made_up;
 
 use made_up::miles;
 use weather_router_engine::land::Land;
-use weather_router_engine::nearest_water::nearest_water;
+use weather_router_engine::nearest_water::{nearest_water, nearest_water_that_leads_far};
 use weather_router_engine::sphere::{Position, distance_nm};
 
 const HERE: Position = Position { lat_deg: 0.0, lon_deg: 0.0 };
@@ -73,6 +73,23 @@ fn a_bay_with_a_way_out_is_open_water() {
     // From a mile west of it, the bay is the nearest water.
     let found = nearest_water(&land(&[&bay]), miles(0.0, -1.5)).unwrap();
     assert!((-0.85..-0.75).contains(&(found.lon_deg * 60.0)), "{found:?}");
+}
+
+/// The pool starts 3.4 miles south of the place and ends 7 miles south of it, so it leads out of the searched
+/// circle, but no boat gets out of it. The sea is 3.6 miles east.
+#[test]
+fn a_long_pool_does_not_lead_far() {
+    let coast = |east_nm: f64| [(-20.0, -20.0), (20.0, -20.0), (20.0, east_nm), (-20.0, east_nm)];
+    let pool = [(-7.0, -0.3), (-3.4, -0.3), (-3.4, 0.3), (-7.0, 0.3)];
+    let by_the_sea = land(&[&coast(3.5), &pool]);
+    let near = nearest_water(&by_the_sea, HERE).unwrap();
+    assert!((-3.6..-3.5).contains(&(near.lat_deg * 60.0)), "{near:?}");
+    let far = nearest_water_that_leads_far(&by_the_sea, HERE).unwrap();
+    assert!((3.6..3.7).contains(&(far.lon_deg * 60.0)), "{far:?}");
+    assert!(nearest_water_that_leads_far(&land(&[&coast(20.0), &pool]), HERE).is_none());
+    // A place on open water stays, like with the other rule.
+    let at_sea = miles(0.0, 5.0);
+    assert!(distance_nm(nearest_water_that_leads_far(&by_the_sea, at_sea).unwrap(), at_sea) < 1e-9);
 }
 
 /// A canal of 0.04 miles is too narrow for the squares of this search. Whoever clicks into it

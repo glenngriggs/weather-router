@@ -4,7 +4,7 @@
 
 mod made_up;
 
-use made_up::{HOUR_S, MadeUpWind, SteadyCurrent, at, boat};
+use made_up::{HOUR_S, MadeUpWind, SteadyCurrent, at, boat, miles};
 use weather_router_engine::boat::Boat;
 use weather_router_engine::conditions::{Current, CurrentField, WindField};
 use weather_router_engine::land::{Barriers, Land};
@@ -124,6 +124,22 @@ fn a_day_sail_goes_as_far_as_there_is_time_to_come_back() {
     for current in [(0.0, 0.0), (0.0, 2.0)] {
         Sea::with_current(current.0, current.1).check(START, 6.0);
     }
+}
+
+/// A canal of 180 meters and 3 miles leads right into the wind. The boat makes about 5 knots that way and tacks 30
+/// times at a minute each, so it is at the finish behind it after less than 2 hours.
+#[test]
+fn a_narrow_canal_is_part_of_the_area() {
+    let mut sea = Sea::with_current(0.0, 0.0);
+    let bank = |near_nm: f64, far_nm: f64| {
+        let corners = [(-0.5, near_nm), (3.0, near_nm), (3.0, far_nm), (-0.5, far_nm)];
+        corners.map(|(north_nm, east_nm)| miles(north_nm, east_nm)).to_vec()
+    };
+    let end = [(-0.5, -1.0), (-0.5, 1.0), (-0.6, 1.0), (-0.6, -1.0)];
+    let end = end.map(|(north_nm, east_nm)| miles(north_nm, east_nm)).to_vec();
+    sea.land = Land::new(vec![bank(0.05, 1.0), bank(-0.05, -1.0), end]);
+    let cells = sea.reach(miles(4.0, 0.0), 2.0).unwrap().cells;
+    assert!(cells.iter().any(|cell| (1.0..2.0).contains(&(cell.middle.lat_deg * 60.0))));
 }
 
 #[test]

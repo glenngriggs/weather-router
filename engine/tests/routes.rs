@@ -441,6 +441,55 @@ fn a_quick_search_gets_out_of_a_narrow_channel_too() {
     assert_close(route.duration_s() / HOUR_S, 60.0 / best_upwind_vmg_kn(12.0), 0.03);
 }
 
+/// The finish is 5 miles up a channel of 0.3 miles, dead upwind. Out at sea the search has room to spread,
+/// so it does not run out of points when the long steps do not get in.
+#[test]
+fn a_harbor_at_the_end_of_a_narrow_channel_dead_upwind_is_reached() {
+    let wind = MadeUpWind(|_, _| (12.0, 90.0));
+    let mut case = Case::new(at(0.0, -0.25), at(0.0, 0.0), &wind);
+    let (half, wall, mouth) = (0.15 / 60.0, 1.0 / 60.0, -5.0 / 60.0);
+    case.land = channel(half, wall, mouth);
+    let (route, hours) = case.solve();
+    assert_stays_off(&route, &case.land);
+    // A leg across the channel at 45 degrees is 0.42 miles long, and each one ends with a tack. The boat does not
+    // get right up to the shores, so it takes a little longer.
+    let tacks = 5.0 / 0.3;
+    let hours_upwind = 15.0 / best_upwind_vmg_kn(12.0) + tacks * TACK_COST_S / HOUR_S;
+    assert!((1.0..1.08).contains(&(hours / hours_upwind)), "{hours} h, by hand {hours_upwind} h");
+}
+
+/// The same harbor. A quick search keeps its first route through narrow water, but if limits are set, it also
+/// makes the second pass. No wind comes near this limit, so only the second pass makes that route faster.
+#[test]
+fn a_quick_search_looks_twice_in_narrow_water_if_limits_are_set() {
+    let wind = MadeUpWind(|_, _| (12.0, 90.0));
+    let mut case = Case::new(at(0.0, -0.25), at(0.0, 0.0), &wind);
+    case.land = channel(0.15 / 60.0, 1.0 / 60.0, -5.0 / 60.0);
+    let (boat, far_off) = (boat(), Limits { wind_kn: Some(60.0), ..Limits::NONE });
+    let passage = case.passage(&boat);
+    let hours =
+        |passage: &Passage, effort: Effort| find_route_with(passage, effort).unwrap().duration_s() / HOUR_S;
+    let once = hours(&passage, Effort::Quick);
+    let twice = hours(&Passage { limits: &far_off, ..passage }, Effort::Quick);
+    assert!(twice < once, "{twice} h against {once}");
+}
+
+/// The channel is 0.1 miles wide and 4 miles long, and the finish is 120 miles away. Steps that are short
+/// enough for the channel would be far too short for the sea behind it.
+#[test]
+fn a_narrow_channel_at_the_start_of_a_long_passage_is_beaten_out_of() {
+    let wind = MadeUpWind(|_, _| (12.0, 270.0));
+    let mut case = Case::new(at(0.0, 0.0), at(2.0, -4.0 / 60.0), &wind);
+    case.land = channel(0.05 / 60.0, 1.0 / 60.0, -4.0 / 60.0);
+    let (route, hours) = case.solve();
+    assert_stays_off(&route, &case.land);
+    let tacks = 4.0 / 0.1;
+    let hours_out = 4.0 / best_upwind_vmg_kn(12.0) + tacks * TACK_COST_S / HOUR_S;
+    let hours_at_sea = 120.0 / boat().speeds.in_wind(12.0).speed_kn(90.0);
+    let by_hand = hours_out + hours_at_sea;
+    assert!((0.99..1.03).contains(&(hours / by_hand)), "{hours} h, by hand {by_hand} h");
+}
+
 #[test]
 fn a_long_calm_on_the_way_is_waited_out() {
     // From 14 kn down to 1 kn between hours 2 and 50, with a ramp of an hour on both sides.

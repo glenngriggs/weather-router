@@ -5,8 +5,9 @@
 //! the water for a day sail.
 
 use crate::cells::Area;
-use crate::route::{FIRST_PASS_SCALE, Passage, RouteError, WIDE_CELL_SHARE, checked_trip, inner};
-use crate::search::{Search, SearchEnd, Steps};
+use crate::narrow_water::{NarrowPlace, narrow_places};
+use crate::route::{FIRST_PASS_SCALE, Passage, RouteError, Trip, WIDE_CELL_SHARE, checked_trip, inner};
+use crate::search::{Hints, Search, SearchEnd, Steps};
 use crate::sphere::Position;
 
 pub struct ReachArea {
@@ -29,13 +30,32 @@ pub struct ReachedCell {
 /// The places on all ways from the start to the finish that end in time. It is empty if there is
 /// no such way. A turn between arriving at a place and leaving it is not counted.
 pub fn reach_area(passage: &Passage, latest_finish_unix_s: f64) -> Result<ReachArea, RouteError> {
-    let (water_path, trip) = checked_trip(passage, latest_finish_unix_s - passage.departure_unix_s)?;
+    let (way, trip) = checked_trip(passage, latest_finish_unix_s - passage.departure_unix_s)?;
     let latest_finish_unix_s = latest_finish_unix_s.min(passage.wind.end_unix_s());
+    let area = reach_through(passage, &trip, &way, &[], latest_finish_unix_s)?;
+    if !area.cells.is_empty() {
+        return Ok(area);
+    }
+    // As for a route, the steps may have been too long for narrow water.
+    let narrows = narrow_places(passage.barriers, &way);
+    if narrows.is_empty() {
+        return Ok(area);
+    }
+    reach_through(passage, &trip, &way, &narrows, latest_finish_unix_s)
+}
+
+fn reach_through(
+    passage: &Passage,
+    trip: &Trip,
+    way: &[Position],
+    narrows: &[NarrowPlace],
+    latest_finish_unix_s: f64,
+) -> Result<ReachArea, RouteError> {
+    let hints = Hints { corners: inner(way), narrows };
     let explore = |steps: Steps, area: Option<&Area>| -> Result<(Area, Area), RouteError> {
-        let corners = inner(&water_path);
-        let out = visited(Search::forward(passage, corners, steps, area, latest_finish_unix_s))?;
+        let out = visited(Search::forward(passage, hints, steps, area, latest_finish_unix_s))?;
         let wider = out.widened();
-        let back = visited(Search::backward(passage, corners, steps, &wider, latest_finish_unix_s))?;
+        let back = visited(Search::backward(passage, hints, steps, &wider, latest_finish_unix_s))?;
         Ok((out, back))
     };
     // As for a route, long steps first show where the short ones have to look.

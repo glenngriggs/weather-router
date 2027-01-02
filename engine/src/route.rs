@@ -10,8 +10,9 @@ use crate::fewer_changes::with_sail_changes;
 use crate::land::Barriers;
 use crate::limits::Limits;
 use crate::motion::Conditions;
+use crate::narrow_water::{NarrowPlace, narrow_places};
 use crate::sails::SailSet;
-use crate::search::{Search, SearchEnd, Steps};
+use crate::search::{Hints, Search, SearchEnd, Steps};
 use crate::sphere::{Position, distance_nm, initial_bearing_deg, offset};
 use crate::water_path::water_path;
 
@@ -46,6 +47,10 @@ const LONGEST_STEP_LIMITS_S: [f64; 2] = [60.0, 3600.0];
 const SLOWEST_KN: f64 = 0.5;
 /// With the memory a browser tab has, a search has to stop somewhere.
 const MOST_POINTS: f64 = 4_000_000.0;
+/// A boat also has to beat where the way leads this close to its best upwind angle, because of bends and shifts.
+const NEARLY_UPWIND_DEG: f64 = 10.0;
+/// With fewer narrow places than this, short steps at all of them take a few seconds at most.
+const FEW_NARROWS: usize = 100;
 /// Closer than this, about 20 meters, the boat is already there.
 const SAME_PLACE_NM: f64 = 0.01;
 const HOUR_S: f64 = 3600.0;
@@ -122,7 +127,7 @@ pub enum RouteError {
     NoWaterPath,
     #[error("the boat does not reach the finish before the forecast ends")]
     ForecastTooShort,
-    #[error("the boat cannot get out of the narrow water around the start in this wind")]
+    #[error("the boat cannot get out of the narrow water around the start in this wind and current")]
     Stuck,
     #[error("the search took too long and was stopped")]
     TooLong,
@@ -142,7 +147,7 @@ pub fn find_route(passage: &Passage) -> Result<Route, RouteError> {
 }
 
 pub fn find_route_with(passage: &Passage, effort: Effort) -> Result<Route, RouteError> {
-    find_in_two_passes(passage, effort.passes(), 1.0)
+    find_in_two_passes(passage, effort, 1.0)
 }
 
 /// The corners of a short way over water, with both ends. It knows nothing about wind. The
@@ -191,7 +196,7 @@ fn check_ends(barriers: Barriers, start: Position, finish: Position) -> Result<(
 /// Finds the route with steps and cells this many times smaller than usual, to see
 /// how much of the answer comes from their size.
 pub fn find_route_in_finer_steps(passage: &Passage, finer: f64) -> Result<Route, RouteError> {
-    find_in_two_passes(passage, Effort::Full.passes(), finer)
+    find_in_two_passes(passage, Effort::Full, finer)
 }
 
 /// The size of the steps and cells of both passes.
@@ -219,21 +224,27 @@ impl Effort {
     }
 }
 
-fn find_in_two_passes(passage: &Passage, passes: Passes, finer: f64) -> Result<Route, RouteError> {
+fn find_in_two_passes(passage: &Passage, effort: Effort, finer: f64) -> Result<Route, RouteError> {
+    let passes = effort.passes();
     let water_path = checked_way(passage)?;
-    let corners = inner(&water_path);
-    let FirstPass { route: first, reached, steps, scale } =
-        FirstPass::run(passage, &water_path, passes.first_cell_share, finer)?;
+    let FirstPass { route: first, reached, steps, scale, narrows } =
+        FirstPass::run(passage, &water_path, effort, finer)?;
+    // With limits the first route is often a long way around that the second pass does not need.
+    if effort == Effort::Quick && !narrows.is_empty() && !passage.limits.are_set() {
+        // The second pass would take 3 times as long as all of this. docs/ROUTING.md has the numbers.
+        return Ok(with_sail_changes(first, passage));
+    }
+    let hints = Hints { corners: inner(&water_path), narrows: &narrows };
 
     // Later than the first arrival, or the search might stop just short of the finish.
     let spare_s = first.duration_s() * KEPT_TIME_SHARE + 2.0 * steps.longest_s();
     let latest_unix_s = passage.departure_unix_s + first.duration_s() + spare_s;
-    let backward = Search::backward(passage, corners, steps, &reached.widened(), latest_unix_s).run();
+    let backward = Search::backward(passage, hints, steps, &reached.widened(), latest_unix_s).run();
     let area = backward.visited.widened();
     let steps = Trip::along(&first)
         .steps(scale.min(passes.second_scale), passes.second_cell_share, finer)
         .inside(passage.band);
-    let second = Search::forward(passage, corners, steps, Some(&area), latest_unix_s).run();
+    let second = Search::forward(passage, hints, steps, Some(&area), latest_unix_s).run();
     // After a long calm the area can have holes, and then only the first pass gets through.
     // Its long steps make its time less exact, so it is never used just for looking faster.
     Ok(with_sail_changes(second.route.unwrap_or(first), passage))
@@ -274,30 +285,42 @@ struct FirstPass {
     steps: Steps,
     /// The steps are this many times longer than those of the second pass.
     scale: f64,
+    /// The narrow places that made steps shorter.
+    narrows: Vec<NarrowPlace>,
 }
 
 impl FirstPass {
     fn run(
         passage: &Passage,
         water_path: &[Position],
-        mut cell_share: f64,
+        effort: Effort,
         finer: f64,
     ) -> Result<Self, RouteError> {
+        let mut cell_share = effort.passes().first_cell_share;
         let mut trip = expected_trip(passage, water_path);
         let mut scale = FIRST_PASS_SCALE;
+        let mut narrows = Vec::new();
+        // Most trips get through narrow water without this, and it takes longer.
+        let mut looks = None;
         loop {
             let steps = trip.steps(scale, cell_share, finer).inside(passage.band);
             let latest_unix_s = passage.departure_unix_s + LOOK_AHEAD * trip.duration_s;
+            let hints = Hints { corners: inner(water_path), narrows: &narrows };
             let SearchEnd { route, visited, gave_up, died_out } =
-                Search::forward(passage, inner(water_path), steps, None, latest_unix_s).run();
+                Search::forward(passage, hints, steps, None, latest_unix_s).run();
             if let Some(route) = route {
-                return Ok(Self { route, reached: visited, steps, scale });
+                return Ok(Self { route, reached: visited, steps, scale, narrows });
             }
             if gave_up {
                 return Err(RouteError::TooLong);
             }
+            let looks = looks.get_or_insert_with(|| narrows_to_try(passage, water_path, &trip, effort));
+            if let Some(next) = looks.pop() {
+                narrows = next;
+                continue;
+            }
             if died_out {
-                // Every step ended on land, as when beating out of a narrow channel.
+                // Every step ended on land, and the wind may be too light for the steps near narrow water.
                 if scale <= SMALLEST_SCALE {
                     return Err(RouteError::Stuck);
                 }
@@ -312,6 +335,40 @@ impl FirstPass {
             trip = trip.times(LONGER_LOOK);
         }
     }
+}
+
+/// The narrow places for the next looks, the last one first. A boat only needs short steps where it has to beat.
+/// On a long way the others made a full search up to 3 times slower, so they come after that. A quick one is
+/// fast enough with all of them. With limits the boat can take another way than the wind asks for, and then
+/// all count at once too.
+fn narrows_to_try(
+    passage: &Passage,
+    water_path: &[Position],
+    trip: &Trip,
+    effort: Effort,
+) -> Vec<Vec<NarrowPlace>> {
+    let all = narrow_places(passage.barriers, water_path);
+    if all.is_empty() {
+        return Vec::new();
+    }
+    if all.len() <= FEW_NARROWS || effort == Effort::Quick || passage.limits.are_set() {
+        return vec![all];
+    }
+    let upwind: Vec<NarrowPlace> =
+        all.iter().copied().filter(|place| is_upwind(passage, place, trip)).collect();
+    let is_any_left_out = !upwind.is_empty() && upwind.len() < all.len();
+    if is_any_left_out { vec![all, upwind] } else { vec![all] }
+}
+
+/// Whether the boat has to beat here, or nearly, in the wind at about the time when it comes by.
+fn is_upwind(passage: &Passage, place: &NarrowPlace, trip: &Trip) -> bool {
+    let sailed_nm = distance_nm(passage.start, place.position);
+    let share = sailed_nm / (sailed_nm + distance_nm(place.position, passage.finish));
+    let time_unix_s = passage.departure_unix_s + share * trip.duration_s;
+    Conditions::at(passage, place.position, time_unix_s).is_none_or(|here| {
+        let (_, angle_deg) = here.wind_angle(place.course_deg);
+        angle_deg < here.speeds.best_upwind_deg + NEARLY_UPWIND_DEG
+    })
 }
 
 /// Roughly how long a passage is. It sets the size of the steps, nothing else.
@@ -416,17 +473,20 @@ mod tests {
     use crate::boat::{BoatSpeeds, WindRow};
     use crate::conditions::Current;
     use crate::land::Land;
+    use crate::sphere::NM_PER_DEGREE;
     use crate::wind::Wind;
+
+    const PLACE: Position = Position { lat_deg: 0.0, lon_deg: 0.0 };
 
     struct Sea;
 
     impl WindField for Sea {
         fn wind(&self, _: Position, _: f64) -> Option<Wind> {
-            None
+            Some(Wind { speed_kn: 10.0, from_deg: 0.0, gust_kn: None })
         }
 
         fn end_unix_s(&self) -> f64 {
-            0.0
+            f64::INFINITY
         }
     }
 
@@ -440,43 +500,75 @@ mod tests {
         }
     }
 
-    /// If this were too low, the search would throw away places that it can still finish from.
-    #[test]
-    fn the_top_speed_counts_the_crew_the_engine_and_the_current() {
+    fn boat(crew_share: f64, engine_kn: f64) -> Boat {
         let row = |wind_kn| WindRow {
             wind_kn,
             speeds: vec![(45.0, 5.0), (90.0, 8.0), (150.0, 6.0)],
             no_sails_deg: Vec::new(),
         };
-        let speeds = BoatSpeeds::new(vec![row(8.0), row(12.0)]).unwrap();
+        Boat {
+            speeds: BoatSpeeds::new(vec![row(8.0), row(12.0)]).unwrap().times(crew_share).unwrap(),
+            tack_cost_s: 0.0,
+            gybe_cost_s: 0.0,
+            wave_drag: None,
+            sails: None,
+            motoring: Some(Motoring { below_kn: 1.0, speed_kn: engine_kn }),
+        }
+    }
+
+    fn passage<'a>(boat: &'a Boat, land: &'a Land, finish: Position) -> Passage<'a> {
+        Passage {
+            start: PLACE,
+            finish,
+            departure_unix_s: 0.0,
+            boat,
+            wind: &Sea,
+            current: Some(&Sea),
+            waves: None,
+            barriers: Barriers { land, closed: &[] },
+            limits: &Limits::NONE,
+            tack: None,
+            sails: None,
+            band: None,
+        }
+    }
+
+    /// If this were too low, the search would throw away places that it can still finish from.
+    #[test]
+    fn the_top_speed_counts_the_crew_the_engine_and_the_current() {
         let top_kn = |crew_share: f64, engine_kn: f64| {
-            let boat = Boat {
-                speeds: speeds.clone().times(crew_share).unwrap(),
-                tack_cost_s: 0.0,
-                gybe_cost_s: 0.0,
-                wave_drag: None,
-                sails: None,
-                motoring: Some(Motoring { below_kn: 1.0, speed_kn: engine_kn }),
-            };
-            let place = Position { lat_deg: 0.0, lon_deg: 0.0 };
-            let passage = Passage {
-                start: place,
-                finish: place,
-                departure_unix_s: 0.0,
-                boat: &boat,
-                wind: &Sea,
-                current: Some(&Sea),
-                waves: None,
-                barriers: Barriers { land: &Land::default(), closed: &[] },
-                limits: &Limits::NONE,
-                tack: None,
-                sails: None,
-                band: None,
-            };
-            passage.fastest_over_ground_kn()
+            passage(&boat(crew_share, engine_kn), &Land::default(), PLACE).fastest_over_ground_kn()
         };
         assert!((top_kn(1.0, 5.0) - 10.0).abs() < 0.05);
         assert!((top_kn(1.5, 5.0) - 14.0).abs() < 0.05);
         assert!((top_kn(1.0, 9.0) - 11.0).abs() < 1e-9);
+    }
+
+    /// A canal of 0.2 miles leads east and then 3 miles north, into the wind. A long one has many narrow places,
+    /// and then the first look only takes short steps in the part to the north. In a short one it takes them all.
+    #[test]
+    fn a_long_canal_needs_short_steps_only_where_it_leads_upwind() {
+        let miles = |north_nm: f64, east_nm: f64| Position {
+            lat_deg: north_nm / NM_PER_DEGREE,
+            lon_deg: east_nm / NM_PER_DEGREE,
+        };
+        let block = |south: f64, north: f64, west: f64, east: f64| {
+            vec![miles(south, west), miles(south, east), miles(north, east), miles(north, west)]
+        };
+        for (east_nm, looks) in [(30.0, 2), (0.5, 1)] {
+            let banks = [
+                block(0.1, 4.0, -1.0, east_nm - 0.1),
+                block(-1.0, -0.1, -1.0, east_nm + 1.0),
+                block(-0.1, 4.0, east_nm + 0.1, east_nm + 1.0),
+            ];
+            let (land, boat) = (Land::new(banks.to_vec()), boat(1.0, 5.0));
+            let way = [PLACE, miles(0.0, east_nm), miles(3.0, east_nm)];
+            let trip = Trip { usual_kn: 5.0, duration_s: 6.0 * HOUR_S };
+            let tries = narrows_to_try(&passage(&boat, &land, way[2]), &way, &trip, Effort::Full);
+            assert_eq!(tries.len(), looks);
+            let leads_east = |place: &NarrowPlace| place.course_deg > 45.0;
+            assert!(tries[0].iter().any(leads_east));
+            assert_eq!(tries[looks - 1].iter().any(leads_east), looks == 1);
+        }
     }
 }

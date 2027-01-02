@@ -10,6 +10,7 @@ use crate::band::Band;
 use crate::cells::{Area, Cell, CellMap, Cells, Miles};
 use crate::conditions::Current;
 use crate::motion::{Angle, Conditions, Course, Motion};
+use crate::narrow_water::NarrowPlace;
 use crate::route::{Passage, Route, RoutePoint, Tack};
 use crate::sphere::{FlatSea, Position, distance_nm, length};
 use crate::water_path::next_place;
@@ -19,14 +20,22 @@ const HOUR_S: f64 = 3600.0;
 /// took longer and did not find faster routes.
 const COURSES_PER_CELL: f64 = 4.0;
 /// A step of level n takes 2 to the power of n units of time.
-const LONGEST_LEVEL: usize = 5;
-/// Steps near a corner of the path over water are not shorter than this level. The search also
+/// The level of the longest steps, if no narrow water needs shorter ones than usual.
+const USUAL_LEVELS: usize = 5;
+/// The same for the narrowest water. The shortest steps of the longest passages are then about 15 meters.
+const MOST_LEVELS: usize = 12;
+/// Near narrow water the level of steps is looked up in cells that are this many levels smaller than the
+/// largest, or the short steps would reach far out into open water.
+const LEVELS_NEAR_NARROWS: usize = 3;
+/// Steps near a corner of the path over water are at most this many levels shorter than the longest. The search also
 /// sails straight to each corner, so it finds the gap without the shortest steps. With them
 /// a passage past many islands took 3 times as long, and the route was no better.
-const LOWEST_LEVEL_AT_CORNERS: usize = 3;
+const LEVELS_AT_CORNERS: usize = 2;
 /// Near an end of the passage, or a corner of the path over water, a step covers at
 /// most this share of the way to it.
 const STEP_SHARE_OF_DISTANCE: f64 = 0.25;
+/// In narrow water a step covers at most this share of the width, or a boat could not beat through it.
+const STEP_SHARE_OF_WIDTH: f64 = 0.5;
 /// In a calm the time to the goal would be endless, and so could not be compared.
 const SLOWEST_KN: f64 = 0.1;
 /// Along the best line many points are equally good. Without this they would keep
@@ -43,7 +52,9 @@ const NO_PARENT: u32 = u32::MAX;
 /// Step lengths in time, and the cell size that goes with them.
 #[derive(Clone, Copy)]
 pub struct Steps {
-    unit_s: f64,
+    longest_s: f64,
+    /// The level of the longest steps.
+    levels: usize,
     /// How fast the boat usually goes on this passage.
     usual_kn: f64,
     /// Side of a cell, compared with one step at the usual speed.
@@ -53,26 +64,41 @@ pub struct Steps {
 
 impl Steps {
     pub fn new(longest_s: f64, usual_kn: f64, cell_share: f64, most_points: usize) -> Self {
-        Self { unit_s: longest_s / f64::from(units(LONGEST_LEVEL)), usual_kn, cell_share, most_points }
+        Self { longest_s, levels: USUAL_LEVELS, usual_kn, cell_share, most_points }
     }
 
     /// Steps that are short enough to turn inside a band.
     pub fn inside(self, band: Option<&Band>) -> Self {
-        let share = |band: &Band| band.distance_nm / self.length_nm(LONGEST_LEVEL);
-        Self { unit_s: self.unit_s * band.map_or(1.0, share).min(1.0), ..self }
+        let share = |band: &Band| band.distance_nm / self.length_nm(self.levels);
+        Self { longest_s: self.longest_s * band.map_or(1.0, share).min(1.0), ..self }
+    }
+
+    /// The same longest steps, and enough levels below them for the narrowest place.
+    fn through(self, narrows: &[NarrowPlace]) -> Self {
+        let narrowest_nm = narrows.iter().map(|place| place.width_nm).fold(f64::INFINITY, f64::min);
+        let is_enough = |levels: &usize| {
+            Self { levels: *levels, ..self }.length_nm(0) <= STEP_SHARE_OF_WIDTH * narrowest_nm
+        };
+        let levels = (USUAL_LEVELS..MOST_LEVELS).find(is_enough).unwrap_or(MOST_LEVELS);
+        Self { levels, ..self }
     }
 
     pub fn longest_s(self) -> f64 {
-        self.unit_s * f64::from(units(LONGEST_LEVEL))
+        self.longest_s
+    }
+
+    /// The time every step is a multiple of.
+    fn unit_s(self) -> f64 {
+        self.longest_s / f64::from(units(self.levels))
     }
 
     /// The side of the largest cells.
     pub fn widest_cell_nm(self) -> f64 {
-        self.cell_nm(LONGEST_LEVEL)
+        self.cell_nm(self.levels)
     }
 
     fn length_nm(self, level: usize) -> f64 {
-        self.unit_s * f64::from(units(level)) / HOUR_S * self.usual_kn
+        self.unit_s() * f64::from(units(level)) / HOUR_S * self.usual_kn
     }
 
     fn cell_nm(self, level: usize) -> f64 {
@@ -81,8 +107,18 @@ impl Steps {
 
     /// The level of steps this far from the nearest end or corner.
     fn level_at(self, distance_nm: f64) -> usize {
-        let fits = |level: &usize| self.length_nm(*level) <= STEP_SHARE_OF_DISTANCE * distance_nm;
-        (1..=LONGEST_LEVEL).rev().find(fits).unwrap_or(0)
+        self.longest_within(STEP_SHARE_OF_DISTANCE * distance_nm).max(self.levels - USUAL_LEVELS)
+    }
+
+    /// The level of steps this far from a narrow place.
+    fn level_near(self, narrow: &NarrowPlace, distance_nm: f64) -> usize {
+        let by_distance_nm = STEP_SHARE_OF_DISTANCE * distance_nm;
+        self.longest_within(by_distance_nm.max(STEP_SHARE_OF_WIDTH * narrow.width_nm))
+    }
+
+    /// The level of the longest steps that are not longer than this.
+    fn longest_within(self, most_nm: f64) -> usize {
+        (1..=self.levels).rev().find(|&level| self.length_nm(level) <= most_nm).unwrap_or(0)
     }
 }
 
@@ -135,6 +171,8 @@ struct Arrival {
 struct Region {
     /// The level of steps.
     level: u8,
+    /// A narrow place makes steps shorter in a part of it.
+    is_near_narrows: bool,
     /// No step from here can reach land or a closed area, so there is no need to look for it.
     /// On an ocean the looking took 40 percent of the work.
     is_open: bool,
@@ -175,6 +213,15 @@ pub struct SearchEnd {
     pub died_out: bool,
 }
 
+/// What is known about the way over water before the search.
+#[derive(Clone, Copy)]
+pub struct Hints<'a> {
+    /// Corners of a path over water, without its ends.
+    pub corners: &'a [Position],
+    /// Places where steps have to be short enough to beat through.
+    pub narrows: &'a [NarrowPlace],
+}
+
 pub struct Search<'a> {
     passage: &'a Passage<'a>,
     steps: Steps,
@@ -187,14 +234,15 @@ pub struct Search<'a> {
     goal: FlatSea,
     /// The search looks for all places it can reach, not for the fastest way to the goal.
     is_exploring: bool,
-    /// Corners of a path over water, without its ends.
-    corners: &'a [Position],
+    hints: Hints<'a>,
     /// If given, the search stays inside this area.
     area: Option<&'a Area>,
     /// Cells for each level of steps.
-    cells: [Cells; LONGEST_LEVEL + 1],
+    cells: Vec<Cells>,
     /// One for each of the largest cells.
     regions: CellMap<Region>,
+    /// The level of steps in each of the smaller cells near narrow places.
+    levels_near_narrows: CellMap<u8>,
     angles: Vec<Angle>,
     nodes: Vec<Node>,
     rounds: Vec<Vec<u32>>,
@@ -209,32 +257,32 @@ pub struct Search<'a> {
 impl<'a> Search<'a> {
     pub fn forward(
         passage: &'a Passage<'a>,
-        corners: &'a [Position],
+        hints: Hints<'a>,
         steps: Steps,
         area: Option<&'a Area>,
         latest_finish_unix_s: f64,
     ) -> Self {
         let origin_unix_s = passage.departure_unix_s;
         let time_limit_s = latest_finish_unix_s.min(passage.wind.end_unix_s()) - origin_unix_s;
-        Self::new(passage, corners, steps, area, time_limit_s, origin_unix_s, 1.0)
+        Self::new(passage, hints, steps, area, time_limit_s, origin_unix_s, 1.0)
     }
 
     /// Works back from the finish through the places the forward search has reached.
     pub fn backward(
         passage: &'a Passage<'a>,
-        corners: &'a [Position],
+        hints: Hints<'a>,
         steps: Steps,
         area: &'a Area,
         latest_finish_unix_s: f64,
     ) -> Self {
         let origin_unix_s = latest_finish_unix_s.min(passage.wind.end_unix_s());
         let time_limit_s = origin_unix_s - passage.departure_unix_s;
-        Self::new(passage, corners, steps, Some(area), time_limit_s, origin_unix_s, -1.0)
+        Self::new(passage, hints, steps, Some(area), time_limit_s, origin_unix_s, -1.0)
     }
 
     fn new(
         passage: &'a Passage<'a>,
-        corners: &'a [Position],
+        hints: Hints<'a>,
         steps: Steps,
         area: Option<&'a Area>,
         time_limit_s: f64,
@@ -243,25 +291,27 @@ impl<'a> Search<'a> {
     ) -> Self {
         let (start, finish) = (FlatSea::around(passage.start), FlatSea::around(passage.finish));
         let (origin, goal) = if direction > 0.0 { (start, finish) } else { (finish, start) };
-        let cells: [Cells; LONGEST_LEVEL + 1] =
-            std::array::from_fn(|level| Cells::new(steps.cell_nm(level), passage.start.lon_deg));
-        let visited = Area::new(cells[LONGEST_LEVEL].clone());
+        let steps = steps.through(hints.narrows);
+        let cells: Vec<Cells> =
+            (0..=steps.levels).map(|level| Cells::new(steps.cell_nm(level), passage.start.lon_deg)).collect();
+        let visited = Area::new(cells[steps.levels].clone());
         let angle_count = (180.0 / (steps.cell_share / COURSES_PER_CELL).to_degrees()).ceil() as u32;
         let angle_step_deg = 180.0 / f64::from(angle_count);
         Self {
             passage,
             steps,
             // A turn makes a step longer by whole units of time, so one leg can get one more unit.
-            longest_leg_nm: passage.fastest_over_ground_kn() * (steps.longest_s() + steps.unit_s) / HOUR_S,
+            longest_leg_nm: passage.fastest_over_ground_kn() * (steps.longest_s() + steps.unit_s()) / HOUR_S,
             direction,
             origin,
             origin_unix_s,
             goal,
             is_exploring: false,
-            corners,
+            hints,
             area,
             cells,
             regions: CellMap::new(),
+            levels_near_narrows: CellMap::new(),
             angles: (0..=angle_count).map(|step| Angle::new(f64::from(step) * angle_step_deg)).collect(),
             nodes: Vec::new(),
             rounds: Vec::new(),
@@ -311,11 +361,11 @@ impl<'a> Search<'a> {
     }
 
     fn region(&mut self, position: Position) -> Region {
-        let (largest, _) = self.cells[LONGEST_LEVEL].locate(position);
+        let (largest, _) = self.cells[self.steps.levels].locate(position);
         if let Some(known) = self.regions.get(largest) {
             return known;
         }
-        let region = self.region_around(self.cells[LONGEST_LEVEL].middle_of(largest));
+        let region = self.region_around(self.cells[self.steps.levels].middle_of(largest));
         *self.regions.place(largest) = Some(region);
         region
     }
@@ -326,11 +376,14 @@ impl<'a> Search<'a> {
             self.steps.level_at(distances_nm.fold(f64::INFINITY, f64::min))
         };
         let near_ends = level_near(&[self.origin.middle, self.goal.middle]);
-        let near_corners = level_near(self.corners).max(LOWEST_LEVEL_AT_CORNERS);
+        let near_corners = level_near(self.hints.corners).max(self.steps.levels - LEVELS_AT_CORNERS);
+        let level = near_ends.min(near_corners);
         // From any point of the cell, a step ends less than this far from its middle.
-        let reach_nm = self.steps.cell_nm(LONGEST_LEVEL) + self.longest_leg_nm;
+        let cell_nm = self.steps.widest_cell_nm();
+        let reach_nm = cell_nm + self.longest_leg_nm;
         Region {
-            level: near_ends.min(near_corners) as u8,
+            level: level as u8,
+            is_near_narrows: self.level_near_narrows(middle, cell_nm) < level,
             is_open: !self.passage.barriers.is_near(middle, reach_nm),
             next_place: self.next_place(middle),
         }
@@ -339,7 +392,7 @@ impl<'a> Search<'a> {
     /// Where a boat steers for. Only the engine depends on it.
     fn next_place(&self, here: Position) -> Position {
         let Passage { barriers, finish, boat, .. } = *self.passage;
-        if boat.motoring.is_some() { next_place(barriers, self.corners, finish, here) } else { finish }
+        if boat.motoring.is_some() { next_place(barriers, self.hints.corners, finish, here) } else { finish }
     }
 
     /// The weather, and whether the engine runs in it. An exploring search has no place to go to.
@@ -355,13 +408,38 @@ impl<'a> Search<'a> {
 
     /// The level of steps at a place, its cell, and where it is from the middle of the cell.
     fn locate(&mut self, position: Position) -> (u8, Cell, Miles) {
-        let level = self.region(position).level;
+        let region = self.region(position);
+        let level = self.level_in(region, position);
         let (cell, from_middle) = self.cells[usize::from(level)].locate(position);
         (level, cell, from_middle)
     }
 
+    /// The level of steps at a place in a region.
+    fn level_in(&mut self, region: Region, position: Position) -> u8 {
+        if !region.is_near_narrows {
+            return region.level;
+        }
+        let level = self.steps.levels - LEVELS_NEAR_NARROWS;
+        let (cell, _) = self.cells[level].locate(position);
+        if let Some(known) = self.levels_near_narrows.get(cell) {
+            return known.min(region.level);
+        }
+        let middle = self.cells[level].middle_of(cell);
+        let near = self.level_near_narrows(middle, self.steps.cell_nm(level)) as u8;
+        *self.levels_near_narrows.place(cell) = Some(near);
+        near.min(region.level)
+    }
+
+    /// The level that the narrow places ask for, up to this far from a place.
+    fn level_near_narrows(&self, place: Position, reach_nm: f64) -> usize {
+        let level = |narrow: &NarrowPlace| {
+            self.steps.level_near(narrow, (distance_nm(place, narrow.position) - reach_nm).max(0.0))
+        };
+        self.hints.narrows.iter().map(level).min().unwrap_or(self.steps.levels)
+    }
+
     fn elapsed_s(&self, round: u32) -> f64 {
-        f64::from(round) * self.steps.unit_s
+        f64::from(round) * self.steps.unit_s()
     }
 
     /// Tries every useful course from one point.
@@ -372,7 +450,9 @@ impl<'a> Search<'a> {
             return;
         }
         let time_unix_s = self.origin_unix_s + self.direction * self.elapsed_s(round);
-        let Region { level, is_open, next_place } = self.region(position);
+        let region = self.region(position);
+        let Region { is_open, next_place, .. } = region;
+        let level = self.level_in(region, position);
         let Some(here) = self.conditions_at(position, time_unix_s, next_place) else { return };
         let sea = FlatSea::around(position);
         let to_goal = sea.way_to(&self.goal);
@@ -419,13 +499,13 @@ impl<'a> Search<'a> {
     /// Gaps can be narrower than a step, so the search would often jump past them. The
     /// corners of the path over water lead it through.
     fn head_for_corners(&mut self, from: &Departure) {
-        let corners = self.corners;
+        let corners = self.hints.corners;
         let longest_s = self.steps.longest_s();
         for (number, &corner) in corners.iter().enumerate() {
             let way = from.sea.way_to(&FlatSea::around(corner));
             let Some((leg_s, tack)) = self.straight_leg(from, way, longest_s) else { continue };
             // Rounds have fixed times, so the boat waits at the corner for the next one.
-            let round = from.round + (leg_s / self.steps.unit_s).ceil().max(1.0) as u32;
+            let round = from.round + (leg_s / self.steps.unit_s()).ceil().max(1.0) as u32;
             let score_s = self.elapsed_s(round);
             let key = NodeKey { place: Place::Corner(number as u32), tack };
             let is_first =
@@ -484,7 +564,7 @@ impl<'a> Search<'a> {
         for look in 1..=looks {
             let share = f64::from(look) / f64::from(looks);
             let place = from.sea.offset(way[0] * share, way[1] * share);
-            let (_, from_middle) = self.cells[LONGEST_LEVEL].locate(place);
+            let (_, from_middle) = self.cells[self.steps.levels].locate(place);
             let to_middle_s = from.slope[0] * from_middle[0] + from.slope[1] * from_middle[1];
             self.visited.add(place, left_s + (arrived_s - left_s) * share + to_middle_s);
         }
@@ -542,7 +622,7 @@ impl<'a> Search<'a> {
     fn landing(&mut self, from: &Departure, motion: Motion, spare_s: f64) -> Option<Landing> {
         // A turn can take longer than a short step, so it makes the step longer.
         let turning_s = self.turning_s(from.tack, motion);
-        let units = from.units + (turning_s / self.steps.unit_s).ceil() as u32;
+        let units = from.units + (turning_s / self.steps.unit_s()).ceil() as u32;
         let [east_nm, north_nm] = motion.miles_in(self.direction * (self.elapsed_s(units) - turning_s));
         let round = from.round + units;
         let elapsed_s = self.elapsed_s(round);
@@ -683,6 +763,6 @@ impl<'a> Search<'a> {
             index = node.parent;
         }
         points.reverse();
-        Some(Route { points, corners: self.corners.to_vec() })
+        Some(Route { points, corners: self.hints.corners.to_vec() })
     }
 }

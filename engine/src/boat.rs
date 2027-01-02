@@ -13,7 +13,7 @@ use crate::sails::SailTable;
 const LIGHT_WIND_KN: f64 = 4.0;
 /// How far above its best upwind angle a boat points before it stops. No table
 /// covers this. It only has to be steep, so that pinching never looks good.
-const PINCH_RANGE_DEG: f64 = 15.0;
+pub(crate) const PINCH_RANGE_DEG: f64 = 15.0;
 const WIND_STEP_KN: f64 = 0.5;
 /// How much of the speeds in the table a crew can get. Someone who types 95 means percent.
 const CREW_SHARES: RangeInclusive<f64> = 0.3..=1.5;
