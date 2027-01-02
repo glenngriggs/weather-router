@@ -4,7 +4,7 @@ const NAMES: Record<string, string> = {
   loa_m: 'Length',
   lwl_m: 'Length at the waterline',
   beam_overall_m: 'Beam',
-  main_hull_draft_m: 'Draft, board up',
+  main_hull_draft_m: 'Draft of the hull alone, board up',
   float_length_m: 'Length of a float',
   float_centerline_spacing_m: 'Between the middles of the floats',
   draft_board_down_m: 'Draft, board down',

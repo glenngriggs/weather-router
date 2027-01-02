@@ -1,13 +1,16 @@
+import { render } from 'svelte/server';
 import { beforeEach, describe, expect, it, test, vi } from 'vitest';
 import type { DepartureTable, RouteAnswer } from '../planning/plan';
 import { checkModels } from '../measured/modelCheck';
 import { WarningWatch, type RouteWarnings } from '../warnings/routeWarnings';
 import { findAnswer, loadStormAreas, type Findings } from './askPlanner';
 import { loadTable } from './boats';
+import DepthSetting from './DepthSetting.svelte';
 import { loadExample } from './example';
-import { lookAtMark, moveToWater, readPlace } from './places';
+import { lookAtMark, moveToFarWater, moveToWater, readPlace } from './places';
 import { emptyField, emptyMark } from './form';
 import { Session, fieldOf, settle } from './session.svelte';
+import { AGREEMENT_DATE } from './settings';
 import { sailLegs } from './testTrack';
 
 vi.mock('../warnings/routeWarnings');
@@ -20,6 +23,7 @@ vi.mock('./boats', async (original) => ({
 vi.mock('./places', async (original) => ({
   ...(await original<typeof import('./places')>()),
   readPlace: vi.fn(),
+  moveToFarWater: vi.fn(),
   moveToWater: vi.fn(),
   lookAtMark: vi.fn(),
 }));
@@ -55,6 +59,8 @@ function newSession() {
   const session = new Session();
   // Outside a browser all sessions share the first settings.
   session.settings.usesUtc = false;
+  session.settings.leastDepth = 'off';
+  session.settings.acceptedAgreement = AGREEMENT_DATE;
   session.form.from = fieldOf(place('Here'));
   session.form.to = fieldOf(place('There'));
   const compare = vi.spyOn(session.planner, 'compareRoutes').mockResolvedValue({} as never);
@@ -250,6 +256,30 @@ test('another least depth looks for the places again, from where they were asked
   expect(readPlace).not.toHaveBeenCalled();
 });
 
+test('takes no depth and looks up nothing before the agreement is accepted', () => {
+  const { session } = newSession();
+  session.settings.acceptedAgreement = null;
+  vi.mocked(moveToWater).mockClear();
+  const dialog = () => render(DepthSetting, { props: { session } }).body;
+  expect(dialog()).not.toContain('NOAA’s agreement');
+
+  session.changeLeastDepth('3ft');
+  expect(session.settings).toMatchObject({ leastDepth: 'off', acceptedAgreement: null });
+  expect(dialog()).toContain('NOAA’s agreement');
+  session.refuseAgreement();
+  expect(session.settings).toMatchObject({ leastDepth: 'off', acceptedAgreement: null });
+  expect(dialog()).not.toContain('NOAA’s agreement');
+  expect(moveToWater).not.toHaveBeenCalled();
+
+  session.changeLeastDepth('6ft');
+  session.acceptAgreement();
+  expect(session.settings).toMatchObject({
+    leastDepth: '6ft',
+    acceptedAgreement: AGREEMENT_DATE,
+  });
+  expect(dialog()).not.toContain('NOAA’s agreement');
+});
+
 test('a harbor that is too shallow keeps the chosen depth and says what to do', async () => {
   const { session } = newSession();
   vi.mocked(moveToWater).mockRejectedValue(new Error('No open water of 12 ft.'));
@@ -257,7 +287,70 @@ test('a harbor that is too shallow keeps the chosen depth and says what to do', 
   await session.route();
   expect(session.problem).toBe('No open water of 12 ft.');
   expect(session.settings.leastDepth).toBe('12ft');
-  session.settings.leastDepth = 'off';
+});
+
+describe('if there is no way over water', () => {
+  const NO_WAY = new Error('There is no way over water from the start to the finish. Check it.');
+  const far = { place: { ...place('Here'), lonDeg: 0.05, warning: 'Here moved.' }, movedNm: 3 };
+  const starts = () =>
+    vi.mocked(findAnswer).mock.calls.map(([, { question }]) => question.course.start.lonDeg);
+
+  beforeEach(() => {
+    vi.mocked(moveToWater).mockImplementation((asked) =>
+      Promise.resolve({ place: asked, movedNm: 0 }),
+    );
+    vi.mocked(moveToFarWater)
+      .mockReset()
+      .mockImplementation(({ label }) => Promise.resolve(label === 'Here' ? far : null));
+    vi.mocked(findAnswer).mockRejectedValueOnce(NO_WAY);
+  });
+
+  it('tries the second choice of water once, and keeps it for this trip only', async () => {
+    const { session } = newSession();
+    await session.route();
+    expect(starts()).toEqual([0, 0.05]);
+    expect(session.form.from).toMatchObject({ ...far, text: 'Here' });
+    expect(session.form.to.place).toEqual(place('There'));
+    expect(session.shown?.basis.from.warning).toBe('Here moved.');
+    expect([session.problem, session.isOutdated]).toEqual([null, false]);
+    await session.route();
+    expect(starts()).toEqual([0, 0.05, 0.05]);
+    session.form.to = fieldOf(place('Elsewhere'));
+    await session.route();
+    expect(starts()).toEqual([0, 0.05, 0.05, 0]);
+    expect(session.form.from).toMatchObject({ place: place('Here'), movedNm: 0 });
+  });
+
+  it('goes back to the first choice if the second is no help', async () => {
+    const { session } = newSession();
+    vi.mocked(findAnswer).mockRejectedValueOnce(NO_WAY);
+    await session.route();
+    expect(starts()).toEqual([0, 0.05]);
+    expect(session.problem).toBe(NO_WAY.message);
+    expect(session.form.from).toMatchObject({ place: place('Here'), movedNm: 0 });
+  });
+
+  it('says so in the field if no rule allows the second choice', async () => {
+    const { session } = newSession();
+    vi.mocked(moveToFarWater).mockRejectedValue(new Error('On the other side of the land.'));
+    await session.route();
+    expect(starts()).toEqual([0]);
+    expect(session.problem).toBe('On the other side of the land.');
+    expect(session.form.from).toMatchObject({ place: null, message: session.problem });
+  });
+
+  it('looks for no other water if that changes nothing, or after any other problem', async () => {
+    const { session } = newSession();
+    vi.mocked(moveToFarWater).mockResolvedValue(null);
+    await session.route();
+    expect(session.problem).toBe(NO_WAY.message);
+    vi.mocked(moveToFarWater).mockClear();
+    vi.mocked(findAnswer).mockRejectedValueOnce(new Error('No wind could be loaded.'));
+    await session.route();
+    expect(session.problem).toBe('No wind could be loaded.');
+    expect(moveToFarWater).not.toHaveBeenCalled();
+    expect(starts()).toEqual([0, 0]);
+  });
 });
 
 test('UTC changes the clock and not the time to leave', async () => {

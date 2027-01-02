@@ -171,7 +171,7 @@ You need [Git](https://git-scm.com/), [Node](https://nodejs.org/) 26 and [Rust](
 git clone https://github.com/glenngriggs/weather-router.git
 cd weather-router
 mkdir -p web/public/map
-curl -L https://github.com/glenngriggs/weather-router/releases/download/map-2/map.tar.gz | tar xz -C web/public/map
+curl -L https://github.com/glenngriggs/weather-router/releases/download/map-3/map.tar.gz | tar xz -C web/public/map
 rustup target add wasm32-unknown-unknown
 cargo install wasm-bindgen-cli --version 0.2.130 --locked
 cd web
@@ -190,7 +190,7 @@ The page works without buoy readings and without NOAA's waves for the Great Lake
 uv run weather-router-wind publish ../web/public/data
 ```
 
-The tests run with `cargo test --release` at the top of the repo, `npm test` in `web`, and `uv run pytest` in `weather`, `boats`, `map` and `backtest`.
+The tests run with `cargo test --release` at the top of the repo, `npm test` in `web`, and `uv run pytest` in `weather`, `boats`, `map` and `backtest`. The test of 140 harbors in `web` needs the map files from above and is skipped without them.
 
 All pictures here come from the real page with the forecast of the moment. To make them again, run this in `web`:
 

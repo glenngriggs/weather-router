@@ -813,9 +813,18 @@ tr.best > * {
   }
 
   /* Room for the fields above it and the time below it. */
-  .chart {
+  .chart .map {
+    position: relative;
     height: 55vh;
     min-height: 320px;
+  }
+
+  /* Between the chart and the time, because on a narrow chart they would hide the route. */
+  .depth-key,
+  .legend {
+    position: static;
+    max-width: none;
+    border-width: 1px 0 0;
   }
 
   .status {
@@ -869,9 +878,13 @@ tr.best > * {
   /* Chart.svelte sets these. */
   .chart {
     width: var(--print-width);
-    height: var(--print-height);
     zoom: var(--print-zoom);
     print-color-adjust: exact;
+  }
+
+  .chart .map {
+    height: var(--print-height);
+    min-height: 0;
   }
 }
 

@@ -55,7 +55,7 @@ const CHOICES = {
   north: ['true', 'magnetic'],
   colors: ['day', 'night'],
   windSource: ['best', 'HRRR', 'RRFS', 'ECMWF', 'GFS'],
-  leastDepth: ['off', '6ft', '12ft'],
+  leastDepth: ['off', '3ft', '6ft', '12ft'],
 } satisfies { [Name in keyof Settings]?: Settings[Name][] };
 
 /** Whatever is missing or unknown, as after a change of the site, gets its first setting. */

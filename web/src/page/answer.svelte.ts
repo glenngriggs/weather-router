@@ -18,7 +18,7 @@ import { distanceNm, type Position } from '../position';
 import { WarningWatch, type RouteWarnings } from '../warnings/routeWarnings';
 import type { Whereabouts } from '../warnings/samples';
 import type { Findings } from './askPlanner';
-import type { Boat } from './boats';
+import { loadDrafts, type Boat, type Drafts } from './boats';
 import type { Plan } from './form';
 import { courseChanges, type CourseChange } from './courseChanges';
 import { laylinesTo, type SpeedTable } from './laylines';
@@ -59,6 +59,8 @@ export class Answer {
   readonly wind = new Part<WindGrid>();
   /** Where the route, or the area of a day sail, was checked for depth. */
   readonly depth = new Part<DepthReport>();
+  /** What a chosen depth is compared with. Nobody asks for it while the depth is off. */
+  readonly drafts = new Part<Drafts>();
   /** The same for each departure in the table, and for each of the other routes. */
   readonly departureDepths = new Part<(DepthReport | undefined)[]>();
   readonly otherDepths = new Part<(DepthReport | undefined)[]>();
@@ -85,6 +87,8 @@ export class Answer {
     // The only mark of a day sail is the place to go to.
     const markNames = plan.daySail ? ['Turn back'] : [];
     this.changes = route ? courseChanges(route.track, route.markPoints, markNames) : [];
+    if (plan.question.leastDepth !== 'off')
+      void this.drafts.load(this.#stop.signal, () => loadDrafts(basis.boat));
     this.laylines = route && plan.question.mode === 'race' ? findLaylines(basis, route.track) : [];
   }
 

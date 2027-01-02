@@ -1,7 +1,17 @@
+import { readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
 import type { DepthReport, PartOfRoute } from '../depth/checkDepths';
+import { CHARTED_DEPTHS, CHARTED_M } from '../depth/depthNames';
 import type { LeastDepth } from '../land/landFolder';
-import { describeBanks, describeDepth, describeLegs, nameDepth } from './depthTexts';
+import { BOATS, boatOf, loadDrafts } from './boats';
+import {
+  describeBanks,
+  describeBoard,
+  describeDepth,
+  describeDrafts,
+  describeLegs,
+  nameDepth,
+} from './depthTexts';
 
 const HOUR_S = 3600;
 const NONE: PartOfRoute = { share: 0, stretches: [] };
@@ -41,6 +51,45 @@ test('nothing looks checked while the depth is off, or not looked up, or not kno
   ];
   for (const { title } of states) expect(title).toContain('not checked');
   expect(states[3]?.details.join(' ')).toContain('No answer.');
+});
+
+test('says when the board has to be partly up, from the draft in the specs', async () => {
+  const board = async (id: string, leastDepth: LeastDepth) =>
+    describeBoard(await loadDrafts(boatOf(id)), leastDepth);
+  expect(await board('f-27', '3ft')).toEqual({
+    title: 'In water shallower than 1.50 m (4.9 ft) the board has to be partly up.',
+    details:
+      'The boat then points worse and makes more leeway, and our speeds are for the board down. If the rudder has to come up too, the boat steers badly.',
+  });
+  expect(await board('f-27', '6ft')).toBeNull();
+  expect(await board('f-27', 'off')).toBeNull();
+  // It draws 1.83 m, and the 6 foot line of the charts is at 1.8.
+  expect((await board('corsair-36', '6ft'))?.title).toContain('1.83 m (6.0 ft)');
+  for (const { id } of BOATS) {
+    expect((await board(id, '3ft'))?.title, id).toContain('partly up');
+    expect(await board(id, '12ft'), id).toBeNull();
+  }
+});
+
+test('the levels are those that the map files were made with', () => {
+  const source = readFileSync('../map/src/weather_router_map/charts.py', 'utf8');
+  const levels = /^LEVELS_M = \{(.*)\}$/m.exec(source)?.[1] ?? '';
+  const made = [...levels.matchAll(/"shallow-(\w+)": ([\d.]+)/g)].map(([, name, m]) => [
+    name,
+    Number(m),
+  ]);
+  expect(Object.fromEntries(made)).toEqual(CHARTED_M);
+  expect(made.map(([name]) => name)).toEqual(CHARTED_DEPTHS);
+});
+
+test('never gives the draft of the hull without the rudder', async () => {
+  const say = async (id: string) => describeDrafts(boatOf(id).name, await loadDrafts(boatOf(id)));
+  expect(await say('f-27')).toBe(
+    'With its board down the F-27 draws 1.50 m (4.9 ft). With the board up the hull draws 0.36 m (1.2 ft) and the rudder about 0.94 m (3.1 ft), measured on a drawing of the F-27, so yours can differ.',
+  );
+  expect(await say('corsair-36')).toContain(
+    'The rudder reaches deeper, but we do not know how deep.',
+  );
 });
 
 test('the legs of the saved file are only as well checked as the route', () => {

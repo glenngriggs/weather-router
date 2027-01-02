@@ -72,6 +72,7 @@ test('keeps the depth off until the agreement is accepted', () => {
   expect(read({ leastDepth: '6ft' }).leastDepth).toBe('off');
   const accepted = { leastDepth: '12ft', acceptedAgreement: AGREEMENT_DATE };
   expect(read(accepted)).toMatchObject(accepted);
+  expect(read({ ...accepted, leastDepth: '3ft' }).leastDepth).toBe('3ft');
   expect(read({ ...accepted, leastDepth: '9ft' }).leastDepth).toBe('off');
   // NOAA has changed its words since then.
   expect(read({ ...accepted, acceptedAgreement: '2020-01-01' })).toMatchObject({

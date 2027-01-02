@@ -2,6 +2,7 @@
   import { describeCheck } from '../measured/modelCheck';
   import { describeBrokenLimit } from '../planning/routes';
   import {
+    DRAFT_UNKNOWN,
     NO_LIMITS_KEPT,
     NOT_BACK_IN_TIME,
     OUTDATED,
@@ -16,7 +17,7 @@
   import { describeBoatSpeeds, describeDoubt, describeExample, describeRuns } from './answerTexts';
   import CourseLog from './CourseLog.svelte';
   import Credits from './Credits.svelte';
-  import { describeDepth, describeLegs } from './depthTexts';
+  import { describeBoard, describeDepth, describeHull, describeLegs } from './depthTexts';
   import Departures from './Departures.svelte';
   import HowSure from './HowSure.svelte';
   import PartStatus from './PartStatus.svelte';
@@ -60,6 +61,8 @@
       zone: startZone,
     }),
   );
+  const drafts = $derived(answer.drafts.value);
+  const board = $derived(drafts && describeBoard(drafts, leastDepth));
   const doubt = $derived(route && describeDoubt(route, comparison?.others ?? []));
 
   /** About the file that was saved last, and the answer that it was for. */
@@ -99,6 +102,9 @@
     {#each dangers as danger (danger)}<p><b>{danger}</b></p>{/each}
   </div>
 {/if}
+{#each [basis.from, basis.to] as place, i (i)}
+  {#if place?.warning}<p class="notice"><b>{place.warning}</b></p>{/if}
+{/each}
 {#if waiting}
   <p class="notice">
     <b>{WARNINGS_CAN_COME}</b>
@@ -127,6 +133,11 @@
 </dl>
 
 <p class="notice"><b>{depth.title}</b> {depth.details.join(' ')}</p>
+{#if drafts && board}
+  <p class="notice"><b>{board.title}</b> {board.details} {describeHull(drafts)}</p>
+{:else if answer.drafts.state.kind === 'failed'}
+  <p class="notice"><b>{DRAFT_UNKNOWN}</b> {answer.drafts.state.problem}</p>
+{/if}
 {#if doubt}<p class="notice"><b>{doubt.title} {doubt.details}</b></p>{/if}
 {#if route}<RoutesTable {session} {answer} best={route} />{/if}
 <PartStatus state={answer.comparison.state} name="Other routes" />

@@ -2,11 +2,13 @@
 
 import type { DepthReport, PartOfRoute } from '../depth/checkDepths';
 import { COARSEST_SCALE } from '../depth/chartCoverage';
-import { DEPTH_NAMES } from '../depth/depthNames';
+import { CHARTED_M, DEPTH_NAMES } from '../depth/depthNames';
 import { formatDistance } from '../format/units';
 import type { LeastDepth } from '../land/landFolder';
 import { percent } from '../planning/reasons';
+import type { Drafts } from './boats';
 import type { PartState } from './part.svelte';
+import { formatSpec } from './specTexts';
 import { formatPeriod } from './warningTexts';
 
 export interface DepthText {
@@ -78,6 +80,31 @@ export function describeDepth(
   return {
     title: `Depth was checked on only part of this ${what}.`,
     details: [...gaps, limit, `The rest of the ${what} ${kept}`, NOT_ON_CHARTS],
+  };
+}
+
+export function describeDrafts(name: string, drafts: Drafts): string {
+  return `With its board down the ${name} draws ${formatSpec(drafts.boardDownM, 'm')}. ${describeHull(drafts)}`;
+}
+
+/** The rudder is the deepest part with the board up, so the draft of the hull never stands alone. */
+export function describeHull({ hullM, rudder }: Drafts): string {
+  const hull = `With the board up the hull draws ${formatSpec(hullM, 'm')}`;
+  return rudder
+    ? `${hull} and the rudder about ${formatSpec(rudder.depthM, 'm')}, measured on a drawing of the ${rudder.drawingOf}, so yours can differ.`
+    : `${hull}. The rudder reaches deeper, but we do not know how deep.`;
+}
+
+/** Null if the board can stay down in all water that the router takes as deep enough. */
+export function describeBoard(
+  { boardDownM }: Drafts,
+  leastDepth: LeastDepth,
+): { title: string; details: string } | null {
+  if (leastDepth === 'off' || boardDownM <= CHARTED_M[leastDepth]) return null;
+  return {
+    title: `In water shallower than ${formatSpec(boardDownM, 'm')} the board has to be partly up.`,
+    details:
+      'The boat then points worse and makes more leeway, and our speeds are for the board down. If the rudder has to come up too, the boat steers badly.',
   };
 }
 

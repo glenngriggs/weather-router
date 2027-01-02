@@ -10,7 +10,7 @@ export const BANKS_FOLDER = `${MAP_FOLDER}banks/`;
 export const CHARTS_FOLDER = `${MAP_FOLDER}noaa-charts/`;
 
 /** Water that NOAA's charts show as shallower than this counts as land. */
-export type LeastDepth = 'off' | '6ft' | '12ft';
+export type LeastDepth = 'off' | '3ft' | '6ft' | '12ft';
 
 /** Reads the land, or the land together with the shallow water where there is any. */
 export function landTiles(leastDepth: LeastDepth): LandTiles {

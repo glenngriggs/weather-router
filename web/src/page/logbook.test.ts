@@ -1,18 +1,21 @@
 import { render } from 'svelte/server';
-import { expect, test } from 'vitest';
+import { expect, test, vi } from 'vitest';
 import appSource from '../App.svelte?raw';
 import type { DepthReport } from '../depth/checkDepths';
+import type { LeastDepth } from '../land/landFolder';
 import type { Dangers, RouteAnswer } from '../planning/plan';
 import type { RouteWarnings } from '../warnings/routeWarnings';
 import { lookedUp } from '../warnings/testFiles/lookedUp';
 import AboveChart from './AboveChart.svelte';
 import { listAlarms } from './alerts';
 import { Answer, type Basis } from './answer.svelte';
-import { boatOf } from './boats';
+import { boatOf, type Drafts } from './boats';
 import Logbook from './Logbook.svelte';
 import logbookSource from './Logbook.svelte?raw';
-import { Session } from './session.svelte';
+import type { PartState } from './part.svelte';
+import { Session, fieldOf } from './session.svelte';
 import { sailLegs } from './testTrack';
+import TopRow from './TopRow.svelte';
 
 const track = sailLegs([{ headingDeg: 90, minutes: 60 }]);
 const place = { label: 'Here', latDeg: 0, lonDeg: 0, zone: 'UTC' };
@@ -81,6 +84,18 @@ test('puts dangers in an alert, and shows what was not checked and what is missi
   expect(page).toContain('Looked up Thu 00:00 UTC.');
 });
 
+test('says in bold that the way out of a harbor is not in the route', () => {
+  const warned = (warning: string) => ({ ...place, warning });
+  const page = show(newAnswer({ from: warned('Naples moved.'), to: warned('Mystic moved.') }));
+  expect(page).toContain('<b>Naples moved.</b>');
+  expect(page).toContain('<b>Mystic moved.</b>');
+  const top = () => render(TopRow, { props: { session } }).body;
+  const session = new Session();
+  expect(top()).not.toContain('<b>');
+  session.form.to = fieldOf(warned('Mystic moved.'));
+  expect(top()).toContain('<b>Mystic moved.</b>');
+});
+
 test('does not call an old route free of warnings after a new one failed', () => {
   const session = new Session();
   session.problem = 'The start is inside the area of Milton.';
@@ -137,6 +152,37 @@ test('says how long each route is under engine, if any is', () => {
     value: { others, reasons: [], isClose: false, notices: [] },
   };
   expect(show(answer)).toContain('Under engine: Straight 1h30.');
+});
+
+test('says on the route that the board and the rudder may have to come up', async () => {
+  const showWith = async (id: string, leastDepth: LeastDepth) => {
+    const { plan } = newAnswer().basis;
+    const answer = newAnswer({
+      boat: boatOf(id),
+      plan: { ...plan, question: { ...plan.question, leastDepth } },
+    });
+    if (leastDepth !== 'off')
+      await vi.waitFor(() => {
+        expect(answer.drafts.state.kind).toBe('done');
+      });
+    return show(answer);
+  };
+  const page = await showWith('f-27', '3ft');
+  // Only the first sentence is bold.
+  expect(page).toContain(
+    '<b>In water shallower than 1.50 m (4.9 ft) the board has to be partly up.</b> The boat then',
+  );
+  expect(page).toContain('If the rudder has to come up too, the boat steers badly.');
+  expect(page).toContain('the rudder about 0.94 m (3.1 ft)');
+  expect(await showWith('corsair-37-cr', '6ft')).toContain('shallower than 2.30 m (7.5 ft)');
+  for (const depth of ['off', '6ft', '12ft'] as const)
+    expect(await showWith('f-27', depth)).not.toContain('partly up');
+});
+
+test('says so if it is not known how much water the boat needs', () => {
+  const answer = newAnswer();
+  answer.drafts.state = { kind: 'failed', problem: 'The specs could not be loaded.' };
+  expect(show(answer)).toContain('The specs could not be loaded.');
 });
 
 const nowhere = { share: 0, stretches: [] };
@@ -236,11 +282,13 @@ interface Notice {
   basis?: Partial<Basis>;
   session?: Partial<Session>;
   warnings?: object;
+  leastDepth?: LeastDepth;
+  drafts?: PartState<Drafts>;
   /** What it says above the chart. */
   above: string;
 }
 /**
- * Everything that the logbook can show before the table of routes, by its line in Logbook.svelte, and
+ * Everything that the logbook can show before the table of routes, by its block in Logbook.svelte, and
  * what stands above the chart on a phone. A new line there makes the test below fail until somebody
  * has decided it here. The alerts have their own tests above.
  */
@@ -261,6 +309,9 @@ const TOP_OF_LOGBOOK: Record<string, Notice[] | string> = {
     },
   ],
   'dangers.length > 0': 'an alert',
+  dangers: 'an alert',
+  '[basis.from, basis.to]': 'stands in bold below the fields',
+  'place?.warning': 'stands in bold below the fields',
   waiting: [
     {
       warnings: { marine: null },
@@ -268,17 +319,36 @@ const TOP_OF_LOGBOOK: Record<string, Notice[] | string> = {
     },
   ],
   'route && route.brokenLimits.length > 0': 'an alert',
+  'route.brokenLimits': 'the details of an alert',
   'basis.spareS !== null && basis.spareS < 0': 'an alert',
   '<dl class="answer" id="answer">': 'comes right after the chart and the time',
+  lines: 'part of that list',
+  '<dt>': 'part of that list',
   '<p class="notice">': [{ above: 'Depth was not checked.' }],
+  'drafts && board': [
+    {
+      leastDepth: '3ft',
+      drafts: { kind: 'done', value: { boardDownM: 1.5, hullM: 0.36, rudder: null } },
+      above: 'In water shallower than 1.50 m (4.9 ft) the board has to be partly up.',
+    },
+  ],
+  "answer.drafts.state.kind === 'failed'": [
+    {
+      leastDepth: '3ft',
+      drafts: { kind: 'failed', problem: 'No connection.' },
+      above: 'It is not known how much water the boat needs.',
+    },
+  ],
   doubt: [{ above: 'The forecasts do not agree.' }],
 };
 
 test('has a decision for every line of the logbook before the table of routes', () => {
   const markup = logbookSource.slice(logbookSource.indexOf('</script>') + '</script>'.length);
   const top = markup.slice(0, markup.indexOf('{#if route}<RoutesTable'));
-  const lines = [...top.matchAll(/^(?:\{#if (.+?)\}|(<\w[^>]*>))/gm)];
-  expect(lines.map(([, condition, tag]) => condition ?? tag)).toEqual(Object.keys(TOP_OF_LOGBOOK));
+  // Every block, such as {#if}, {:else} and {#each}, by what it asks for, and every outer element.
+  const blocks = /\{[#:@]\w+(?: if)? *(.*?)(?: as .*?)?\}|^<\w[^>]*>|<dt>/gm;
+  const lines = [...top.matchAll(blocks)];
+  expect(lines.map(([tag, question]) => question ?? tag)).toEqual(Object.keys(TOP_OF_LOGBOOK));
 });
 
 test('has what goes on and what went wrong with a search before the chart', () => {
@@ -293,6 +363,8 @@ const NOTICES = Object.values(TOP_OF_LOGBOOK).flatMap((notices) =>
 test.each(NOTICES)('says it above the chart and in the logbook: $above', (notice) => {
   const answer = answerWith([{ warnings: notice.warnings }]);
   Object.assign(answer.basis, notice.basis);
+  if (notice.leastDepth) answer.basis.plan.question.leastDepth = notice.leastDepth;
+  if (notice.drafts) answer.drafts.state = notice.drafts;
   const slower = { ...safe, finishUnixS: 7200 };
   const others = [{ name: 'ECMWF only', runs: [], route: slower, problem: null }];
   const value = { others, reasons: [], isClose: false, notices: [] };

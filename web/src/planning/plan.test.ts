@@ -77,16 +77,12 @@ const CALM_BOAT = JSON.stringify({
     },
   ],
 });
-/** Leaves only a narrow way from west to east, so that the boat cannot turn away from the wind. */
-const NARROW: Position[][] = [
-  [0.002, 3],
-  [-3, -0.002],
-].map(([south = 0, north = 0]) => [
-  { latDeg: south, lonDeg: -0.3 },
-  { latDeg: south, lonDeg: 1.3 },
-  { latDeg: north, lonDeg: 1.3 },
-  { latDeg: north, lonDeg: -0.3 },
-]);
+/**
+ * The wind of these tests ends 6.8 hours after this. Straight to the finish takes 6.1 hours, or 6.7
+ * with a boat that is 10 percent slower. To go up and down, which gives this boat sails for more
+ * wind, takes 6.9. With more time the boat would do that, and no route would be without sails.
+ */
+const JUST_IN_TIME = RUN + (120 - 6.8) * HOUR_S;
 
 function question(more: Partial<Question> = {}): Question {
   return {
@@ -428,7 +424,7 @@ describe('faults of a change', () => {
   });
 
   it('says so if there are no sails for the wind', async () => {
-    const ask = question({ boatJson: CALM_BOAT, closedAreas: NARROW });
+    const ask = question({ boatJson: CALM_BOAT, departureUnixS: JUST_IN_TIME });
     const { trials } = await planner.tryChanges(ask, await planner.findRoute(ask));
     expect(trials.at(-1)).toMatchObject({ faults: ['no sails for the wind'] });
   });
@@ -511,7 +507,7 @@ describe('ensemble', () => {
   it('counts a member without sails for its wind as outside the limits, and says why', async () => {
     const { choices, picked, reasons, notices } = await sailIn([16.5, 17, 18, 15], {
       boatJson: CALM_BOAT,
-      closedAreas: NARROW,
+      departureUnixS: JUST_IN_TIME,
     });
     expect(choices[0]).toMatchObject({ insideLimitsShare: 0.25, averagedMembers: 1, worstS: null });
     expect(picked).toBeNull();

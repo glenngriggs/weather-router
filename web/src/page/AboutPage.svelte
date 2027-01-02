@@ -36,7 +36,9 @@
       <b>A least depth does not make a route safe.</b> It keeps out of water that NOAA’s charts show as
       shallower at low water, without a margin for tide, waves or the boat. Rocks between the soundings,
       shoals that have moved and mistakes of old surveys are not on the charts. Where there is no chart,
-      or only one coarser than 1:150,000, the depth is not checked, and the route says so.
+      or only one coarser than 1:150,000, the depth is not checked, and the route says so. If you choose
+      less than the boat draws with its board down, the board has to be partly up in such water, and the
+      rudder where it would touch. All our boat speeds are for the board down.
     </li>
     <li>
       <b>The banks of the Bahamas and the Caribbean are only known roughly.</b> The page warns if a route

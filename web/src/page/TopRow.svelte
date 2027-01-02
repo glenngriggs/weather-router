@@ -25,6 +25,8 @@
     session.zoneNotice,
   ]);
 
+  const warnings = $derived([form.from, form.to].flatMap(({ place }) => place?.warning ?? []));
+
   function submit(event: SubmitEvent) {
     event.preventDefault();
     void session.route();
@@ -93,7 +95,10 @@
   {/if}
   <div class="under">
     <div>
-      <p role="status">{messages.join(' ')}</p>
+      <p role="status">
+        {messages.join(' ')}
+        {#if warnings.length > 0}<b>{warnings.join(' ')}</b>{/if}
+      </p>
       <LimitsLine {session} />
     </div>
     <nav aria-label="More">

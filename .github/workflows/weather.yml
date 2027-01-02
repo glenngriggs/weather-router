@@ -31,7 +31,7 @@ jobs:
       GH_REPO: ${{ github.repository }}
       # The release that holds web/public/map, packed as map.tar.gz. The shallow water in it is made
       # from NOAA's charts, so the site asks each visitor to accept NOAA's agreement first.
-      MAP_RELEASE: map-2
+      MAP_RELEASE: map-3
     steps:
       # A fork can also have a branch called main, so only runs for a push to this repo count.
       - name: Find the newest commit that passed its tests
@@ -53,7 +53,7 @@ jobs:
           cd web/public/map
           for file in land/tiles.json base.pmtiles "glyphs/B612 Regular/0-255.pbf" \
             banks/tiles.json noaa-charts/coverage.json noaa-charts/AGREEMENT.txt \
-            noaa-charts/shallow-{6,12}ft/tiles.json noaa-charts/shallow-{6,12}ft.pmtiles; do
+            noaa-charts/shallow-{3,6,12}ft/tiles.json noaa-charts/shallow-{3,6,12}ft.pmtiles; do
             test -s "$file" || { echo "::error::map.tar.gz has no $file."; exit 1; }
           done
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2

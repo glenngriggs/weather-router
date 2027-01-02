@@ -31,6 +31,11 @@ const CLOSED_ON_MAP =
 const MAY_BE_SHALLOW =
   /forecast ends|no way over water|narrow water|no water to pass|took too long/;
 
+/** Whether land or shallow water closes the way, in the words of the engine or of `explainProblem`. */
+export function isWithoutWay(error: unknown): boolean {
+  return String(error).includes('no way over water');
+}
+
 export function explainProblem(error: unknown, leastDepth: LeastDepth = 'off'): string {
   const words = error instanceof Error ? error.message : String(error);
   // The engine counts legs from 1. Leg 2 starts at the first mark.

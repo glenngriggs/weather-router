@@ -6,6 +6,8 @@ import {
   explainFactors,
   explainGrade,
   limitsFor,
+  loadBoatFile,
+  loadDrafts,
   loadTable,
   shortLabel,
   type Boat,
@@ -103,4 +105,41 @@ test('says why a factor is above 100 percent, and what comes from few boats', ()
   expect(explainFactors(withRace('f-27', 0.99))).toBe('');
   expect(explainFactors(withRace('f-31r', 0.98))).toMatch(/^Two boats sailed more than half/);
   expect(explainFactors(withRace('f-28r', 1.13))).toMatch(/^One fast boat sailed most/);
+});
+
+test('knows the depth of a rudder wherever the specs have measured it from the water', async () => {
+  for (const boat of BOATS) {
+    const { specs } = await loadBoatFile(boat);
+    const { hullM, boardDownM, rudder } = await loadDrafts(boat);
+    const { chosen, values = [] } = specs.rudder_area_m2 ?? {};
+    const note = values.find(({ value }) => value === chosen)?.note ?? '';
+    const measured = /waterline.* ([\d.]+) m deep/.exec(note)?.[1];
+    expect(rudder?.depthM, boat.id).toBe(measured === undefined ? undefined : Number(measured));
+    if (!rudder) continue;
+    expect(rudder.depthM, boat.id).toBeGreaterThan(hullM);
+    expect(rudder.depthM, boat.id).toBeLessThan(boardDownM);
+  }
+});
+
+test('names the boat whose drawing the specs say the rudder was measured on', async () => {
+  const masts = await Promise.all(
+    BOATS.map(async (boat) => {
+      const { specs } = await loadBoatFile(boat);
+      return { name: boat.name, mastM: specs.mast_height_above_deck_m?.chosen };
+    }),
+  );
+  for (const boat of BOATS) {
+    const { rudder } = await loadDrafts(boat);
+    if (!rudder) continue;
+    const { chosen, why, values } = (await loadBoatFile(boat)).specs.rudder_area_m2 ?? {};
+    const { note = '', source = '' } = values?.find(({ value }) => value === chosen) ?? {};
+    const mastM = /the ([\d.]+) m mast/.exec(note)?.[1];
+    const named =
+      /From the (F-\w+) drawing/.exec(why ?? '') ??
+      /the (F-\w+) mast/.exec(note) ??
+      /\/(F-\d+)stock/.exec(source);
+    const ofMast = masts.filter((other) => mastM && other.mastM === Number(mastM));
+    const drawn = mastM ? ofMast.map(({ name }) => name) : [named?.[1] ?? boat.name];
+    expect(drawn, boat.id).toEqual([rudder.drawingOf]);
+  }
 });

@@ -1,10 +1,10 @@
 <script lang="ts">
   import type { LeastDepth } from '../land/landFolder';
-  import { findPlaces, type FoundPlace } from '../places/findPlaces';
-  import { looksLikePosition } from '../places/coordinates';
+  import type { FoundPlace } from '../places/findPlaces';
   import type { PlaceField } from './form';
   import type { Place } from './places';
   import { settle } from './session.svelte';
+  import { Suggestions } from './suggestions.svelte';
 
   interface Props {
     field: PlaceField;
@@ -30,9 +30,8 @@
   const EDGE_PX = 8;
 
   const id = $props.id();
-  let found = $state.raw<FoundPlace[]>([]);
-  let active = $state(-1);
-  let isOpen = $state(false);
+  const suggestions = new Suggestions();
+  const { found, active, isOpen } = $derived(suggestions);
   let list: HTMLUListElement;
   let shiftPx = $state(0);
 
@@ -43,13 +42,9 @@
     shiftPx = Math.min(0, document.documentElement.clientWidth - EDGE_PX - rightPx);
   });
 
-  async function search() {
+  function search() {
     Object.assign(field, { place: null, movedNm: 0, message: null });
-    const { text } = field;
-    // If the list of places cannot be loaded, settle says so when the field is left.
-    const places = looksLikePosition(text) ? [] : await findPlaces(text).catch(() => []);
-    if (field.text !== text) return;
-    [found, active, isOpen] = [places, -1, places.length > 0];
+    void suggestions.search(field);
   }
 
   function pick(place: FoundPlace) {
@@ -59,19 +54,12 @@
 
   /** What went wrong stands under the fields. */
   async function check(picked?: Place) {
-    isOpen = false;
+    suggestions.close();
     await settle(field, leastDepth, picked).then(onsettled, () => undefined);
   }
 
   function onkeydown(event: KeyboardEvent) {
-    if (!isOpen) return;
-    const chosen = found[active];
-    if (event.key === 'ArrowDown') active = (active + 1) % found.length;
-    else if (event.key === 'ArrowUp') active = ((active + found.length) % (found.length + 1)) - 1;
-    else if (event.key === 'Escape') isOpen = false;
-    else if (event.key === 'Enter' && chosen) pick(chosen);
-    else return;
-    event.preventDefault();
+    if (suggestions.press(event.key, pick)) event.preventDefault();
   }
 </script>
 

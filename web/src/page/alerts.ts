@@ -4,11 +4,14 @@ import { explainDeparture } from '../planning/departures';
 import { describeDangers } from '../planning/routes';
 import type { Answer } from './answer.svelte';
 import { describeDoubt, describeUncheckedLimit } from './answerTexts';
-import { describeBanks, describeDepth } from './depthTexts';
+import { describeBanks, describeBoard, describeDepth } from './depthTexts';
 import { describeHabits } from './rawWind';
 import { coversAll, describeStormDangers, joinNames, listUncheckedParts } from './warningTexts';
 
-type Shown = Pick<Answer, 'basis' | 'whereabouts' | 'warnings' | 'comparison' | 'wind' | 'depth'>;
+type Shown = Pick<
+  Answer,
+  'basis' | 'whereabouts' | 'warnings' | 'comparison' | 'wind' | 'depth' | 'drafts'
+>;
 
 /**
  * Why nobody should sail this, each in a line of its own. First what the route itself does wrong, then
@@ -33,6 +36,7 @@ export function listDangers(
 export const NO_LIMITS_KEPT = 'No route keeps your limits. This is the closest one.';
 export const NOT_BACK_IN_TIME = 'The boat is not back in time.';
 export const OUTDATED = 'The fields have changed since this answer.';
+export const DRAFT_UNKNOWN = 'It is not known how much water the boat needs.';
 export const WARNINGS_CAN_COME = 'Do not leave on this answer yet. Warnings can still come.';
 
 /** Everything that speaks against sailing this. On a phone the first one stands above the chart. */
@@ -63,13 +67,14 @@ interface Now {
  * could look at. Only the first words of each, because the logbook has the rest.
  */
 export function listShortNotices(answer: Shown, { zone, isOutdated, isSearching }: Now): string[] {
-  const { basis, warnings, comparison } = answer;
+  const { basis, warnings, comparison, drafts } = answer;
   const { route, area, plan, newRun, isFirst } = basis;
   const depth = describeDepth(answer.depth.state, {
     leastDepth: plan.question.leastDepth,
     lengthNm: route?.summary.sailedNm ?? null,
     zone,
   });
+  const board = drafts.value && describeBoard(drafts.value, plan.question.leastDepth);
   const unchecked = nameUnchecked(answer);
   const doubt = route && describeDoubt(route, comparison.value?.others ?? []);
   return [
@@ -77,6 +82,8 @@ export function listShortNotices(answer: Shown, { zone, isOutdated, isSearching 
     ...(newRun ? [newRun] : []),
     ...(isFirst ? [`First answer. ${describeFirst(isSearching)}`] : []),
     ...(depth.isAllChecked ? [] : [depth.title]),
+    ...(board ? [board.title] : []),
+    ...(drafts.state.kind === 'failed' ? [DRAFT_UNKNOWN] : []),
     ...(warnings ? [] : ['Warnings were not checked.']),
     ...(unchecked ? [`Not checked, or only in part: ${unchecked}.`] : []),
     ...(warnings && !coversAll(warnings)

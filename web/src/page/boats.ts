@@ -95,6 +95,44 @@ export async function loadBoatFile({ id, name }: Boat): Promise<BoatFile> {
   return JSON.parse(text) as BoatFile;
 }
 
+/** How far the boat reaches below the water, in meters. */
+export interface Drafts {
+  boardDownM: number;
+  /** Of the main hull alone, with the board up. The rudder reaches deeper. */
+  hullM: number;
+  /** Null if we do not know. */
+  rudder: Rudder | null;
+}
+
+export interface Rudder {
+  depthM: number;
+  /** Whose drawing it was measured on. */
+  drawingOf: string;
+}
+
+/**
+ * The specs have these only in the notes of rudder_area_m2, and only where the drawing shows the
+ * water. For the other boats the notes do not say how deep the rudder reaches.
+ */
+const RUDDERS: Partial<Record<string, Rudder>> = {
+  'corsair-31-rotating-aluminum-mast': { depthM: 0.97, drawingOf: 'F-31R' },
+  'corsair-970-cruze': { depthM: 1.09, drawingOf: 'Corsair 970 Cruze' },
+  'corsair-970-sport': { depthM: 1.09, drawingOf: 'Corsair 970 Cruze' },
+  'f-27': { depthM: 0.94, drawingOf: 'F-27' },
+  'f-27-formula': { depthM: 0.94, drawingOf: 'F-27' },
+  'f-28': { depthM: 0.85, drawingOf: 'F-28R' },
+  'f-28r': { depthM: 0.85, drawingOf: 'F-28R' },
+  'f-31-fixed-mast': { depthM: 0.9, drawingOf: 'F-31' },
+  'f-31r': { depthM: 0.97, drawingOf: 'F-31R' },
+};
+
+export async function loadDrafts(boat: Boat): Promise<Drafts> {
+  const { specs } = await loadBoatFile(boat);
+  const [down, hull] = [specs.draft_board_down_m, specs.main_hull_draft_m];
+  if (!down || !hull) throw new Error(`Nothing says how much water the ${boat.name} needs.`);
+  return { boardDownM: down.chosen, hullM: hull.chosen, rudder: RUDDERS[boat.id] ?? null };
+}
+
 async function load(file: (() => Promise<string>) | undefined, what: string): Promise<string> {
   const text = await file?.().catch(() => undefined);
   if (text === undefined) {

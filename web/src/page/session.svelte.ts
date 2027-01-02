@@ -1,6 +1,7 @@
 /** All that the page knows and shows. There is one session, and every part of the page gets it. */
 
 import type { Progress } from '../engine/engine';
+import { isWithoutWay } from '../engine/engineErrors';
 import { formatHeading } from '../format/headings';
 import { UTC, formatDayTimeZone, formatZone } from '../format/times';
 import { distanceToWayNm } from '../geometry';
@@ -27,8 +28,16 @@ import {
 } from './form';
 import type { Example } from './exampleFile';
 import { describeNear, loadNamedPlaces, type NamedPlace } from './nearPlace';
-import { lookAtMark, moveToWater, placeAt, readPlace, type Place } from './places';
-import { NO_OWN_LIMITS, loadSettings, type OwnLimits } from './settings';
+import {
+  lookAtMark,
+  moveToFarWater,
+  moveToWater,
+  placeAt,
+  readPlace,
+  type FoundWater,
+  type Place,
+} from './places';
+import { AGREEMENT_DATE, NO_OWN_LIMITS, loadSettings, type OwnLimits } from './settings';
 
 const LOOKING_UP: Progress = { text: 'Looking up the places and the storms', share: null };
 
@@ -52,6 +61,8 @@ export class Session {
 
   /** Said when the start has moved to another time zone and the times did not move with it. */
   zoneNotice = $state('');
+  /** A depth that waits until NOAA's agreement is accepted. */
+  wantedDepth = $state<LeastDepth | null>(null);
 
   /** Empty until they are loaded. Positions then stand for themselves. */
   #namedPlaces = $state.raw<NamedPlace[]>([]);
@@ -69,6 +80,8 @@ export class Session {
   #ownTimes = '';
   /** The start and finish of the example, and its marks, while the fields ask for it. */
   #example: { ends: string; marks: string[] } | null = null;
+  /** The start and finish for which one of them got its second choice of water. */
+  #farEnds: string | null = null;
 
   constructor() {
     const form = $state<Form>({
@@ -168,24 +181,63 @@ export class Session {
   async route(): Promise<void> {
     await this.#run(async (signal) => {
       const { form } = this;
-      const fields = [form.from, form.to, ...(form.mode === 'race' ? form.marks : [])];
-      for (const field of fields) await settle(field, this.settings.leastDepth);
+      const { leastDepth } = this.settings;
+      const ends = [form.from, form.to];
+      if (this.#farEnds !== null && this.#farEnds !== this.#ends()) {
+        // For another trip the first choice may be right.
+        for (const field of ends) field.place = null;
+        this.#farEnds = null;
+      }
+      const fields = [...ends, ...(form.mode === 'race' ? form.marks : [])];
+      for (const field of fields) await settle(field, leastDepth);
       this.followZone();
-      this.#searched = this.#fields();
-      const [asked, settings] = [$state.snapshot(form), $state.snapshot(this.settings)];
-      const [from, to] = [asked.from.place, asked.to.place];
-      if (!from)
-        throw new Error('There is no start. Type a name or a position, or click on the chart.');
-      const { boat } = this;
-      const nowUnixS = Date.now() / 1000;
-      const [boatJson, storms] = await Promise.all([
-        loadTable(boat, asked.mode),
-        loadStormAreas(from, nowUnixS),
-      ]);
-      const plan = withStorms(toPlan(asked, settings, boat, boatJson, nowUnixS), storms);
-      const basis = { from, to, boat, plan, newRun: null, chosenDepartureUnixS: null };
-      return this.#findBasis(basis, signal);
+      try {
+        return await this.#search(signal);
+      } catch (error) {
+        if (signal.aborted || !isWithoutWay(error)) throw error;
+        const moves = await findFarWater(ends, leastDepth);
+        if (moves.length === 0) throw error;
+        signal.throwIfAborted();
+        return await this.#searchFrom(moves, signal);
+      }
     });
+  }
+
+  /** Takes the second choice of water for a start or a finish, and takes it back if it is no help. */
+  async #searchFrom(moves: Move[], signal: AbortSignal): Promise<Basis> {
+    const before = moves.map(({ field }) => ({
+      field,
+      found: { place: field.place, movedNm: field.movedNm },
+    }));
+    for (const { field, found } of moves) Object.assign(field, found);
+    this.#farEnds = this.#ends();
+    try {
+      return await this.#search(signal);
+    } catch (error) {
+      // After Stop the sailor may have changed the fields, and they still belong together.
+      if (!signal.aborted) {
+        for (const { field, found } of before) Object.assign(field, found);
+        this.#farEnds = null;
+      }
+      throw error;
+    }
+  }
+
+  async #search(signal: AbortSignal): Promise<Basis> {
+    this.#searched = this.#fields();
+    const [asked, settings] = [$state.snapshot(this.form), $state.snapshot(this.settings)];
+    const [from, to] = [asked.from.place, asked.to.place];
+    if (!from)
+      throw new Error('There is no start. Type a name or a position, or click on the chart.');
+    const { boat } = this;
+    const nowUnixS = Date.now() / 1000;
+    const [boatJson, storms] = await Promise.all([
+      loadTable(boat, asked.mode),
+      loadStormAreas(from, nowUnixS),
+    ]);
+    const plan = withStorms(toPlan(asked, settings, boat, boatJson, nowUnixS), storms);
+    const basis = { from, to, boat, plan, newRun: null, chosenDepartureUnixS: null };
+    return this.#findBasis(basis, signal);
   }
 
   /** Another time to leave from the table of Departure. */
@@ -303,12 +355,27 @@ export class Session {
     if (isSearched) this.#searched = this.#fields();
   }
 
-  /** Looks for the places again, because a harbor can be too shallow now. */
+  /**
+   * Looks for the places again, because a harbor can be too shallow now. Nothing of NOAA's charts may
+   * be loaded before the agreement is accepted, so until then the depth is only wanted.
+   */
   changeLeastDepth(leastDepth: LeastDepth): void {
+    const isAllowed = leastDepth === 'off' || this.settings.acceptedAgreement !== null;
+    this.wantedDepth = isAllowed ? null : leastDepth;
+    if (!isAllowed) return;
     this.settings.leastDepth = leastDepth;
     for (const field of [this.form.from, this.form.to, ...this.form.marks])
       // The field says what is wrong with the place.
       settle(field, leastDepth).catch(() => undefined);
+  }
+
+  acceptAgreement(): void {
+    this.settings.acceptedAgreement = AGREEMENT_DATE;
+    if (this.wantedDepth) this.changeLeastDepth(this.wantedDepth);
+  }
+
+  refuseAgreement(): void {
+    this.wantedDepth = null;
   }
 
   changeOwnLimits(change: Partial<OwnLimits>): void {
@@ -408,6 +475,29 @@ export class Session {
       this.ownLimits,
     ]);
   }
+}
+
+interface Move {
+  field: PlaceField;
+  found: FoundWater;
+}
+
+/** The ends that other water could help. A field says so if the rules allow none. */
+async function findFarWater(ends: PlaceField[], leastDepth: LeastDepth): Promise<Move[]> {
+  const moves = await Promise.all(
+    ends.map(async (field) => {
+      const { asked, place, text } = field;
+      if (!asked || !place) return [];
+      try {
+        const found = await moveToFarWater(asked, place, leastDepth);
+        return found && field.text === text ? [{ field, found }] : [];
+      } catch (error) {
+        if (field.text === text) Object.assign(field, { place: null, message: messageOf(error) });
+        throw error;
+      }
+    }),
+  );
+  return moves.flat();
 }
 
 function placesOf({ plan: { question, daySail } }: Basis): Position[] {

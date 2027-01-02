@@ -144,9 +144,10 @@
    * as it is there, or smaller as a whole if the paper is not as wide.
    */
   function preparePrint() {
-    const chart = map?.getContainer().parentElement;
-    if (!map || !chart) return;
-    const { clientWidth, clientHeight } = chart;
+    const container = map?.getContainer();
+    const chart = container?.parentElement;
+    if (!map || !container || !chart) return;
+    const { clientWidth, clientHeight } = container;
     chart.style.setProperty('--print-width', `${clientWidth}px`);
     chart.style.setProperty('--print-height', `${clientHeight}px`);
     chart.style.setProperty('--print-zoom', String(Math.min(1, PAPER_WIDTH_PX / clientWidth)));
@@ -283,7 +284,7 @@
     <p class="depth-key missing">The shallow water could not be drawn here.</p>
   {:else}
     <p class="depth-key">
-      shallower than {DEPTH_NAMES[leastDepth]} on a chart. Other water may have no chart.
+      shallower than {DEPTH_NAMES[leastDepth]} at low water, NOAA charts. Other water may have no chart.
     </p>
   {/if}
 {/if}

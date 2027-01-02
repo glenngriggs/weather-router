@@ -13,7 +13,7 @@ use weather_router_engine::conditions::{Current, ScaledWind, WindField};
 use weather_router_engine::course::{Mark, Side, plan_course};
 use weather_router_engine::land::{Barriers, Land};
 use weather_router_engine::limits::{BrokenLimit, Limit, Limits, UncheckedLimit};
-use weather_router_engine::nearest_water::nearest_water;
+use weather_router_engine::nearest_water::{nearest_water, nearest_water_that_leads_far};
 use weather_router_engine::plan::Plan;
 use weather_router_engine::reach::{ReachedCell, reach_area};
 use weather_router_engine::route::{Effort, Passage, way_over_water};
@@ -245,6 +245,14 @@ impl Coastline {
     pub fn nearest_water(&self, place_json: &str) -> Result<String, JsError> {
         let place: Place = serde_json::from_str(place_json)?;
         Ok(serde_json::to_string(&nearest_water(&self.land, place.into()).map(Place::from))?)
+    }
+
+    /// The same, but only for water that leads 10 miles away, so the land has to reach that far too. To
+    /// ask for if there is no way over water between the two ends of a passage.
+    pub fn nearest_water_that_leads_far(&self, place_json: &str) -> Result<String, JsError> {
+        let place: Place = serde_json::from_str(place_json)?;
+        let water = nearest_water_that_leads_far(&self.land, place.into());
+        Ok(serde_json::to_string(&water.map(Place::from))?)
     }
 
     /// The corners of a short way over water, with both ends.

@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
-import { explainProblem } from './engineErrors';
+import { explainProblem, isWithoutWay } from './engineErrors';
 
 test('says what happened and what to do', () => {
   expect(explainProblem(new Error('the finish is on land'))).toBe(
@@ -24,9 +24,12 @@ test('says that the water may be too shallow, and what to choose instead', () =>
   const closed = new Error('there is no way over water from the start to the finish');
   expect(explainProblem(closed)).not.toContain('ft');
   expect(explainProblem(closed, '12ft')).toContain(
-    'The charts may leave no way that is 12 ft deep. Or set the depth to 6 ft or off in the settings.',
+    'The charts may leave no way that is 12 ft deep. Or set the depth to 6 ft, 3 ft or off in the settings.',
   );
-  expect(explainProblem(closed, '6ft')).toContain('Or switch the depth off in the settings.');
+  expect(explainProblem(closed, '6ft')).toContain(
+    'Or set the depth to 3 ft or off in the settings.',
+  );
+  expect(explainProblem(closed, '3ft')).toContain('Or switch the depth off in the settings.');
   expect(explainProblem(new Error('leg 2: the start is on land'), '6ft')).toContain(
     'shallower than 6 ft',
   );
@@ -44,4 +47,11 @@ test('has advice for every reason that the engine gives for no route', () => {
   for (const reason of reasons.filter((text) => !text.includes('{error}'))) {
     expect(explainProblem(reason).split('. ').length, reason).toBe(2);
   }
+});
+
+test('knows that no way is left, in the words of the engine and in its own', () => {
+  const closed = 'there is no way over water from the start to the finish';
+  expect(isWithoutWay(closed)).toBe(true);
+  expect(isWithoutWay(new Error(explainProblem(new Error(closed), '6ft')))).toBe(true);
+  expect(isWithoutWay(new Error(explainProblem(new Error('the start is on land'))))).toBe(false);
 });
