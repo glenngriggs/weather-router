@@ -261,6 +261,8 @@ describe('limits', () => {
       await expect(planner.findRoute(question({ mode, limits: NO_LIMITS }))).rejects.toThrow(
         'needs a limit for wind and gusts.',
       );
+    const none = question({ mode: 'passage', limits: NO_LIMITS });
+    await expect(planner.findRoute(none)).rejects.toThrow('a limit for wind, gusts and waves.');
     expect(loadWind).not.toHaveBeenCalled();
     expect(hoursOf(await planner.findRoute(question({ mode: 'passage', limits })))).toBeCloseTo(
       6,

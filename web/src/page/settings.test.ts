@@ -55,6 +55,14 @@ test('fills in what another version did not save, and never loses a limit', () =
   });
 });
 
+test('shades the wind once for everybody who came before, and then as the sailor wants', () => {
+  const layers = { barbs: false, shading: false, otherRoutes: true };
+  const first = readSettings(JSON.stringify({ layers }));
+  expect(first.layers).toEqual({ ...FIRST_SETTINGS.layers, barbs: false, windShading: true });
+  const switchedOff = { ...first, layers: { ...first.layers, windShading: false } };
+  expect(readSettings(JSON.stringify(switchedOff)).layers.windShading).toBe(false);
+});
+
 test('takes no limit that is no limit, but the others of that boat', () => {
   const limits = { windKn: -1, gustKn: '30', waveHeightM: 2 };
   const ownLimits = { 'f-27': { ...OWN, limits, motoring: { belowKn: 3 } } };

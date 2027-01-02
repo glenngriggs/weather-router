@@ -302,10 +302,13 @@ interface Notice {
   session?: Partial<Session>;
   warnings?: object;
   leastDepth?: LeastDepth;
+  depth?: PartState<DepthReport>;
   drafts?: PartState<Drafts>;
   /** What it says above the chart. */
   above: string;
 }
+const FAILED: PartState<DepthReport> = { kind: 'failed', problem: 'No connection.' };
+const LOADING: PartState<DepthReport> = { kind: 'loading', progress };
 /**
  * Everything that the logbook can show before the table of routes, by its block in Logbook.svelte, and
  * what stands above the chart on a phone. A new line there makes the test below fail until somebody
@@ -343,8 +346,17 @@ const TOP_OF_LOGBOOK: Record<string, Notice[] | string> = {
   '<dl class="answer" id="answer">': 'comes right after the chart and the time',
   lines: 'part of that list',
   '<dt>': 'part of that list',
-  '<p class="notice">': [{ above: 'Depth and bridges were not checked.' }],
-  'depth.bridges': [{ leastDepth: '12ft', above: 'Bridges were not checked.' }],
+  isDepthFirst: [
+    { leastDepth: '12ft', depth: FAILED, above: 'Take the depth as not checked.' },
+    { leastDepth: '12ft', depth: FAILED, above: 'Bridges were not checked.' },
+    { leastDepth: '12ft', depth: LOADING, above: 'Take the depth as not checked yet.' },
+    {
+      leastDepth: '12ft',
+      depth: { kind: 'done', value: { ...depths, noChart: { ...everywhere, share: 0.1 } } },
+      above: 'Depth was checked on only part of this route.',
+    },
+  ],
+  'depthBox()': 'the box for all of these',
   "drafts && 'hullM' in drafts && board": [
     {
       leastDepth: '3ft',
@@ -361,6 +373,12 @@ const TOP_OF_LOGBOOK: Record<string, Notice[] | string> = {
   ],
   doubt: [{ above: 'The forecasts do not agree.' }],
 };
+/** Nothing is missing that the sailor asked for, so the same box comes after the button for the GPX. */
+const END_OF_LOGBOOK: Notice[] = [
+  { above: 'Depth and bridges were not checked.' },
+  { depth: FAILED, above: 'Depth and bridges were not checked.' },
+  { leastDepth: '12ft', above: 'Bridges were not checked.' },
+];
 
 test('has a decision for every line of the logbook before the table of routes', () => {
   const markup = logbookSource.slice(logbookSource.indexOf('</script>') + '</script>'.length);
@@ -380,20 +398,53 @@ test('has what goes on and what went wrong with a search before the chart', () =
 const NOTICES = Object.values(TOP_OF_LOGBOOK).flatMap((notices) =>
   typeof notices === 'string' ? [] : notices,
 );
-test.each(NOTICES)('says it above the chart and in the logbook: $above', (notice) => {
+const words = (html: string) => html.replace(/<.*?>/gs, '').replace(/\s+/g, ' ');
+
+test.each([...NOTICES, ...END_OF_LOGBOOK])(
+  'says it above the chart and in the logbook: $above',
+  (notice) => {
+    const [answer, session] = answerFor(notice);
+    expect(words(showAboveChart(answer, session))).toContain(notice.above);
+    expect(words(show(answer, session))).toContain(notice.above);
+  },
+);
+
+const DEPTH_NOTICES = TOP_OF_LOGBOOK.isDepthFirst as Notice[];
+test.each([
+  ...DEPTH_NOTICES.map((notice) => ({ notice, isFirst: true })),
+  ...END_OF_LOGBOOK.map((notice) => ({ notice, isFirst: false })),
+])('always has one box for depth and bridges: $notice.above', ({ notice, isFirst }) => {
+  const cells = [{ ...point, earliestArrivalUnixS: 0 }];
+  const area = { cells, latestFinishUnixS: 3600, runs: [], notices: [] };
+  const departure = { ...safe, summary: { ...route.summary, highestWavesM: null }, averages: {} };
+  const departures = { departures: [departure], best: departure, runs: [], notices: [] };
+  for (const more of [{}, { departures }, { route: null, area }]) {
+    const hasRoute = !('area' in more);
+    const [answer, session] = answerFor({ ...notice, basis: more as unknown as Partial<Basis> });
+    const page = show(answer, session);
+    expect(page.match(/id="depth"/g)).toHaveLength(1);
+    const box = page.indexOf('id="depth"');
+    expect(words(page.slice(box))).toContain('Look at every bridge on a chart.');
+    const before = isFirst ? '<dl' : hasRoute ? 'Save the route as GPX' : '<h3>';
+    expect(box).toBeGreaterThan(page.lastIndexOf(before, box));
+    expect(page.slice(0, box).includes('Save the route as GPX')).toBe(!isFirst && hasRoute);
+    expect(page.slice(0, box).includes('Wind and waves:')).toBe(!isFirst);
+  }
+});
+
+function answerFor(notice: Notice): [Answer, Session] {
   const answer = answerWith([{ warnings: notice.warnings }]);
   Object.assign(answer.basis, notice.basis);
   if (notice.leastDepth) answer.basis.plan.question.leastDepth = notice.leastDepth;
+  if (notice.depth) answer.depth.state = notice.depth;
   if (notice.drafts) answer.drafts.state = notice.drafts;
   const slower = { ...safe, finishUnixS: 7200 };
   const others = [{ name: 'ECMWF only', runs: [], route: slower, problem: null }];
   const value = { others, reasons: [], isClose: false, notices: [] };
   answer.comparison.state = { kind: 'done', value };
   const session = Object.assign(new Session(), { shown: answer, ...notice.session });
-  const text = (html: string) => html.replace(/<.*?>/gs, '').replace(/\s+/g, ' ');
-  expect(text(showAboveChart(answer, session))).toContain(notice.above);
-  expect(text(show(answer, session))).toContain(notice.above);
-});
+  return [answer, session];
+}
 
 test('says above the chart what nobody could look at, and only the bridges if all is well', () => {
   const answer = answerWith([]);

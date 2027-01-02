@@ -1,5 +1,6 @@
 /** Official warnings, storms and thunderstorms as text for the logbook. */
 
+import { joinNames } from '../format/names';
 import {
   UTC,
   formatClock,
@@ -205,11 +206,6 @@ export function coversAll(warnings: RouteWarnings): boolean {
   return Object.values(warnings).every(
     (part: Part) => !part || gapsIn(part).every(({ stretch }) => !stretch),
   );
-}
-
-/** "marine warnings, storms and shallow banks" */
-export function joinNames(names: string[]): string {
-  return [...names.slice(0, -2), names.slice(-2).join(' and ')].join(', ');
 }
 
 function describeMarine(warning: MarineWarning, zone: string, isArea: boolean): WarningText {

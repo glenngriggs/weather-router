@@ -1,7 +1,7 @@
 /** Lines and areas for the chart as GeoJSON. */
 
 import { contours } from 'd3-contour';
-import type { Feature, FeatureCollection, LineString, MultiPolygon, Polygon } from 'geojson';
+import type { Feature, FeatureCollection, LineString, MultiPolygon, Point, Polygon } from 'geojson';
 import type { AreaAnswer } from '../engine/engine';
 import { normalizeLonDeg, toRadians, type Position } from '../position';
 
@@ -19,6 +19,14 @@ export function lineOf(points: Position[], kind: string): Line {
     return [lonDeg, point.latDeg];
   });
   return { type: 'Feature', properties: { kind }, geometry: { type: 'LineString', coordinates } };
+}
+
+export function pointOf({ latDeg, lonDeg }: Position): Feature<Point> {
+  return {
+    type: 'Feature',
+    properties: {},
+    geometry: { type: 'Point', coordinates: [lonDeg, latDeg] },
+  };
 }
 
 export function areaOf(corners: Position[]): Feature<Polygon> {
@@ -133,6 +141,22 @@ export function gridLines({
       ]),
     ),
   ];
+}
+
+/** The name of each line where it crosses the other one through this place. */
+export function gridNames(
+  lines: ReturnType<typeof gridLines>,
+  { latDeg, lonDeg }: Position,
+): Feature<Point, { label: string; turnDeg: number }>[] {
+  return lines.map(({ properties, geometry }) => {
+    const [[fromLon = 0, fromLat = 0] = [], [, toLat] = []] = geometry.coordinates;
+    const isLevel = fromLat === toLat;
+    return {
+      type: 'Feature',
+      properties: { ...properties, turnDeg: isLevel ? 0 : -90 },
+      geometry: { type: 'Point', coordinates: isLevel ? [lonDeg, fromLat] : [fromLon, latDeg] },
+    };
+  });
 }
 
 /** "42 N" or "41 30 N", in degrees and minutes. */

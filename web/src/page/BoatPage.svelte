@@ -3,6 +3,7 @@
   import type { Limits } from '../engine/engine';
   import { performanceOf } from '../planning/boats';
   import AmountField from './AmountField.svelte';
+  import BoatIcon from './BoatIcon.svelte';
   import {
     BOATS,
     explainFactors,
@@ -83,7 +84,7 @@
 {/snippet}
 
 <header class="bar">
-  <h1>{boat.name}, {gradeOf(boat.check)}</h1>
+  <h1><BoatIcon id={boat.id} /> {boat.name}, {gradeOf(boat.check)}</h1>
   <p class="fields">
     <label>
       Boat

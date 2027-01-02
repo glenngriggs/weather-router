@@ -82,6 +82,18 @@ Each choice, with one line on why.
 - Next to the full search, the page also tries the straight way, and takes it if it is clearly faster and nothing speaks against it. Between 35 N 74 W and Bermuda the full search once took 1h08 longer than the straight way. Near patchy calms the search is only good to about an hour, so this can also be chance, and the page says so.
 - The many small weather reads are not joined into larger ones. Joining those that are close together would cut 3,600 requests to 100, but more than double the download.
 
+## Look
+
+- The wind is shaded from the start, in flat steps at 10, 15, 20, 25, 30, 40 and 50 knots. Under 10 knots the water keeps its color. Everybody gets the shading once, also those who were here while it was off at first. The page had saved "off" for all of them without asking, so the setting has a new name. Who turns it off after that keeps it off.
+- By day the steps go from blue over green and yellow to red and violet, as on most wind charts, and each is darker than the one before, so that they can be told apart without seeing colors. The number of each step stands on its edge.
+- The edges between the steps follow a smooth curve through the values of the forecast. At each point of its grid the color is exactly the step of its value, and the curve never goes above or below the points around it, so the chart shows no wind that the forecast does not have.
+- Around the wind of the route the chart shows coarser wind of the same forecast, loaded after the route is done, so that the route does not wait for it. It is only to look at: no route uses it. The two fade into each other over 30 nautical miles, as the models do in the engine.
+- Where there is no forecast the water is gray with a dashed edge. Without that it would look like calm.
+- The small graph above the time slider has the wind along the route, in the same steps as the chart, and the gusts as a dashed line. Where the gusts are not known the line has a gap. On paper the graph keeps the width it has on the screen, or is made smaller as a whole, so that it stays under its hours.
+- The box that says that depth and bridges were not checked stands at the end of the logbook, under the GPX button, where a route is taken on board. It stays at the top when the sailor asked for a least depth and it could not be checked.
+- Shallow water is a dim gray at night. Brown looked like the wind of 30 knots to color blind people. It is not blue, because blue light spoils night vision.
+- The boat on the chart and next to its name is its own outline from above. Length, beam, and the length and spacing of the floats come from the specs. The rest is estimated and the same for all trimarans: the main hull is 16 percent of the length wide, and the beams and the cockpit stand where they do on a folding trimaran. All boats are drawn equally long, so the icon says nothing about the size, and the outline is not to the scale of the chart.
+
 ## Libraries
 
 - Rust `flate2` unpacks the wind files, `serde` and `serde_json` read their headers, and `thiserror` writes the error messages without repeated code.

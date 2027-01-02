@@ -11,8 +11,10 @@ import type { Form } from '../src/page/form';
 
 const OUTPUT = new URL('../src/page/example.json', import.meta.url);
 const SITE = '/weather-router/';
-/** The wind is for the eye only, and this is half of what the page makes for itself. */
-const WIND_CELLS = 20;
+/** The wind is for the eye only, and this is less than what the page makes for itself. */
+const WIND_CELLS = 50;
+/** As far as a large screen or a phone shows, or the first chart that anybody sees would be cut off. */
+const SEEN = { southDeg: 22.5, westDeg: -84, northDeg: 30, eastDeg: -73.5 };
 /** Long enough to choose a start at which the boat has to tack, or the chart shows little. */
 const LEAVE_AFTER_HOURS = 36;
 
@@ -30,14 +32,20 @@ const { fieldOf } = await load<typeof import('../src/page/session.svelte')>(
 );
 const { FIRST_SETTINGS } =
   await load<typeof import('../src/page/settings')>('/src/page/settings.ts');
-const { roundNumbers, thinRoute } = await load<typeof import('../src/page/exampleFile')>(
+const { packWind, roundNumbers, thinRoute } = await load<typeof import('../src/page/exampleFile')>(
   '/src/page/exampleFile.ts',
 );
 const { placeAt } = await load<typeof import('../src/page/places')>('/src/page/places.ts');
 const { Planner } = await load<typeof import('../src/planning/plan')>('/src/planning/plan.ts');
-const { makeWindGrid } =
-  await load<typeof import('../src/chart/windGrid')>('/src/chart/windGrid.ts');
-const { boxAround } = await load<typeof import('../src/passageArea')>('/src/passageArea.ts');
+const { makeWindGrid } = await load<typeof import('../src/chart/makeWindGrid')>(
+  '/src/chart/makeWindGrid.ts',
+);
+const { boxForWind } = await load<typeof import('../src/page/answer.svelte')>(
+  '/src/page/answer.svelte.ts',
+);
+const { loadWideWind } = await load<typeof import('../src/weather/wideWind')>(
+  '/src/weather/wideWind.ts',
+);
 
 // The finish is outside the reef, so the whole route is in deep water.
 const from = {
@@ -69,7 +77,17 @@ const planner = new Planner();
 const route = await planner.findRoute(plan.question);
 const comparison = await planner.compareRoutes(plan.question, route);
 const span = { fromUnixS: route.departureUnixS, untilUnixS: route.finishUnixS };
-const wind = await makeWindGrid(route.windFiles, boxAround(route.track, 40), span, WIND_CELLS);
+const near = await makeWindGrid(route.windFiles, boxForWind(route.track), span, {
+  longestSideCells: WIND_CELLS,
+});
+const far = await loadWideWind({
+  source: FIRST_SETTINGS.windSource,
+  box: SEEN,
+  span,
+  runs: route.runs,
+  nowUnixS: madeUnixS,
+});
+if (!far) throw new Error('There is no wind around the route.');
 
 const file: ExampleFile = {
   madeUnixS,
@@ -92,7 +110,7 @@ const file: ExampleFile = {
       other.route ? { ...other, route: thinRoute(other.route, 20) } : other,
     ),
   },
-  wind,
+  wind: { near: packWind(near), far: packWind(far) },
 };
 await writeFile(OUTPUT, `${JSON.stringify(file, roundNumbers)}\n`);
 await vite.close();

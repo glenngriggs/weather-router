@@ -1,12 +1,13 @@
 /** What the logbook says before anything else: why not to sail this, and what is missing. */
 
+import { joinNames } from '../format/names';
 import { explainDeparture } from '../planning/departures';
 import { describeDangers } from '../planning/routes';
 import type { Answer } from './answer.svelte';
 import { describeDoubt, describeUncheckedLimit } from './answerTexts';
 import { describeBanks, describeBoard, describeDepth, describeKeel } from './depthTexts';
 import { describeHabits } from './rawWind';
-import { coversAll, describeStormDangers, joinNames, listUncheckedParts } from './warningTexts';
+import { coversAll, describeStormDangers, listUncheckedParts } from './warningTexts';
 
 type Shown = Pick<
   Answer,

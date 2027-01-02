@@ -46,8 +46,13 @@ export function formatWindAngle(angleDeg: number): string {
   return `${size} ${angleDeg < 0 ? 'port' : 'stbd'}`;
 }
 
-export function strongestWind(track: TrackPoint[]): TrackPoint {
+export function strongestWind<Point extends { windKn: number }>(track: Point[]): Point {
   return track.reduce((worst, point) => (point.windKn > worst.windKn ? point : worst));
+}
+
+/** If not, the real highest gust can be in a part without one, and has to be called a known one. */
+export function knowsAllGusts(track: Pick<TrackPoint, 'gustKn'>[]): boolean {
+  return track.every(({ gustKn }) => gustKn !== null);
 }
 
 /** The point next to a place on the chart. */

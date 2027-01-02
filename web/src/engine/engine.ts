@@ -1,11 +1,13 @@
 /** The one way the interface talks to the routing engine. The work happens in a web worker. */
 
+import type { WindGrid } from '../chart/windGrid';
 import type { Position } from '../position';
 import type { DepthReport, DepthRequest } from '../depth/checkDepths';
 import type { LoadedEnsemble } from '../ensemble/ensembleWind';
 import type { LeastDepth } from '../land/landFolder';
 import type { LoadedWind, TimeSpan, WindChoice } from '../weather/bestWind';
 import type { LatLonBox } from '../weather/cropping';
+import type { WideWindRequest } from '../weather/wideWind';
 
 /** What the engine needs to know about a trip. The Rust side of it is web/engine/src/lib.rs. */
 export interface Trip {
@@ -175,6 +177,9 @@ export interface WorkerCalls {
   sketchRoutes: Call<EngineWork<EngineRouteRequest>, EngineResult<RouteSketch>[]>;
   findAreas: Call<EngineWork<AreaRequest>, EngineResult<AreaAnswer>[]>;
   clearCourse: Call<ClearCourseRequest, number[]>;
+  /** For the chart. */
+  makeWindGrid: Call<{ files: WeatherFiles; box: LatLonBox; span: TimeSpan }, WindGrid>;
+  loadWideWind: Call<WideWindRequest, WindGrid | null>;
   /** One report for each route. */
   checkDepths: Call<DepthRequest, DepthReport[]>;
 }

@@ -49,6 +49,7 @@ export interface GridPosition {
 const FEWEST_GRID_LINES = 2;
 const FULL_CIRCLE_DEG = 360;
 const METERS_PER_NM = 1852;
+const NM_PER_DEGREE = 60;
 /**
  * On a bent grid the edge of the box is a curve. With this many points along each side,
  * the curve strays less than one cell between two of them, even for an ocean.
@@ -140,7 +141,7 @@ export function nearestPoint(grid: Grid, { latDeg, lonDeg }: Position): GridPosi
     const point = Math.round((degreesEastOf(0, lonDeg) * points) / FULL_CIRCLE_DEG) % points;
     return { row: 0, column: firstPointOfRow(grid, row) + point };
   }
-  const position = positionIn(grid, latDeg, lonDeg);
+  const position = placeOnGrid(grid, { latDeg, lonDeg });
   const [row, column] = [Math.round(position.row), Math.round(position.column)];
   const isInside = row >= 0 && row < grid.model_rows && column >= 0 && column < grid.model_columns;
   return isInside ? { row, column } : null;
@@ -167,11 +168,25 @@ export function placeOfNode(grid: LambertGrid, row: number, column: number): Pos
   };
 }
 
-/** How far a place is inside the edge of a cone map. Below zero it is outside. */
-export function insideEdgeNm(grid: LambertGrid, { latDeg, lonDeg }: Position): number {
-  const { row, column } = positionIn(grid, latDeg, lonDeg);
-  const lines = Math.min(row, grid.model_rows - 1 - row, column, grid.model_columns - 1 - column);
-  return (lines * grid.step_m) / METERS_PER_NM;
+/** How far a place is inside the edge of the whole model. Below zero it is outside. */
+export function insideEdgeNm(grid: Grid, place: Position): number {
+  if (grid.kind === 'reduced_gaussian' || (grid.kind === 'lat_lon' && grid.wraps)) return Infinity;
+  const { row, column } = placeOnGrid(grid, place);
+  const [rowNm, columnNm] = spacingNm(grid, row);
+  return Math.min(
+    Math.min(row, grid.model_rows - 1 - row) * rowNm,
+    Math.min(column, grid.model_columns - 1 - column) * columnNm,
+  );
+}
+
+/** Between two rows, and between two columns at this row. */
+function spacingNm(grid: RectangularGrid, row: number): [number, number] {
+  if (grid.kind === 'lambert') return [grid.step_m / METERS_PER_NM, grid.step_m / METERS_PER_NM];
+  const narrowing = Math.cos(toRadians(grid.first_lat_deg + row * grid.lat_step_deg));
+  return [
+    Math.abs(grid.lat_step_deg) * NM_PER_DEGREE,
+    Math.abs(grid.lon_step_deg) * NM_PER_DEGREE * narrowing,
+  ];
 }
 
 /** How far the north of the wind arrows is turned clockwise from true north at this place. */
@@ -180,7 +195,8 @@ export function gridTurnDeg(grid: Grid, windAxes: WindAxes, { lonDeg }: Position
   return Math.sin(toRadians(grid.tangent_lat_deg)) * normalizeLonDeg(lonDeg - grid.central_lon_deg);
 }
 
-function positionIn(grid: RectangularGrid, latDeg: number, lonDeg: number): GridPosition {
+/** The row and column of the whole model at a place. Neither has to be whole. */
+export function placeOnGrid(grid: RectangularGrid, { latDeg, lonDeg }: Position): GridPosition {
   switch (grid.kind) {
     case 'lat_lon':
       return {
@@ -246,7 +262,7 @@ function checkBox({ southDeg, westDeg, northDeg, eastDeg }: LatLonBox): void {
   }
 }
 
-function degreesEastOf(startDeg: number, lonDeg: number): number {
+export function degreesEastOf(startDeg: number, lonDeg: number): number {
   return (((lonDeg - startDeg) % FULL_CIRCLE_DEG) + FULL_CIRCLE_DEG) % FULL_CIRCLE_DEG;
 }
 
@@ -410,7 +426,7 @@ function rotatedPosition(grid: RotatedLatLonGrid, middle: LatLonPoint) {
   };
 }
 
-function pointsInRow({ n }: ReducedGaussianGrid, row: number): number {
+export function pointsInRow({ n }: ReducedGaussianGrid, row: number): number {
   const rowsFromPole = Math.min(row, 2 * n - 1 - row);
   return 20 + 4 * rowsFromPole;
 }
@@ -422,7 +438,7 @@ function firstPointOfRow({ n }: ReducedGaussianGrid, row: number): number {
 }
 
 /** Rows run from north to south. The result is within 0.02 rows of the true one. */
-function gaussianRow({ n }: ReducedGaussianGrid, latDeg: number): number {
+export function gaussianRow({ n }: ReducedGaussianGrid, latDeg: number): number {
   const rowStepDeg = 180 / (2 * n + 0.5);
   return n - 0.5 - latDeg / rowStepDeg;
 }

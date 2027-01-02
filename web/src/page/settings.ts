@@ -7,7 +7,11 @@ import type { LeastDepth } from '../land/landFolder';
 import type { WindChoice } from '../weather/bestWind';
 
 export type Colors = 'day' | 'night';
-export type Layer = 'barbs' | 'shading' | 'otherRoutes' | 'warnings' | 'spareArea';
+/**
+ * The shading was called `shading` while it was off at first. The page saved that for everybody, so
+ * under its new name it is on once more for all.
+ */
+export type Layer = 'barbs' | 'windShading' | 'otherRoutes' | 'warnings' | 'spareArea';
 
 /** What a sailor changed for one boat. A limit that is left out is the one of the manual. */
 export interface OwnLimits {
@@ -42,7 +46,7 @@ export const FIRST_SETTINGS: Settings = {
   colors: 'day',
   windSource: 'best',
   correctsHabits: true,
-  layers: { barbs: true, shading: false, otherRoutes: true, warnings: true, spareArea: false },
+  layers: { barbs: true, windShading: true, otherRoutes: true, warnings: true, spareArea: false },
   ownLimits: {},
   leastDepth: 'off',
   acceptedAgreement: null,

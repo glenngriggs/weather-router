@@ -1,6 +1,7 @@
 /** One finished answer and everything that is worked out about it afterwards. */
 
-import { makeWindGrid, type WindGrid } from '../chart/windGrid';
+import { holdsAll, type WindGrid } from '../chart/windGrid';
+import type { ChartWind } from '../chart/windMap';
 import type { DepthReport } from '../depth/checkDepths';
 import { callOnce, type AreaAnswer, type TrackPoint } from '../engine/engine';
 import type { RoutePoint } from '../geometry';
@@ -17,6 +18,8 @@ import type {
 import { distanceNm, type Position } from '../position';
 import { WarningWatch, type RouteWarnings } from '../warnings/routeWarnings';
 import type { Whereabouts } from '../warnings/samples';
+import type { LatLonBox } from '../weather/cropping';
+import { wideBox } from '../weather/wideWind';
 import type { Findings } from './askPlanner';
 import { loadDrafts, type Boat, type Drafts } from './boats';
 import type { Plan } from './form';
@@ -41,9 +44,9 @@ export interface Basis extends Findings {
   isFirst: boolean;
 }
 
-/** Around the route, so that the chart has wind next to it too. */
+/** Around the route as far as the weather is loaded, so that the chart has wind next to it too. */
 const WIND_MARGIN_SHARE = 0.3;
-const SMALLEST_WIND_MARGIN_NM = 10;
+const SMALLEST_WIND_MARGIN_NM = 60;
 /** Warnings for squalls often last no longer than an hour or two. */
 const LOOK_AGAIN_AFTER_S = 600;
 /** When the page comes back into sight, older ones are looked up at once. */
@@ -57,6 +60,11 @@ export class Answer {
   readonly exampleOfUnixS: number | null;
 
   readonly wind = new Part<WindGrid>();
+  /** Coarser, and as far as the chart shows. Null until it is loaded, or if there is none. */
+  wideWind = $state.raw<WindGrid | null>(null);
+  readonly chartWind: ChartWind | null = $derived(
+    this.wind.value && { near: this.wind.value, far: this.wideWind },
+  );
   /** Where the route, or the area of a day sail, was checked for depth. */
   readonly depth = new Part<DepthReport>();
   /** What a chosen depth is compared with. Nobody asks for it while the depth is off. */
@@ -79,6 +87,9 @@ export class Answer {
 
   #stop = new AbortController();
   #warningWatch: WarningWatch | null = null;
+  /** What the chart showed last, while the wind for an earlier view is loading. */
+  #seen: LatLonBox | null = null;
+  #isLoadingWide = false;
 
   constructor(basis: Basis, exampleOfUnixS: number | null = null) {
     this.basis = basis;
@@ -133,7 +144,7 @@ export class Answer {
     const places = route?.track ?? area?.cells ?? [];
     if (places.length === 0) return;
     void this.wind.load(signal, () =>
-      makeWindGrid(windFiles, boxAround(places, marginAroundNm(places)), this.span),
+      callOnce('makeWindGrid', { files: windFiles, box: boxForWind(places), span: this.span }),
     );
     void this.#checkDepths(signal);
     const show = (warnings: RouteWarnings) => {
@@ -143,6 +154,40 @@ export class Answer {
     void this.#warningWatch.lookUp(nowUnixS());
     if (route) void this.modelChecks.load(signal, () => checkModels(route.way, nowUnixS()));
     await this.findMoreRoutes(planner);
+  }
+
+  /**
+   * Loads the wind for all of the chart, once the wind around the route is there. If that fails, the
+   * chart says that it has no wind data there, and nothing else is missing.
+   */
+  async loadWindFor(seen: LatLonBox): Promise<void> {
+    this.#seen = seen;
+    if (this.#isLoadingWide || this.exampleOfUnixS !== null) return;
+    this.#isLoadingWide = true;
+    try {
+      while (this.#needsWideWind(this.#seen)) {
+        const box = wideBox(this.#seen);
+        this.#seen = null;
+        const { route, area, plan } = this.basis;
+        const runs = (route ?? area)?.runs ?? [];
+        const { windSource } = plan.question;
+        const request = { source: windSource, box, span: this.span, runs, nowUnixS: nowUnixS() };
+        this.wideWind = (await callOnce('loadWideWind', request)) ?? this.wideWind;
+      }
+    } catch (error) {
+      console.warn('The wind around the route could not be loaded.', error);
+    } finally {
+      this.#isLoadingWide = false;
+    }
+  }
+
+  #needsWideWind(seen: LatLonBox | null): seen is LatLonBox {
+    const near = this.wind.value;
+    return (
+      seen !== null &&
+      near !== null &&
+      ![near, this.wideWind].some((grid) => grid && holdsAll(grid, seen))
+    );
   }
 
   /** Looks for new warnings if it is time. Nothing happens if nobody has asked for any. */
@@ -250,12 +295,14 @@ function nowUnixS(): number {
   return Date.now() / 1000;
 }
 
-function marginAroundNm([first, ...places]: Position[]): number {
+/** Where the chart has the fine wind. Around it comes the coarser one. */
+export function boxForWind(places: Position[]): LatLonBox {
+  const [first] = places;
   const furthestNm = places.reduce(
     (most, place) => Math.max(most, first ? distanceNm(first, place) : 0),
     0,
   );
-  return Math.max(SMALLEST_WIND_MARGIN_NM, WIND_MARGIN_SHARE * furthestNm);
+  return boxAround(places, Math.max(SMALLEST_WIND_MARGIN_NM, WIND_MARGIN_SHARE * furthestNm));
 }
 
 /** The boat passes a mark on the water at 0.05 nm, or a little further off next to a shore. */

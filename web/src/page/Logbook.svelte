@@ -17,7 +17,14 @@
   import { describeBoatSpeeds, describeDoubt, describeExample, describeRuns } from './answerTexts';
   import CourseLog from './CourseLog.svelte';
   import Credits from './Credits.svelte';
-  import { describeBoard, describeDepth, describeHull, describeLegs } from './depthTexts';
+  import {
+    DEPTH_BOX,
+    describeBoard,
+    describeDepth,
+    describeHull,
+    describeLegs,
+    lacksDepth,
+  } from './depthTexts';
   import Departures from './Departures.svelte';
   import HowSure from './HowSure.svelte';
   import PartStatus from './PartStatus.svelte';
@@ -61,6 +68,7 @@
       zone: startZone,
     }),
   );
+  const isDepthFirst = $derived(lacksDepth(depth, leastDepth));
   const drafts = $derived(answer.drafts.value);
   const board = $derived(drafts && describeBoard(drafts, leastDepth));
   const doubt = $derived(route && describeDoubt(route, comparison?.others ?? []));
@@ -132,11 +140,7 @@
   {/each}
 </dl>
 
-<p class="notice">
-  <b>{depth.title}</b>
-  {depth.details.join(' ')}
-  {#if depth.bridges}<b>{depth.bridges.title}</b> {depth.bridges.details}{/if}
-</p>
+{#if isDepthFirst}{@render depthBox()}{/if}
 {#if drafts && 'hullM' in drafts && board}
   <p class="notice"><b>{board.title}</b> {board.details} {describeHull(drafts)}</p>
 {:else if answer.drafts.state.kind === 'failed'}
@@ -180,6 +184,14 @@
     {#if saved?.answer === answer && saved.notice}<b>{saved.notice}</b>{/if}
   </p>
 {/if}
+{#if !isDepthFirst}{@render depthBox()}{/if}
+{#snippet depthBox()}
+  <p class="notice" id={DEPTH_BOX}>
+    <b>{depth.title}</b>
+    {depth.details.join(' ')}
+    {#if depth.bridges}<b>{depth.bridges.title}</b> {depth.bridges.details}{/if}
+  </p>
+{/snippet}
 
 {#if answer.exampleOfUnixS === null}
   {#if route}<HowSure {session} {answer} />{/if}

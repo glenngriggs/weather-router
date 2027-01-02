@@ -1,7 +1,11 @@
 import { render } from 'svelte/server';
 import { beforeEach, describe, expect, it, test, vi } from 'vitest';
 import type { DepartureTable, RouteAnswer } from '../planning/plan';
+import { westWind } from '../chart/testGrid';
+import type { WindGrid } from '../chart/windGrid';
+import { callOnce } from '../engine/engine';
 import { checkModels } from '../measured/modelCheck';
+import type { WideWindRequest } from '../weather/wideWind';
 import { WarningWatch, type RouteWarnings } from '../warnings/routeWarnings';
 import { findAnswer, loadStormAreas, type Findings } from './askPlanner';
 import { loadTable } from './boats';
@@ -16,6 +20,10 @@ import { sailLegs } from './testTrack';
 vi.mock('../warnings/routeWarnings');
 vi.mock('../measured/modelCheck');
 vi.mock('./askPlanner');
+vi.mock('../engine/engine', async (original) => ({
+  ...(await original<typeof import('../engine/engine')>()),
+  callOnce: vi.fn(),
+}));
 vi.mock('./boats', async (original) => ({
   ...(await original<typeof import('./boats')>()),
   loadTable: vi.fn(),
@@ -73,6 +81,7 @@ beforeEach(() => {
   vi.mocked(loadStormAreas).mockResolvedValue({ storms: [], notices: [] });
   vi.mocked(findAnswer).mockReset().mockResolvedValue(FOUND);
   vi.mocked(checkModels).mockResolvedValue({} as never);
+  vi.mocked(callOnce).mockReset().mockRejectedValue(new Error('Not in this test.'));
 });
 
 test('keeps the last answer until the next one is ready', async () => {
@@ -287,6 +296,102 @@ test('a harbor that is too shallow keeps the chosen depth and says what to do', 
   await session.route();
   expect(session.problem).toBe('No open water of 12 ft.');
   expect(session.settings.leastDepth).toBe('12ft');
+});
+
+describe('the wind around the route', () => {
+  const grid = (westDeg: number, columns: number) =>
+    westWind(
+      Array.from({ length: 21 }, () => Array<number>(columns).fill(15)),
+      {
+        southDeg: -10,
+        westDeg,
+      },
+    );
+  const box = (westDeg: number, eastDeg: number) => ({
+    southDeg: -5,
+    westDeg,
+    northDeg: 5,
+    eastDeg,
+  });
+  const wideCalls = () =>
+    vi
+      .mocked(callOnce)
+      .mock.calls.flatMap(([name, input]) =>
+        name === 'loadWideWind' ? [(input as WideWindRequest).box] : [],
+      );
+  const serve = (wide: () => Promise<WindGrid | null>) => {
+    vi.mocked(callOnce).mockImplementation((name: string) => {
+      if (name === 'makeWindGrid') return Promise.resolve(grid(-5, 11));
+      return name === 'loadWideWind' ? wide() : Promise.reject(new Error('Not in this test.'));
+    });
+  };
+
+  async function showRoute() {
+    const { session } = newSession();
+    await session.route();
+    await vi.waitFor(() => {
+      expect(session.shown?.wind.value).not.toBeNull();
+    });
+    if (!session.shown) throw new Error('There is no route.');
+    return session.shown;
+  }
+
+  it('is loaded only if the chart shows more than the wind of the route', async () => {
+    serve(() => Promise.resolve(grid(-30, 61)));
+    const shown = await showRoute();
+    await shown.loadWindFor(box(-4, 4));
+    expect(wideCalls()).toEqual([]);
+    await shown.loadWindFor(box(-15, 15));
+    expect(wideCalls()).toHaveLength(1);
+    expect(shown.chartWind?.far?.westDeg).toBe(-30);
+    // A little more to the side is there already.
+    await shown.loadWindFor(box(-20, 10));
+    expect(wideCalls()).toHaveLength(1);
+  });
+
+  it('follows a chart that moves while it is loaded, one after the other', async () => {
+    let finish: (() => void)[] = [];
+    serve(
+      () =>
+        new Promise((resolve) => {
+          finish.push(() => {
+            resolve(grid(wideCalls().at(-1)?.westDeg ?? NaN, 61));
+          });
+        }),
+    );
+    const shown = await showRoute();
+    const loading = shown.loadWindFor(box(-15, 15));
+    void shown.loadWindFor(box(20, 40));
+    void shown.loadWindFor(box(50, 80));
+    expect(wideCalls()).toHaveLength(1);
+    for (const count of [1, 2]) {
+      await vi.waitFor(() => {
+        expect(finish).toHaveLength(1);
+      });
+      expect(wideCalls()).toHaveLength(count);
+      const [next] = finish;
+      finish = [];
+      next?.();
+    }
+    await loading;
+    expect(wideCalls().map(({ westDeg }) => westDeg)).toEqual([-24, 41]);
+  });
+
+  it('leaves the wind of the route alone if it cannot be loaded', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    serve(() => Promise.reject(new Error('Could not reach the weather server.')));
+    const shown = await showRoute();
+    await shown.loadWindFor(box(-15, 15));
+    expect(shown.chartWind).toMatchObject({ near: { westDeg: -5 }, far: null });
+  });
+
+  it('is never loaded for the example', async () => {
+    serve(() => Promise.resolve(null));
+    const { session } = newSession();
+    session.showExample(await loadExample());
+    await session.shown?.loadWindFor(box(-120, -20));
+    expect(wideCalls()).toEqual([]);
+  });
 });
 
 describe('if there is no way over water', () => {

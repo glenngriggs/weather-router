@@ -10,7 +10,7 @@ import {
   type LatLonBox,
 } from './cropping';
 import { AIFS, ECMWF, HRRR, RRFS, RRFS_13_KM, type OpenMeteoModel } from './openMeteoModels';
-import type { Crop, LambertGrid, RowCrop } from './windFile';
+import type { Crop, LambertGrid, LatLonGrid, RowCrop } from './windFile';
 
 const LAKE_MICHIGAN = { southDeg: 41.4, westDeg: -88.3, northDeg: 46.3, eastDeg: -84.4 };
 const FIJI = { southDeg: -20, westDeg: 175, northDeg: -14, eastDeg: -175 };
@@ -298,6 +298,22 @@ it('finds the place of a point of HRRR, and how far it is inside the model', () 
   expect(nearestPoint(grid, offMilwaukee)).toEqual({ row: 715, column: 1190 });
   expect(insideEdgeNm(grid, placeOfNode(grid, 565, 20))).toBeCloseTo((20 * 3000) / 1852, 3);
   expect(insideEdgeNm(grid, { latDeg: 36.5, lonDeg: -140 })).toBeLessThan(0);
+});
+
+it('counts the miles to the edge on a grid of degrees too, if it has one', () => {
+  const grid: LatLonGrid = {
+    kind: 'lat_lon',
+    first_lat_deg: 50,
+    lat_step_deg: 0.25,
+    first_lon_deg: 0,
+    lon_step_deg: 0.25,
+    model_rows: 81,
+    model_columns: 41,
+    wraps: false,
+  };
+  expect(insideEdgeNm(grid, { latDeg: 51, lonDeg: 5 })).toBeCloseTo(60);
+  expect(insideEdgeNm(grid, { latDeg: 60, lonDeg: 1 })).toBeCloseTo(30);
+  expect(insideEdgeNm({ ...grid, wraps: true }, { latDeg: 60, lonDeg: 1 })).toBe(Infinity);
 });
 
 it('knows whether a regional model reaches around the whole area', () => {

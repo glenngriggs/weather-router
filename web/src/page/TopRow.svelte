@@ -1,5 +1,6 @@
 <script lang="ts">
   import { formatZone, unixTimeOf } from '../format/times';
+  import BoatIcon from './BoatIcon.svelte';
   import { BOATS, shortLabel } from './boats';
   import CourseRow from './CourseRow.svelte';
   import LimitsLine from './LimitsLine.svelte';
@@ -49,8 +50,9 @@
       leastDepth={settings.leastDepth}
       placeholder={form.mode === 'daySail' ? 'can be empty' : ''}
     />
-    <label>
-      Boat
+    <label class="boat-field">
+      <span class="boat-word">Boat</span>
+      <BoatIcon id={form.boatId} />
       <select class="boat" bind:value={form.boatId}>
         {#each BOATS as boat (boat.id)}
           <option value={boat.id}>{shortLabel(boat)}</option>

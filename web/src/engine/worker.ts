@@ -1,9 +1,11 @@
 /** Runs in a web worker, so that the page never freezes. */
 
+import { makeWindGrid } from '../chart/makeWindGrid';
 import { checkDepths } from '../depth/checkDepths';
 import { findEnsemble, loadEnsemble } from '../ensemble/ensembleWind';
 import type { LeastDepth } from '../land/landFolder';
 import { loadWind } from '../weather/bestWind';
+import { loadWideWind } from '../weather/wideWind';
 import { clearCourse } from './clearCourse';
 import { loadCourse } from './courseWeather';
 import type {
@@ -43,6 +45,8 @@ const handlers: Handlers = {
   },
   clearCourse,
   checkDepths,
+  makeWindGrid: ({ files, box, span }) => makeWindGrid(files, box, span),
+  loadWideWind,
   loadWind: ({ area, span, beforeUnixS, ...choice }) => loadWind(choice, area, span, beforeUnixS),
   offerEnsemble,
   loadEnsemble: async ({ area, span }) =>

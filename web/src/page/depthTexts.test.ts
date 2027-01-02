@@ -146,13 +146,13 @@ test('the legs of the saved file are only as well checked as the route', () => {
     describeLegs({ kind: 'done', value }, { leastDepth, lengthNm: 100 });
   const keep =
     'Its legs keep off the land and out of water charted as shallower than 12 ft, so it has more points than the log.';
-  expect(legs(CLEAR)).toBe(`${keep} It was not checked for buoys or traffic.`);
+  expect(legs(CLEAR)).toBe(`${keep} It was not checked for bridges, buoys or traffic.`);
   expect(legs({ ...CLEAR, noChart: part(0.1, 2, 4), coarseChart: part(0.05, 5, 6) })).toBe(
-    `${keep} For 15 nm the depth was not checked. It was not checked for buoys or traffic.`,
+    `${keep} For 15 nm the depth was not checked. It was not checked for bridges, buoys or traffic.`,
   );
   expect(legs({ ...CLEAR, noChart: part(1, 0, 9) })).toContain('The depth was not checked.');
   expect(legs(CLEAR, 'off')).toBe(
-    'Its legs keep off the land, so it has more points than the log. It was not checked for depth, buoys or traffic.',
+    'Its legs keep off the land, so it has more points than the log. It was not checked for depth, bridges, buoys or traffic.',
   );
   const unknown = describeLegs({ kind: 'failed', problem: '' }, { leastDepth: '6ft', lengthNm: 9 });
   expect(unknown).toContain('The depth was not checked.');

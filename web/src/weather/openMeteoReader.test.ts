@@ -315,13 +315,15 @@ describe('readModelFile', () => {
     await expect(readNewest()).rejects.toThrow('u is in kn, but m/s was expected.');
   });
 
-  it('leaves gusts out after the hour where a model stops them', async () => {
+  it('leaves gusts out only for the hours where a model has none', async () => {
     uploadRun(NOON, RUN_TIME);
     bucket.uploadTestFile(`${NOON}gust.om`, 'v_without_hour_2');
     uploadMeta(NOON, RUN_TIME, [0, 1, 2]);
     await expect(readNewest()).rejects.toThrow('has no gust for hour 2');
-    const { integers } = await readNewest(0, 2, { ...TEST_MODEL, lastGustHour: 1 });
-    expect(integers.at(-1)).toBe(-32768);
+    const withGap = (fromHour: number, untilHour: number) =>
+      readNewest(0, 2, { ...TEST_MODEL, gustGap: { fromHour, untilHour } });
+    expect((await withGap(1, 3)).integers.at(-1)).toBe(-32768);
+    await expect(withGap(0, 2)).rejects.toThrow('has no gust for hour 2');
   });
 
   it('refuses a wind file that lacks an hour, and hours past the end of the run', async () => {

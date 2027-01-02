@@ -7,7 +7,7 @@ import { sailLegs } from './testTrack';
 const track = sailLegs([
   { headingDeg: 45, minutes: 120 },
   { headingDeg: -45, minutes: 60, windKn: 21 },
-]);
+]).map((point) => ({ ...point, gustKn: 27 }));
 const context = (more: Partial<LineContext> = {}): LineContext => ({
   changes: courseChanges(track),
   timeUnixS: 0,
@@ -41,6 +41,19 @@ test('gives the arrival in the zone of the finish and the rest in that of the st
     'Next change: Wed 20:00 to 315 T (tack, near here)',
     'Worst wind: 21 kn, Wed 20:00 (gusts to 27 kn, near here)',
   ]);
+});
+
+test('does not speak as if it knew all gusts where a part of the route has none', () => {
+  const route = (known: number, strongestGustKn: number | null) => {
+    const points = track.map((point, i) => (i < known ? point : { ...point, gustKn: null }));
+    const more = { finishUnixS: 180 * 60, markPoints: [90], summary: { strongestGustKn } };
+    return { route: { departureUnixS: 0, track: points, ...more } };
+  };
+  const worst = (...args: Parameters<typeof route>) =>
+    texts(basis('race', route(...args)), context())[2];
+  expect(worst(100, 27)).toContain('(highest known gust 27 kn, near here)');
+  expect(worst(0, null)).toContain('(gusts not in the forecast, near here)');
+  expect(worst(track.length, 27)).toContain('(gusts to 27 kn, near here)');
 });
 
 test('follows the slider and says when there is nothing left to change', () => {

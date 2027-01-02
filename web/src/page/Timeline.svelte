@@ -1,11 +1,13 @@
 <script lang="ts">
   import { formatDayTimeZone } from '../format/times';
   import { formatSpeed, formatWaves, formatWind } from '../format/units';
+  import { zoomToPaper } from '../chart/paper';
   import { windAt } from '../chart/windGrid';
   import type { Answer } from './answer.svelte';
   import { describeWind } from './rawWind';
   import type { Session } from './session.svelte';
   import { ticksOf } from './timeScale';
+  import WindGraph from './WindGraph.svelte';
   import { formatWindAngle, pointAt, windAngleDeg } from './trackPoints';
 
   const { session, answer }: { session: Session; answer: Answer } = $props();
@@ -14,6 +16,8 @@
   /** What a label such as "Sat 06:40" needs. */
   const LABEL_PX = 56;
   let widthPx = $state(800);
+  /** With the room at both sides. */
+  let fullWidthPx = $state(840);
 
   const zone = $derived(session.startZoneOf(answer));
   const ticks = $derived(ticksOf(answer.span, zone, widthPx / LABEL_PX));
@@ -36,12 +40,21 @@
 
 <svelte:window {onkeydown} />
 
-<section class="timeline" aria-label="Time">
+<section
+  class="timeline"
+  aria-label="Time"
+  bind:clientWidth={fullWidthPx}
+  style:--print-width="{widthPx}px"
+  style:--print-zoom={zoomToPaper(fullWidthPx)}
+>
   <ol class="scale" aria-hidden="true" bind:clientWidth={widthPx}>
     {#each ticks as { share, text, isDay } (share)}
       <li class={{ day: isDay }} style:left="{share * 100}%">{text}</li>
     {/each}
   </ol>
+  {#if answer.track.length > 1}
+    <WindGraph {answer} {widthPx} {zone} showsSteps={settings.layers.windShading} />
+  {/if}
   <input
     type="range"
     min="0"

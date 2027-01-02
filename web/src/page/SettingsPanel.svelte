@@ -8,7 +8,7 @@
 
   const LAYERS: Record<Layer, string> = {
     barbs: 'Wind barbs',
-    shading: 'Wind shading',
+    windShading: 'Wind shading',
     otherRoutes: 'Other routes',
     warnings: 'Warnings and storms',
     spareArea: 'Where the boat can be and lose at most 2 percent',

@@ -3,6 +3,7 @@
   import Chart from '../chart/Chart.svelte';
   import ChartMarker from '../chart/ChartMarker.svelte';
   import ChartPopup from '../chart/ChartPopup.svelte';
+  import ShyLabel from '../chart/ShyLabel.svelte';
   import { WIND_STEPS_KN } from '../chart/shading';
   import { formatDayTimeZone } from '../format/times';
   import { formatWind } from '../format/units';
@@ -10,6 +11,8 @@
   import type { Position } from '../position';
   import type { TrackPoint } from '../engine/engine';
   import { describeExample } from './answerTexts';
+  import BoatIcon from './BoatIcon.svelte';
+  import type { LatLonBox } from '../weather/cropping';
   import { readCorners, type PlaceField } from './form';
   import { placeAt } from './places';
   import PointInfo from './PointInfo.svelte';
@@ -63,12 +66,17 @@
   const isWorstInWest = $derived(
     track.filter(({ lonDeg }) => lonDeg > (worst?.lonDeg ?? 0)).length > track.length / 2,
   );
-  /** In the view of the example, so that the names of the towns in Florida are not cut off. */
-  const WEST_OF_EXAMPLE = { latDeg: 26.77, lonDeg: -80.5 };
+  /** In the view of the example, so that no name of a town in Florida is cut off. */
+  const CORNER_OF_EXAMPLE = { latDeg: 27.05, lonDeg: -80.65 };
   const places = $derived(shown?.basis.area?.cells ?? track);
   const isExample = $derived(shown !== null && shown.exampleOfUnixS !== null);
   // For a route this has to stay the same list, or the chart would move back to it by itself.
-  const view = $derived(isExample ? [...places, WEST_OF_EXAMPLE] : places);
+  const view = $derived(isExample ? [...places, CORNER_OF_EXAMPLE] : places);
+  /** What the chart shows. */
+  let seen = $state.raw<LatLonBox | null>(null);
+  $effect(() => {
+    if (shown?.wind.value && seen && layers.windShading) void shown.loadWindFor(seen);
+  });
   const ends = $derived(
     [form.from.place, form.to.place].filter((place) => place !== null) as Position[],
   );
@@ -123,11 +131,13 @@
     laylines={shown?.laylines ?? []}
     closedAreas={[...drawnAreas, ...storms.flatMap(({ closedAreas }) => closedAreas)]}
     leastDepth={settings.leastDepth}
+    marks={[...ends, ...(shown?.changes ?? [])]}
     {reach}
-    wind={shown?.wind.value ?? null}
+    wind={shown?.chartWind ?? null}
     unixS={shown?.timeUnixS ?? 0}
     showsBarbs={layers.barbs}
-    showsShading={layers.shading}
+    showsShading={layers.windShading}
+    onsee={(box: LatLonBox) => (seen = box)}
     onpick={(place: Position) => {
       picked = place;
       inspected = null;
@@ -157,9 +167,9 @@
       {/each}
       {#if worst}
         <ChartMarker {map} place={worst}>
-          <span class={{ label: true, left: !isWorstInWest }}>
+          <ShyLabel {map} place={worst} {boat} isLeftBetter={!isWorstInWest}>
             worst wind {formatWind(worst.windKn)}
-          </span>
+          </ShyLabel>
         </ChartMarker>
       {/if}
       {#each storms as { name, track: [now] } (name)}
@@ -190,9 +200,7 @@
       {@render end(map, form.to, 'Finish')}
       {#if boat}
         <ChartMarker {map} place={boat} headingDeg={boat.headingDeg}>
-          <svg class="boat-mark" width="18" height="24" viewBox="-9 -14 18 24" aria-hidden="true">
-            <path d="M0-13 7 9 0 5-7 9z" />
-          </svg>
+          <BoatIcon id={shown?.basis.boat.id ?? form.boatId} />
         </ChartMarker>
       {/if}
       {#if inspected && shown}
@@ -253,8 +261,9 @@
       {describeExample(shown.exampleOfUnixS, zone)}
     </p>
   {/if}
-  {#if layers.shading}
+  {#if layers.windShading}
     <ul class="legend" aria-label="Wind shading">
+      <li style:--step="var(--wind-unknown)">no wind data</li>
       <li>under {WIND_STEPS_KN[0]}</li>
       {#each WIND_STEPS_KN as knots, i (knots)}
         <li style:--step="var(--wind-{knots})">

@@ -33,6 +33,14 @@ const NOT_ON_CHARTS =
   'There is no margin for tide, waves or the boat. Rocks between the soundings, shoals that have moved and mistakes of old surveys are not on the charts.';
 const COARSE_CHART = `a chart of 1:${COARSEST_SCALE.toLocaleString('en-US')} or finer`;
 
+/** The box with these words, for a link to it. */
+export const DEPTH_BOX = 'depth';
+
+/** Whether a depth was asked for that nobody could check, or not yet, or not everywhere. */
+export function lacksDepth({ isAllChecked }: DepthText, leastDepth: LeastDepth): boolean {
+  return leastDepth !== 'off' && !isAllChecked;
+}
+
 /** Until it is known where there are charts, nothing counts as checked. */
 export function describeDepth(
   state: PartState<DepthReport>,
@@ -150,13 +158,13 @@ export function describeLegs(
   { leastDepth, lengthNm }: { leastDepth: LeastDepth; lengthNm: number },
 ): string {
   if (leastDepth === 'off') {
-    return 'Its legs keep off the land, so it has more points than the log. It was not checked for depth, buoys or traffic.';
+    return 'Its legs keep off the land, so it has more points than the log. It was not checked for depth, bridges, buoys or traffic.';
   }
   const share =
     state.kind === 'done' ? state.value.noChart.share + state.value.coarseChart.share : 1;
   const where = isAll(share) ? 'The' : `For ${formatDistance(share * lengthNm)} the`;
   const gap = share > 0 ? ` ${where} depth was not checked.` : '';
-  return `Its legs keep off the land and out of water charted as shallower than ${DEPTH_NAMES[leastDepth]}, so it has more points than the log.${gap} It was not checked for buoys or traffic.`;
+  return `Its legs keep off the land and out of water charted as shallower than ${DEPTH_NAMES[leastDepth]}, so it has more points than the log.${gap} It was not checked for bridges, buoys or traffic.`;
 }
 
 /** For a table with many routes. That depth is off stands above it. */

@@ -157,7 +157,8 @@ export class Session {
     this.#startFromNow();
     const answer = new Answer(basis, madeUnixS);
     answer.comparison.state = { kind: 'done', value: comparison };
-    answer.wind.state = { kind: 'done', value: wind };
+    answer.wind.state = { kind: 'done', value: wind.near };
+    answer.wideWind = wind.far;
     this.shown = answer;
   }
 

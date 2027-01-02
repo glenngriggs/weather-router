@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { dayChoices, stepCount, ticksOf } from './timeScale';
+import { dayChoices, shareOfSlider, stepCount, ticksOf } from './timeScale';
 
 const utcS = (text: string) => Date.parse(text) / 1000;
 const CHICAGO = 'America/Chicago';
@@ -19,7 +19,7 @@ test('labels full hours of the local clock, with the day at midnight', () => {
     '06',
     '09',
   ]);
-  expect(ticks[2]?.share).toBeCloseTo(6 / 29.12, 3);
+  expect(ticks[2]?.share).toBeCloseTo(24 / stepCount(29.12 * 3600));
   expect(ticks.filter(({ isDay }) => isDay)).toHaveLength(2);
 });
 
@@ -51,6 +51,13 @@ test('labels every second day of a long passage, over a clock change too', () =>
 test('has a last step for the rest of the time', () => {
   expect(stepCount(3600)).toBe(4);
   expect(stepCount(3601)).toBe(5);
+});
+
+test('puts a time where the slider has it, also in the short last step', () => {
+  const span = { fromUnixS: 0, untilUnixS: 2000 };
+  expect([0, 900, 1800, 1900, 2000].map((unixS) => shareOfSlider(span, unixS) * 3)).toEqual([
+    0, 1, 2, 2.5, 3,
+  ]);
 });
 
 test('lists days of the calendar at the start, not in UTC', () => {

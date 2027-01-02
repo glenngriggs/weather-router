@@ -32,7 +32,7 @@ export function ticksOf(
     if (!isShown || unixS <= fromUnixS) continue;
     const isDay = hour === 0;
     const text = isDay ? weekday(unixS, zone) : String(hour).padStart(2, '0');
-    ticks.push({ share: (unixS - fromUnixS) / (untilUnixS - fromUnixS), text, isDay });
+    ticks.push({ share: shareOfSlider({ fromUnixS, untilUnixS }, unixS), text, isDay });
   }
   const start = `${weekday(fromUnixS, zone)} ${formatClock(fromUnixS, zone).replace(/:00$/, '')}`;
   // The first label is longer than the others, and half of the last one must still fit.
@@ -46,6 +46,17 @@ export function ticksOf(
 /** Steps of the slider. The last one ends at the finish and can be shorter. */
 export function stepCount(durationS: number): number {
   return Math.ceil(durationS / SLIDER_STEP_S);
+}
+
+/** Where the slider stands at this time, from 0 to 1. All its steps are equally wide, also the last. */
+export function shareOfSlider(
+  { fromUnixS, untilUnixS }: { fromUnixS: number; untilUnixS: number },
+  unixS: number,
+): number {
+  const steps = stepCount(untilUnixS - fromUnixS);
+  const lastStepUnixS = fromUnixS + (steps - 1) * SLIDER_STEP_S;
+  if (unixS <= lastStepUnixS) return (unixS - fromUnixS) / SLIDER_STEP_S / steps;
+  return (steps - 1 + (unixS - lastStepUnixS) / (untilUnixS - lastStepUnixS)) / steps;
 }
 
 function weekday(unixS: number, zone: string): string {

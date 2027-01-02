@@ -3,7 +3,7 @@
 import exampleText from './example.json?raw';
 import type { Basis } from './answer.svelte';
 import { boatOf, loadTable } from './boats';
-import type { Example, ExampleFile } from './exampleFile';
+import { unpackWind, type Example, type ExampleFile } from './exampleFile';
 
 export async function loadExample(): Promise<Example> {
   const example = JSON.parse(exampleText) as ExampleFile;
@@ -16,5 +16,6 @@ export async function loadExample(): Promise<Example> {
     boat,
     plan: { ...plan, question: { ...plan.question, boatJson, leastDepth: 'off' } },
   };
-  return { basis, madeUnixS, comparison, wind };
+  const [near, far] = [unpackWind(wind.near), unpackWind(wind.far)];
+  return { basis, madeUnixS, comparison, wind: { near, far } };
 }

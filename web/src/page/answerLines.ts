@@ -1,13 +1,14 @@
 /** The three or four lines at the top of the logbook. */
 
 import { strongestWindIn, type WindGrid } from '../chart/windGrid';
+import type { TrackPoint } from '../engine/engine';
 import { formatDayTime, formatDayTimeZone, formatDuration } from '../format/times';
 import { formatDistance, formatWind } from '../format/units';
 import type { Position } from '../position';
 import type { Basis } from './answer.svelte';
 import { furthestCell } from './answerTexts';
 import { nextChange, type CourseChange } from './courseChanges';
-import { strongestWind } from './trackPoints';
+import { knowsAllGusts, strongestWind } from './trackPoints';
 
 export interface AnswerLine {
   term: string;
@@ -38,7 +39,6 @@ function routeLines({ route, plan, spareS }: Basis, context: LineContext): Answe
   const { departureUnixS, finishUnixS, track, markPoints, summary } = route;
   const { mode } = plan.question;
   const worst = strongestWind(track);
-  const gusts = summary.strongestGustKn;
   const turn = spareS === null ? undefined : track[markPoints[0] ?? 0];
   const lines: AnswerLine[] = [
     {
@@ -50,7 +50,7 @@ function routeLines({ route, plan, spareS }: Basis, context: LineContext): Answe
     {
       term: 'Worst wind',
       value: `${formatWind(worst.windKn)}, ${formatDayTime(worst.timeUnixS, startZone)}`,
-      detail: `${gusts === null ? 'gusts not in the forecast' : `gusts to ${formatWind(gusts)}`}, ${near(worst)}`,
+      detail: `${describeGusts(track, summary.strongestGustKn)}, ${near(worst)}`,
     },
   ];
   if (mode === 'departure') {
@@ -62,6 +62,11 @@ function routeLines({ route, plan, spareS }: Basis, context: LineContext): Answe
     lines.unshift({ term: 'Turn', value, detail: near(turn) });
   }
   return lines;
+}
+
+function describeGusts(track: TrackPoint[], highestKn: number | null): string {
+  if (highestKn === null) return 'gusts not in the forecast';
+  return `${knowsAllGusts(track) ? 'gusts to' : 'highest known gust'} ${formatWind(highestKn)}`;
 }
 
 function describeSpare(spareS: number): string {

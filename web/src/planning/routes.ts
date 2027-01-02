@@ -11,6 +11,7 @@ import type {
 import { nameLand } from '../depth/depthNames';
 import type { LeastDepth } from '../land/landFolder';
 import { formatPosition } from '../places/coordinates';
+import { joinNames } from '../format/names';
 import { formatDayTimeZone } from '../format/times';
 import { formatWaves, formatWind, formatWindLimit, type HeightUnit } from '../format/units';
 import { missingLimits, type Mode, type PassageLimit } from './boats';
@@ -45,7 +46,7 @@ export function checkQuestion({ mode, limits, performanceFactor }: Question): vo
   const missing = missingLimits(limits, mode).map((name) => PASSAGE_LIMIT_NAMES[name]);
   if (missing.length > 0) {
     throw new Error(
-      `${MODE_NAMES[mode]} needs a limit for ${missing.join(' and ')}. We found none for this boat, so set your own.`,
+      `${MODE_NAMES[mode]} needs a limit for ${joinNames(missing)}. We found none for this boat, so set your own.`,
     );
   }
 }
@@ -168,7 +169,7 @@ type LimitResults = Pick<Route, 'brokenLimits' | 'uncheckedLimits'>;
 
 /** How a route does against the limits, for a table. Only "kept" means that all were checked. */
 export function nameLimits({ brokenLimits, uncheckedLimits }: LimitResults): string {
-  const unchecked = uncheckedLimits.map(({ limit }) => LIMIT_WORDS[limit].name).join(' and ');
+  const unchecked = joinNames(uncheckedLimits.map(({ limit }) => LIMIT_WORDS[limit].name));
   const words = [
     ...(brokenLimits.length > 0 ? ['broken'] : []),
     ...(unchecked === '' ? [] : [`not checked: ${unchecked}`]),

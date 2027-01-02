@@ -19,8 +19,8 @@ export interface OpenMeteoModel {
   folder: string;
   variables: StoredVariables;
   gust?: string;
-  /** Gusts end sooner than the wind in some models. */
-  lastGustHour?: number;
+  /** Between these two hours of a run there is wind but no gust. Both of them still have one. */
+  gustGap?: { fromHour: number; untilHour: number };
   /** Set if the gusts are for one moment. They are then raised to this many times the wind. */
   leastGustFactor?: number;
   /** Set to take the steady habits of HRRR out of its wind. */
@@ -236,16 +236,17 @@ export const ECMWF: OpenMeteoModel = {
 
 /**
  * ECMWF every 3 hours on a coarser grid, for oceans. All hours of the fine grid from the West
- * Coast to Hawaii would be a download of about 100 MB. Its grid is stored like the AIFS one.
+ * Coast to Hawaii would be a download of about 100 MB. Its grid is stored like the AIFS one. ECMWF
+ * has another name for the gusts from hour 93 to 144, and the bucket does not have those.
  */
 export const ECMWF_OCEAN: OpenMeteoModel = {
   name: 'ECMWF',
   folder: 'ecmwf_ifs025',
   variables: U_V,
   gust: GUST,
-  lastGustHour: 90,
+  gustGap: { fromHour: 90, untilHour: 150 },
   notice:
-    'This passage is long, so ECMWF wind comes from its coarser grid. It has gusts for the first 90 hours only, and each one covers just the last of 3 hours. Real gusts can be stronger.',
+    'This passage is long, so ECMWF wind comes from its coarser grid. Until hour 90 of the forecast its gusts cover only the last of every 3 hours, so real gusts can be stronger. From hour 90 to 144 it has no gusts.',
   windAxes: 'true_north',
   grid: QUARTER_DEGREE,
   marginCells: ROUNDING_MARGIN_CELLS,

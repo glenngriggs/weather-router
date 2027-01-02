@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { gridLines, lineOf, outlineOf } from './chartShapes';
+import { gridLines, gridNames, lineOf, outlineOf } from './chartShapes';
 
 const at = (latDeg: number, lonDeg: number) => ({ latDeg, lonDeg });
 
@@ -60,4 +60,19 @@ test('names the lines of the grid', () => {
     '179 45 W',
     '179 30 W',
   ]);
+});
+
+test('writes the names of the grid next to the corner of the chart', () => {
+  const lines = gridLines({ southDeg: 41.2, westDeg: -71.8, northDeg: 42.3, eastDeg: -70.9 });
+  const names = gridNames(lines, { latDeg: 41.3, lonDeg: -71.7 });
+  expect(names).toHaveLength(lines.length);
+  const find = (label: string) => names.find(({ properties }) => properties.label === label);
+  expect(find('42 N')).toMatchObject({
+    properties: { turnDeg: 0 },
+    geometry: { coordinates: [-71.7, 42] },
+  });
+  expect(find('71 W')).toMatchObject({
+    properties: { turnDeg: -90 },
+    geometry: { coordinates: [-71, 41.3] },
+  });
 });

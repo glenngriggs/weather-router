@@ -3,16 +3,17 @@
   import 'maplibre-gl/dist/maplibre-gl.css';
   import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
   import { Protocol } from 'pmtiles';
-  import type { FeatureCollection } from 'geojson';
+  import type { Feature, FeatureCollection } from 'geojson';
   import { untrack, type Snippet } from 'svelte';
   import { DEPTH_NAMES } from '../depth/depthNames';
   import type { AreaAnswer } from '../engine/engine';
   import type { LeastDepth } from '../land/landFolder';
   import type { Colors } from '../page/settings';
   import { boxAround } from '../passageArea';
-  import type { Position } from '../position';
+  import { normalizeLonDeg, type Position } from '../position';
+  import type { LatLonBox } from '../weather/cropping';
   import { barbName, drawBarb } from './barbs';
-  import { areaOf, collect, gridLines, lineOf, outlineOf } from './chartShapes';
+  import { areaOf, collect, gridLines, gridNames, lineOf, outlineOf, pointOf } from './chartShapes';
   import {
     chartLayers,
     chartStyle,
@@ -21,8 +22,9 @@
     pageColor,
     type ShapeName,
   } from './chartStyle';
-  import { shadeWind } from './shading';
-  import { windAt, type WindGrid } from './windGrid';
+  import { zoomToPaper } from './paper';
+  import { shadeWind, type Scene } from './shading';
+  import { windMapOf, type ChartWind, type WindMap } from './windMap';
 
   interface Props {
     colors: Colors;
@@ -36,12 +38,16 @@
     closedAreas: Position[][];
     /** Water that is shallower on the charts is drawn in another color. */
     leastDepth?: LeastDepth;
+    /** What stands on the chart on top of it. Names and numbers keep off these places. */
+    marks?: Position[];
     /** Where the boat can be, drawn as one outline. */
     reach: AreaAnswer[];
-    wind: WindGrid | null;
+    wind: ChartWind | null;
     unixS: number;
     showsBarbs: boolean;
     showsShading: boolean;
+    /** What is on the chart once it stands still. */
+    onsee?: (box: LatLonBox) => void;
     onpick: (place: Position) => void;
     /** Null if the pointer is not on the best route. */
     onhover: (place: Position | null) => void;
@@ -57,24 +63,30 @@
     laylines,
     closedAreas,
     leastDepth = 'off',
+    marks = [],
     reach,
     wind,
     unixS,
     showsBarbs,
     showsShading,
+    onsee,
     onpick,
     onhover,
     children,
   }: Props = $props();
 
   const BARB_EVERY_PX = 60;
+  /** From the left and from the bottom to the middle of the names of the grid. */
+  const GRID_NAME_PX = 60;
   /** Below is room for three warnings under a point of the route, above the credit of the map. */
   const VIEW_PADDING_PX = { top: 48, right: 48, bottom: 96, left: 48 };
   const VIEW_MARGIN_NM = 2;
   const HOVER_PX = 12;
   const SPOT_PX = 60;
-  /** A little less than A4 and Letter have between their margins. */
-  const PAPER_WIDTH_PX = 680;
+  /** The shading goes on for this share of the chart past each side, for moving it. */
+  const BESIDE_SHARE = 0.25;
+  /** Zoomed in further than this, the edges of the shading need finer steps. */
+  const FINER_AFTER = 1.5;
   const PIXEL_RATIO = Math.max(1, Math.round(window.devicePixelRatio));
 
   // Vite moves the worker of the map library, so it has to be told where it is.
@@ -86,6 +98,8 @@
   let isShallowMissing = $state(false);
   /** Where barbs stand: evenly on the screen, over water only. */
   let barbPlaces = $state.raw<Position[]>([]);
+  /** For which the shading is drawn. */
+  let scene = $state.raw<Scene | null>(null);
 
   function showMap(container: HTMLDivElement) {
     let newMap: maplibregl.Map;
@@ -108,12 +122,22 @@
     newMap.touchZoomRotate.disableRotation();
     newMap.keyboard.disableRotation();
     newMap.setMissingStyleImageResolver((id) => {
-      const picture = drawBarb(id, pageColor('gray'), PIXEL_RATIO);
+      const picture = drawBarb(
+        id,
+        { color: pageColor('gray'), halo: pageColor('paper') },
+        PIXEL_RATIO,
+      );
       if (picture && !newMap.hasImage(id))
         newMap.addImage(id, picture, { pixelRatio: PIXEL_RATIO });
     });
     let hasMoved = true;
-    newMap.on('move', () => (hasMoved = true));
+    newMap.on('move', () => {
+      hasMoved = true;
+      // An effect below moves the map too, and must not run again because of this.
+      untrack(() => {
+        if (scene && !holds(scene, seenOn(newMap))) scene = sceneOn(newMap);
+      });
+    });
     // Before that, the land is not there yet and barbs would stand on it.
     newMap.on('idle', () => {
       if (hasMoved) redrawView(newMap);
@@ -150,7 +174,7 @@
     const { clientWidth, clientHeight } = container;
     chart.style.setProperty('--print-width', `${clientWidth}px`);
     chart.style.setProperty('--print-height', `${clientHeight}px`);
-    chart.style.setProperty('--print-zoom', String(Math.min(1, PAPER_WIDTH_PX / clientWidth)));
+    chart.style.setProperty('--print-zoom', String(zoomToPaper(clientWidth)));
     map.redraw();
   }
 
@@ -176,10 +200,59 @@
       }
     }
     barbPlaces = places;
+    const seen = seenOn(on);
+    if (!scene || !holds(scene, seen) || isCoarse(scene, seen)) scene = sceneOn(on);
+    onsee?.({
+      ...seen,
+      westDeg: normalizeLonDeg(seen.westDeg),
+      eastDeg: normalizeLonDeg(seen.eastDeg),
+    });
     const bounds = on.getBounds();
     const [southDeg, westDeg] = [bounds.getSouth(), bounds.getWest()];
     const box = { southDeg, westDeg, northDeg: bounds.getNorth(), eastDeg: bounds.getEast() };
-    draw(on, 'grid', collect(gridLines(box)));
+    const lines = gridLines(box);
+    const corner = on.unproject([GRID_NAME_PX, on.getContainer().clientHeight - GRID_NAME_PX]);
+    const names = gridNames(lines, { latDeg: corner.lat, lonDeg: corner.lng });
+    draw(on, 'grid', collect<Feature>([...lines, ...names]));
+  }
+
+  function seenOn(on: maplibregl.Map): Scene {
+    const bounds = on.getBounds();
+    const [westDeg, eastDeg] = [bounds.getWest(), bounds.getEast()];
+    return {
+      southDeg: bounds.getSouth(),
+      northDeg: bounds.getNorth(),
+      westDeg,
+      eastDeg,
+      pxPerDeg: on.getContainer().clientWidth / (eastDeg - westDeg),
+    };
+  }
+
+  /** What is seen, and a part of the chart more on every side. */
+  function sceneOn(on: maplibregl.Map): Scene {
+    const { southDeg, northDeg, westDeg, eastDeg, pxPerDeg } = seenOn(on);
+    const besideDeg = [northDeg - southDeg, eastDeg - westDeg].map((deg) => deg * BESIDE_SHARE);
+    const [up = 0, right = 0] = besideDeg;
+    return {
+      southDeg: southDeg - up,
+      northDeg: northDeg + up,
+      westDeg: westDeg - right,
+      eastDeg: eastDeg + right,
+      pxPerDeg,
+    };
+  }
+
+  function holds(one: Scene, other: Scene): boolean {
+    return (
+      one.southDeg <= other.southDeg &&
+      one.northDeg >= other.northDeg &&
+      one.westDeg <= other.westDeg &&
+      one.eastDeg >= other.eastDeg
+    );
+  }
+
+  function isCoarse(drawn: Scene, seen: Scene): boolean {
+    return seen.pxPerDeg > FINER_AFTER * drawn.pxPerDeg;
   }
 
   function draw(on: maplibregl.Map | undefined, name: ShapeName, shapes: FeatureCollection) {
@@ -196,18 +269,20 @@
     return nearest;
   }
 
-  const barbs = $derived(
-    barbPlaces.flatMap((place) => {
-      const here = wind && showsBarbs ? windAt(wind, place, unixS) : null;
+  function barbsOf(now: WindMap, places: Position[], names: Colors): Feature[] {
+    return places.flatMap((place) => {
+      const here = now.at(place);
       if (!here) return [];
-      const picture = barbName(here.speedKn, place.latDeg, colors);
       return {
         type: 'Feature' as const,
-        properties: { picture, fromDeg: here.fromDeg },
+        properties: {
+          picture: barbName(here.speedKn, place.latDeg, names),
+          fromDeg: here.fromDeg,
+        },
         geometry: { type: 'Point' as const, coordinates: [place.lonDeg, place.latDeg] },
       };
-    }),
-  );
+    });
+  }
 
   /** The page has its new colors before the chart hears of them. */
   function paint(on: maplibregl.Map | undefined, name: Colors) {
@@ -243,12 +318,34 @@
     if (!isSeen || isSpot) map.fitBounds(bounds, { padding: VIEW_PADDING_PX, animate: false });
   });
 
+  /**
+   * The boat and the numbers follow the slider at once. The colors take longer, and come right after
+   * the browser has shown those.
+   */
+  function afterNextFrame(work: () => void): () => void {
+    let timer: ReturnType<typeof setTimeout>;
+    const frame = requestAnimationFrame(() => {
+      timer = setTimeout(work);
+    });
+    return () => {
+      cancelAnimationFrame(frame);
+      clearTimeout(timer);
+    };
+  }
+
   $effect(() => {
-    draw(map, 'barbs', collect(barbs));
+    const now = wind && { grids: wind, unixS };
+    const [on, places, part] = [map, showsBarbs ? barbPlaces : [], showsShading ? scene : null];
+    const names = colors;
+    return afterNextFrame(() => {
+      const windNow = now && windMapOf(now.grids, now.unixS);
+      draw(on, 'barbs', collect(windNow ? barbsOf(windNow, places, names) : []));
+      draw(on, 'shading', windNow && part ? shadeWind(windNow, part) : collect([]));
+    });
   });
 
   $effect(() => {
-    draw(map, 'shading', wind && showsShading ? shadeWind(wind, unixS) : collect([]));
+    draw(map, 'marks', collect(marks.map(pointOf)));
   });
 
   $effect(() => {

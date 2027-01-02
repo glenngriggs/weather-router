@@ -9,17 +9,22 @@
   --ink: #1b1b1b;
   --gray: #4a4a4a;
   --line: #7a766b;
+  --nets: #958f81;
   --shallow: #cfe3ee;
   --route: #b0127b;
   /* Around labels on the chart. */
   --halo: #e9dfc3;
 
-  /* Wind shading, from 10 kn up in steps of 5. Under 10 kn stays water. */
-  --wind-10: #e2f6d0;
-  --wind-15: #c4e6a6;
-  --wind-20: #9bd4c2;
-  --wind-25: #72c7cc;
-  --wind-30: #90b3de;
+  /* Wind shading, as in shading.ts, in the order that most wind maps have. Under 10 kn stays water.
+     Each step is darker than the one before, so that color blind people too can follow it. */
+  --wind-unknown: #e6e4df;
+  --wind-10: #afcff0;
+  --wind-15: #94cdbf;
+  --wind-20: #a6c68d;
+  --wind-25: #cbb152;
+  --wind-30: #c8854f;
+  --wind-40: #ab534a;
+  --wind-50: #5f4f9e;
 
   --text: 16px;
   --text-small: 14px;
@@ -40,20 +45,27 @@
 /* App.svelte sets the attribute. */
 :root[data-colors='night'] {
   --paper: #000000;
-  --land: #240a06;
+  /* The ground is brown, so that it is not taken for wind, which is red. It has enough gray in it
+     that color blind people too can tell it from 20 to 25 kn. */
+  --land: #3c2c20;
   --water: #000000;
   --ink: #ee4a34;
   --gray: #dc3f2b;
   --line: #b63828;
-  --shallow: #45160d;
+  --nets: #8a2a1c;
+  /* Gray enough that color blind people too can tell it from the reds of the wind. */
+  --shallow: #585450;
   --route: #ff8f7e;
   --halo: #000000;
 
-  --wind-10: #1a0604;
-  --wind-15: #2c0c07;
-  --wind-20: #3e120b;
-  --wind-25: #4e170f;
-  --wind-30: #581a11;
+  --wind-unknown: #1e1e1e;
+  --wind-10: #1c0603;
+  --wind-15: #300b06;
+  --wind-20: #451209;
+  --wind-25: #5a180d;
+  --wind-30: #701f11;
+  --wind-40: #943808;
+  --wind-50: #b85818;
 
   --route-width: 3.5px;
 
@@ -213,11 +225,25 @@ button.plain {
   white-space: nowrap;
 }
 
+/* It takes the room that is left in its line. If that is enough, its word stands before the icon.
+   Without it the field is 40 pixels shorter, and never needs one more line because of the word. */
+.fields .boat-field {
+  container-type: inline-size;
+  flex: 1 1 352px;
+  max-width: min(392px, 100%);
+}
+
+@container (max-width: 391px) {
+  .boat-word {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+}
+
 /* The closed list only has to fit the chosen boat. Open, it is as wide as the longest name. */
 .fields .boat {
-  width: 318px;
+  flex: 1 1 318px;
   min-width: 0;
-  max-width: 100%;
   font-size: var(--text-small);
 }
 
@@ -305,6 +331,8 @@ button.plain {
 
 .chart {
   position: relative;
+  display: flex;
+  flex-direction: column;
   overflow: hidden;
   min-height: 0;
   background: var(--land);
@@ -312,8 +340,8 @@ button.plain {
 
 /* Over the settings of the map library, which come later in the page. */
 .chart .map {
-  position: absolute;
-  inset: 0;
+  position: relative;
+  flex: auto;
   font: inherit;
 }
 
@@ -356,8 +384,9 @@ button.plain {
   max-width: 240px;
 }
 
-/* The boat stands on everything else, and an end that can be dragged on a point of the route. */
-.maplibregl-marker:has(.end) {
+/* The boat stands on everything else. An end that can be dragged and the words of a label stand on a
+   point of the route. */
+.maplibregl-marker:has(.end, .label) {
   z-index: 1;
 }
 
@@ -389,9 +418,38 @@ button.plain {
 
 .boat-mark {
   display: block;
+  flex: none;
   fill: var(--ink);
   stroke: var(--paper);
+  stroke-width: 2;
+  paint-order: stroke;
   pointer-events: none;
+}
+
+.boat-mark .nets {
+  fill: var(--nets);
+}
+
+.boat-mark .cockpit {
+  fill: var(--paper);
+}
+
+/* So that it stands out from the colors of a storm. */
+.chart .boat-mark {
+  stroke-width: 4;
+}
+
+/* On top again without the outline, which would cut the nets off from the hulls. */
+.boat-mark .nets,
+.boat-mark .cockpit,
+.boat-mark .hulls {
+  stroke: none;
+}
+
+h1 .boat-mark {
+  display: inline-block;
+  margin: -4px 0;
+  vertical-align: middle;
 }
 
 .chart .label {
@@ -419,13 +477,10 @@ button.plain {
 
 .legend {
   display: flex;
-  gap: var(--space-2);
-  position: absolute;
-  left: 0;
-  bottom: 0;
+  flex-wrap: wrap;
+  gap: 0 var(--space-2);
   padding: var(--space-1) var(--space-2);
-  border: 1px solid var(--line);
-  border-width: 1px 1px 0 0;
+  border-top: 1px solid var(--line);
   background: var(--paper);
   font-size: var(--text-small);
 }
@@ -506,6 +561,58 @@ button.plain {
 
 .scale .day {
   font-weight: 700;
+}
+
+.wind-graph {
+  position: relative;
+  height: 50px;
+  margin: 0 calc(var(--thumb) / 2);
+}
+
+/* Out of the flow, or its width would keep the page from getting narrower. */
+.wind-graph svg {
+  position: absolute;
+  bottom: 0;
+  overflow: visible;
+  fill: none;
+  stroke: var(--ink);
+  font-size: var(--text-small);
+}
+
+.wind-graph .step {
+  fill: var(--step);
+  stroke: none;
+}
+
+.wind-graph .level {
+  stroke: var(--line);
+  stroke-dasharray: 1 5;
+}
+
+.wind-graph .gusts {
+  stroke: var(--gray);
+  stroke-dasharray: 3 3;
+}
+
+.wind-graph circle,
+.wind-graph text {
+  fill: var(--ink);
+  stroke: none;
+}
+
+.wind-graph .highest {
+  font-weight: 700;
+  stroke: var(--paper);
+  stroke-width: 4px;
+  paint-order: stroke;
+}
+
+/* The line of the slider is where the graph has no wind, and a click in the graph moves the slider. */
+.timeline .wind-graph + input {
+  position: relative;
+  height: 62px;
+  margin-top: -50px;
+  padding-top: 38px;
 }
 
 .timeline input {
@@ -814,14 +921,12 @@ tr.best > * {
 
   /* Room for the fields above it and the time below it. */
   .chart .map {
-    position: relative;
     height: 55vh;
     min-height: 320px;
   }
 
-  /* Between the chart and the time, because on a narrow chart they would hide the route. */
-  .depth-key,
-  .legend {
+  /* Between the chart and the time, because on a narrow chart it would hide the route. */
+  .depth-key {
     position: static;
     max-width: none;
     border-width: 1px 0 0;
@@ -829,6 +934,16 @@ tr.best > * {
 
   .status {
     border-left: 0;
+  }
+
+  .wind-graph {
+    height: 46px;
+  }
+
+  .timeline .wind-graph + input {
+    height: 58px;
+    margin-top: -46px;
+    padding-top: 34px;
   }
 
   .status .notice {
@@ -861,7 +976,15 @@ tr.best > * {
 
   th,
   td {
-    padding: var(--space-1) 2px;
+    padding: var(--space-1);
+  }
+
+  :is(th, td):first-child {
+    padding-left: 0;
+  }
+
+  :is(th, td):last-child {
+    padding-right: 0;
   }
 
   .wrap button {
@@ -875,7 +998,7 @@ tr.best > * {
 }
 
 @media print {
-  /* Chart.svelte sets these. */
+  /* Chart.svelte and Timeline.svelte set these. */
   .chart {
     width: var(--print-width);
     zoom: var(--print-zoom);
@@ -885,6 +1008,14 @@ tr.best > * {
   .chart .map {
     height: var(--print-height);
     min-height: 0;
+  }
+
+  /* The graph is drawn for the width on the screen, and the hours above it have to stay with it. */
+  .timeline {
+    box-sizing: content-box;
+    width: calc(var(--print-width) + var(--thumb));
+    zoom: var(--print-zoom);
+    print-color-adjust: exact;
   }
 }
 

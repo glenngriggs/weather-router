@@ -55,9 +55,11 @@
     document.getElementById('main')?.focus();
   }
 
-  function goToLogbook() {
+  /** To a box of the logbook, or to its start. */
+  function goToLogbook(box?: string) {
     logbook?.focus({ preventScroll: true });
-    logbook?.scrollIntoView();
+    const target = box === undefined ? null : document.getElementById(box);
+    (target ?? logbook)?.scrollIntoView();
   }
 </script>
 
@@ -76,7 +78,15 @@
   <TopRow {session} />
   <main class="chart-page" id="main" tabindex="-1">
     <h1 class="skip">Weather router for sailboats</h1>
-    <button type="button" class="skip" onclick={goToLogbook}>Skip the chart</button>
+    <button
+      type="button"
+      class="skip"
+      onclick={() => {
+        goToLogbook();
+      }}
+    >
+      Skip the chart
+    </button>
     <div class="status">
       <RunStatus {session} />
       {#if session.shown}

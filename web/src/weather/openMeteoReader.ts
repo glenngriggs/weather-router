@@ -418,7 +418,7 @@ interface TimeStep {
 /**
  * Pairs the hours by their time, never by their position. ECMWF gusts have no value for the
  * hour the run starts, so their first value belongs to hour 1. No other hour may be missing,
- * unless the model is known to stop its gusts early.
+ * unless the model is known to have no gusts then.
  */
 function matchTimes(
   run: ForecastRun,
@@ -430,8 +430,9 @@ function matchTimes(
     const stored = storedTimesUnixS.indexOf(time);
     if (stored >= 0) return [{ stored, wanted }];
     const hour = (time - run.timeUnixS) / SECONDS_PER_HOUR;
-    const { gust, lastGustHour = Infinity } = run.model;
-    if (name === gust && (hour === 0 || hour > lastGustHour)) return [];
+    const { gust, gustGap } = run.model;
+    const isInGap = gustGap && hour > gustGap.fromHour && hour < gustGap.untilHour;
+    if (name === gust && (hour === 0 || isInGap)) return [];
     throw new Error(`${runLabel(run)} has no ${name} for hour ${hour}.`);
   });
 }
