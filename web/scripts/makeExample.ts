@@ -13,7 +13,8 @@ const OUTPUT = new URL('../src/page/example.json', import.meta.url);
 const SITE = '/weather-router/';
 /** The wind is for the eye only, and this is half of what the page makes for itself. */
 const WIND_CELLS = 20;
-const LEAVE_AFTER_HOURS = 12;
+/** Long enough to choose a start at which the boat has to tack, or the chart shows little. */
+const LEAVE_AFTER_HOURS = 36;
 
 const vite = await createServer({ server: { middlewareMode: true }, appType: 'custom' });
 const load = <Module>(path: string) => vite.ssrLoadModule(path) as Promise<Module>;
@@ -22,7 +23,8 @@ readSiteFromDisk();
 await runWorkersHere();
 
 const { boatOf, loadTable } = await load<typeof import('../src/page/boats')>('/src/page/boats.ts');
-const { firstTimes, toPlan } = await load<typeof import('../src/page/form')>('/src/page/form.ts');
+const { emptyMark, firstTimes, toPlan } =
+  await load<typeof import('../src/page/form')>('/src/page/form.ts');
 const { fieldOf } = await load<typeof import('../src/page/session.svelte')>(
   '/src/page/session.svelte.ts',
 );
@@ -31,15 +33,23 @@ const { FIRST_SETTINGS } =
 const { roundNumbers, thinRoute } = await load<typeof import('../src/page/exampleFile')>(
   '/src/page/exampleFile.ts',
 );
+const { placeAt } = await load<typeof import('../src/page/places')>('/src/page/places.ts');
 const { Planner } = await load<typeof import('../src/planning/plan')>('/src/planning/plan.ts');
 const { makeWindGrid } =
   await load<typeof import('../src/chart/windGrid')>('/src/chart/windGrid.ts');
 const { boxAround } = await load<typeof import('../src/passageArea')>('/src/passageArea.ts');
 
-// Deep water all the way, so the route also makes sense to someone with a chart.
-const zone = 'America/New_York';
-const from = { label: 'Egmont Key, Florida', latDeg: 27.6, lonDeg: -82.85, zone };
-const to = { label: 'Dry Tortugas, Florida', latDeg: 24.66, lonDeg: -82.86, zone };
+// The finish is outside the reef, so the whole route is in deep water.
+const from = {
+  label: 'Palm Beach, Florida',
+  latDeg: 26.77,
+  lonDeg: -80.0,
+  zone: 'America/New_York',
+};
+const to = { label: 'Off Hope Town, Abaco', latDeg: 26.53, lonDeg: -76.8, zone: 'America/Nassau' };
+// Hole in the Wall, the southern tip of Abaco. Without it the shortest way is over the shallow Little
+// Bahama Bank, which the router does not keep out of.
+const tip = placeAt({ latDeg: 25.8, lonDeg: -77.17 });
 const boat = boatOf('f-27');
 const madeUnixS = Math.round(Date.now() / 1000);
 const form: Form = {
@@ -47,10 +57,10 @@ const form: Form = {
   to: fieldOf(to),
   boatId: boat.id,
   mode: 'race',
-  ...firstTimes(madeUnixS + LEAVE_AFTER_HOURS * 3600, zone),
+  ...firstTimes(madeUnixS + LEAVE_AFTER_HOURS * 3600, from.zone),
   everyHours: 3,
   backBy: '18:00',
-  marks: [],
+  marks: [{ ...emptyMark(1), ...fieldOf(tip) }],
   areas: [],
 };
 const plan = toPlan(form, FIRST_SETTINGS, boat, await loadTable(boat, form.mode), madeUnixS);

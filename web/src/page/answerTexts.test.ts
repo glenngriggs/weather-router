@@ -119,15 +119,20 @@ const only = (model: string, hours: number) =>
 const STRAIGHT = { ...only('', 90), name: 'Straight' };
 
 test('says at the top if one model alone takes more than a tenth longer or shorter', () => {
-  expect(describeDoubt(route(34.2), [only('ECMWF', 40.4), STRAIGHT])).toBe(
-    'The forecasts do not agree. The best route takes 34h12, and with the wind of ECMWF only it takes 40h24. Nobody knows yet which is right.',
+  expect(describeDoubt(route(34.2), [only('ECMWF', 40.4), STRAIGHT])).toEqual({
+    title: 'The forecasts do not agree.',
+    details:
+      'The best route takes 34h12, and with the wind of ECMWF only it takes 40h24. Nobody knows yet which is right.',
+  });
+  expect(describeDoubt(route(40), [only('GFS', 34)])?.details).toContain(
+    'with the wind of GFS only',
   );
-  expect(describeDoubt(route(40), [only('GFS', 34)])).toContain('with the wind of GFS only');
   expect(describeDoubt(route(34), [only('ECMWF', 37), STRAIGHT])).toBeNull();
   const failed = { name: 'ECMWF only', route: null, problem: 'It ends.' } as unknown as OtherRoute;
-  expect(describeDoubt(route(34), [failed, STRAIGHT])).toBe(
-    'With the wind of ECMWF only, no route was found. It ends. So no second forecast stands behind the best route.',
-  );
+  expect(describeDoubt(route(34), [failed, STRAIGHT])).toEqual({
+    title: 'With the wind of ECMWF only, no route was found.',
+    details: 'It ends. So no second forecast stands behind the best route.',
+  });
   expect(describeDoubt(route(34), [])).toBeNull();
 });
 

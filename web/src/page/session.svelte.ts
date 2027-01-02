@@ -67,6 +67,8 @@ export class Session {
   #watched: Answer | null = null;
   /** The times that the page chose itself. The sailor has set others if they differ. */
   #ownTimes = '';
+  /** The start and finish of the example, and its marks, while the fields ask for it. */
+  #example: { ends: string; marks: string[] } | null = null;
 
   constructor() {
     const form = $state<Form>({
@@ -131,6 +133,12 @@ export class Session {
     const { form } = this;
     form.from = fieldOf(from);
     if (to) form.to = fieldOf(to);
+    form.marks = plan.question.course.marks.map((mark) => ({
+      ...emptyMark(++this.#lastId),
+      ...fieldOf(placeAt(mark)),
+      side: mark.side ?? 'any',
+    }));
+    this.#example = { ends: this.#ends(), marks: form.marks.map(asText) };
     form.boatId = boat.id;
     form.mode = plan.question.mode;
     this.#startFromNow();
@@ -138,6 +146,22 @@ export class Session {
     answer.comparison.state = { kind: 'done', value: comparison };
     answer.wind.state = { kind: 'done', value: wind };
     this.shown = answer;
+  }
+
+  /**
+   * After the start or the finish was changed. The marks of the example belong to its trip only, and a
+   * trip somewhere else would go around them. One that the sailor has changed stays.
+   */
+  leaveExample(): void {
+    const ends = this.#ends();
+    const example = this.#example;
+    if (!example || ends === example.ends) return;
+    this.form.marks = this.form.marks.filter((mark) => !example.marks.includes(asText(mark)));
+    this.#example = null;
+  }
+
+  #ends(): string {
+    return `${this.form.from.text}\n${this.form.to.text}`;
   }
 
   /** What the button does. A run that is still going on is stopped. */
@@ -398,6 +422,10 @@ async function withStormsOfNow({ from, plan }: Basis): Promise<Plan> {
   // There are only notices if the storms could not be loaded.
   if (now.notices.length > 0 && knewStorms) return { ...plan, stormNotices: [OLD_STORMS] };
   return withStorms(plan, now);
+}
+
+function asText({ text, side }: MarkField): string {
+  return `${text}, ${side}`;
 }
 
 export function fieldOf(place: Place): PlaceField {

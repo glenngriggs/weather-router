@@ -11,7 +11,7 @@ import {
 import { formatWind } from '../format/units';
 import { isInside, sampleRoute } from '../geometry';
 import type { Position } from '../position';
-import { foundIn, type Gap } from '../warnings/checked';
+import { foundIn, gapsIn, type Gap } from '../warnings/checked';
 import type { MarineWarning, RouteWarnings } from '../warnings/routeWarnings';
 import type { Whereabouts } from '../warnings/samples';
 import type { Storm } from '../warnings/storms';
@@ -36,8 +36,10 @@ export interface WarningTexts {
 /**
  * A Special Marine Warning is for sudden wind of 34 knots or more, or a waterspout. A Severe
  * Thunderstorm Warning is not in here, because it is for land. Around Guam a hurricane is a typhoon.
+ * The worst come first.
  */
-const DANGER = /\b(gale|storm|hurricane|typhoon|special marine)\b/i;
+const STORMS = [/\b(hurricane|typhoon)\b/i, /\bstorm\b/i];
+const DANGERS = [...STORMS, /\bgale\b/i, /\bspecial marine\b/i];
 /** Small next to the area of any storm. */
 const SAMPLE_EVERY_NM = 5;
 
@@ -63,16 +65,30 @@ export function joinWarnings(marine: MarineWarning[]): JoinedWarning[] {
   return joined;
 }
 
-/** What belongs at the top of the page: a warning of a gale or worse, or a storm on the way. */
+/** The place in the list of dangers. What is not one of them comes after all that are. */
+function rankOf(name: string): number {
+  const rank = DANGERS.findIndex((danger) => danger.test(name));
+  return rank < 0 ? DANGERS.length : rank;
+}
+
+/** What belongs at the top of the page, each with the worst first. */
+export interface StormDangers {
+  /** A storm on the way, and then warnings of a storm or a hurricane. */
+  storms: string[];
+  /** Warnings of a gale, and special marine warnings. */
+  gales: string[];
+}
+
 export function describeStormDangers(
   warnings: RouteWarnings,
   where: Whereabouts,
   zone: string,
-): string[] {
+): StormDangers {
   const area = Array.isArray(where) ? null : where.places;
   const samples =
     Array.isArray(where) && where.length > 0 ? sampleRoute(where, SAMPLE_EVERY_NM) : [];
-  const met = foundIn(warnings.storms).flatMap(({ name, closedAreas }) => {
+  const byRank = foundIn(warnings.storms).toSorted((a, b) => rankOf(a.name) - rankOf(b.name));
+  const met = byRank.flatMap(({ name, closedAreas }) => {
     if (area?.some((place) => closedAreas.some((closed) => isInside(place, closed)))) {
       return [
         `${name}: part of the area on the chart is where its center or its gales may go. Do not sail there.`,
@@ -86,14 +102,19 @@ export function describeStormDangers(
       `${name}: the route goes through the area where its center or its gales may go, ${span}. Do not sail it.`,
     ];
   });
-  const dangers = joinWarnings(marineIn(warnings)).filter(({ kind }) => DANGER.test(kind));
-  return [
-    ...met,
-    ...dangers.map(({ kind, places, boatThere }) => {
-      const where = places.length > 0 ? `: ${places.join('; ')}` : '';
-      return `${kind} ${area ? 'in this area' : 'on the route'} ${formatPeriod(boatThere, zone)}${where}.`;
-    }),
-  ];
+  const inForce = joinWarnings(marineIn(warnings));
+  const describe = (rank: number) =>
+    inForce
+      .filter(({ kind }) => rankOf(kind) === rank)
+      .map(({ kind, places, boatThere }) => {
+        const where = places.length > 0 ? `: ${places.join('; ')}` : '';
+        return `${kind} ${area ? 'in this area' : 'on the route'} ${formatPeriod(boatThere, zone)}${where}.`;
+      });
+  const lines = DANGERS.map((_, rank) => describe(rank));
+  return {
+    storms: [...met, ...lines.slice(0, STORMS.length).flat()],
+    gales: lines.slice(STORMS.length).flat(),
+  };
 }
 
 /** The closed areas are those that the route was told to keep out of. */
@@ -158,10 +179,36 @@ export function describeAge(warnings: RouteWarnings, zone: string): string {
 
 type Part = RouteWarnings[keyof RouteWarnings];
 
-function namePartsWhere(warnings: RouteWarnings, isMeant: (part: Part) => boolean): string {
-  const names = (Object.keys(PART_NAMES) as (keyof RouteWarnings)[])
+function listPartsWhere(warnings: RouteWarnings, isMeant: (part: Part) => boolean): string[] {
+  return (Object.keys(PART_NAMES) as (keyof RouteWarnings)[])
     .filter((part) => isMeant(warnings[part]))
     .map((part) => PART_NAMES[part]);
+}
+
+function namePartsWhere(warnings: RouteWarnings, isMeant: (part: Part) => boolean): string {
+  return joinNames(listPartsWhere(warnings, isMeant));
+}
+
+/**
+ * The parts that were not checked as they should be, such as after an outage. Water where nobody
+ * gives warnings, or days that are too far ahead, are no fault, and the logbook names them.
+ */
+export function listUncheckedParts(warnings: RouteWarnings): string[] {
+  return listPartsWhere(
+    warnings,
+    (part) => part !== null && gapsIn(part).some(({ stretch }) => !stretch),
+  );
+}
+
+/** Not if there is water where nobody gives warnings, or a day that is too far ahead for them. */
+export function coversAll(warnings: RouteWarnings): boolean {
+  return Object.values(warnings).every(
+    (part: Part) => !part || gapsIn(part).every(({ stretch }) => !stretch),
+  );
+}
+
+/** "marine warnings, storms and shallow banks" */
+export function joinNames(names: string[]): string {
   return [...names.slice(0, -2), names.slice(-2).join(' and ')].join(', ');
 }
 

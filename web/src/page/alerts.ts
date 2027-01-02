@@ -3,23 +3,99 @@
 import { explainDeparture } from '../planning/departures';
 import { describeDangers } from '../planning/routes';
 import type { Answer } from './answer.svelte';
-import { describeUncheckedLimit } from './answerTexts';
-import { describeBanks } from './depthTexts';
+import { describeDoubt, describeUncheckedLimit } from './answerTexts';
+import { describeBanks, describeDepth } from './depthTexts';
 import { describeHabits } from './rawWind';
-import { describeStormDangers } from './warningTexts';
+import { coversAll, describeStormDangers, joinNames, listUncheckedParts } from './warningTexts';
 
 type Shown = Pick<Answer, 'basis' | 'whereabouts' | 'warnings' | 'comparison' | 'wind' | 'depth'>;
 
-/** Why nobody should sail this, each in a line of its own. */
+/**
+ * Why nobody should sail this, each in a line of its own. First what the route itself does wrong, then
+ * storms, then banks and reefs that the router does not keep off, then gales. A phone shows only the
+ * first one above the chart.
+ */
 export function listDangers(
   { basis: { route, area, plan }, whereabouts, warnings, depth }: Shown,
   zone: string,
 ): string[] {
+  const { storms = [], gales = [] } = warnings
+    ? describeStormDangers(warnings, whereabouts, zone)
+    : {};
   return [
     ...(route ? describeDangers(route, zone, plan.question.leastDepth) : []),
+    ...storms,
     ...(depth.value ? describeBanks(depth.value, { zone, isArea: area !== null }) : []),
-    ...(warnings ? describeStormDangers(warnings, whereabouts, zone) : []),
+    ...gales,
   ];
+}
+
+export const NO_LIMITS_KEPT = 'No route keeps your limits. This is the closest one.';
+export const NOT_BACK_IN_TIME = 'The boat is not back in time.';
+export const OUTDATED = 'The fields have changed since this answer.';
+export const WARNINGS_CAN_COME = 'Do not leave on this answer yet. Warnings can still come.';
+
+/** Everything that speaks against sailing this. On a phone the first one stands above the chart. */
+export function listAlarms(answer: Shown, zone: string): string[] {
+  const { route, spareS } = answer.basis;
+  return [
+    ...listDangers(answer, zone),
+    ...(route && route.brokenLimits.length > 0 ? [NO_LIMITS_KEPT] : []),
+    ...(spareS !== null && spareS < 0 ? [NOT_BACK_IN_TIME] : []),
+  ];
+}
+
+/** Whether the route on the chart is the last word. */
+export function describeFirst(isSearching: boolean): string {
+  return isSearching
+    ? 'The full search is still running.'
+    : 'It is from a quick search. The full one did not finish.';
+}
+
+interface Now {
+  zone: string;
+  isOutdated: boolean;
+  isSearching: boolean;
+}
+
+/**
+ * On a phone these stand above the chart, after the worst danger: what has changed, and what nobody
+ * could look at. Only the first words of each, because the logbook has the rest.
+ */
+export function listShortNotices(answer: Shown, { zone, isOutdated, isSearching }: Now): string[] {
+  const { basis, warnings, comparison } = answer;
+  const { route, area, plan, newRun, isFirst } = basis;
+  const depth = describeDepth(answer.depth.state, {
+    leastDepth: plan.question.leastDepth,
+    lengthNm: route?.summary.sailedNm ?? null,
+    zone,
+  });
+  const unchecked = nameUnchecked(answer);
+  const doubt = route && describeDoubt(route, comparison.value?.others ?? []);
+  return [
+    ...(isOutdated ? [OUTDATED] : []),
+    ...(newRun ? [newRun] : []),
+    ...(isFirst ? [`First answer. ${describeFirst(isSearching)}`] : []),
+    ...(depth.isAllChecked ? [] : [depth.title]),
+    ...(warnings ? [] : ['Warnings were not checked.']),
+    ...(unchecked ? [`Not checked, or only in part: ${unchecked}.`] : []),
+    ...(warnings && !coversAll(warnings)
+      ? [`Warnings do not cover the whole ${area ? 'area' : 'route'}.`]
+      : []),
+    ...(doubt ? [doubt.title] : []),
+  ];
+}
+
+/** Empty if there is nothing. */
+function nameUnchecked({ basis, warnings, depth }: Shown): string {
+  return joinNames([
+    ...new Set([
+      ...(warnings ? listUncheckedParts(warnings) : []),
+      // The router could not keep out of storms that it did not know.
+      ...(basis.plan.stormNotices.length > 0 ? ['storms'] : []),
+      ...(depth.state.kind === 'failed' ? ['shallow banks'] : []),
+    ]),
+  ]);
 }
 
 /** Why it is this route: which search it is from, when to leave, and what else there is. */

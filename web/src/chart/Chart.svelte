@@ -73,6 +73,8 @@
   const VIEW_MARGIN_NM = 2;
   const HOVER_PX = 12;
   const SPOT_PX = 60;
+  /** A little less than A4 and Letter have between their margins. */
+  const PAPER_WIDTH_PX = 680;
   const PIXEL_RATIO = Math.max(1, Math.round(window.devicePixelRatio));
 
   // Vite moves the worker of the map library, so it has to be told where it is.
@@ -134,6 +136,21 @@
     return () => {
       newMap.remove();
     };
+  }
+
+  /**
+   * The browser throws the picture of the map away once it is on the screen, and would print an empty
+   * one. The boat and the names stand where they do on the screen, so the chart is printed as large
+   * as it is there, or smaller as a whole if the paper is not as wide.
+   */
+  function preparePrint() {
+    const chart = map?.getContainer().parentElement;
+    if (!map || !chart) return;
+    const { clientWidth, clientHeight } = chart;
+    chart.style.setProperty('--print-width', `${clientWidth}px`);
+    chart.style.setProperty('--print-height', `${clientHeight}px`);
+    chart.style.setProperty('--print-zoom', String(Math.min(1, PAPER_WIDTH_PX / clientWidth)));
+    map.redraw();
   }
 
   function boundsOf(places: Position[]): [number, number, number, number] | undefined {
@@ -250,6 +267,8 @@
     draw(map, 'lines', collect(lines));
   });
 </script>
+
+<svelte:window onbeforeprint={preparePrint} />
 
 {#if hasFailed}
   <p class="notice">

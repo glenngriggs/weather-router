@@ -48,15 +48,24 @@ const SAME_WIND_KN = 0.5;
 const NOBODY_KNOWS = 'obody knows yet which is right.';
 
 /** The most honest sign of doubt we have. Null if the models agree. */
-export function describeDoubt(best: Route, others: OtherRoute[]): string | null {
+export function describeDoubt(
+  best: Route,
+  others: OtherRoute[],
+): { title: string; details: string } | null {
   const single = others.find(({ name }) => name.endsWith(' only'));
   if (!single) return null;
   if (!single.route) {
-    return `With the wind of ${single.name}, no route was found. ${single.problem} So no second forecast stands behind the best route.`;
+    return {
+      title: `With the wind of ${single.name}, no route was found.`,
+      details: `${single.problem} So no second forecast stands behind the best route.`,
+    };
   }
   const [bestS, singleS] = [best, single.route].map(durationOf) as [number, number];
   if (Math.abs(singleS - bestS) <= DOUBT_SHARE * bestS) return null;
-  return `The forecasts do not agree. The best route takes ${formatSpan(bestS)}, and with the wind of ${single.name} it takes ${formatSpan(singleS)}. N${NOBODY_KNOWS}`;
+  return {
+    title: 'The forecasts do not agree.',
+    details: `The best route takes ${formatSpan(bestS)}, and with the wind of ${single.name} it takes ${formatSpan(singleS)}. N${NOBODY_KNOWS}`,
+  };
 }
 
 /** The ensemble has other wind than the best route, so their times cannot be compared as they are. */

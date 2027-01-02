@@ -12,6 +12,8 @@ import { formatPeriod } from './warningTexts';
 export interface DepthText {
   title: string;
   details: string[];
+  /** Only if charts showed enough water all the way. */
+  isAllChecked?: true;
 }
 
 /** What the sentences are about. The length is null for the area of a day sail. */
@@ -63,7 +65,9 @@ export function describeDepth(
     ),
   ];
   const kept = `keeps out of water that NOAA’s charts show as shallower than ${DEPTH_NAMES[leastDepth]} at low water.`;
-  if (gaps.length === 0) return { title: `The whole ${what} ${kept}`, details: [NOT_ON_CHARTS] };
+  if (gaps.length === 0) {
+    return { title: `The whole ${what} ${kept}`, details: [NOT_ON_CHARTS], isAllChecked: true };
+  }
   const limit = `We count only ${COARSE_CHART} as a check.`;
   if (isAll(unchecked)) {
     return {

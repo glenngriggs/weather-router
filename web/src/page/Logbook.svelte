@@ -1,7 +1,16 @@
 <script lang="ts">
   import { describeCheck } from '../measured/modelCheck';
   import { describeBrokenLimit } from '../planning/routes';
-  import { listDangers, listNotices, listReasons } from './alerts';
+  import {
+    NO_LIMITS_KEPT,
+    NOT_BACK_IN_TIME,
+    OUTDATED,
+    WARNINGS_CAN_COME,
+    describeFirst,
+    listDangers,
+    listNotices,
+    listReasons,
+  } from './alerts';
   import type { Answer } from './answer.svelte';
   import { answerLines } from './answerLines';
   import { describeBoatSpeeds, describeDoubt, describeExample, describeRuns } from './answerTexts';
@@ -75,16 +84,14 @@
 {/if}
 {#if session.isOutdated}
   <p class="notice" role="status">
-    The fields have changed since this answer.
+    {OUTDATED}
     {session.progress ? '' : 'Press Route for a new one.'}
   </p>
 {/if}
 {#if basis.isFirst}
   <p class="notice" role="status">
     <b>First answer.</b>
-    {session.progress
-      ? 'The full search is still running.'
-      : 'It is from a quick search. The full one did not finish.'}
+    {describeFirst(session.progress !== null)}
   </p>
 {/if}
 {#if dangers.length > 0}
@@ -94,12 +101,13 @@
 {/if}
 {#if waiting}
   <p class="notice">
-    <b>Do not leave on this answer yet.</b> Warnings can still come. {waiting}
+    <b>{WARNINGS_CAN_COME}</b>
+    {waiting}
   </p>
 {/if}
 {#if route && route.brokenLimits.length > 0}
   <div class="notice" role="alert">
-    <b>No route keeps your limits. This is the closest one.</b>
+    <b>{NO_LIMITS_KEPT}</b>
     {#each route.brokenLimits as broken (broken.limit)}
       <p>{describeBrokenLimit(broken, startZone, session.settings.heightUnit)}</p>
     {/each}
@@ -107,7 +115,7 @@
 {/if}
 {#if basis.spareS !== null && basis.spareS < 0}
   <p class="notice" role="alert">
-    <b>The boat is not back in time.</b> Choose a place nearer by, or leave sooner.
+    <b>{NOT_BACK_IN_TIME}</b> Choose a place nearer by, or leave sooner.
   </p>
 {/if}
 
@@ -119,7 +127,7 @@
 </dl>
 
 <p class="notice"><b>{depth.title}</b> {depth.details.join(' ')}</p>
-{#if doubt}<p class="notice"><b>{doubt}</b></p>{/if}
+{#if doubt}<p class="notice"><b>{doubt.title} {doubt.details}</b></p>{/if}
 {#if route}<RoutesTable {session} {answer} best={route} />{/if}
 <PartStatus state={answer.comparison.state} name="Other routes" />
 {#if area}

@@ -34,6 +34,7 @@ Each choice, with one line on why.
 - If the storm map is empty while a storm advisory is less than 9 hours old, the site says that storms are not known.
 - The check of the models against stations is shown as information. It never changes a forecast.
 - Warnings, storms and thunderstorms are looked up again every 10 minutes while the page can be seen. If a look-up fails, the old ones stay with their time. For a day sail without a destination they are checked at places all over the area, none more than 10 miles from the next, and not along lines.
+- On a phone the chart comes before the logbook, because the logbook is several screens long and hid it. So that no danger is out of sight, one box above the chart has the worst danger and, in a few words, whether the answer is out of date and what was not checked.
 - Day sail uses the loaded table, because its sail limits are the manual's for cruisers.
 - The route in the GPX file has more points than the log. Legs that would cross land or a closed area as straight lines are split at the track point furthest from them. The log keeps its few average headings and says so.
 - Offshore gale and storm warnings are read from the offshore text forecasts. The NWS alerts feed leaves them out and gives no hint that it does.
@@ -86,7 +87,7 @@ Each choice, with one line on why.
 - `@openmeteo/file-reader` unpacks the weather files in the browser. Vitest runs the tests, and ESLint and Prettier check the code.
 - `@fontsource/b612` (OFL-1.1, 34 KB for the two weights in use) has the font of the page as files, because the page may not ask a font server.
 - `d3-contour` (ISC, 4 KB) turns the grid of wind speeds into the flat shapes of the wind shading, because holes and edges of the forecast are hard to get right by hand. `@types/d3-contour` (MIT) has its types and is not shipped.
-- `npm run example` makes the example of the first visit with the real planner, so nobody writes its numbers by hand. It is run again when the format of a route changes.
+- `npm run example` makes the example of the first visit with the real planner, so nobody writes its numbers by hand. It is run again when the format of a route changes. The trip is Palm Beach to Hope Town in the Bahamas, around a mark at the southern tip of Abaco, so that it stays in deep water. The mark goes away when the sailor changes the start or the finish.
 - `playwright-core` (Apache-2.0) opens the site in Chromium, so that `npm run pictures` can make the pictures of the README from the real page. It is a development package and is not shipped.
 - `@photostructure/tz-lookup` (CC0, 29 KB) finds the time zone of a point clicked on the chart. It is rough, and near borders it can give the zone of the neighbor, so places from the list use the zone that GeoNames has. `geo-tz` is exact but takes 74 MB.
 - Map: `shapely` cuts, joins and simplifies the coast. It can put every point on a fixed grid, so tiles next to each other fit without gaps.

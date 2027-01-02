@@ -8,6 +8,7 @@ import {
   describeWarnings,
   describeWaiting,
   joinWarnings,
+  listUncheckedParts,
 } from './warningTexts';
 
 const CHICAGO = 'America/Chicago';
@@ -32,6 +33,12 @@ const NOTHING: RouteWarnings = {
   storms: lookedUp([]),
   thunderstorms: lookedUp([]),
 };
+
+/** In the order of the page, if there are no banks or reefs in between. */
+function dangersIn(...question: Parameters<typeof describeStormDangers>): string[] {
+  const { storms, gales } = describeStormDangers(...question);
+  return [...storms, ...gales];
+}
 
 test('says when a warning holds and when the boat is there', () => {
   const later = { ...GALE, kind: 'Storm Watch', untilUnixS: null, meetsBoat: false };
@@ -116,7 +123,7 @@ test('joins warnings of the same kind that follow each other on the route', () =
   expect(joinWarnings(warnings)[0]).toMatchObject(there('2026-07-12T04:00Z', '2026-07-12T12:00Z'));
 });
 
-test('names gales and worse on the route for the top of the page, but no small craft advisory', () => {
+test('names gales and worse for the top of the page, the worst first, but no small craft advisory', () => {
   const kinds = [
     'Small Craft Advisory',
     'Gale Warning',
@@ -131,17 +138,18 @@ test('names gales and worse on the route for the top of the page, but no small c
     kinds.map((kind) => ({ ...GALE, kind })),
     [],
   );
-  const lines = describeStormDangers({ ...NOTHING, marine }, [], CHICAGO);
+  const lines = dangersIn({ ...NOTHING, marine }, [], CHICAGO);
   expect(lines[0]).toBe(
-    'Gale Warning on the route Sat 23:19 to Sun 01:43 CDT: Manistee to Point Betsie.',
+    'Hurricane Force Wind Watch on the route Sat 23:19 to Sun 01:43 CDT: Manistee to Point Betsie.',
   );
+  // The worst first. Those that are as bad stay in the order of the route.
   expect(lines.map((line) => line.split(' on the')[0])).toEqual([
-    kinds[1],
-    kinds[2],
-    kinds[3],
-    kinds[4],
-    kinds[5],
-    kinds[6],
+    'Hurricane Force Wind Watch',
+    'Typhoon Warning',
+    'Storm Warning',
+    'Tropical Storm Warning',
+    'Gale Warning',
+    'Special Marine Warning',
   ]);
 });
 
@@ -153,21 +161,19 @@ test('names a storm at the top only if the route goes through its area', () => {
   } as unknown as Storm;
   const storms = lookedUp([storm], []);
   const track = [at('2026-07-11T10:00Z'), at('2026-07-11T13:00Z', { lonDeg: 3 })];
-  const [line] = describeStormDangers({ ...NOTHING, storms }, track, CHICAGO);
+  const [line] = dangersIn({ ...NOTHING, storms }, track, CHICAGO);
   expect(line).toMatch(
     /^Hurricane Milton: the route goes through the area where its center or its gales may go, Sat 06:0\d to 0[67]:\d\d CDT\. Do not sail it\.$/,
   );
   const missed = track.slice(0, 1);
-  expect(describeStormDangers({ ...NOTHING, storms }, missed, CHICAGO)).toEqual([]);
+  expect(dangersIn({ ...NOTHING, storms }, missed, CHICAGO)).toEqual([]);
 
   const cells = [0, 1.5].map((lonDeg) => ({ latDeg: 0, lonDeg }));
   const daySail = (places: typeof cells) => ({ places, fromUnixS: 0, untilUnixS: 1 });
-  expect(describeStormDangers({ ...NOTHING, storms }, daySail(cells), CHICAGO)).toEqual([
+  expect(dangersIn({ ...NOTHING, storms }, daySail(cells), CHICAGO)).toEqual([
     'Hurricane Milton: part of the area on the chart is where its center or its gales may go. Do not sail there.',
   ]);
-  expect(describeStormDangers({ ...NOTHING, storms }, daySail(cells.slice(0, 1)), CHICAGO)).toEqual(
-    [],
-  );
+  expect(dangersIn({ ...NOTHING, storms }, daySail(cells.slice(0, 1)), CHICAGO)).toEqual([]);
 });
 
 test('gives the highest chance of a thunderstorm', () => {
@@ -197,7 +203,17 @@ test('names what is still loading, and nothing once all parts have answered', ()
   const marine = lookedUp([GALE], []);
   const partly = { ...none, marine };
   expect(describeWarnings(partly, ROUTE).onRoute).toHaveLength(1);
-  expect(describeStormDangers(partly, [], CHICAGO)).toHaveLength(1);
+  expect(dangersIn(partly, [], CHICAGO)).toHaveLength(1);
+});
+
+test('names the parts that failed, but not water or days that nobody can check', () => {
+  const failed = lookedUp([], [{ reason: 'No connection.', isOutage: true }]);
+  const stretch = { from: at('2026-07-11T10:00Z'), until: at('2026-07-11T13:00Z') };
+  const tooEarly = lookedUp([], [{ reason: 'Too early.', stretch }]);
+  expect(listUncheckedParts({ ...NOTHING, marine: tooEarly, storms: failed })).toEqual(['storms']);
+  expect(listUncheckedParts({ ...NOTHING, offshore: null, marine: failed })).toEqual([
+    'marine warnings',
+  ]);
 });
 
 test('takes the offshore forecasts with the other warnings, and gives a reason once', () => {
@@ -206,7 +222,7 @@ test('takes the offshore forecasts with the other warnings, and gives a reason o
   const { onRoute, notChecked } = describeWarnings(both, ROUTE);
   expect(onRoute.map(({ title }) => title)).toEqual(['Gale Warning', 'Storm Warning']);
   expect(notChecked).toEqual(['No zone map.']);
-  expect(describeStormDangers(both, [], CHICAGO)).toHaveLength(2);
+  expect(dangersIn(both, [], CHICAGO)).toHaveLength(2);
 });
 
 test('says when the warnings are from, and which ones are older', () => {

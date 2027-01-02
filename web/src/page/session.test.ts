@@ -1,9 +1,10 @@
-import { beforeEach, expect, test, vi } from 'vitest';
+import { beforeEach, describe, expect, it, test, vi } from 'vitest';
 import type { DepartureTable, RouteAnswer } from '../planning/plan';
 import { checkModels } from '../measured/modelCheck';
 import { WarningWatch, type RouteWarnings } from '../warnings/routeWarnings';
 import { findAnswer, loadStormAreas, type Findings } from './askPlanner';
 import { loadTable } from './boats';
+import { loadExample } from './example';
 import { lookAtMark, moveToWater, readPlace } from './places';
 import { emptyField, emptyMark } from './form';
 import { Session, fieldOf, settle } from './session.svelte';
@@ -509,4 +510,47 @@ test('keeps a time that was set by hand in a new zone, and says so', async () =>
   session.changeToUtc(true);
   expect(session.form.leave).toEqual({ day: '2027-01-01', clock: '20:00' });
   expect(session.zoneNotice).toBe('');
+});
+
+describe('the example', () => {
+  async function showExample() {
+    const { session } = newSession();
+    session.showExample(await loadExample());
+    return session;
+  }
+
+  it('asks for the same trip from today, with its mark', async () => {
+    const { form, shown } = await showExample();
+    const course = shown?.basis.plan.question.course;
+    expect(course?.marks).toHaveLength(1);
+    expect(form.marks.map(({ place, side }) => ({ ...place, side }))).toMatchObject(
+      course?.marks ?? [],
+    );
+    expect(form.from.place).toMatchObject(course?.start ?? {});
+    expect(form.to.place).toMatchObject(course?.finish ?? {});
+  });
+
+  it('takes its mark away when the trip is another one', async () => {
+    for (const end of ['from', 'to'] as const) {
+      const session = await showExample();
+      session.leaveExample();
+      expect(session.form.marks).toHaveLength(1);
+      session.form[end].text = 'Hyannis';
+      session.leaveExample();
+      expect(session.form.marks).toEqual([]);
+    }
+  });
+
+  it('keeps marks that the sailor has changed or added', async () => {
+    for (const change of [{ text: 'Nassau' }, { side: 'starboard' as const }]) {
+      const session = await showExample();
+      session.addMark();
+      const [first, ...others] = session.form.marks;
+      const added = others.at(-1);
+      Object.assign(first ?? {}, change);
+      session.form.to.text = 'Hyannis';
+      session.leaveExample();
+      expect(session.form.marks).toEqual([first, added]);
+    }
+  });
 });

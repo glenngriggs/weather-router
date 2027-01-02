@@ -1,10 +1,16 @@
 import { render } from 'svelte/server';
 import { expect, test } from 'vitest';
-import type { RouteAnswer } from '../planning/plan';
+import appSource from '../App.svelte?raw';
+import type { DepthReport } from '../depth/checkDepths';
+import type { Dangers, RouteAnswer } from '../planning/plan';
+import type { RouteWarnings } from '../warnings/routeWarnings';
 import { lookedUp } from '../warnings/testFiles/lookedUp';
+import AboveChart from './AboveChart.svelte';
+import { listAlarms } from './alerts';
 import { Answer, type Basis } from './answer.svelte';
 import { boatOf } from './boats';
 import Logbook from './Logbook.svelte';
+import logbookSource from './Logbook.svelte?raw';
 import { Session } from './session.svelte';
 import { sailLegs } from './testTrack';
 
@@ -35,7 +41,7 @@ const route = {
 
 function newAnswer(more: Partial<Basis> = {}): Answer {
   const plan = {
-    question: { mode: 'passage', course, closedAreas: [] },
+    question: { mode: 'passage', course, closedAreas: [], leastDepth: 'off' },
     daySail: null,
     drawnAreas: [],
     notices: [],
@@ -131,4 +137,191 @@ test('says how long each route is under engine, if any is', () => {
     value: { others, reasons: [], isClose: false, notices: [] },
   };
   expect(show(answer)).toContain('Under engine: Straight 1h30.');
+});
+
+const nowhere = { share: 0, stretches: [] };
+const point = { latDeg: 0, lonDeg: 0, timeUnixS: 0 };
+const everywhere = { share: 1, stretches: [{ from: point, until: point }] };
+const depths: DepthReport = {
+  noChart: nowhere,
+  coarseChart: nowhere,
+  banks: nowhere,
+  passesBermuda: false,
+};
+const safe = { ...route, touches: [] };
+const nothing = lookedUp<never>([]);
+const checkedAll = { marine: nothing, offshore: nothing, storms: nothing, thunderstorms: nothing };
+const corner = (latDeg: number, lonDeg: number) => ({ latDeg, lonDeg });
+const around = [corner(-1, -1), corner(-1, 1), corner(1, 1), corner(1, -1)];
+const milton = { name: 'Hurricane Milton', closedAreas: [around], track: [], issuedUnixS: 0 };
+const hour = { fromUnixS: 0, untilUnixS: 3600 };
+const gale = { kind: 'Gale Warning', zones: [], ...hour, boatThere: hour, meetsBoat: true };
+const limit = { ...point, limit: 'wind', value: 30, allowed: 25, firstTimeUnixS: 0 };
+
+interface Wrong {
+  route?: object;
+  depth?: Partial<DepthReport>;
+  warnings?: object;
+  spareS?: number;
+}
+/** One of each kind, in the order of the page. A new danger of a route is an error of types here. */
+const WRONG = {
+  touches: { route: { touches: [point] } },
+  withoutSails: { route: { withoutSails: { ...point, windKn: 60, firstTimeUnixS: 0 } } },
+  wrongSideMarks: { route: { wrongSideMarks: [0] } },
+  storms: { warnings: { storms: lookedUp([milton]) } },
+  stormWarning: { warnings: { offshore: lookedUp([{ ...gale, kind: 'Storm Warning' }]) } },
+  banks: { depth: { banks: everywhere } },
+  passesBermuda: { depth: { passesBermuda: true } },
+  gale: { warnings: { marine: lookedUp([gale]) } },
+  brokenLimits: { route: { brokenLimits: [limit] } },
+  spareS: { spareS: -60 },
+} satisfies Record<keyof Dangers, Wrong> & Record<string, Wrong>;
+
+function answerWith(wrong: Wrong[]): Answer {
+  const routes = wrong.map((one) => one.route);
+  const spareS = wrong.find((one) => one.spareS)?.spareS ?? null;
+  const answer = newAnswer({ route: Object.assign({}, safe, ...routes) as RouteAnswer, spareS });
+  const value = Object.assign({}, depths, ...wrong.map((one) => one.depth)) as DepthReport;
+  answer.depth.state = { kind: 'done', value };
+  const warnings = wrong.map((one) => one.warnings);
+  answer.warnings = Object.assign({}, checkedAll, ...warnings) as RouteWarnings;
+  return answer;
+}
+
+function showAboveChart(answer: Answer, session = new Session()): string {
+  const props = { session, answer, onopen: () => undefined };
+  return render(AboveChart, { props }).body;
+}
+
+test.each(Object.entries<Wrong>(WRONG))('says above the chart what is wrong: %s', (_, wrong) => {
+  const answer = answerWith([wrong]);
+  const [alarm = '', ...others] = listAlarms(answer, 'UTC');
+  expect(others).toEqual([]);
+  expect(showAboveChart(answer)).toContain(`<b>${alarm}</b>`);
+  expect(showAboveChart(answer)).toContain('Read more below');
+});
+
+test('puts a Storm Warning before the reefs of Bermuda, and those before a gale', () => {
+  const { passesBermuda, stormWarning, gale } = WRONG;
+  const answer = answerWith([passesBermuda, gale, stormWarning]);
+  expect(listAlarms(answer, 'UTC')).toEqual([
+    expect.stringMatching(/^Storm Warning on the route/),
+    expect.stringMatching(/^The reefs of Bermuda/),
+    expect.stringMatching(/^Gale Warning on the route/),
+  ]);
+  expect(showAboveChart(answer)).toContain('<b>Storm Warning on the route');
+});
+
+test('keeps the order above for all kinds together', () => {
+  const oneByOne = Object.values(WRONG).flatMap((wrong) => listAlarms(answerWith([wrong]), 'UTC'));
+  expect(listAlarms(answerWith(Object.values(WRONG)), 'UTC')).toEqual(oneByOne);
+});
+
+test('has the same alerts above the chart as in the logbook, and in the same order', () => {
+  const answer = answerWith(Object.values(WRONG));
+  const alerts = show(answer).matchAll(/role="alert".*?<\/(?:div|p)>(?=<!--)/gs);
+  const inLogbook = [...alerts].flatMap(([alert]) => [...alert.matchAll(/<b>(.*?)<\/b>/g)]);
+  expect(inLogbook.map(([, text]) => text)).toEqual(listAlarms(answer, 'UTC'));
+  expect(inLogbook).toHaveLength(Object.keys(WRONG).length);
+  expect(showAboveChart(answer)).toContain(`Read this and ${inLogbook.length - 1} more below`);
+});
+
+const progress = { text: 'Searching', share: null };
+const noConnection = lookedUp([], [{ reason: 'No connection.', isOutage: true }]);
+const tooEarly = lookedUp([], [{ reason: 'Too early.', stretch: { from: point, until: point } }]);
+
+interface Notice {
+  /** What makes the logbook show it. */
+  basis?: Partial<Basis>;
+  session?: Partial<Session>;
+  warnings?: object;
+  /** What it says above the chart. */
+  above: string;
+}
+/**
+ * Everything that the logbook can show before the table of routes, by its line in Logbook.svelte, and
+ * what stands above the chart on a phone. A new line there makes the test below fail until somebody
+ * has decided it here. The alerts have their own tests above.
+ */
+const TOP_OF_LOGBOOK: Record<string, Notice[] | string> = {
+  '<h2 class="skip">': 'only for a screen reader',
+  'answer.exampleOfUnixS !== null': 'stands on the chart itself',
+  'basis.newRun': [{ basis: { newRun: 'A new HRRR run.' }, above: 'A new HRRR run.' }],
+  'session.isOutdated': [{ above: 'The fields have changed since this answer.' }],
+  'basis.isFirst': [
+    {
+      basis: { isFirst: true },
+      above: 'First answer. It is from a quick search. The full one did not finish.',
+    },
+    {
+      basis: { isFirst: true },
+      session: { progress },
+      above: 'First answer. The full search is still running.',
+    },
+  ],
+  'dangers.length > 0': 'an alert',
+  waiting: [
+    {
+      warnings: { marine: null },
+      above: 'Do not leave on this answer yet. Warnings can still come.',
+    },
+  ],
+  'route && route.brokenLimits.length > 0': 'an alert',
+  'basis.spareS !== null && basis.spareS < 0': 'an alert',
+  '<dl class="answer" id="answer">': 'comes right after the chart and the time',
+  '<p class="notice">': [{ above: 'Depth was not checked.' }],
+  doubt: [{ above: 'The forecasts do not agree.' }],
+};
+
+test('has a decision for every line of the logbook before the table of routes', () => {
+  const markup = logbookSource.slice(logbookSource.indexOf('</script>') + '</script>'.length);
+  const top = markup.slice(0, markup.indexOf('{#if route}<RoutesTable'));
+  const lines = [...top.matchAll(/^(?:\{#if (.+?)\}|(<\w[^>]*>))/gm)];
+  expect(lines.map(([, condition, tag]) => condition ?? tag)).toEqual(Object.keys(TOP_OF_LOGBOOK));
+});
+
+test('has what goes on and what went wrong with a search before the chart', () => {
+  const order = ['<RunStatus', '<AboveChart', '<RouteChart', '<Timeline', '<Logbook'];
+  const found = [...appSource.matchAll(/<(?:RunStatus|AboveChart|RouteChart|Timeline|Logbook)\b/g)];
+  expect(found.map(([name]) => name)).toEqual(order);
+});
+
+const NOTICES = Object.values(TOP_OF_LOGBOOK).flatMap((notices) =>
+  typeof notices === 'string' ? [] : notices,
+);
+test.each(NOTICES)('says it above the chart and in the logbook: $above', (notice) => {
+  const answer = answerWith([{ warnings: notice.warnings }]);
+  Object.assign(answer.basis, notice.basis);
+  const slower = { ...safe, finishUnixS: 7200 };
+  const others = [{ name: 'ECMWF only', runs: [], route: slower, problem: null }];
+  const value = { others, reasons: [], isClose: false, notices: [] };
+  answer.comparison.state = { kind: 'done', value };
+  const session = Object.assign(new Session(), { shown: answer, ...notice.session });
+  const text = (html: string) => html.replace(/<.*?>/gs, '').replace(/\s+/g, ' ');
+  expect(text(showAboveChart(answer, session))).toContain(notice.above);
+  expect(text(show(answer, session))).toContain(notice.above);
+});
+
+test('says above the chart what nobody could look at, and nothing if all is well', () => {
+  const answer = answerWith([]);
+  answer.basis.plan.question.leastDepth = '12ft';
+  expect(showAboveChart(answer)).not.toContain('notice');
+
+  answer.warnings = { ...checkedAll, storms: noConnection };
+  expect(showAboveChart(answer)).toContain('Not checked, or only in part: storms.');
+  answer.depth.state = { kind: 'failed', problem: 'No memory.' };
+  expect(showAboveChart(answer)).toContain('in part: storms and shallow banks.');
+  expect(showAboveChart(answer)).not.toContain('do not cover');
+
+  answer.warnings = { ...checkedAll, marine: tooEarly };
+  expect(showAboveChart(answer)).toContain('Warnings do not cover the whole route.');
+  expect(showAboveChart(answer)).not.toContain('marine');
+});
+
+test('says of the example only that depth and warnings were not checked', () => {
+  const { basis } = answerWith([]);
+  const box = showAboveChart(new Answer(basis, 0));
+  expect(box).toContain('Depth was not checked. Warnings were not checked.');
+  expect(box).not.toContain('cover');
 });

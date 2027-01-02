@@ -3,6 +3,7 @@
   import '@fontsource/b612/700.css';
   import { onMount, tick } from 'svelte';
   import AboutPage from './page/AboutPage.svelte';
+  import AboveChart from './page/AboveChart.svelte';
   import BoatPage from './page/BoatPage.svelte';
   import { loadExample } from './page/example';
   import Logbook from './page/Logbook.svelte';
@@ -18,6 +19,7 @@
 
   const session = new Session();
   let page = $state(window.location.hash);
+  let logbook = $state<HTMLElement>();
 
   // Before the chart reads its colors from the page.
   $effect.pre(() => {
@@ -25,6 +27,9 @@
   });
   $effect(() => {
     saveSettings($state.snapshot(session.settings));
+  });
+  $effect(() => {
+    session.leaveExample();
   });
 
   onMount(() => {
@@ -49,6 +54,11 @@
     // A screen reader goes on where the new page starts.
     document.getElementById('main')?.focus();
   }
+
+  function goToLogbook() {
+    logbook?.focus({ preventScroll: true });
+    logbook?.scrollIntoView();
+  }
 </script>
 
 <svelte:window
@@ -66,16 +76,22 @@
   <TopRow {session} />
   <main class="chart-page" id="main" tabindex="-1">
     <h1 class="skip">Weather router for sailboats</h1>
-    <!-- It scrolls, so it needs the focus for the keyboard. -->
-    <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-    <section class="logbook" aria-label="Logbook" tabindex="0">
+    <button type="button" class="skip" onclick={goToLogbook}>Skip the chart</button>
+    <div class="status">
       <RunStatus {session} />
-      {#if session.shown}<Logbook {session} answer={session.shown} />{/if}
-    </section>
+      {#if session.shown}
+        <AboveChart {session} answer={session.shown} onopen={goToLogbook} />
+      {/if}
+    </div>
     <div class="left">
       <RouteChart {session} />
       {#if session.shown}<Timeline {session} answer={session.shown} />{/if}
     </div>
+    <!-- It scrolls, so it needs the focus for the keyboard. -->
+    <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+    <section class="logbook" aria-label="Logbook" tabindex="0" bind:this={logbook}>
+      {#if session.shown}<Logbook {session} answer={session.shown} />{/if}
+    </section>
   </main>
   <SettingsPanel {session} />
 {/if}
