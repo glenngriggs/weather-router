@@ -99,7 +99,11 @@
     <p role="status">Loading the {boat.name} …</p>
   {:then { table, file }}
     <section aria-label="Boat speed">
-      <p>Trimaran, {boat.version}.</p>
+      {#if boat.hasFixedKeel}
+        <p>One hull with a fixed keel. {boat.version}. {file.version_why}</p>
+      {:else}
+        <p>Trimaran, {boat.version}.</p>
+      {/if}
       <p><b>{explainGrade(boat)}</b></p>
       <label class="small stack">
         <input type="checkbox" bind:checked={isLoaded} />
@@ -174,8 +178,8 @@
         </tbody>
       </table>
       <p class="small">
-        Passage stays off until wind, gusts and waves have a number. Empty a field to go back to the
-        manual.
+        Passage needs a number for wind, gusts and waves, Departure and Day sail for wind and gusts.
+        Empty a field to go back to the one of our source, if it has one.
       </p>
       <div class="small stack">
         <label>
@@ -290,6 +294,15 @@
         Each change of sails costs the route {table.sail_change_cost_s} seconds. That is a guess.
       </p>
       {#if file.sail_sets_why}<p class="small">{file.sail_sets_why}</p>{/if}
+      {#if boat.hasFixedKeel}
+        <p class="small">
+          We use the same limits for racing and for cruising. A small crew that reefs sooner is
+          slower than the table in that wind.
+        </p>
+        <ul class="small list">
+          {#each file.sail_sets as { name, why } (name)}<li><b>{name}:</b> {why}</li>{/each}
+        </ul>
+      {/if}
 
       <h2>Specs</h2>
       <table aria-label="Specs">
@@ -303,7 +316,7 @@
         <tbody>
           {#each Object.entries(file.specs) as [key, { unit, chosen, why, values }] (key)}
             <tr>
-              <th scope="row" class="text wrap">{nameSpec(key)}</th>
+              <th scope="row" class="text wrap">{nameSpec(key, boat.hasFixedKeel)}</th>
               <td>{formatSpec(chosen, unit)}</td>
               <td class="text wrap">
                 {why}

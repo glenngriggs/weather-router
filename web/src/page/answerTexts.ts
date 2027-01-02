@@ -102,12 +102,12 @@ export function describeUncheckedLimit({ limit, timeUnixS }: UncheckedLimit, zon
 export function describeLimits(boat: Boat, own: OwnLimits, unit: HeightUnit): string {
   const limits = limitsFor(boat, own, 'passage');
   const from = (name: PassageLimit) => {
-    if (limits[name] === null) return 'none, the manual gives none';
+    if (limits[name] === null) return 'none (no source gives one)';
     const value =
       name === 'waveHeightM' ? formatWaves(limits[name], unit) : formatWindLimit(limits[name]);
     if (own.limits[name] === undefined) return `${value} (from the owner's manual)`;
     const isMissing = boat.startingLimits[name].value === null;
-    return `${value} (set by you${isMissing ? ', the manual gives none' : ''})`;
+    return `${value} (set by you${isMissing ? ', no source gives one' : ''})`;
   };
   const { windOnTheBowKn, wavesOnTheBowM, wavesFromBehindM } = limits;
   const { motoring, avoidsNightArrival } = own;

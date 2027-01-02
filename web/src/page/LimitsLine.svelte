@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { missingPassageLimits, type PassageLimit } from '../planning/boats';
+  import { missingLimits, type PassageLimit } from '../planning/boats';
   import AmountField from './AmountField.svelte';
   import { describeLimits } from './answerTexts';
   import { limitsFor } from './boats';
@@ -13,7 +13,7 @@
     gustKn: 'gusts',
     waveHeightM: 'waves',
   };
-  const missing = $derived(missingPassageLimits(limitsFor(boat, ownLimits, form.mode)));
+  const missing = $derived(missingLimits(limitsFor(boat, ownLimits, form.mode), form.mode));
 
   function setLimit(name: PassageLimit, amount: number | null) {
     if (amount !== null)
@@ -48,19 +48,17 @@
     Limits: {describeLimits(boat, ownLimits, settings.heightUnit)}.
     <a href="#boat">Change limits</a>
   </p>
-  {#if form.mode === 'passage'}
-    {#each missing as name (name)}
-      <p class="ask">
-        <label for="ask-{name}"><b>Set a limit for {NAMES[name]} first:</b></label>
-        <AmountField
-          id="ask-{name}"
-          text=""
-          unit={name === 'waveHeightM' ? settings.heightUnit : 'kn'}
-          onamount={(amount: number | null) => {
-            setLimit(name, amount);
-          }}
-        />
-      </p>
-    {/each}
-  {/if}
+  {#each missing as name (name)}
+    <p class="ask">
+      <label for="ask-{name}"><b>Set a limit for {NAMES[name]} first:</b></label>
+      <AmountField
+        id="ask-{name}"
+        text=""
+        unit={name === 'waveHeightM' ? settings.heightUnit : 'kn'}
+        onamount={(amount: number | null) => {
+          setLimit(name, amount);
+        }}
+      />
+    </p>
+  {/each}
 {/if}

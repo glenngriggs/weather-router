@@ -904,5 +904,21 @@
       "read_on": "2026-12-31",
       "note": "Wind up to about 12 knots that day."
     }
-  ]
+  ],
+  "passage_limits": {
+    "wind_kn": {
+      "chosen": 22,
+      "why": "The wind at which the manual puts in the second reef: Force 6, which starts at 22 knots.",
+      "source": "https://j109.org/docs/j109_manual_gb-_2007_v01.pdf"
+    },
+    "gust_kn": {
+      "chosen": null,
+      "why": "The manual gives no limit for gusts. It asks for the storm jib in Force 7, which starts at 28 knots, and says that its numbers leave a margin for gusts.",
+      "source": "https://j109.org/docs/j109_manual_gb-_2007_v01.pdf"
+    },
+    "wave_height_m": {
+      "chosen": null,
+      "why": "The manual gives no wave limit for a passage."
+    }
+  }
 }

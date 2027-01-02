@@ -179,6 +179,25 @@ test('says on the route that the board and the rudder may have to come up', asyn
     expect(await showWith('f-27', depth)).not.toContain('partly up');
 });
 
+test('has an alarm above the chart and in the logbook if the keel can run aground', async () => {
+  const showWith = async (id: string, leastDepth: LeastDepth) => {
+    const { plan } = newAnswer().basis;
+    const question = { ...plan.question, leastDepth };
+    const answer = newAnswer({ boat: boatOf(id), route: safe, plan: { ...plan, question } });
+    await vi.waitFor(() => {
+      expect(answer.drafts.state.kind).toBe('done');
+    });
+    return [showAboveChart(answer), show(answer)];
+  };
+  for (const id of ['j-109', 'first-36.7']) {
+    for (const page of await showWith(id, '6ft')) {
+      expect(page.match(/can run aground/g)).toHaveLength(1);
+      expect(page).not.toMatch(/\bboard\b|rudder/);
+    }
+    for (const page of await showWith(id, '12ft')) expect(page).not.toContain('run aground');
+  }
+});
+
 test('says so if it is not known how much water the boat needs', () => {
   const answer = newAnswer();
   answer.drafts.state = { kind: 'failed', problem: 'The specs could not be loaded.' };
@@ -326,7 +345,7 @@ const TOP_OF_LOGBOOK: Record<string, Notice[] | string> = {
   '<dt>': 'part of that list',
   '<p class="notice">': [{ above: 'Depth and bridges were not checked.' }],
   'depth.bridges': [{ leastDepth: '12ft', above: 'Bridges were not checked.' }],
-  'drafts && board': [
+  "drafts && 'hullM' in drafts && board": [
     {
       leastDepth: '3ft',
       drafts: { kind: 'done', value: { boardDownM: 1.5, hullM: 0.36, rudder: null } },

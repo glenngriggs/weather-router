@@ -2,7 +2,7 @@
 
 Boat speeds are worked out from each boat's published specs and checked against public race results where we could find enough. We do not use ORC data or handicap ratings, so real boats may be faster or slower.
 
-**No boat passes our own bar yet.** A boat goes on the site if its race times are predicted within 10 percent on average. The best trimaran, the F-27, is at 14.1 percent.
+**No boat passes our own bar yet.** A boat passes if its race times are predicted within 10 percent on average. The J/109 is the closest at 11.0 percent, and the best trimaran, the F-27, is at 14.1 percent. All of them are on the site with no grade and their real error.
 
 ## How a table is made
 
@@ -45,7 +45,7 @@ Average error of the predicted time, full crews:
 | F-27 | 18 | 20.0% | 14.8% | 14.1% |
 | F-28R | 19 | 25.7% | 17.4% | 16.2% |
 | F-31R | 31 | 22.0% | 17.1% | 16.9% |
-| First 36.7, test boat | 74 | 16.8% | 14.1% | 14.2% |
+| First 36.7 | 74 | 16.8% | 14.1% | 14.2% |
 | J/109 | 74 | 12.3% | 10.7% | 11.0% |
 
 The last column decides whether a boat passes. The first two are in flat water.

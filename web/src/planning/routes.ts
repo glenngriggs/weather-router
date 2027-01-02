@@ -13,7 +13,7 @@ import type { LeastDepth } from '../land/landFolder';
 import { formatPosition } from '../places/coordinates';
 import { formatDayTimeZone } from '../format/times';
 import { formatWaves, formatWind, formatWindLimit, type HeightUnit } from '../format/units';
-import { missingPassageLimits, type PassageLimit } from './boats';
+import { missingLimits, type Mode, type PassageLimit } from './boats';
 import type { AnyBrokenLimit, Dangers, NightArrival, Question, Route } from './plan';
 import { isNight, nextSunrise } from './sun';
 
@@ -26,6 +26,13 @@ const PASSAGE_LIMIT_NAMES: Record<PassageLimit, string> = {
   waveHeightM: 'waves',
 };
 
+const MODE_NAMES: Record<Mode, string> = {
+  race: 'Race',
+  passage: 'Passage',
+  departure: 'Departure',
+  daySail: 'Day sail',
+};
+
 /** Throws a sentence that says what is wrong with the question. */
 export function checkQuestion({ mode, limits, performanceFactor }: Question): void {
   // JSON turns a number that is not finite into null, and null means no limit.
@@ -35,10 +42,10 @@ export function checkQuestion({ mode, limits, performanceFactor }: Question): vo
   if (!isAboveZero(performanceFactor)) {
     throw new Error('The performance factor has to be a number above zero.');
   }
-  const missing = missingPassageLimits(limits).map((name) => PASSAGE_LIMIT_NAMES[name]);
-  if (mode === 'passage' && missing.length > 0) {
+  const missing = missingLimits(limits, mode).map((name) => PASSAGE_LIMIT_NAMES[name]);
+  if (missing.length > 0) {
     throw new Error(
-      `Passage needs a limit for ${missing.join(' and ')}. We found none for this boat, so set your own.`,
+      `${MODE_NAMES[mode]} needs a limit for ${missing.join(' and ')}. We found none for this boat, so set your own.`,
     );
   }
 }

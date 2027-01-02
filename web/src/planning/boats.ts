@@ -5,7 +5,7 @@ import type { Limits } from '../engine/engine';
 /** What a trip is for. */
 export type Mode = 'race' | 'passage' | 'departure' | 'daySail';
 
-/** The limits that Passage cannot do without. */
+/** The limits that a trip with limits starts from. */
 export type PassageLimit = 'windKn' | 'gustKn' | 'waveHeightM';
 
 export interface StartingLimit {
@@ -63,9 +63,17 @@ export function startingLimits({
   };
 }
 
-export function missingPassageLimits(limits: Limits): PassageLimit[] {
-  const needed: PassageLimit[] = ['windKn', 'gustKn', 'waveHeightM'];
-  return needed.filter((name) => limits[name] === null);
+/** What this kind of trip cannot do without. */
+const NEEDED: Record<Mode, PassageLimit[]> = {
+  race: [],
+  passage: ['windKn', 'gustKn', 'waveHeightM'],
+  departure: ['windKn', 'gustKn'],
+  daySail: ['windKn', 'gustKn'],
+};
+
+/** What the sailor has to set first, because nobody gives it for this boat. */
+export function missingLimits(limits: Limits, mode: Mode): PassageLimit[] {
+  return NEEDED[mode].filter((name) => limits[name] === null);
 }
 
 /** The share of the speed table that this kind of crew sails at. */

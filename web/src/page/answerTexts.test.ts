@@ -48,7 +48,7 @@ test('never leaves out the missing grade, the error or a guess', () => {
 
 test('says where every limit comes from', () => {
   expect(describeLimits(F31R, NO_OWN_LIMITS, 'ft')).toBe(
-    "wind 25 kn (from the owner's manual), gusts 35 kn (from the owner's manual), waves none, the manual gives none, arrival at night allowed",
+    "wind 25 kn (from the owner's manual), gusts 35 kn (from the owner's manual), waves none (no source gives one), arrival at night allowed",
   );
   const own = {
     limits: { gustKn: 30, waveHeightM: 1.8288, wavesFromBehindM: 1 },
@@ -56,7 +56,7 @@ test('says where every limit comes from', () => {
     motoring: { belowKn: 3, speedKn: 5.5 },
   };
   expect(describeLimits(F31R, own, 'ft')).toBe(
-    "wind 25 kn (from the owner's manual), gusts 30 kn (set by you), waves 6.0 ft (set by you, the manual gives none), waves from behind 3.3 ft (set by you), arrival in daylight only, engine at 5.5 kn where the boat sails under 3.0 kn",
+    "wind 25 kn (from the owner's manual), gusts 30 kn (set by you), waves 6.0 ft (set by you, no source gives one), waves from behind 3.3 ft (set by you), arrival in daylight only, engine at 5.5 kn where the boat sails under 3.0 kn",
   );
 });
 

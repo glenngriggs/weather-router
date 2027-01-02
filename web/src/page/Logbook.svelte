@@ -137,7 +137,7 @@
   {depth.details.join(' ')}
   {#if depth.bridges}<b>{depth.bridges.title}</b> {depth.bridges.details}{/if}
 </p>
-{#if drafts && board}
+{#if drafts && 'hullM' in drafts && board}
   <p class="notice"><b>{board.title}</b> {board.details} {describeHull(drafts)}</p>
 {:else if answer.drafts.state.kind === 'failed'}
   <p class="notice"><b>{DRAFT_UNKNOWN}</b> {answer.drafts.state.problem}</p>

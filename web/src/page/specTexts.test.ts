@@ -10,6 +10,11 @@ test('gives both units', () => {
   expect(formatSpec(25, 'kn')).toBe('25 kn');
 });
 
+test('never speaks of a board that comes up for a boat with a fixed keel', () => {
+  expect(nameSpec('draft_board_down_m', true)).toBe('Draft');
+  expect(nameSpec('draft_board_down_m', false)).toBe('Draft, board down');
+});
+
 test('names the site behind an archived page', () => {
   const url =
     'https://web.archive.org/web/20021020133519id_/http://www.corsairmarine.com:80/31.html';
@@ -24,7 +29,9 @@ test('can show every spec of every boat on the site', async () => {
   for (const boat of BOATS) {
     const { specs } = await loadBoatFile(boat);
     for (const [key, { unit, chosen, values }] of Object.entries(specs)) {
-      expect(nameSpec(key), `${boat.id} ${key}`).not.toBe(key.replaceAll('_', ' '));
+      expect(nameSpec(key, boat.hasFixedKeel), `${boat.id} ${key}`).not.toBe(
+        key.replaceAll('_', ' '),
+      );
       expect(formatSpec(chosen, unit)).not.toContain('NaN');
       for (const { source } of values) expect(describeSource(source).text).not.toBe('');
     }

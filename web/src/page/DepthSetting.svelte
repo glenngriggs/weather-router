@@ -3,7 +3,7 @@
   import type { LeastDepth } from '../land/landFolder';
   import { loadDrafts, type Drafts } from './boats';
   import ChartAgreement from './ChartAgreement.svelte';
-  import { describeBoard, describeDrafts } from './depthTexts';
+  import { describeBoard, describeDrafts, describeKeel } from './depthTexts';
   import type { Session } from './session.svelte';
 
   const { session }: { session: Session } = $props();
@@ -12,7 +12,8 @@
   const shown = $derived(wantedDepth ?? settings.leastDepth);
 
   function describe(drafts: Drafts): { title: string; details: string } {
-    return describeBoard(drafts, shown) ?? { title: '', details: '' };
+    const title = describeKeel(boat.name, drafts, shown) ?? '';
+    return describeBoard(drafts, shown) ?? { title, details: '' };
   }
 
   function choose(leastDepth: LeastDepth) {

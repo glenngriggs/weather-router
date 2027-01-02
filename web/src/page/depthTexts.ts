@@ -6,7 +6,7 @@ import { CHARTED_M, DEPTH_NAMES } from '../depth/depthNames';
 import { formatDistance } from '../format/units';
 import type { LeastDepth } from '../land/landFolder';
 import { percent } from '../planning/reasons';
-import type { Drafts } from './boats';
+import type { BoardDrafts, Drafts } from './boats';
 import type { PartState } from './part.svelte';
 import { formatSpec } from './specTexts';
 import { formatPeriod } from './warningTexts';
@@ -103,11 +103,19 @@ export function describeDepth(
 }
 
 export function describeDrafts(name: string, drafts: Drafts): string {
+  if ('keelM' in drafts) {
+    const spareM = CHARTED_M['12ft'] - drafts.keelM;
+    return [
+      `The ${name} draws ${formatSpec(drafts.keelM, 'm')}, and its keel cannot come up.`,
+      `12 ft leaves ${formatSpec(spareM, 'm')} under it where the chart has the least depth, at low water and without waves.`,
+      'In waves, with a heavy load or when the water is lower than on the chart, it is less and the keel can touch.',
+    ].join(' ');
+  }
   return `With its board down the ${name} draws ${formatSpec(drafts.boardDownM, 'm')}. ${describeHull(drafts)}`;
 }
 
 /** The rudder is the deepest part with the board up, so the draft of the hull never stands alone. */
-export function describeHull({ hullM, rudder }: Drafts): string {
+export function describeHull({ hullM, rudder }: BoardDrafts): string {
   const hull = `With the board up the hull draws ${formatSpec(hullM, 'm')}`;
   return rudder
     ? `${hull} and the rudder about ${formatSpec(rudder.depthM, 'm')}, measured on a drawing of the ${rudder.drawingOf}, so yours can differ.`
@@ -116,15 +124,24 @@ export function describeHull({ hullM, rudder }: Drafts): string {
 
 /** Null if the board can stay down in all water that the router takes as deep enough. */
 export function describeBoard(
-  { boardDownM }: Drafts,
+  drafts: Drafts,
   leastDepth: LeastDepth,
 ): { title: string; details: string } | null {
+  if (!('boardDownM' in drafts)) return null;
+  const { boardDownM } = drafts;
   if (leastDepth === 'off' || boardDownM <= CHARTED_M[leastDepth]) return null;
   return {
     title: `In water shallower than ${formatSpec(boardDownM, 'm')} the board has to be partly up.`,
     details:
       'The boat then points worse and makes more leeway, and our speeds are for the board down. If the rudder has to come up too, the boat steers badly.',
   };
+}
+
+/** Null if the keel is above the least depth, and for a boat whose board can come up. */
+export function describeKeel(name: string, drafts: Drafts, leastDepth: LeastDepth): string | null {
+  if (leastDepth === 'off' || !('keelM' in drafts) || drafts.keelM <= CHARTED_M[leastDepth])
+    return null;
+  return `The keel can run aground. Choose 12 ft as the least depth: the ${name} draws ${formatSpec(drafts.keelM, 'm')}, and ${DEPTH_NAMES[leastDepth]} allows water that is shallower.`;
 }
 
 /** About the legs of the saved file. They were cleared, but only where there are charts. */

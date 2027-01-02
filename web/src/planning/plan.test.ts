@@ -252,11 +252,15 @@ describe('the straight way', () => {
 describe('limits', () => {
   const limits = { ...NO_LIMITS, windKn: 25, gustKn: 35, waveHeightM: 2 };
 
-  it('asks for the limits that Passage is missing', async () => {
+  it('asks for the limits that Passage, Departure and Day sail are missing', async () => {
     const passage = question({ mode: 'passage', limits: { ...limits, waveHeightM: null } });
     await expect(planner.findRoute(passage)).rejects.toThrow(
       'Passage needs a limit for waves. We found none for this boat, so set your own.',
     );
+    for (const mode of ['departure', 'daySail'] as const)
+      await expect(planner.findRoute(question({ mode, limits: NO_LIMITS }))).rejects.toThrow(
+        'needs a limit for wind and gusts.',
+      );
     expect(loadWind).not.toHaveBeenCalled();
     expect(hoursOf(await planner.findRoute(question({ mode: 'passage', limits })))).toBeCloseTo(
       6,
@@ -431,6 +435,8 @@ describe('faults of a change', () => {
 });
 
 describe('ensemble', () => {
+  /** Departure needs these two, and no wind here comes near them. */
+  const WIDE_LIMITS = { ...NO_LIMITS, windKn: 99, gustKn: 99 };
   /** Light wind on the straight way, and good wind from half a degree out on one side. */
   const member = (windySide: 1 | -1) =>
     makeWind(RUN, ({ latDeg }) => ({ speedKn: latDeg * windySide >= 0.5 ? 10 : 5, fromDeg: 90 }));
@@ -492,13 +498,13 @@ describe('ensemble', () => {
       windsKn.map((speedKn) => makeWind(RUN, () => ({ speedKn, fromDeg: 0 }))),
     );
     vi.mocked(loadEnsemble).mockResolvedValue({ members, runTimeUnixS: RUN, notices: [] });
-    const asked = question({ mode: 'departure', ...more });
+    const asked = question({ mode: 'departure', limits: WIDE_LIMITS, ...more });
     const best = await planner.findRoute(asked);
     return planner.routeEnsemble(await planner.offerEnsemble(asked, best));
   }
 
   it('counts the members in which a limit breaks', async () => {
-    const limits = { ...NO_LIMITS, windKn: 25 };
+    const limits = { ...WIDE_LIMITS, windKn: 25 };
     const { choices, windKn } = await sailIn([20, 24, 30, 22], { limits });
     expect(choices[0]?.insideLimitsShare).toBe(0.75);
     expect(windKn).toBeCloseTo(24, 0);
@@ -515,11 +521,13 @@ describe('ensemble', () => {
     expect(notices).toEqual([
       'Ensemble notice.',
       'In 3 of 4 members the route is not safe: no sails for the wind. They count as outside the limits and have no time.',
+      // The wind here has no gusts.
+      'In 4 of 4 members not every limit could be checked on the route.',
     ]);
   });
 
   it('says in how many members a limit could not be checked', async () => {
-    const { notices } = await sailIn([15, 16], { limits: { ...NO_LIMITS, waveHeightM: 2 } });
+    const { notices } = await sailIn([15, 16], { limits: { ...WIDE_LIMITS, waveHeightM: 2 } });
     expect(notices).toEqual([
       'Ensemble notice.',
       'In 2 of 2 members not every limit could be checked on the route.',

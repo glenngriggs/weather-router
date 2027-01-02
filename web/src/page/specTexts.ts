@@ -36,7 +36,23 @@ const NAMES: Record<string, string> = {
   wind_capsize_full_main_and_jib_kn: 'Can capsize under full sail',
   max_load_kg: 'Largest load',
   stability_index: 'Stability index',
-  hull_beam_wl_at_mast_m: 'Width of the main hull at the waterline',
+  hull_beam_wl_at_mast_m: 'Width of the hull at the waterline, at the mast',
+  keel_depth_m: 'Keel below the hull',
+  ballast_kg: 'Ballast',
+  crew_racing_kg: 'Crew when racing',
+  p_m: 'Mainsail, height (P)',
+  e_m: 'Mainsail, foot (E)',
+  i_m: 'Foresail triangle, height (I)',
+  j_m: 'Foresail triangle, base (J)',
+  isp_m: 'Spinnaker, height (ISP)',
+};
+
+/** In the files a fixed keel has the names of a board. */
+const KEEL_NAMES: Record<string, string> = {
+  main_hull_draft_m: 'Draft of the hull without the keel',
+  draft_board_down_m: 'Draft',
+  board_area_m2: 'Keel, from the side',
+  board_chord_m: 'Width of the keel, front to back',
 };
 
 const FEET_PER_M = 3.28084;
@@ -44,8 +60,8 @@ const SQ_FEET_PER_M2 = 10.7639;
 const POUNDS_PER_KG = 2.20462;
 
 /** A name that is not in the list still says more than nothing: "keel depth m". */
-export function nameSpec(key: string): string {
-  return NAMES[key] ?? key.replaceAll('_', ' ');
+export function nameSpec(key: string, hasFixedKeel: boolean): string {
+  return (hasFixedKeel ? KEEL_NAMES[key] : undefined) ?? NAMES[key] ?? key.replaceAll('_', ' ');
 }
 
 export function formatSpec(value: number, unit: string): string {
@@ -60,6 +76,8 @@ export function formatSpec(value: number, unit: string): string {
     case 'kg m':
     case 'kgm':
       return `${whole(value)} kg m`;
+    case '1':
+      return String(value);
     case '0 or 1':
       return value === 1 ? 'yes' : 'no';
     default:

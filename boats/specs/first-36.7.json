@@ -1506,5 +1506,19 @@
       "read_on": "2026-12-31"
     }
   ],
-  "published_speeds_note": "The designer prediction is for the race version with the deep keel, in rough water, with full race sails. The designer worked it out from the design and gives it away on the design page. It is not a rating. The wind is at the mast top, so 10 knots there is about 9.5 at 10 m. The Quantum tuning guide prints the same targets without saying where the wind is measured. The full table has more angles."
+  "published_speeds_note": "The designer prediction is for the race version with the deep keel, in rough water, with full race sails. The designer worked it out from the design and gives it away on the design page. It is not a rating. The wind is at the mast top, so 10 knots there is about 9.5 at 10 m. The Quantum tuning guide prints the same targets without saying where the wind is measured. The full table has more angles.",
+  "passage_limits": {
+    "wind_kn": {
+      "chosen": null,
+      "why": "We have no owner's manual of this boat, and no other source of ours gives a limit."
+    },
+    "gust_kn": {
+      "chosen": null,
+      "why": "We have no owner's manual of this boat, and no other source of ours gives a limit."
+    },
+    "wave_height_m": {
+      "chosen": null,
+      "why": "We have no owner's manual of this boat, and no other source of ours gives a limit."
+    }
+  }
 }

@@ -18,12 +18,15 @@ export interface Boat {
   name: string;
   /** What sets this one apart, such as "rotating carbon mast". */
   version: string;
+  /** The others are trimarans with a board that comes up. */
+  hasFixedKeel: boolean;
   check: RaceCheck;
   startingLimits: Record<PassageLimit, StartingLimit>;
 }
 
 export interface BoatFile {
-  sail_sets: { name: string; max_wind_kn: number; racing_max_wind_kn?: number }[];
+  sail_sets: { name: string; max_wind_kn: number; racing_max_wind_kn?: number; why?: string }[];
+  version_why?: string;
   sail_sets_why?: string;
   specs: Record<string, SpecEntry>;
 }
@@ -41,42 +44,46 @@ const LARGEST_ERROR = 0.1;
 const SPECS = '../../../boats/specs/';
 const DATA = '../../../boats/data/';
 
-// Only trimarans. The monohulls in the folder are there to test the method. These parts are in the
-// page from the start, and the rest of the files loads when it is asked for.
-const names = import.meta.glob<string>('../../../boats/specs/{corsair,f}-*.json', {
+// These parts are in the page from the start, and the rest of the files loads when it is asked for.
+const names = import.meta.glob<string>('../../../boats/specs/*.json', {
   import: 'name',
   eager: true,
 });
-const versions = import.meta.glob<string>('../../../boats/specs/{corsair,f}-*.json', {
+const versions = import.meta.glob<string>('../../../boats/specs/*.json', {
   import: 'version',
   eager: true,
 });
-const passageLimits = import.meta.glob<BoatSpecs['passage_limits']>(
-  '../../../boats/specs/{corsair,f}-*.json',
-  {
-    import: 'passage_limits',
-    eager: true,
-  },
-);
-const specFiles = import.meta.glob<string>('../../../boats/specs/{corsair,f}-*.json', {
+const kinds = import.meta.glob<string>('../../../boats/specs/*.json', {
+  import: 'kind',
+  eager: true,
+});
+const passageLimits = import.meta.glob<BoatSpecs['passage_limits']>('../../../boats/specs/*.json', {
+  import: 'passage_limits',
+  eager: true,
+});
+const specFiles = import.meta.glob<string>('../../../boats/specs/*.json', {
   query: '?raw',
   import: 'default',
 });
-const tables = import.meta.glob<string>('../../../boats/data/{corsair,f}-*-{light,loaded}.json', {
+const tables = import.meta.glob<string>('../../../boats/data/*-{light,loaded}.json', {
   query: '?raw',
   import: 'default',
 });
 
 const checks = raceChecks as unknown as Partial<Record<string, RaceCheck>>;
 
-export const BOATS: Boat[] = Object.entries(names).flatMap(([path, name]) => {
+const everyBoat: Boat[] = Object.entries(names).flatMap(([path, name]) => {
   const id = path.slice(SPECS.length, -'.json'.length);
   const [check, limits] = [checks[id], passageLimits[path]];
   if (!check || !limits) return [];
   const version = versions[path] ?? '';
   const boat = { name, passage_limits: limits };
-  return { id, name, version, check, startingLimits: startingLimits(boat) };
+  const hasFixedKeel = kinds[path] === 'monohull';
+  return { id, name, version, hasFixedKeel, check, startingLimits: startingLimits(boat) };
 });
+
+/** Trimarans first. */
+export const BOATS = everyBoat.toSorted((a, b) => Number(a.hasFixedKeel) - Number(b.hasFixedKeel));
 
 export function boatOf(id: string): Boat {
   const boat = BOATS.find((other) => other.id === id);
@@ -96,7 +103,14 @@ export async function loadBoatFile({ id, name }: Boat): Promise<BoatFile> {
 }
 
 /** How far the boat reaches below the water, in meters. */
-export interface Drafts {
+export type Drafts = KeelDraft | BoardDrafts;
+
+/** A fixed keel, always this deep. */
+export interface KeelDraft {
+  keelM: number;
+}
+
+export interface BoardDrafts {
   boardDownM: number;
   /** Of the main hull alone, with the board up. The rudder reaches deeper. */
   hullM: number;
@@ -128,8 +142,10 @@ const RUDDERS: Partial<Record<string, Rudder>> = {
 
 export async function loadDrafts(boat: Boat): Promise<Drafts> {
   const { specs } = await loadBoatFile(boat);
+  // In the specs a keel is a board that never comes up.
   const [down, hull] = [specs.draft_board_down_m, specs.main_hull_draft_m];
   if (!down || !hull) throw new Error(`Nothing says how much water the ${boat.name} needs.`);
+  if (boat.hasFixedKeel) return { keelM: down.chosen };
   return { boardDownM: down.chosen, hullM: hull.chosen, rudder: RUDDERS[boat.id] ?? null };
 }
 
@@ -146,9 +162,12 @@ export function isLight(mode: Mode): boolean {
   return mode === 'race';
 }
 
-/** For the list of boats: "F-27, no grade, race times 13.8% off". */
+/**
+ * For the list of boats: "F-27, no grade, race times 13.8% off". Without the builder, because the field
+ * would cut off the error at the end.
+ */
 export function shortLabel({ name, check }: Boat): string {
-  return `${name}, ${gradeOf(check)}, ${errorOf(check)}`;
+  return `${name.replace('Beneteau ', '')}, ${gradeOf(check)}, ${errorOf(check)}`;
 }
 
 /** "no grade" or "grade B" */
@@ -222,7 +241,7 @@ const NO_LIMITS: Limits = {
   wavesFromBehindM: null,
 };
 
-/** Those of the manual, unless the sailor set another one. Race has none. */
+/** Those of the specs, unless the sailor set another one. Race has none. */
 export function limitsFor(boat: Boat, own: OwnLimits, mode: Mode): Limits {
   if (mode === 'race') return NO_LIMITS;
   const { windKn, gustKn, waveHeightM } = boat.startingLimits;

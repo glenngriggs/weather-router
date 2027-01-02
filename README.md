@@ -68,8 +68,8 @@ We took public race results, sent the same type of boat around the same course i
 | F-27 | 18 | 14.1% |
 | F-28R | 19 | 16.2% |
 | F-31R | 31 | 16.9% |
-| First 36.7, to test the method | 74 | 14.2% |
-| J/109, to test the method | 74 | 11.0% |
+| First 36.7 | 74 | 14.2% |
+| J/109 | 74 | 11.0% |
 
 ![Dot chart of all races of these five boats. More than half of the trimaran races lie outside the band of 10 percent around the middle race.](docs/images/races.webp)
 
@@ -135,13 +135,13 @@ So ECMWF had too little wind on the water, most of all off Chicago. At shore sta
 - The shallow banks of the Bahamas and the Caribbean are only known roughly. The page warns if a route crosses them but does not keep off. The reefs of Bermuda are not known at all.
 - The coast is only detailed for the US, the Bahamas, the Caribbean, Bermuda, the Azores, the Canary Islands, and from the English Channel to Lisbon. Everywhere else it is rough, and rocks and piers off the shore are left out.
 - Buoys, traffic, fishing gear, cables and bridges are not checked either.
-- Forecasts miss squalls and thunderstorms, and those are what capsize multihulls.
+- Forecasts miss squalls and thunderstorms, and those are what capsize multihulls and can knock down a boat with a keel.
 - Warnings come from the US weather service only, and storms from the US National Hurricane Center only.
 - Surfing is not in the boat speeds. Only waves from ahead count, and they slow the boat.
 
 ## Boats
 
-No boat has a grade yet. A boat gets one when its race times are within 10 percent on average over at least 5 races, when we find a route for every race that real boats finished, and when its weight and board are known well enough. The name of each boat links to its numbers, with every source and the reason for each choice.
+No boat has a grade yet. A boat gets one when its race times are within 10 percent on average over at least 5 races, when we find a route for every race that real boats finished, and when its weight and its board or keel are known well enough. The name of each boat links to its numbers, with every source and the reason for each choice.
 
 | Boat | Version | Grade | Race times | Where its numbers came from |
 | --- | --- | --- | --- | --- |
@@ -161,7 +161,9 @@ No boat has a grade yet. A boat gets one when its race times are within 10 perce
 | [Beneteau First 36.7](boats/specs/first-36.7.json) | deep keel | none | 14.2% off in 74 races | Beneteau's brochure, class rules, designer's pages, boat-specs.com |
 | [J/109](boats/specs/j-109.json) | standard keel | none | 11.0% off in 74 races | Owner's manual, J/Boats' specs, class rules, boat-specs.com |
 
-Not checked means that we found no race results, or too few. For those boats nobody knows how far off the times are. The last two are not on the page. They are there to test the method on boats with many results.
+Not checked means that we found no race results, or too few. For those boats nobody knows how far off the times are.
+
+The last two have one hull and a fixed keel, and the others are trimarans. The J/109 draws 2.13 m (7.0 ft) and the First 36.7 draws 2.20 m (7.2 ft), so choose 12 ft as the least depth for them. With 3 or 6 ft the route can lead over water where they run aground, and the page says so. The manual of the J/109 only gives a wind for the second reef, and for the First 36.7 we have no manual. So you set the other limits yourself before a passage, a departure or a day sail.
 
 ## Run it on your computer
 

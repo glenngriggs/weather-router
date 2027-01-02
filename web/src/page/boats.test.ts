@@ -25,12 +25,18 @@ const check = (more: Partial<RaceCheck>): RaceCheck => ({
 const race = { event: 'x', year: 2024, course: 'x', boats: 1, real_over_table_time: 1.1 };
 const boat = (more: Partial<RaceCheck>): Boat => ({ ...boatOf('f-27'), check: check(more) });
 
-test('lists the trimarans and never the test boats', () => {
-  const ids = BOATS.map(({ id }) => id);
-  expect(ids).toHaveLength(13);
-  expect(ids).toContain('f-31r');
-  expect(ids).not.toContain('first-36.7');
-  expect(ids).not.toContain('j-109');
+test('lists the trimarans first and then the boats with a fixed keel', () => {
+  expect(BOATS).toHaveLength(15);
+  expect(BOATS.filter(({ hasFixedKeel }) => hasFixedKeel)).toEqual(BOATS.slice(13));
+  expect(BOATS.slice(13).map(shortLabel)).toEqual([
+    'First 36.7, no grade, race times 14.2% off',
+    'J/109, no grade, race times 11.0% off',
+  ]);
+});
+
+test('has the draft of a fixed keel, which is the same at all times', async () => {
+  expect(await loadDrafts(boatOf('j-109'))).toEqual({ keelM: 2.13 });
+  expect(await loadDrafts(boatOf('first-36.7'))).toEqual({ keelM: 2.2 });
 });
 
 test('puts the missing grade and the real error next to the name', () => {
@@ -110,7 +116,9 @@ test('says why a factor is above 100 percent, and what comes from few boats', ()
 test('knows the depth of a rudder wherever the specs have measured it from the water', async () => {
   for (const boat of BOATS) {
     const { specs } = await loadBoatFile(boat);
-    const { hullM, boardDownM, rudder } = await loadDrafts(boat);
+    const drafts = await loadDrafts(boat);
+    if ('keelM' in drafts) continue;
+    const { hullM, boardDownM, rudder } = drafts;
     const { chosen, values = [] } = specs.rudder_area_m2 ?? {};
     const note = values.find(({ value }) => value === chosen)?.note ?? '';
     const measured = /waterline.* ([\d.]+) m deep/.exec(note)?.[1];
@@ -129,8 +137,9 @@ test('names the boat whose drawing the specs say the rudder was measured on', as
     }),
   );
   for (const boat of BOATS) {
-    const { rudder } = await loadDrafts(boat);
-    if (!rudder) continue;
+    const drafts = await loadDrafts(boat);
+    if ('keelM' in drafts || !drafts.rudder) continue;
+    const { rudder } = drafts;
     const { chosen, why, values } = (await loadBoatFile(boat)).specs.rudder_area_m2 ?? {};
     const { note = '', source = '' } = values?.find(({ value }) => value === chosen) ?? {};
     const mastM = /the ([\d.]+) m mast/.exec(note)?.[1];

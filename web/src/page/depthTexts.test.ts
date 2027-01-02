@@ -9,6 +9,7 @@ import {
   describeBoard,
   describeDepth,
   describeDrafts,
+  describeKeel,
   describeLegs,
   nameDepth,
 } from './depthTexts';
@@ -85,10 +86,38 @@ test('says when the board has to be partly up, from the draft in the specs', asy
   expect(await board('f-27', 'off')).toBeNull();
   // It draws 1.83 m, and the 6 foot line of the charts is at 1.8.
   expect((await board('corsair-36', '6ft'))?.title).toContain('1.83 m (6.0 ft)');
-  for (const { id } of BOATS) {
+  for (const { id, hasFixedKeel } of BOATS) {
+    if (hasFixedKeel) continue;
     expect((await board(id, '3ft'))?.title, id).toContain('partly up');
     expect(await board(id, '12ft'), id).toBeNull();
   }
+});
+
+test('says that a fixed keel can run aground where the least depth is less than its draft', async () => {
+  const keel = async (id: string, leastDepth: LeastDepth) =>
+    describeKeel(boatOf(id).name, await loadDrafts(boatOf(id)), leastDepth);
+  expect(await keel('j-109', '6ft')).toBe(
+    'The keel can run aground. Choose 12 ft as the least depth: the J/109 draws 2.13 m (7.0 ft), and 6 ft allows water that is shallower.',
+  );
+  for (const { id, hasFixedKeel } of BOATS) {
+    for (const depth of ['3ft', '6ft'] as const) {
+      const said = await keel(id, depth);
+      if (hasFixedKeel) expect(said, id).toContain('can run aground');
+      else expect(said, id).toBeNull();
+    }
+    expect(await keel(id, '12ft'), id).toBeNull();
+    expect(await keel(id, 'off'), id).toBeNull();
+  }
+  for (const id of ['j-109', 'first-36.7'])
+    expect(describeBoard(await loadDrafts(boatOf(id)), '3ft'), id).toBeNull();
+});
+
+test('says what 12 ft leaves under a fixed keel, and that waves can take it', async () => {
+  const say = async (id: string) => describeDrafts(boatOf(id).name, await loadDrafts(boatOf(id)));
+  expect(await say('j-109')).toBe(
+    'The J/109 draws 2.13 m (7.0 ft), and its keel cannot come up. 12 ft leaves 1.47 m (4.8 ft) under it where the chart has the least depth, at low water and without waves. In waves, with a heavy load or when the water is lower than on the chart, it is less and the keel can touch.',
+  );
+  expect(await say('first-36.7')).toContain('12 ft leaves 1.40 m (4.6 ft) under it');
 });
 
 test('the levels are those that the map files were made with', () => {

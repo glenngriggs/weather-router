@@ -4,7 +4,7 @@ import { explainDeparture } from '../planning/departures';
 import { describeDangers } from '../planning/routes';
 import type { Answer } from './answer.svelte';
 import { describeDoubt, describeUncheckedLimit } from './answerTexts';
-import { describeBanks, describeBoard, describeDepth } from './depthTexts';
+import { describeBanks, describeBoard, describeDepth, describeKeel } from './depthTexts';
 import { describeHabits } from './rawWind';
 import { coversAll, describeStormDangers, joinNames, listUncheckedParts } from './warningTexts';
 
@@ -15,19 +15,21 @@ type Shown = Pick<
 
 /**
  * Why nobody should sail this, each in a line of its own. First what the route itself does wrong, then
- * storms, then banks and reefs that the router does not keep off, then gales. A phone shows only the
- * first one above the chart.
+ * storms, then water that is too shallow for the keel, then banks and reefs that the router does not
+ * keep off, then gales. A phone shows only the first one above the chart.
  */
 export function listDangers(
-  { basis: { route, area, plan }, whereabouts, warnings, depth }: Shown,
+  { basis: { boat, route, area, plan }, whereabouts, warnings, depth, drafts }: Shown,
   zone: string,
 ): string[] {
   const { storms = [], gales = [] } = warnings
     ? describeStormDangers(warnings, whereabouts, zone)
     : {};
+  const keel = drafts.value && describeKeel(boat.name, drafts.value, plan.question.leastDepth);
   return [
     ...(route ? describeDangers(route, zone, plan.question.leastDepth) : []),
     ...storms,
+    ...(keel ? [keel] : []),
     ...(depth.value ? describeBanks(depth.value, { zone, isArea: area !== null }) : []),
     ...gales,
   ];

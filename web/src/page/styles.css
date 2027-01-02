@@ -215,7 +215,7 @@ button.plain {
 
 /* The closed list only has to fit the chosen boat. Open, it is as wide as the longest name. */
 .fields .boat {
-  width: 312px;
+  width: 318px;
   min-width: 0;
   max-width: 100%;
   font-size: var(--text-small);

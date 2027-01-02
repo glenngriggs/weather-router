@@ -22,7 +22,7 @@
   </p>
   <p>
     <b>It is a planning tool. It replaces neither a chart nor a lookout.</b> Forecasts miss squalls and
-    thunderstorms, and those are what capsize multihulls.
+    thunderstorms. Those are what capsize multihulls, and they can knock down a boat with a keel.
   </p>
 
   <h2>What it does not check</h2>
@@ -38,7 +38,8 @@
       shoals that have moved and mistakes of old surveys are not on the charts. Where there is no chart,
       or only one coarser than 1:150,000, the depth is not checked, and the route says so. If you choose
       less than the boat draws with its board down, the board has to be partly up in such water, and the
-      rudder where it would touch. All our boat speeds are for the board down.
+      rudder where it would touch. The speeds of boats with a board are for the board down. A boat with
+      a fixed keel can run aground there, and the page then says so.
     </li>
     <li>
       <b>The banks of the Bahamas and the Caribbean are only known roughly.</b> The page warns if a route
@@ -101,8 +102,8 @@
   <p>
     <b>No boat has passed our own bar.</b> A boat gets a grade if its race times are predicted within
     10 percent on average, over at least 5 races, if we find a route for every race that real boats finished,
-    and if its weight and board are known well enough. Until then it is listed with no grade and its real
-    error.
+    and if its weight and its board or keel are known well enough. Until then it is listed with no grade
+    and its real error.
   </p>
   <table aria-label="Error of predicted race times">
     <thead>
@@ -128,8 +129,8 @@
   </p>
   <p>
     These errors hold the forecast, the boat and the crew together. With a real forecast days ahead
-    they are larger. In all but light wind the trimarans did worse against their tables than other
-    boats did in the same races, and we do not know why.
+    they are larger. In all but light wind the trimarans did worse against their tables than the two
+    boats with one hull did in the same races, and we do not know why.
   </p>
   <p>
     The search for the route itself was at most 0.3 percent slower than a second, simpler solver on
