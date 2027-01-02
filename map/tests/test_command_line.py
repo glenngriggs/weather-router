@@ -97,10 +97,17 @@ def test_the_site_gets_the_depths_next_to_the_land(
     quick_steps.setattr(command_line, "write_with_land", lambda *folders: folders[-1].mkdir())
     quick_steps.setattr("sys.argv", ["map", "depths", "--shallow", str(shallow), "--out", str(out)])
     command_line.main()
-    assert {item.name for item in (out / "noaa-charts").iterdir()} == {
+    # Again, as after a new build of the land. The files of the first time must not be in the way.
+    command_line.main()
+    charts = out / "noaa-charts"
+    assert (charts / "AGREEMENT.txt").read_bytes() == command_line.AGREEMENT.read_bytes()
+    assert {item.name for item in charts.iterdir()} == {
+        "AGREEMENT.txt",
         "LICENSE.txt",
         "coverage.json",
         "source.json",
+        "shallow-3ft",
+        "shallow-3ft.pmtiles",
         "shallow-6ft",
         "shallow-6ft.pmtiles",
         "shallow-12ft",

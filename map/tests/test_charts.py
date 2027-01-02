@@ -1,6 +1,7 @@
 """A made up chart, given layer by layer as the chart reader does."""
 
 import json
+from itertools import pairwise
 from pathlib import Path
 
 import numpy as np
@@ -9,7 +10,7 @@ import shapely
 from shapely.geometry.base import BaseGeometry
 
 from weather_router_map.cells import Cell
-from weather_router_map.charts import Chart, Numbers, Shapes, chart_from_layers
+from weather_router_map.charts import LEVELS_M, Chart, Numbers, Shapes, chart_from_layers
 from weather_router_map.land_file import UNITS_PER_DEG
 from weather_router_map.shallow import charted_in_cell, shallow_in_cell, write_coverage
 
@@ -39,22 +40,39 @@ def is_closed(chart: Chart, lon_deg: float, level: str) -> bool:
 
 
 @pytest.mark.parametrize(
-    ("depth_m", "closed_at_6ft", "closed_at_12ft"),
+    ("depth_m", "closed_at"),
     [
-        (0, True, True),
-        (1.7, True, True),
-        (1.8, False, True),
-        (3.5, False, True),
-        (3.6, False, False),
-        (UNKNOWN, True, True),
+        # An area of 0 to 6 feet begins at 0 too, so it stays closed at 3 feet.
+        (0, ["shallow-3ft", "shallow-6ft", "shallow-12ft"]),
+        (0.8, ["shallow-3ft", "shallow-6ft", "shallow-12ft"]),
+        (0.9, ["shallow-6ft", "shallow-12ft"]),
+        (1.7, ["shallow-6ft", "shallow-12ft"]),
+        (1.8, ["shallow-12ft"]),
+        (3.5, ["shallow-12ft"]),
+        (3.6, []),
+        (UNKNOWN, ["shallow-3ft", "shallow-6ft", "shallow-12ft"]),
     ],
 )
-def test_an_area_is_open_from_its_level_on(
-    depth_m: float, closed_at_6ft: bool, closed_at_12ft: bool
-) -> None:
+def test_an_area_is_open_from_its_level_on(depth_m: float, closed_at: list[str]) -> None:
     made = chart(M_COVR=[(CELL.square, 1)], DEPARE=[(CELL.square, depth_m)])
-    assert is_closed(made, 0.5, "shallow-6ft") == closed_at_6ft
-    assert is_closed(made, 0.5, "shallow-12ft") == closed_at_12ft
+    assert [level for level in LEVELS_M if is_closed(made, 0.5, level)] == closed_at
+
+
+def test_what_is_open_at_a_level_is_open_at_each_shallower_one() -> None:
+    """Areas of every kind side by side, with dangers in them and over their edges."""
+    depths_m = [UNKNOWN, 0, 0.9, 1.0, 1.8, 2.0, 3.6, 10]
+    places = [0.05 + number / 10 for number in range(8)]
+    areas = [(box(at, at + 0.1), depth_m) for at, depth_m in zip(places, depths_m, strict=True)]
+    dangers = [
+        (point(at + number * 0.0125 + 0.0001), depth_m)
+        for at in places
+        for number, depth_m in enumerate(depths_m)
+    ]
+    made = chart(M_COVR=[(CELL.square, 1)], DEPARE=areas[::2], DRGARE=areas[1::2], UWTROC=dangers)
+    closed = [shallow_in_cell(CELL.square, [made], level) for level in LEVELS_M]
+    for shallower, deeper in pairwise(closed):
+        assert shallower.area < deeper.area
+        assert shapely.difference(shallower, deeper, grid_size=1).area == 0
 
 
 @pytest.mark.parametrize("layer", ["OBSTRN", "UWTROC", "WRECKS"])
@@ -73,7 +91,7 @@ def test_what_stands_in_deep_water_is_closed(layer: str) -> None:
     wall = shapely.LineString([(40_000, 50_000), (60_000, 50_000)])
     deep = {"M_COVR": [(CELL.square, 1.0)], "DEPARE": [(CELL.square, 20.0)]}
     made = chart(**deep, **{layer: [(point(0.2), UNKNOWN), (wall, UNKNOWN)]})
-    for level in ("shallow-6ft", "shallow-12ft"):
+    for level in LEVELS_M:
         assert is_closed(made, 0.2, level)
         assert is_closed(made, 0.45, level)
         assert not is_closed(made, 0.7, level)

@@ -18,9 +18,10 @@ from weather_router_map.cells import join, only_areas
 from weather_router_map.land_file import UNITS_PER_DEG
 from weather_router_map.shore import widen
 
-# Depths on the charts are in tenths of a meter, cut off after that. So the 6 foot line is
-# 1.8 and the 12 foot line 3.6, although 12 feet are 3.66 meters.
-LEVELS_M = {"shallow-6ft": 1.8, "shallow-12ft": 3.6}
+# Depths on the charts are in tenths of a meter, cut off after that. So the 3 foot line is 0.9, the
+# 6 foot line 1.8 and the 12 foot line 3.6, although 12 feet are 3.66 meters. The shallowest level
+# comes first.
+LEVELS_M = {"shallow-3ft": 0.9, "shallow-6ft": 1.8, "shallow-12ft": 3.6}
 DREDGED = "DRGARE"
 DANGER_LAYERS = ("OBSTRN", "UWTROC", "WRECKS")  # Obstructions, rocks and wrecks.
 # Half the side of the square around a danger. One unit is about 1 meter.

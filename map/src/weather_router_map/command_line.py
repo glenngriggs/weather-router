@@ -38,6 +38,9 @@ MAP_FOLDER = REPO / "web" / "public" / "map"
 # Without the land, as the charts have it.
 SHALLOW_FOLDER = REPO / "map" / "output"
 CACHE_FOLDER = Path.home() / ".cache" / "weather-router-map"
+# The page shows this text before it loads anything made from the charts.
+AGREEMENT = REPO / "web" / "src" / "page" / "nauticalChartAgreement.txt"
+AGREEMENT_FILE = "AGREEMENT.txt"
 LICENSE_FILE = "LICENSE.txt"
 NOTES_FILE = "source.json"
 # In the map folder, but made by a command of their own.
@@ -122,6 +125,7 @@ def _install_depths(shallow: Path, out: Path) -> None:
     for name in (COVERAGE_FILE, NOTES_FILE):
         shutil.copy(charts / name, new)
     (new / LICENSE_FILE).write_text(licenses.NOAA_CHARTS)
+    shutil.copy(AGREEMENT, new / AGREEMENT_FILE)
     install(new, out / charts.name, 0)
     shutil.copytree(shallow / "banks", out / "banks", dirs_exist_ok=True)
 

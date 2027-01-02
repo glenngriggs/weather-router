@@ -1,4 +1,4 @@
-"""Real channels that must stay open for 6 and for 12 feet, and real shoals that must be closed."""
+"""Real channels that must stay open, and real shoals that must be closed."""
 
 from dataclasses import dataclass
 
@@ -7,10 +7,12 @@ from weather_router_map.coast import Place
 
 @dataclass(frozen=True)
 class Channel:
+    """Open at every level up to the deepest one, as the charts have it."""
+
     name: str
     start: Place
     finish: Place
-    is_open_at_12ft: bool = True
+    deepest_level_m: float = 3.6
 
 
 @dataclass(frozen=True)
@@ -28,16 +30,16 @@ def _channel(
     name: str,
     start: tuple[float, float],
     finish: tuple[float, float],
-    is_open_at_12ft: bool = True,
+    deepest_level_m: float = 3.6,
 ) -> Channel:
-    return Channel(name, Place(name, *start), Place(name, *finish), is_open_at_12ft)
+    return Channel(name, Place(name, *start), Place(name, *finish), deepest_level_m)
 
 
 CHANNELS = (
     _channel("Straits of Mackinac", (45.80, -84.95), (45.87, -84.55)),
     _channel("Grays Reef Passage", (45.70, -85.17), (45.85, -85.17)),
     # NOAA charts parts of this one at 2.4 and 3.1 meters.
-    _channel("Sturgeon Bay canal", (44.77, -87.27), (44.93, -87.50), is_open_at_12ft=False),
+    _channel("Sturgeon Bay canal", (44.77, -87.27), (44.93, -87.50), deepest_level_m=1.8),
     _channel("Port Huron, into the St Clair River", (43.10, -82.40), (42.96, -82.42)),
     _channel("Detroit River", (42.354, -82.93), (42.00, -83.13)),
     _channel("St Marys River below the locks", (46.35, -84.2135), (45.93, -83.90)),
@@ -55,6 +57,9 @@ CHANNELS = (
     _channel("Charleston entrance", (32.70, -79.75), (32.76, -79.90)),
     _channel("Port Everglades", (26.09, -80.08), (26.092, -80.115)),
     _channel("Government Cut, Miami", (25.75, -80.09), (25.7745, -80.163)),
+    # Closed at 6 feet, because the charts have 3 to 6 feet on the way.
+    _channel("Barnes Sound to Card Sound", (25.2578, -80.3765), (25.2893, -80.3581), 0.9),
+    _channel("Florida Bay off Key Largo", (25.0618, -80.5295), (25.0785, -80.5958), 0.9),
     _channel("Hawk Channel, Key Largo to Marathon", (25.03, -80.41), (24.68, -81.03)),
     _channel("Key West, main ship channel", (24.45, -81.80), (24.555, -81.815)),
     _channel("Tampa Bay, main channel", (27.60, -82.90), (27.78, -82.52)),
@@ -76,6 +81,8 @@ SHOALS = (
     Shoal("Nantucket Shoals", -70.05, 40.95, -69.60, 41.35),
     Shoal("Frying Pan Shoals", -78.00, 33.50, -77.75, 33.84),
     Shoal("Florida Bay", -80.95, 24.90, -80.50, 25.15),
+    Shoal("Featherbed Bank, Biscayne Bay", -80.30, 25.49, -80.21, 25.54),
+    Shoal("Flats northwest of Key West", -81.95, 24.57, -81.82, 24.66),
 )
 
 NOT_CHARTED = (

@@ -72,10 +72,9 @@ about 200 meters wide are closed there.
 
 The files are in `web/public/map`, and the release holds that folder as `map.tar.gz`. This packs
 it, from the top of the repo, without the folder itself. NOAA's agreement has to go with the files
-made from its charts:
+made from its charts, so `weather-router-map depths` puts it next to them as `AGREEMENT.txt`.
 
 ```sh
-cp web/src/page/nauticalChartAgreement.txt web/public/map/noaa-charts/AGREEMENT.txt
 tar czf map.tar.gz -C web/public/map .
 ```
 
@@ -100,15 +99,16 @@ it again after every new build of the land. If a visitor has chosen a depth, the
 tile from there and only takes one of the land where there is none. The engine does not need to
 tell land and shallow water apart.
 
-`depths` also writes `shallow-6ft.pmtiles` and `shallow-12ft.pmtiles` to draw the shallow water. They
-leave the land out, because they have to lie above the rivers and lakes of the base map, which lie
-above its land.
+`depths` also writes `shallow-3ft.pmtiles`, `shallow-6ft.pmtiles` and `shallow-12ft.pmtiles` to draw
+the shallow water. They leave the land out, because they have to lie above the rivers and lakes of
+the base map, which lie above its land.
 
 The agreement for NOAA's charts has to be accepted before the page may load anything from
 `noaa-charts`. See "NOAA charts" in [SOURCES.md](SOURCES.md). `banks` is free of that.
 
 | Folder | Holds | From |
 | --- | --- | --- |
+| `noaa-charts/shallow-3ft` | US waters that may be shallower than 3 feet | NOAA charts |
 | `noaa-charts/shallow-6ft` | US waters that may be shallower than 6 feet | NOAA charts |
 | `noaa-charts/shallow-12ft` | US waters that may be shallower than 12 feet | NOAA charts |
 | `banks` | what GEBCO shows as shallower than 10 meters in the Bahamas and the Caribbean | GEBCO 2026 |
@@ -118,16 +118,26 @@ water datum on the Great Lakes. The water can be lower than that. There is no ma
 tide, waves or the movement of the boat.
 
 An area on a chart counts by its shallow end. An area charted as 0 to 18 feet is closed
-in both folders, although most of it may be deep. Drying areas, areas without a survey and
-blank spots on a chart are closed as well. Where charts overlap, the most detailed one
-counts. Rocks, wrecks and obstructions that are too shallow or have no depth are closed
-as squares of about 100 meters. So are platforms and islets that a chart shows as a point.
-So is a shallow sounding inside an area that the chart calls deeper. Breakwaters, piers and
-quays are closed where they are drawn, 8 meters to each side. The charts cut depths off after a tenth of a meter, so
-the 12 foot line is written as 3.6 meters. An area that starts at 3.6 meters is open in
-`shallow-12ft`.
+in all three folders, although most of it may be deep. Drying areas, areas without a survey and
+blank spots on a chart are closed as well. Two kinds of areas close a lot of water:
 
-Water without a chart is open in both folders, and so looks the same as deep water.
+- Many charts only say "0 to 6 feet" or "0 to 2 meters". That water is closed in `shallow-3ft` too,
+  because nobody knows which part of it has 3 feet. Only charts that draw a line at 3 feet or 1 meter
+  open water there that `shallow-6ft` closes.
+- Charts in meters often go from 2 straight to 5 meters. `shallow-12ft` closes all of that, as on 51
+  square nautical miles of Nantucket Sound, where half of the soundings are 12 feet or more.
+
+Where charts overlap, the most detailed one counts. Rocks, wrecks and obstructions that are too
+shallow or have no depth are closed as squares of about 100 meters. So are platforms and islets
+that a chart shows as a point. So is a shallow sounding inside an area that the chart calls
+deeper. Breakwaters, piers and quays are closed where they are drawn, 8 meters to each side.
+
+The charts cut depths off after a tenth of a meter, so the 3, 6 and 12 foot lines are written as 0.9,
+1.8 and 3.6 meters. An area that starts at 3.6 meters is open in `shallow-12ft`. What is open in one
+folder is also open in the ones for less depth, apart from a few meters where edges were simplified.
+The checks at the end of the build compare all tiles for that.
+
+Water without a chart is open in all three folders, and so looks the same as deep water.
 `noaa-charts/coverage.json` tells them apart. It is GeoJSON with one shape per `scale`, where
 12000 means a chart of 1:12,000. Each shape is the water where that scale is the most
 detailed one, with outlines good to about 100 meters. A place in none of the shapes has no

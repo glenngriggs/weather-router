@@ -1,7 +1,7 @@
 """Compares the files of shallow water with the charts, without the code that made them.
 
-It looks up single points in the charts and never joins or cuts a shape. So a mistake in how the
-files are made shows up here instead of being made twice.
+Against the charts it looks up single points and never joins or cuts a shape. So a mistake in how
+the files are made shows up here instead of being made twice.
 """
 
 import json
@@ -13,7 +13,7 @@ from collections import Counter
 from collections.abc import Iterator
 from dataclasses import dataclass
 from functools import lru_cache
-from itertools import chain
+from itertools import chain, pairwise
 from pathlib import Path
 
 import numpy as np
@@ -23,13 +23,17 @@ import shapely
 from shapely.geometry.base import BaseGeometry
 
 from weather_router_map.areas import CHART_AREAS
+from weather_router_map.cells import Box, polygons_in
 from weather_router_map.coast import Coast, Place
 from weather_router_map.known_channels import CHANNELS, NOT_CHARTED, SHOALS
 from weather_router_map.known_places import STRUCTURES
+from weather_router_map.land_file import UNITS_PER_DEG
 from weather_router_map.shallow import COVERAGE_FILE
+from weather_router_map.tiles import TILE_DEG, Tile
+from weather_router_map.with_land import areas_in_tile
 
-# Folder, and the least depth in meters that stays open.
-LEVELS = (("shallow-6ft", 1.8), ("shallow-12ft", 3.6))
+# Folder, and the least depth in meters that stays open. The shallowest one comes first.
+LEVELS = (("shallow-3ft", 0.9), ("shallow-6ft", 1.8), ("shallow-12ft", 3.6))
 # Longitude and latitude of the south west and north east corner.
 REGIONS = {
     "Great Lakes": (-92.5, 41.3, -76, 49),
@@ -209,8 +213,8 @@ def find_miss(
 def _random_soundings(
     charts: Charts, corners: tuple[float, float, float, float], chosen: random.Random
 ) -> list[tuple[float, float, float, str]]:
-    """A third below the first level, a third between the two, and a third a little deeper."""
-    bands = [(-20.0, LEVELS[0][1]), (LEVELS[0][1], LEVELS[1][1]), (LEVELS[1][1], 8.0)]
+    """As many below the first level as between each two levels and a little below the last one."""
+    bands = list(pairwise([-20.0, *(least_m for _, least_m in LEVELS), 8.0]))
     wanted = POINTS_PER_REGION // len(bands)
     files = charts.near(shapely.box(*corners))
     chosen.shuffle(files)
@@ -233,7 +237,9 @@ def _random_soundings(
 
 def check_channels(files: dict[str, Coast]) -> Iterator[str]:
     for channel in CHANNELS:
-        for folder, _ in LEVELS[: 1 + channel.is_open_at_12ft]:
+        for folder, least_m in LEVELS:
+            if least_m > channel.deepest_level_m:
+                continue
             coast = files[folder]
             closed_ends = [end for end in (channel.start, channel.finish) if coast.is_land(end)]
             room_m = coast.widest_way(channel.start, channel.finish, CHANNEL_MARGIN_DEG)
@@ -279,6 +285,30 @@ def check_coverage(charts: Charts, file: Path) -> Iterator[str]:
         yield from (f"MISS coverage {region}: {point}" for point in wrong)
 
 
+def check_levels(folder: Path) -> Iterator[str]:
+    """What is closed at one level has to be closed at each deeper one, apart from rounding."""
+    for (name, _), (deeper, _) in pairwise(LEVELS):
+        names: list[str] = json.loads((folder / name / "tiles.json").read_text())
+        wrong = [place for tile in names for place in only_closed_here(folder, name, deeper, tile)]
+        yield f"{name} against {deeper}: {len(names)} tiles, {len(wrong)} places wrong"
+        yield from (f"MISS {name}: {place}, closed here but open in {deeper}" for place in wrong)
+
+
+def only_closed_here(folder: Path, name: str, deeper: str, tile_name: str) -> Iterator[str]:
+    south_deg, west_deg = map(int, tile_name.split("_"))
+    tile = Tile(south_deg, west_deg)
+    cells = set(Box(west_deg, south_deg, west_deg + TILE_DEG, south_deg + TILE_DEG).cells())
+    closed, closed_deeper = (areas_in_tile(folder / level, tile, cells) for level in (name, deeper))
+    for cell, area in closed.items():
+        too_much = shapely.difference(area, closed_deeper.get(cell, shapely.Polygon()), grid_size=1)
+        # Both edges were simplified, each in its own way.
+        for part in polygons_in(shapely.buffer(too_much, -EDGE_M)):
+            if part.is_empty:
+                continue
+            lon, lat = shapely.point_on_surface(part).coords[0]
+            yield f"{lat / UNITS_PER_DEG:.5f}, {lon / UNITS_PER_DEG:.5f}"
+
+
 def check_shoals(charts: Charts, files: dict[str, Coast]) -> Iterator[str]:
     for shoal in SHOALS:
         frame = shapely.box(shoal.west_deg, shoal.south_deg, shoal.east_deg, shoal.north_deg)
@@ -303,6 +333,7 @@ def check_shallow_files(charts_file: Path, catalog: Path, folder: Path) -> int:
     files = {name: Coast(folder / name) for name, _ in LEVELS}
     misses = 0
     results = (
+        check_levels(folder),
         check_channels(files),
         check_structures(files),
         check_coverage(charts, folder / COVERAGE_FILE),

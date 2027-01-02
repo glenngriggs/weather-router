@@ -13,6 +13,7 @@ from weather_router_map import banks
 from weather_router_map.banks import GRID_AREA, PER_DEG, keep_corners_clear, shallow_in_cell
 from weather_router_map.cells import Box, Cell
 from weather_router_map.charts import LEVELS_M, Chart, active_charts, around_danger, close_dangers
+from weather_router_map.check_shallow import check_levels
 from weather_router_map.coast import Coast, Place
 from weather_router_map.land import write_land_files
 from weather_router_map.land_file import UNITS_PER_DEG, decode_land_file
@@ -131,6 +132,20 @@ def test_cancelled_charts_are_left_out_and_the_most_detailed_comes_first(tmp_pat
     (tmp_path / "catalog.xml").write_text(f"<list>{cells}</list>")
     found = active_charts(tmp_path / "catalog.xml", tmp_path / "charts.zip")
     assert [chart.name for chart in found] == ["US5", "US1"]
+
+
+def test_the_check_finds_water_that_only_the_shallower_level_closes(tmp_path: Path) -> None:
+    shoals = {
+        "shallow-3ft": rectangle(0.2, 0.2, 0.4, 0.4),
+        "shallow-6ft": rectangle(0.20005, 0.1, 0.5, 0.5),  # 5 meters are only rounding.
+        "shallow-12ft": rectangle(0.1, 0.1, 0.5, 0.3),
+    }
+    for level, shoal in shoals.items():
+        write_land_files({Cell(0, 0): shore_of_cell(Cell(0, 0), shoal)}, tmp_path / level)
+    found = list(check_levels(tmp_path))
+    assert [line for line in found if line.startswith("MISS")] == [
+        "MISS shallow-6ft: 0.40000, 0.35002, closed here but open in shallow-12ft"
+    ]
 
 
 def test_the_land_is_in_the_shallow_water_where_the_charts_have_none(tmp_path: Path) -> None:
