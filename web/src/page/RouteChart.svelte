@@ -63,7 +63,12 @@
   const isWorstInWest = $derived(
     track.filter(({ lonDeg }) => lonDeg > (worst?.lonDeg ?? 0)).length > track.length / 2,
   );
-  const view = $derived(shown?.basis.area?.cells ?? track);
+  /** In the view of the example, so that the names of the towns in Florida are not cut off. */
+  const WEST_OF_EXAMPLE = { latDeg: 26.77, lonDeg: -80.5 };
+  const places = $derived(shown?.basis.area?.cells ?? track);
+  const isExample = $derived(shown !== null && shown.exampleOfUnixS !== null);
+  // For a route this has to stay the same list, or the chart would move back to it by itself.
+  const view = $derived(isExample ? [...places, WEST_OF_EXAMPLE] : places);
   const ends = $derived(
     [form.from.place, form.to.place].filter((place) => place !== null) as Position[],
   );
