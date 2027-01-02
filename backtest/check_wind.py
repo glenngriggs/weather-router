@@ -14,15 +14,19 @@
 # ///
 """Compares model wind with buoys and shore stations.
 
-Run it in backtest/ with: uv run --script check_wind.py {came,forecasts,correction}
+Run it in backtest/ with: uv run --script check_wind.py {came,forecasts,correction,answer}
 [--region REGION] [--program PATH]. The region is Lake Michigan if there is no other.
 came        both versions of the wind that came
 forecasts   what HRRR, RRFS, ECMWF and Best had said 6 to 48 hours before, next to what came
 correction  what the steady corrections of HRRR change on the lake and off California; its rule
             is in docs/BACKTEST.md
+answer      whether ECMWF alone takes the place of Best, by the rule in "The question for the held
+            back weeks" in docs/BACKTEST.md. It needs the results of
+            weather-router-backtest run --corrected, and with --held-back those of the held back
+            weeks. Only this command ever reads an hour of a held back week, and only with the flag
 
 It takes the recent weeks that are not held back and have their files, each from its first departure
-until the next Monday. So no hour of a held back week is read. These rules were fixed before the
+until the next Monday. These rules were fixed before the
 first comparison:
 - The stations have to pass the rules in boats/races/tools/ndbc_stations.py.
 - Buoys and the Harrison-Dever Crib count in all hours. A shore station only counts when the wind it
@@ -41,7 +45,7 @@ import sys
 import tempfile
 from collections.abc import Callable, Iterator
 from dataclasses import dataclass, replace
-from datetime import date
+from datetime import UTC, date, datetime
 from itertools import pairwise
 from pathlib import Path
 
@@ -58,7 +62,8 @@ from weather_router_wind.observations import factor_to_10_m
 from weather_router_backtest.forecast_jobs import forecast_path
 from weather_router_backtest.past_weather import came_models, came_path
 from weather_router_backtest.plan import WEATHER, Group, Region, departure, read_plan
-from weather_router_backtest.run import PROGRAM, REPO
+from weather_router_backtest.report import compare_with_best
+from weather_router_backtest.run import BEST, PROGRAM, REPO, corrected_path
 
 sys.path.insert(0, str(REPO / "boats/races/tools"))
 import ndbc_stations
@@ -66,11 +71,14 @@ from ndbc_stations import DIRECTIONS, SHORE_NM, Station
 
 FloatArray = NDArray[np.float64]
 BoolArray = NDArray[np.bool_]
+FilesOf = Callable[[Group, date], dict[str, list[Path]]]
+"""The files of each source for a day, or nothing if the day is left out."""
 
-# These are looked at too, but do not sort an hour into a class. Best is made of the forecasts, and
-# the wind that came would count its model twice.
-BEST = "Best"
+# Best and the wind that came are looked at too, but do not sort an hour into a class. Best is made
+# of the forecasts, and the wind that came would count its model twice.
 CAME_ENDING = " came"
+OTHER = "ECMWF"
+"""The source that could take the place of Best."""
 HOURS_AHEAD = (6, 12, 24, 36, 48)
 HOURS_AHEAD_AT_DEPARTURE = 6
 CORRECTED = "HRRR corrected"
@@ -81,6 +89,10 @@ FEWEST_STATIONS = 5
 FEWEST_BETTER_WEEKS = 4
 ROUNDING_KN = 0.01
 """Wind files keep the wind in whole steps, so a turn changes the speed by a hair."""
+ASKED_REGIONS = ("new-england", "newport-bermuda", "california")
+"""The regions of the question for the held back weeks."""
+LISTED_MONTHS = tuple(datetime(2026, month, 1, tzinfo=UTC) for month in (9, 10, 11))
+"""A buoy counts if NDBC has a file of it for one of these. That was fixed for the open weeks."""
 MIDDLE_BUOY = "45002"
 CRIB = "chii2"
 AROUND_HAWAII = ("51000", "51002", "51003", "51004")
@@ -134,7 +146,8 @@ class Hours:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=(__doc__ or "").partition("\n")[0])
-    parser.add_argument("command", choices=["came", "forecasts", "correction"])
+    parser.add_argument("command", choices=["came", "forecasts", "correction", "answer"])
+    parser.add_argument("--held-back", action="store_true", help="only for answer")
     parser.add_argument("--program", type=Path, default=PROGRAM)
     plan = read_plan()
     lake = plan.regions[0]
@@ -142,6 +155,8 @@ def main() -> None:
     parser.add_argument("--region", choices=regions, default=lake.name, help="not for correction")
     arguments = parser.parse_args()
     ndbc_stations.DOWNLOADS = WEATHER / "ndbc"
+    # NDBC does not have to know the name of this project.
+    ndbc_stations.USER_AGENT = "Python-urllib/3"
     weeks = [
         group
         for group in plan.groups
@@ -156,6 +171,12 @@ def main() -> None:
         ):
             stations = list(_stations(region))
             _check_correction(arguments.program, region, weeks, stations, tested)
+        return
+    if arguments.command == "answer":
+        if arguments.held_back:
+            weeks = [group for group in plan.groups if group.is_recent and group.is_held_back]
+        for name in ASKED_REGIONS:
+            _answer(arguments.program, regions[name], weeks)
         return
     region = regions[arguments.region]
     check = _check_came if arguments.command == "came" else _check_forecasts
@@ -194,19 +215,7 @@ def _check_came(program: Path, region: Region, weeks: list[Group], stations: lis
 def _check_forecasts(
     program: Path, region: Region, weeks: list[Group], stations: list[Station]
 ) -> None:
-    def files_of(week: Group, day: date) -> dict[str, list[Path]]:
-        files = {model: [forecast_path(region, day, model)] for model in region.models}
-        missing = [model for model, [file] in files.items() if not file.exists()]
-        if missing:
-            print(f"{day} has no {', '.join(missing)}")
-        if len(missing) == len(files):
-            return {}
-        files[BEST] = [file for [file] in files.values() if file.exists()]
-        for model in came_models(region):
-            files[model + CAME_ENDING] = [came_path(region, week, model)]
-        return files
-
-    hours = _read_forecasts(program, weeks, stations, files_of)
+    hours = _read_forecasts(program, weeks, stations, _forecast_files(region))
     is_on_water = hours.on_the_water()
     _report("Buoy 45002, middle of the lake", hours.only(hours.station == MIDDLE_BUOY))
     _report("Harrison-Dever Crib, off Chicago", hours.only(hours.station == CRIB))
@@ -226,6 +235,96 @@ def _check_forecasts(
             if len(in_week.station):
                 _report_line(week.name, in_week)
     _report_each_station(hours)
+
+
+def _forecast_files(region: Region, is_corrected: bool = False) -> FilesOf:
+    """The forecasts of a day, Best and the wind that came, to compare them in the same hours."""
+
+    def files_of(week: Group, day: date) -> dict[str, list[Path]]:
+        files = {model: [forecast_path(region, day, model)] for model in region.models}
+        if is_corrected:
+            files["HRRR"] = [corrected_path(region, day)]
+        missing = [model for model, [file] in files.items() if not file.exists()]
+        if missing:
+            print(f"{day} has no {', '.join(missing)}")
+        if len(missing) == len(files):
+            return {}
+        files[BEST] = [file for [file] in files.values() if file.exists()]
+        for model in came_models(region):
+            files[model + CAME_ENDING] = [came_path(region, week, model)]
+        return files
+
+    return files_of
+
+
+def _answer(program: Path, region: Region, weeks: list[Group]) -> None:
+    """Print yes if ECMWF alone was closer than Best in every part of the rule."""
+    print(f"\n{region.title}")
+    arrival = compare_with_best(region, OTHER, is_held_back=weeks[0].is_held_back)
+    planned_days = {f"{day}" for week in weeks for day in week.days}
+    if missing_days := planned_days - arrival.days:
+        print(f"No answer yet: {len(missing_days)} of {len(planned_days)} days are not sailed.")
+        return
+    buoys = [
+        station
+        for station in _stations(region)
+        if station.name.isdigit()
+        and any(ndbc_stations.find_file(station, month) for month in LISTED_MONTHS)
+    ]
+    print(f"Buoys: {', '.join(buoy.name for buoy in buoys)}")
+    if without_file := _buoys_without_december(buoys, weeks):
+        print(f"No answer yet: NDBC has no file for December of {', '.join(without_file)}.")
+        return
+    hours = _read_forecasts(program, weeks, buoys, _forecast_files(region, is_corrected=True))
+    in_weeks = [hours.only(hours.block == number) for number in range(len(weeks))]
+    if empty := [
+        week.name for week, in_week in zip(weeks, in_weeks, strict=True) if not len(in_week.station)
+    ]:
+        print(f"No answer yet: the buoys have no wind in the week of {', '.join(empty)}.")
+        return
+    print(f"Best minus {OTHER}, average size of the error in {arrival.passages} passages:")
+    for case, points in arrival.points.items():
+        print(f"  {case}: {points:+.2f} points")
+    for title, part in (
+        ("all buoys", hours),
+        *((week.name, in_week) for week, in_week in zip(weeks, in_weeks, strict=True)),
+    ):
+        print(
+            f"  {title}, {len(part.station)} hours: vector error {OTHER} "
+            f"{_vector_error_kn(part, OTHER):.2f} kn, Best {_vector_error_kn(part, BEST):.2f} kn; "
+            f"speed error {OTHER} {_mean_speed_error_kn(part, OTHER):+.2f} kn, "
+            f"Best {_mean_speed_error_kn(part, BEST):+.2f} kn"
+        )
+    lower_weeks = sum(_has_lower_vector_error(in_week) for in_week in in_weeks)
+    parts = {
+        "closer arrival in all four cases": all(points > 0 for points in arrival.points.values()),
+        "lower vector error": _has_lower_vector_error(hours),
+        "smaller mean speed error": abs(_mean_speed_error_kn(hours, OTHER))
+        < abs(_mean_speed_error_kn(hours, BEST)),
+        f"lower vector error in all weeks but one, here {lower_weeks} of {len(weeks)}": lower_weeks
+        >= len(weeks) - 1,
+    }
+    for name, is_met in parts.items():
+        print(f"  {name}: {'yes' if is_met else 'no'}")
+    print(f"Answer: {'yes' if all(parts.values()) else 'no'}")
+
+
+def _buoys_without_december(buoys: list[Station], weeks: list[Group]) -> list[str]:
+    """Name them, and forget the saved list of December, so that the next try asks for it again.
+
+    NDBC puts out the files of a month some days after it has ended, and not all at once.
+    """
+    december = datetime(2026, 12, 1, tzinfo=UTC)
+    if weeks[-1].days[-1] < december.date():
+        return []
+    missing = [buoy.name for buoy in buoys if not ndbc_stations.find_file(buoy, december)]
+    if missing:
+        (ndbc_stations.DOWNLOADS / "stdmet_Dec/content").unlink()
+    return missing
+
+
+def _has_lower_vector_error(hours: Hours) -> bool:
+    return _vector_error_kn(hours, OTHER) < _vector_error_kn(hours, BEST)
 
 
 def _check_correction(
@@ -285,7 +384,7 @@ def _read_forecasts(
     program: Path,
     weeks: list[Group],
     stations: list[Station],
-    files_of: Callable[[Group, date], dict[str, list[Path]]],
+    files_of: FilesOf,
 ) -> Hours:
     """Read the hours after each departure. A day for which files_of has no files is left out."""
     parts = []

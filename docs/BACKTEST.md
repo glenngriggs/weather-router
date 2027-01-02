@@ -212,7 +212,7 @@ The result of December 31, 2026, with `backtest/check_wind.py correction`. Each 
 
 **Both corrections pass the rule**, in all 5 weeks. The gain is small, about 4 percent of the vector error. The turn leaves the mean speed error on the lake as it was, +0.18 knots. Of the 15 stations in California, mlsc1, pryc1 and tibc1 had no usable hour. September 28 has no HRRR forecast.
 
-What this does not show: only Lake Michigan and the coast from San Francisco to Santa Barbara were tested, in five weeks of one autumn. The corrections are meant for all the Great Lakes and the whole West Coast. The site lets them grow over the first 6 hours and fade near the edges of the regions, so that the wind does not jump (`docs/DECISIONS.md`). That fade was not part of this test. The backtest itself goes on with raw wind.
+What this does not show: only Lake Michigan and the coast from San Francisco to Santa Barbara were tested, in five weeks of one autumn. The corrections are meant for all the Great Lakes and the whole West Coast. The site lets them grow over the first 6 hours and fade near the edges of the regions, so that the wind does not jump (`docs/DECISIONS.md`). That fade was not part of this test. The results of the open weeks go on with raw wind. Only the plans for the held back weeks have the correction.
 
 ### New England and Newport to Bermuda
 
@@ -705,7 +705,7 @@ This is less than it looks. In the 8 rows where the rule is met the differences 
 
 ### The question for the held back weeks
 
-This was written on January 1, 2027, before any result of a held back day was looked at. The four weeks of October 12, November 2, November 23 and December 14 can be opened once, and only if the owner decides to. They have 20 days, so 240 passages in each region.
+This was written on January 1, 2027, before any result of a held back day was looked at. The four weeks of October 12, November 2, November 23 and December 14 are opened once, after the engine is final. They have 20 days, so 240 passages in each region.
 
 **The question: in this region, was the arrival time of ECMWF alone closer than the one of the "Best" that the site uses today?**
 
@@ -726,7 +726,7 @@ What the open weeks would have answered to the part about the arrival, with the 
 
 So on the West Coast a no is likely even if ECMWF is a little better, and the correction makes the gap smaller still. A no does not prove that "Best" is better. A yes alone would not prove much either, because the four cases are not independent and can agree by chance. It counts because the open weeks said the same before.
 
-**The owner decides two things: whether to open the weeks for this question, and then whether to change "Best".** Until then it stays as it is everywhere. If all other changes are not done yet, it is better to wait, because the weeks also give the final numbers.
+**It is decided that "Best" follows the answer.** Where it is yes, ECMWF alone takes its place. Where it is no, "Best" stays. Until the weeks are opened it stays as it is everywhere. They are opened only when the engine is final, because they also give the final numbers.
 
 ## Boats that never got away from the start
 
@@ -810,6 +810,16 @@ taskset -c 0-3 uv run weather-router-backtest run --processes 1
 
 Every step skips what is already there, so it can be stopped and started again. `check_wind.py` compares the wind that came and the forecasts with the stations on Lake Michigan, or in another region with `--region`. Its command `correction` tests the corrections of HRRR on the lake and in California. The last command of all writes one line for each passage and source to `backtest/results/`. It finishes one region after the other and starts with Lake Michigan, the recent days first.
 
+The held back weeks are run once, with the correction of HRRR that the site has. It needs Node on the `PATH`, because the site's own code makes the correction:
+
+```sh
+taskset -c 4-9 uv run weather-router-backtest run --held-back --corrected --processes 2 --program PROGRAM
+uv run --script check_wind.py answer --held-back --program PROGRAM
+uv run weather-router-backtest report --held-back --corrected
+```
+
+The first command leaves out a week whose wind that came is not there yet, and says so. Run it again later and it only does what is missing. The second one prints yes or no for each region of the question. It waits until all days are sailed and NDBC has the December files of all buoys.
+
 `uv run weather-router-backtest report` prints the tables of all results so far. With `--held-back` it prints only those of the held back days.
 
 `taskset` says how many processor cores it may use, and `--processes` how many days it works on side by side. Each process gets an equal part of the cores. For 20 cores use `taskset -c 0-19` and `--processes 2`, because one process never uses more than 16. One process took 0.4 GB of memory with 1 core and 0.65 GB with 4, so two with 10 cores each should stay near 2.5 GB. One recent day on Lake Michigan took 3700 seconds of processor time, on a computer that was busy with other work.
@@ -836,7 +846,9 @@ Every step skips what is already there, so it can be stopped and started again. 
 - January 1, 2027, when all regions were in:
   - In the Caribbean there is only one version of the wind that came, so the rule "wins in both versions" can not be used there. On the ocean "Best" is one model, so there is nothing to compare. The tables there show "Best" alone.
   - There is no 8 in 10 time on the ocean, because we have no ensemble for it.
-  - "Best" stays as it is until the owner decides. The question for the held back weeks was fixed before they were opened. It stands at the end of "Best against ECMWF in all regions".
+  - The question for the held back weeks was fixed before they were opened. It stands at the end of "Best against ECMWF in all regions". It is decided that the weeks are opened once, when the engine is final, and that "Best" follows the answer.
+  - The plans for the held back weeks use HRRR with the correction of the site, made by the code of the site. On November 12 the result was the same as what the site loads, number for number, on the West Coast and on Lake Michigan. The results of raw HRRR stay as they are and are kept apart.
+  - The answer counts passages as all tables here do. So the straight way and the routes on the wind that came must have an answer too, and not only "Best" and ECMWF.
 - January 1, 2027, after the results of New England and Newport to Bermuda were read: the forecasts were compared with stations there too, because our rule about "Best" asks for it. What counts as pointing the same way was written down before those stations were looked at.
 
 ## All tables

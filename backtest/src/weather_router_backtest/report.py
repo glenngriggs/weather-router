@@ -111,25 +111,61 @@ class Row:
         ]
 
 
-def report(plan: Plan, is_held_back: bool) -> str:
+def report(plan: Plan, is_held_back: bool, is_corrected: bool = False) -> str:
     """Return Markdown. The held back days never mix with the others."""
     blocks = []
     for region in plan.regions:
         blocks.append(f"### {region.title}")
-        lines = [line for line in _read_lines(region) if line["is_held_back"] == is_held_back]
+        lines = _read_lines(region, is_held_back, is_corrected)
         if not lines:
             blocks.append("No results yet.")
             continue
-        blocks.append(f"**{NOTES.get(region.name, NOT_COMPARED_YET)}**")
+        # The notes are about the plans with raw HRRR in the open weeks.
+        is_noted = region.name in NOTES and not is_held_back and not is_corrected
+        blocks.append(f"**{NOTES[region.name] if is_noted else NOT_COMPARED_YET}**")
         for is_recent, title in ((True, "Recent days"), (False, "Older days")):
             if of_kind := [line for line in lines if line["is_recent"] == is_recent]:
                 blocks += [f"#### {region.title}: {title}", *_report_days(region, of_kind)]
     return "\n\n".join(blocks) + "\n"
 
 
-def _read_lines(region: Region) -> Iterator[Line]:
-    for file in sorted((run.RESULTS / region.name).glob("*.jsonl")):
-        yield from map(json.loads, file.read_text().splitlines())
+def _read_lines(region: Region, is_held_back: bool, is_corrected: bool) -> list[Line]:
+    files = sorted(run.results_folder(region, is_corrected).glob("*.jsonl"))
+    lines = (json.loads(line) for file in files for line in file.read_text().splitlines())
+    return [line for line in lines if line["is_held_back"] == is_held_back]
+
+
+@dataclass(frozen=True)
+class Arrival:
+    """How much closer the arrival of one source was than that of Best, all departures together."""
+
+    days: set[str]
+    passages: int
+    points: dict[str, float]
+    """Average size of the error of Best minus that of the other source, for each kind of wind that
+    came and each crew. Above 0 the other source was closer."""
+
+
+def compare_with_best(
+    region: Region, other: str, is_held_back: bool, is_corrected: bool = True
+) -> Arrival:
+    lines = [line for line in _read_lines(region, is_held_back, is_corrected) if line["is_recent"]]
+    truths = came_models(region)
+    fair = [passage for passage in _passages(lines) if _is_fair(passage, [BEST, other], truths)]
+    return Arrival(
+        days={line["day"] for line in lines},
+        passages=len(fair),
+        points={
+            f"{truth} wind, {CREWS[strip]}": 100
+            * (
+                _mean_size(_numbers(fair, BEST, strip, truth).error)
+                - _mean_size(_numbers(fair, other, strip, truth).error)
+            )
+            for truth in truths
+            for strip in CAME_SHARES
+            if fair
+        },
+    )
 
 
 def _report_days(region: Region, lines: list[Line]) -> Iterator[str]:

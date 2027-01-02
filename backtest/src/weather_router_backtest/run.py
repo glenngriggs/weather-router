@@ -32,6 +32,7 @@ REPO = FOLDER.parent
 BOATS = REPO / "boats/data"
 PROGRAM = REPO / "target/release/weather-router"
 RESULTS = FOLDER / "results"
+CORRECT_HRRR = FOLDER / "correctHrrr.ts"
 BEST = "Best"
 STRAIGHT = "Straight"
 EIGHT_IN_TEN = "8 in 10"
@@ -64,17 +65,24 @@ class Run:
 
 
 def run_groups(
-    plan: Plan, names: list[str], may_use_held_back: bool, program: Path, processes: int = 1
+    plan: Plan,
+    names: list[str],
+    may_use_held_back: bool,
+    program: Path,
+    processes: int = 1,
+    is_corrected: bool = False,
 ) -> None:
     """Without names it takes all groups that are not held back, or with the flag only those.
 
+    With the correction it only takes recent weeks, because the site never had the older days.
     It finishes one region after the other, in the order of the plan. Each process works on a day of
     its own and gets an equal part of the processor cores.
     """
     groups = [
         group
         for group in groups_named(plan, names)
-        if names or group.is_held_back == may_use_held_back
+        if (names or group.is_held_back == may_use_held_back)
+        and (group.is_recent or not is_corrected)
     ]
     if not may_use_held_back and (held_back := [g.name for g in groups if g.is_held_back]):
         raise HeldBackError(f"The days of {', '.join(held_back)} are held back until the end.")
@@ -84,7 +92,7 @@ def run_groups(
     core_shares = [cores[number::processes] for number in range(processes)]
 
     def save_day(passages: tuple[Region, Group, date]) -> None:
-        _save_day(plan, *passages, program)
+        _save_day(plan, *passages, program, is_corrected)
 
     # A program that is started from a thread keeps to the cores of that thread.
     with ThreadPoolExecutor(
@@ -94,7 +102,7 @@ def run_groups(
             (region, group, day)
             for region in plan.regions
             for group in groups
-            if region in regions_of(plan, group)
+            if region in regions_of(plan, group) and _has_came(region, group)
             for day in sailed_days(region, group)
         ]
         # Going through the results raises the first error of a day.
@@ -102,11 +110,31 @@ def run_groups(
             pass
 
 
-def _save_day(plan: Plan, region: Region, group: Group, day: date, program: Path) -> None:
-    out = RESULTS / region.name / f"{day}.jsonl"
+def _has_came(region: Region, group: Group) -> bool:
+    """Without it nothing could be compared, and the days would count as done."""
+    missing = [
+        model for model in came_models(region) if not came_path(region, group, model).exists()
+    ]
+    if missing:
+        names = " and ".join(missing)
+        print(f"Left out {region.name}, {group.name}: the wind that came of {names} is missing.")
+    return not missing
+
+
+def results_folder(region: Region, is_corrected: bool) -> Path:
+    """Plans with raw HRRR and with the correction of the site never mix."""
+    return (RESULTS / "corrected" if is_corrected else RESULTS) / region.name
+
+
+def _save_day(
+    plan: Plan, region: Region, group: Group, day: date, program: Path, is_corrected: bool
+) -> None:
+    out = results_folder(region, is_corrected) / f"{day}.jsonl"
     if out.exists():
         return
-    lines = sail_day(plan, region, group, day, program)
+    if is_corrected:
+        _correct_hrrr(region, day)
+    lines = sail_day(plan, region, group, day, program, is_corrected)
     out.parent.mkdir(parents=True, exist_ok=True)
     # Written under another name first, so that a stopped run leaves no half file behind.
     part = out.with_suffix(".part")
@@ -115,11 +143,30 @@ def _save_day(plan: Plan, region: Region, group: Group, day: date, program: Path
     print(f"Wrote {out}", flush=True)
 
 
+def corrected_path(region: Region, day: date) -> Path:
+    return forecast_path(region, day, "HRRR corrected")
+
+
+def _correct_hrrr(region: Region, day: date) -> None:
+    """Write the HRRR wind that the site uses. Each time, in case its correction has changed."""
+    raw = forecast_path(region, day, "HRRR")
+    if raw.exists():
+        subprocess.run(["node", CORRECT_HRRR, raw, corrected_path(region, day)], check=True)
+
+
 def sail_day(
-    plan: Plan, region: Region, group: Group, day: date, program: Path
+    plan: Plan,
+    region: Region,
+    group: Group,
+    day: date,
+    program: Path,
+    is_corrected: bool = False,
 ) -> list[dict[str, Any]]:
-    """Return one line for each passage and source."""
-    runs = _runs(plan, region, group, day)
+    """Return one line for each passage and source.
+
+    With the correction the plans use HRRR as on the site. The wind that came stays raw.
+    """
+    runs = _runs(plan, region, group, day, is_corrected)
     answers = ask(program, [run.question for run in runs])
     members = _member_files(region, day)
     left_out = [
@@ -150,10 +197,14 @@ def sail_day(
     return lines
 
 
-def _runs(plan: Plan, region: Region, group: Group, day: date) -> list[Run]:
+def _runs(
+    plan: Plan, region: Region, group: Group, day: date, is_corrected: bool = False
+) -> list[Run]:
     truths = _truths(region, group)
     names, all_came = tuple(truths), list(truths.values())
     forecasts = _forecasts(region, group, day)
+    if is_corrected and forecast_path(region, day, "HRRR").exists():
+        forecasts["HRRR"] = [str(corrected_path(region, day))]
     best = _without_left_out([file for files in forecasts.values() for file in files])
     runs = []
     for days_ahead in sailed_days_ahead(region, group):

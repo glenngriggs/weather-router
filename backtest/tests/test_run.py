@@ -1,5 +1,6 @@
 """The wind and the boat are made up so simply that the answers can be worked out by hand."""
 
+import itertools
 import json
 import math
 import os
@@ -325,7 +326,10 @@ def test_regions_are_finished_one_after_the_other(
     regions = (lake, replace(loop, has_fewer_passages=True))
     done = []
 
-    def note_day(_: Plan, place: Region, group: Group, day: date, program: Path) -> None:
+    for place, group in itertools.product(regions, (week, friday)):
+        save_wind(came_path(place, group, "ECMWF"), WIND_KN)
+
+    def note_day(_: Plan, place: Region, group: Group, day: date, *rest: object) -> None:
         done.append((place.name, day.day, len(os.sched_getaffinity(0))))
 
     monkeypatch.setattr(run_module, "_save_day", note_day)
@@ -343,3 +347,33 @@ def test_regions_are_finished_one_after_the_other(
 def test_a_group_that_is_not_in_the_plan_is_refused() -> None:
     with pytest.raises(ValueError, match="no group 2020-01-01"):
         run_groups(plan(), ["2020-01-01"], may_use_held_back=False, program=program())
+
+
+def test_the_correction_changes_the_plans_and_not_the_wind_that_came(folders: Path) -> None:
+    lake = region(("HRRR", "ECMWF"))
+    [group] = plan().groups
+    raw = forecast_jobs.forecast_path(lake, DAY, "HRRR")
+    raw.parent.mkdir(parents=True)
+    raw.touch()
+
+    runs = run_module._runs(plan(), lake, group, DAY, is_corrected=True)
+
+    corrected, ecmwf = (str(raw.with_name(f"{name}.wind")) for name in ("HRRR corrected", "ECMWF"))
+    winds = {run.source: run.question["wind"] for run in runs}
+    assert winds["HRRR"] == [corrected]
+    assert winds["ECMWF"] == [ecmwf]
+    assert winds["Best"] == winds["Straight"] == [corrected, ecmwf]
+    came = [str(came_path(lake, group, model)) for model in ("HRRR", "ECMWF")]
+    assert winds["Perfect HRRR"] == came
+    assert runs[0].question["came"] == [came, came[1:]]
+
+
+def test_a_week_waits_for_the_wind_that_came(
+    folders: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    run_groups(plan(), [], may_use_held_back=False, program=Path("no-program"))
+
+    assert not (folders / "results").exists()
+    assert f"Left out made-up, {DAY}: the wind that came of ECMWF is missing." in (
+        capsys.readouterr().out
+    )

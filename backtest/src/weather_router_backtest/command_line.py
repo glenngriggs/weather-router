@@ -40,15 +40,17 @@ def _run(arguments: argparse.Namespace) -> None:
             read_plan(),
             arguments.group,
             arguments.held_back,
-            arguments.program,
+            # The run starts it from another folder.
+            arguments.program.resolve(),
             arguments.processes,
+            arguments.corrected,
         )
     except (HeldBackError, ValueError) as error:
         sys.exit(str(error))
 
 
 def _report(arguments: argparse.Namespace) -> None:
-    print(report(read_plan(), arguments.held_back), end="")
+    print(report(read_plan(), arguments.held_back, arguments.corrected), end="")
 
 
 def _parse_arguments() -> argparse.Namespace:
@@ -87,4 +89,10 @@ def _parse_arguments() -> argparse.Namespace:
     tables.add_argument(
         "--held-back", action="store_true", help="only the days that are kept for the end"
     )
+    for command in (run, tables):
+        command.add_argument(
+            "--corrected",
+            action="store_true",
+            help="plan with HRRR as the site corrects it, and keep these results apart",
+        )
     return parser.parse_args()

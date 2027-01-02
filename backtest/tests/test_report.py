@@ -10,7 +10,7 @@ import pytest
 
 from weather_router_backtest import run as run_module
 from weather_router_backtest.plan import Plan, read_plan
-from weather_router_backtest.report import report
+from weather_router_backtest.report import compare_with_best, report
 from weather_router_backtest.run import CAME_SHARES
 
 LAKE, NEW_ENGLAND = read_plan().regions[:2]
@@ -172,3 +172,24 @@ def test_held_back_days_never_mix_with_the_others(results: Path) -> None:
     with_flag = report(Plan(("f-27",), (LAKE,), ()), is_held_back=True)
     assert "+100.0%" in with_flag
     assert "+0.0%" not in with_flag
+
+
+def test_the_question_takes_all_departures_together_from_the_corrected_plans(results: Path) -> None:
+    # Errors of 20 and then 0 percent for Best, and of 10 and 10 percent for ECMWF.
+    later = [one | {"days_ahead": 2} for one in passage(best=40, ecmwf=44)]
+    lines = passage(best=48, ecmwf=44) + later + passage(week=1, best=80, ecmwf=40)
+    for one in lines[-5:]:
+        one["is_held_back"] = True
+    (results / "corrected" / LAKE.name).mkdir(parents=True)
+    file = results / "corrected" / LAKE.name / "day.jsonl"
+    file.write_text("".join(f"{json.dumps(one)}\n" for one in lines))
+
+    arrival = compare_with_best(LAKE, "ECMWF", is_held_back=False)
+
+    assert arrival.passages == 2
+    assert arrival.days == {f"{MONDAY}"}
+    assert len(arrival.points) == 4
+    assert list(arrival.points.values()) == pytest.approx([0.0] * 4)
+    held_back = compare_with_best(LAKE, "ECMWF", is_held_back=True)
+    assert list(held_back.points.values()) == pytest.approx([100.0] * 4)
+    assert report(Plan(("f-27",), (LAKE,), ()), is_held_back=False).endswith("No results yet.\n")
