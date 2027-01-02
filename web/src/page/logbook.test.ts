@@ -324,7 +324,8 @@ const TOP_OF_LOGBOOK: Record<string, Notice[] | string> = {
   '<dl class="answer" id="answer">': 'comes right after the chart and the time',
   lines: 'part of that list',
   '<dt>': 'part of that list',
-  '<p class="notice">': [{ above: 'Depth was not checked.' }],
+  '<p class="notice">': [{ above: 'Depth and bridges were not checked.' }],
+  'depth.bridges': [{ leastDepth: '12ft', above: 'Bridges were not checked.' }],
   'drafts && board': [
     {
       leastDepth: '3ft',
@@ -375,10 +376,11 @@ test.each(NOTICES)('says it above the chart and in the logbook: $above', (notice
   expect(text(show(answer, session))).toContain(notice.above);
 });
 
-test('says above the chart what nobody could look at, and nothing if all is well', () => {
+test('says above the chart what nobody could look at, and only the bridges if all is well', () => {
   const answer = answerWith([]);
   answer.basis.plan.question.leastDepth = '12ft';
-  expect(showAboveChart(answer)).not.toContain('notice');
+  const [, lines] = /<p>(.*?)<button/s.exec(showAboveChart(answer)) ?? [];
+  expect(lines?.replace(/<!--.*?-->/g, '').trim()).toBe('Bridges were not checked.');
 
   answer.warnings = { ...checkedAll, storms: noConnection };
   expect(showAboveChart(answer)).toContain('Not checked, or only in part: storms.');
@@ -391,9 +393,9 @@ test('says above the chart what nobody could look at, and nothing if all is well
   expect(showAboveChart(answer)).not.toContain('marine');
 });
 
-test('says of the example only that depth and warnings were not checked', () => {
+test('says of the example only that depth, bridges and warnings were not checked', () => {
   const { basis } = answerWith([]);
   const box = showAboveChart(new Answer(basis, 0));
-  expect(box).toContain('Depth was not checked. Warnings were not checked.');
+  expect(box).toContain('Depth and bridges were not checked. Warnings were not checked.');
   expect(box).not.toContain('cover');
 });

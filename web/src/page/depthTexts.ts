@@ -16,6 +16,8 @@ export interface DepthText {
   details: string[];
   /** Only if charts showed enough water all the way. */
   isAllChecked?: true;
+  /** Nobody checks them yet. Null if the title says so already. */
+  bridges: { title: string; details: string } | null;
 }
 
 /** What the sentences are about. The length is null for the area of a day sail. */
@@ -36,26 +38,36 @@ export function describeDepth(
   state: PartState<DepthReport>,
   { leastDepth, lengthNm, zone }: Checked,
 ): DepthText {
+  const what = lengthNm === null ? 'area' : 'route';
+  const lookAtBridges = (one: string) =>
+    `The ${lengthNm === null ? 'boat' : 'route'} can go under ${one} that is too low for your mast. Look at every bridge on a chart.`;
+  const bridges = { title: 'Bridges were not checked.', details: lookAtBridges('one') };
   if (leastDepth === 'off') {
     return {
-      title: 'Depth was not checked.',
-      details: [NOT_ON_MAP, 'For US waters you can set a least depth in the settings.'],
+      title: 'Depth and bridges were not checked.',
+      details: [
+        NOT_ON_MAP,
+        'For US waters you can set a least depth in the settings.',
+        lookAtBridges('a bridge'),
+      ],
+      bridges: null,
     };
   }
   if (state.kind === 'failed') {
     return {
       title: 'Take the depth as not checked.',
       details: [`It is not known which waters have a chart. ${state.problem}`, NOT_ON_MAP],
+      bridges,
     };
   }
   if (state.kind !== 'done') {
     return {
       title: 'Take the depth as not checked yet.',
       details: ['Looking up which waters have a chart.'],
+      bridges,
     };
   }
   const { noChart, coarseChart } = state.value;
-  const what = lengthNm === null ? 'area' : 'route';
   const unchecked = noChart.share + coarseChart.share;
   const gaps = [
     ...describePart(noChart, 'There is no chart', lengthNm, zone),
@@ -68,18 +80,25 @@ export function describeDepth(
   ];
   const kept = `keeps out of water that NOAA’s charts show as shallower than ${DEPTH_NAMES[leastDepth]} at low water.`;
   if (gaps.length === 0) {
-    return { title: `The whole ${what} ${kept}`, details: [NOT_ON_CHARTS], isAllChecked: true };
+    return {
+      title: `The whole ${what} ${kept}`,
+      details: [NOT_ON_CHARTS],
+      isAllChecked: true,
+      bridges,
+    };
   }
   const limit = `We count only ${COARSE_CHART} as a check.`;
   if (isAll(unchecked)) {
     return {
-      title: `Depth was not checked on this ${what}.`,
-      details: [...gaps, limit, NOT_ON_MAP],
+      title: `Depth and bridges were not checked on this ${what}.`,
+      details: [...gaps, limit, NOT_ON_MAP, lookAtBridges('a bridge')],
+      bridges: null,
     };
   }
   return {
     title: `Depth was checked on only part of this ${what}.`,
     details: [...gaps, limit, `The rest of the ${what} ${kept}`, NOT_ON_CHARTS],
+    bridges,
   };
 }
 

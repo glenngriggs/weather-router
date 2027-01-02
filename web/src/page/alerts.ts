@@ -82,6 +82,7 @@ export function listShortNotices(answer: Shown, { zone, isOutdated, isSearching 
     ...(newRun ? [newRun] : []),
     ...(isFirst ? [`First answer. ${describeFirst(isSearching)}`] : []),
     ...(depth.isAllChecked ? [] : [depth.title]),
+    ...(depth.bridges ? [depth.bridges.title] : []),
     ...(board ? [board.title] : []),
     ...(drafts.state.kind === 'failed' ? [DRAFT_UNKNOWN] : []),
     ...(warnings ? [] : ['Warnings were not checked.']),

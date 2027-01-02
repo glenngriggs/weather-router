@@ -132,7 +132,11 @@
   {/each}
 </dl>
 
-<p class="notice"><b>{depth.title}</b> {depth.details.join(' ')}</p>
+<p class="notice">
+  <b>{depth.title}</b>
+  {depth.details.join(' ')}
+  {#if depth.bridges}<b>{depth.bridges.title}</b> {depth.bridges.details}{/if}
+</p>
 {#if drafts && board}
   <p class="notice"><b>{board.title}</b> {board.details} {describeHull(drafts)}</p>
 {:else if answer.drafts.state.kind === 'failed'}

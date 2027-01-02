@@ -38,7 +38,7 @@ test('a route counts as checked only if all of it was', () => {
   expect(some.details).toContain('There is no chart for 10 nm: Thu 02:00 to 04:00 UTC.');
   expect(some.details.join(' ')).toContain('shoals can be missing, for 20 nm: Thu 05:00 to 06:00');
   expect(describe({ ...CLEAR, noChart: part(1, 0, 9) }).title).toBe(
-    'Depth was not checked on this route.',
+    'Depth and bridges were not checked on this route.',
   );
 });
 
@@ -51,6 +51,26 @@ test('nothing looks checked while the depth is off, or not looked up, or not kno
   ];
   for (const { title } of states) expect(title).toContain('not checked');
   expect(states[3]?.details.join(' ')).toContain('No answer.');
+});
+
+test('says of every route and area that bridges were not checked', () => {
+  const details =
+    'The route can go under one that is too low for your mast. Look at every bridge on a chart.';
+  const some = { ...CLEAR, noChart: part(0.1, 2, 4) };
+  const bridges = { title: 'Bridges were not checked.', details };
+  expect(describe(CLEAR).bridges).toEqual(bridges);
+  expect(describe(some).bridges).toEqual(bridges);
+  expect(describeDepth({ kind: 'idle' }, ROUTE).bridges).toEqual(bridges);
+  expect(describeDepth({ kind: 'failed', problem: '' }, ROUTE).bridges).toEqual(bridges);
+  expect(describe(CLEAR, { lengthNm: null }).bridges?.details).toContain('The boat can go under');
+  for (const text of [
+    describe(CLEAR, { leastDepth: 'off' }),
+    describe({ ...CLEAR, noChart: part(1, 0, 9) }),
+  ]) {
+    expect(text.bridges).toBeNull();
+    expect(text.title).toContain('Depth and bridges were not checked');
+    expect(text.details.at(-1)).toContain('The route can go under a bridge that is too low');
+  }
 });
 
 test('says when the board has to be partly up, from the draft in the specs', async () => {
